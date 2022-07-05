@@ -13,28 +13,26 @@
     <ma-crud :crud="crud" :columns="columns" ref="crudRef">
       <!-- 状态列 -->
       <template #status="{ record }">
-        <a-switch :checked-value="1"  unchecked-value="2" @change="changeStatus($event, record.id)" :default-checked="record.status == 1" />
+        <a-switch
+          :checked-value="1" 
+          unchecked-value="2"
+          @change="changeStatus($event, record.id)"
+          :default-checked="record.status == 1"
+        />
       </template>
     </ma-crud>
   </div>
 </template>
 
 <script setup>
-  import { ref, onMounted, reactive } from 'vue'
+  import { ref, reactive } from 'vue'
   import dept from '@/api/system/dept'
-  import { Message, Modal } from '@arco-design/web-vue'
+  import { Message } from '@arco-design/web-vue'
 
-  const depts = ref([])
-  const homePageList = ref([])
   const crudRef = ref()
 
-
-  onMounted(() => {
-
-  })
-
   const changeStatus = async (status, id) => {
-    const response = await user.changeStatus({ id, status })
+    const response = await dept.changeStatus({ id, status })
     if (response.success) {
       Message.success(response.message)
     }
@@ -57,7 +55,6 @@
       realApi: dept.realDeletes, realAuth: ['system:dept:realDeletes']
     },
     recovery: { show: true, api: dept.recoverys, auth: ['system:dept:recovery']},
-    isDbClickEdit: false
   })
 
   const columns = reactive([
@@ -65,10 +62,12 @@
     {
       title: '上级部门', dataIndex: 'parent_id', hide: true, formType: 'tree-select', 
       dict: { url: 'system/dept/tree' },
+      editDefaultValue: (record) => {
+        return record.parent_id == 0 ? undefined : record.parent_id
+      }
     },
     { 
-      title: '部门名称', dataIndex: 'name', search: true,
-      rules: [{ required: true, message: '部门名称必填' }],
+      title: '部门名称', dataIndex: 'name', search: true, rules: [{ required: true, message: '部门名称必填' }],
     },
     { title: '负责人', dataIndex: 'leader', search: true },
     {
@@ -94,7 +93,7 @@
 </script>
 
 <script>
-export default { name: 'system:user' }
+export default { name: 'system:dept' }
 </script>
 
 <style scoped>
