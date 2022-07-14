@@ -1,3 +1,88 @@
+<!--
+ - MineAdmin is committed to providing solutions for quickly building web applications
+ - Please view the LICENSE file that was distributed with this source code,
+ - For the full copyright and license information.
+ - Thank you very much for using MineAdmin.
+ -
+ - @Author X.Mo<root@imoi.cn>
+ - @Link   https://gitee.com/xmo/mineadmin-vue
+-->
 <template>
-  asd
+  <div class="ma-content-block lg:h-full lg:flex justify-between p-4">
+    <!-- CRUD 组件 -->
+    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+      <!-- 状态列 -->
+      <template #status="{ record }">
+        <a-switch
+          :checked-value="1" 
+          unchecked-value="2"
+          @change="changeStatus($event, record.id)"
+          :default-checked="record.status == 1"
+        />
+      </template>
+    </ma-crud>
+  </div>
 </template>
+
+<script setup>
+  import { ref, reactive } from 'vue'
+  import appGroup from '@/api/system/appGroup'
+  import { Message } from '@arco-design/web-vue'
+
+  const crudRef = ref()
+
+  const changeStatus = async (status, id) => {
+    const response = await appGroup.changeStatus({ id, status })
+    if (response.success) {
+      Message.success(response.message)
+    }
+  }
+
+  const crud = reactive({
+    api: appGroup.getList,
+    recycleApi: appGroup.getRecycleList,
+    showIndex: false,
+    searchLabelWidth: '75px',
+    rowSelection: { showCheckedAll: true },
+    operationColumn: true,
+    operationWidth: 200,
+    searchLabelCols: 4,
+    add: { show: true, api: appGroup.save, auth: ['system:appGroup:add'] },
+    edit: { show: true, api: appGroup.update, auth: ['system:appGroup:edit'] },
+    delete: {
+      show: true,
+      api: appGroup.deletes, auth: ['system:appGroup:delete'],
+      realApi: appGroup.realDeletes, realAuth: ['system:appGroup:realDeletes']
+    },
+    recovery: { show: true, api: appGroup.recoverys, auth: ['system:appGroup:recovery']},
+  })
+
+  const columns = reactive([
+    { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50 },
+    { 
+      title: '组名称', dataIndex: 'name', search: true, rules: [{ required: true, message: '组名称必填' }],
+    },
+    {
+      title: '状态', dataIndex: 'status', search: true, formType: 'radio',
+      dict: { name: 'data_status', props: { label: 'title', value: 'key' } },
+      addDefaultValue: '1',
+    },
+    {
+      title: '备注', dataIndex: 'remark', hide: true, formType: 'textarea',
+    },
+    {
+      title: '创建时间', dataIndex: 'created_at', addDisplay: false, editDisplay: false,
+    },
+    {
+      title: '更新时间', dataIndex: 'updated_at', addDisplay: false, editDisplay: false,
+    },
+  ])
+</script>
+
+<script>
+export default { name: 'system:appGroup' }
+</script>
+
+<style scoped>
+
+</style>
