@@ -164,7 +164,7 @@
 </script>
 
 <script>
-export default { name: 'system:appGroup' }
+export default { name: 'system:app' }
 </script>
 
 <style scoped>
