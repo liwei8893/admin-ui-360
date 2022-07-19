@@ -18,10 +18,11 @@ export default {
    * 删除
    * @returns
    */
-  deletes(ids) {
+  deletes(data) {
     return request({
-      url: 'system/logs/deleteOperLog/' + ids,
-      method: 'delete'
+      url: 'system/logs/deleteOperLog',
+      method: 'delete',
+      data
     })
   }
 }
