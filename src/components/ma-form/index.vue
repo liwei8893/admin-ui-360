@@ -13,24 +13,28 @@
       <a-form
         ref="crudForm"
         :model="form"
-        :class="`grid grid-cols-1 lg:grid-cols-${ (! setting.layout || setting.layout === 'auto') ? ( setting.cols || 1 ) : 1} `"
-        :label-align="setting.labelAlign || 'right'"
+        :class="`grid grid-cols-1 lg:grid-cols-${ (props.options.layout ||  props.options.layout === 'auto') ? ( props.options.cols || 1 ) : 1}`"
+        :label-align="props.options.labelAlign || 'right'"
         @submit="submit"
       >
         <a-row>
-          <template v-for="(item, index) in columns" :key="index">
-            <a-col :span="parseInt(setting.layout === 'customer' ? ( item.span || 24 ) : 24)">
+          <template v-for="(item, index) in props.columns" :key="index">
+            <a-col :span="parseInt(props.options.layout === 'customer' ? ( item.span || 24 ) : 24)">
               <a-form-item
                 v-show="(typeof item.display == 'undefined' || item.display === true)"
                 :label="item.title"
                 :field="item.dataIndex"
                 label-col-flex="auto"
-                :label-col-style="{ width: item.labelWidth ? item.labelWidth : setting.labelWidth || '100px' }"
-                :rules="getRules(item)"
+                :label-col-style="{ width: item.labelWidth ? item.labelWidth : props.options.labelWidth || '100px' }"
+                :rules="item.rules || []"
                 :validate-trigger="item.validateTrigger"
                 :validate-status="item.validateStatus"
               >
-                <slot :name="`form-${item.dataIndex}`" v-bind="{ form, item }" v-if="item.formType !== 'data-group'">
+                <slot
+                  :name="`form-${item.dataIndex}`"
+                  v-bind="{ form, item }"
+                  v-if="item.formType !== 'form-group'"
+                >
                   <a-select
                     v-if="item.formType === 'select'"
                     v-model="form[item.dataIndex]"
@@ -196,7 +200,12 @@
                   />
                 </slot>
 
-                <data-group v-else>
+                <ma-form-group
+                  v-else
+                  v-model="form[item.dataIndex]"
+                  :options="item.childrenOptions"
+                  :columns="item.children"
+                >
                   <template v-for="(groupItem, groupIndex) in item.children" :key="groupIndex">
                     <template :v-slot="`group-${groupItem.dataIndex}`">
                       <slot
@@ -205,12 +214,23 @@
                       />
                     </template>
                   </template>
-                </data-group>
+                </ma-form-group>
                 <template #extra v-if="item.formExtra">{{ item.formExtra }}</template>
               </a-form-item>
             </a-col>
           </template>
         </a-row>
+        <div class="text-center mt-5">
+          <a-space size="large">
+            <a-button html-type="submit" type="primary">
+              <icon-check /> {{ props.options.submitText || '提交' }}
+            </a-button>
+            <a-button @click="crudForm.resetFields()">
+              <icon-refresh /> 重置
+            </a-button>
+            <slot name="buttons"></slot>
+          </a-space>
+        </div>
       </a-form>
     </a-spin>
   </div>
@@ -223,6 +243,8 @@ import { Message } from '@arco-design/web-vue'
 import commonApi from '@/api/common'
 import { isArray, isFunction } from 'lodash'
 
+import MaFormGroup from './formGroup.vue'
+
 const columns = ref([])
 const form = ref({})
 const crudForm = ref(null)
@@ -230,10 +252,29 @@ const formLoading = ref(true)
 const formDictData = ref({})
 const emit = defineEmits(['submit', 'update:modelValue'])
 const props = defineProps({
-  modelValue: Array,
-  options: { type: Object },
-  columns: { type: Object }
+  modelValue: Object,
+  columns: { type: Array },
+  options: { type: Object, default: () =>
+    {
+      return {
+        layout: 'auto',
+        labelAlign: 'right',
+      }
+    } 
+  },
 })
+
+watch(
+  () => props.modelValue,
+  vl => form.value = vl,
+  { deep: true }
+)
+
+watch(
+  () => form.value,
+  vl => emit('update:modelValue', vl),
+  { deep: true }
+)
 
 watch(
   () => form,
@@ -256,40 +297,16 @@ watch(
         }
       })
     })
+    emit('update:modelValue', vl)
   },
   { deep: true }
 )
-const submit = (done) => {
-  crudForm.value.validate()
-  .then(async result => {
-    if (result) {
-      done(false)
-      return
-    }
-    
-    let response
-    if (currentAction.value === 'add') {
-      isFunction(props.crud.beforeAdd) && props.crud.beforeAdd(form.value)
-      response = await props.crud.add.api(form.value)
-      isFunction(props.crud.afterAdd) && props.crud.afterAdd(response, form.value)
-    } else {
-      isFunction(props.crud.beforeEdit) && props.crud.beforeEdit(form.value)
-      response = await props.crud.edit.api(form.value[props.crud.pk], form.value)
-      isFunction(props.crud.afterEdit) && props.crud.afterEdit(response, form.value)
-    }
-    if ( response.code === 200 ) {
-      Message.success(response.message || `${actionTitle.value}成功！`)
-      emit('success', response)
-      done()
-    } else {
-      Message.error(response.message || `${actionTitle.value}失败！`)
-      emit('error', response)
-      done(false)
-    }
-  })
-  .catch()
-  //.finally( done(false) )
+
+const submit = (data) => {
+  emit('submit', data.values, done)
 }
+
+const done = (status) => formLoading.value = status
 
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
 
@@ -297,7 +314,7 @@ const init = () => {
   formLoading.value = true
   const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
   const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
-  const arrayDefault = ['checkbox', 'user-select', 'data-group']
+  const arrayDefault = ['checkbox', 'user-select', 'form-group']
   if (props.columns.length > 0) {
     props.columns.map(async item => {
 
@@ -420,6 +437,4 @@ const getComponent = (item) => {
 }
 
 init()
-
-defineExpose({ add, edit })
 </script>
