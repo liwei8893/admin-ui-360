@@ -8,17 +8,80 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <a-modal v-model:visible="visible" :on-before-ok="save" width="700px" draggable>
+  <a-modal v-model:visible="visible" :on-before-ok="save" width="700px" draggable :align-center="false" top="50">
     <template #title>设置全局参数</template>
-    <a-tabs type="rounded" v-model="activeTab">
+    <a-tabs type="rounded" v-model:active-key="activeTab">
       <a-tab-pane key="query" title="设置全局Query">
-        Content of Tab Panel 1
+        <div class="pl-2 pr-2">
+          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
+          <a-table :data="globalParams.query" :pagination="false">
+            <template #columns>
+              <a-table-column title="#">
+                <template #cell="{rowIndex}">
+                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
+                </template>
+              </a-table-column>
+              <a-table-column title="键名" field="name">
+                <template #cell="{ record }">
+                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
+                </template>
+              </a-table-column>
+              <a-table-column title="值" field="value">
+                <template #cell="{ record }">
+                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
+                </template>
+              </a-table-column>
+            </template>
+          </a-table>
+        </div>
       </a-tab-pane>
       <a-tab-pane key="body" title="设置全局Body">
-        Content of Tab Panel 2
+        <div class="pl-2 pr-2">
+          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
+          <a-table :data="globalParams.body" :pagination="false">
+            <template #columns>
+              <a-table-column title="#">
+                <template #cell="{rowIndex}">
+                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
+                </template>
+              </a-table-column>
+              <a-table-column title="键名" field="name">
+                <template #cell="{ record }">
+                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
+                </template>
+              </a-table-column>
+              <a-table-column title="值" field="value">
+                <template #cell="{ record }">
+                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
+                </template>
+              </a-table-column>
+            </template>
+          </a-table>
+        </div>
       </a-tab-pane>
       <a-tab-pane key="header" title="设置全局Header">
-        Content of Tab Panel 3
+        <div class="pl-2 pr-2">
+          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
+          <a-table :data="globalParams.header" :pagination="false">
+            <template #columns>
+              <a-table-column title="#">
+                <template #cell="{rowIndex}">
+                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
+                </template>
+              </a-table-column>
+              <a-table-column title="键名" field="name">
+                <template #cell="{ record }">
+                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
+                </template>
+              </a-table-column>
+              <a-table-column title="值" field="value">
+                <template #cell="{ record }">
+                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
+                </template>
+              </a-table-column>
+            </template>
+          </a-table>
+        </div>
       </a-tab-pane>
     </a-tabs>
   </a-modal>
@@ -27,6 +90,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useDocStore } from '@/store'
+import { Message } from '@arco-design/web-vue'
 
 const docStore = useDocStore()
 const activeTab = ref('query')
@@ -42,7 +106,32 @@ const open = () => {
   visible.value = true
 }
 
-const save = () => {}
+const add = () => {
+  globalParams[activeTab.value].push({ name: '', value: '' })
+}
+
+const del = (idx) => {
+  globalParams[activeTab.value].splice(idx, 1)
+}
+
+const save = (done) => {
+  let header = {}
+  let query  = {}
+  let body   = {}
+
+  globalParams.header.map(item => {
+    header[item.name] = item.value
+  })
+  globalParams.query.map(item => {
+    query[item.name] = item.value
+  })
+  globalParams.body.map(item => {
+    body[item.name] = item.value
+  })
+  docStore.globalParams = { header, query, body }
+  Message.success('设置成功')
+  done(true)
+}
 
 const init = () => {
   if (docStore.globalParams) {
