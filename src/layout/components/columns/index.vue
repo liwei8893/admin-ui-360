@@ -26,6 +26,7 @@
   import ResizeObserver from 'resize-observer-polyfill'
   import MaColumnsHeader from './ma-columns-header.vue'
   import MaColumnsMenu from './ma-columns-menu.vue'
+
   import MaWorkerArea from '../ma-workerArea.vue'
 
   const containerWidth = ref(0)

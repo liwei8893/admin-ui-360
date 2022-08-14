@@ -391,7 +391,7 @@ const defaultCrud = ref({
   // 是否显示操作列
   operationColumn: false,
   // 操作列宽度
-  operationWidth: 140,
+  operationWidth: 160,
   // 操作列名称
   operationColumnText: '操作',
 })
@@ -624,8 +624,8 @@ const deletesMultipleAction = async () => {
     const api = isRecovery.value ? defaultCrud.value.delete.realApi : defaultCrud.value.delete.api
     const response = await api({ ids: selecteds.value })
     response.code === 200
-      ? Message.success(response.message || `删除成功！`)
-      : Message.error(response.message || `删除失败！`)
+    ? Message.success(response.message || `删除成功！`)
+    : Message.error(response.message || `删除失败！`)
     refresh()
   } else {
     Message.error('至少选择一条数据')
@@ -636,8 +636,8 @@ const recoverysMultipleAction = async () => {
   if (selecteds.value && selecteds.value.length > 0) {
     const response = await defaultCrud.value.recovery.api({ ids: selecteds.value })
     response.code === 200
-      ? Message.success(response.message || `恢复成功！`)
-      : Message.error(response.message || `恢复失败！`)
+    ? Message.success(response.message || `恢复成功！`)
+    : Message.error(response.message || `恢复失败！`)
     refresh()
   } else {
     Message.error('至少选择一条数据')
