@@ -65,9 +65,9 @@ export interface BasicColumn {
   // 搜索描述
   searchPlaceholder?: string
   //编辑|创建 通用规则
-  rules?: Record<string, FieldRule | FieldRule[]>
+  rules?: FieldRule | FieldRule[]
   // 创建时规则
-  addRules?: Record<string, FieldRule | FieldRule[]>
+  addRules?: FieldRule | FieldRule[]
   // 编辑时规则
-  editRules?: Record<string, FieldRule | FieldRule[]>
+  editRules?: FieldRule | FieldRule[]
 }

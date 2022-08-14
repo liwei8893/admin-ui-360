@@ -22,19 +22,10 @@ import { ref, reactive } from 'vue'
 import users from '@/api/users/users'
 import { Message } from '@arco-design/web-vue'
 import { useDictStore } from '@/store'
-import { BasicColumn } from '@cps/ma-crud/types/columns'
+import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 
 const crudRef = ref()
 const dictStore = useDictStore()
-
-import { viewComponent } from '@/views/setting/code/js/vars.js'
-import { BasicCrud } from '@cps/ma-crud/types/crud'
-
-/**
- * 表单组件类型直接获取代码生成器里定义的页面控件
- */
-const viewComponentArray = viewComponent.map(item => item.value)
-console.log(viewComponentArray)
 
 const numberOperation = (newValue, id, numberName) => {
   users
@@ -98,6 +89,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: true,
     width: 130,
+    rules: [{ match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: '请输入正确的手机号码' }],
   },
   {
     title: '所属平台',

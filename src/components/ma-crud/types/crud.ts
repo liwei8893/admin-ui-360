@@ -56,6 +56,10 @@ export interface BasicCrud {
     // 标签对齐方式
     labelAlign?: 'center' | 'right' | 'left'
   }
+  //新增确定之前修改form值
+  beforeAdd?: (form) => void
+  //新增确定之后调用,返回接口response和form值
+  afterAdd?: (response, form) => void
   add?: {
     // 新增api
     api?: undefined | any
