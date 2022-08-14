@@ -4,13 +4,12 @@ import tool from '@/utils/tool'
 import router from '@/router'
 import webRouter from '@/router/webRouter'
 import { homePage } from '@/router/homePageRoutes'
-import { useAppStore } from '@/store'
+import { useAppStore, useDictStore } from '@/store'
 
 // import { getPresetColors, getRgbStr, generate } from '@arco-design/color'
 // document.body.style.setProperty('--primary-6', getRgbStr(getPresetColors().gold.primary))
 
 const useUserStore = defineStore('user', {
-
   state: () => ({
     codes: undefined,
     roles: undefined,
@@ -21,12 +20,11 @@ const useUserStore = defineStore('user', {
 
   getters: {
     setUserInfo(state) {
-      return { ...state };
+      return { ...state }
     },
   },
 
   actions: {
-
     setToken(token) {
       tool.local.set(import.meta.env.VITE_APP_TOKEN_PREFIX, token)
     },
@@ -44,47 +42,53 @@ const useUserStore = defineStore('user', {
     },
 
     resetUserInfo() {
-      this.$reset();
+      this.$reset()
     },
 
     setMenu(data) {
       const routers = flatAsyncRoutes(filterAsyncRouter(data))
-      routers.map( item => router.addRoute('layout', item) )
+      routers.map(item => router.addRoute('layout', item))
     },
 
     requestUserInfo() {
       return new Promise((resolve, reject) => {
-        loginApi.getInfo().then(async response => {
-          await this.setInfo(response.data)
-          homePage.children = webRouter[0].children
-          this.setMenu(this.routers)
-          this.routers = removeButtonMenu(this.routers)
-          this.routers.unshift(homePage)
-          this.setApp()
-          resolve(response.data)
-        }).catch(error => {
-          this.clearToken()
-          reject(error)
-        })
+        loginApi
+          .getInfo()
+          .then(async response => {
+            await this.setInfo(response.data)
+            homePage.children = webRouter[0].children
+            this.setMenu(this.routers)
+            this.routers = removeButtonMenu(this.routers)
+            this.routers.unshift(homePage)
+            this.setApp()
+            resolve(response.data)
+          })
+          .catch(error => {
+            this.clearToken()
+            reject(error)
+          })
       }).catch(error => {
         this.clearToken()
         reject(error)
       })
-      
     },
 
     login(form) {
-      return loginApi.login(form).then(r => {
-        if (r.success) {
-          this.setToken(r.data.token)
-          return true
-        } else {
+      return loginApi
+        .login(form)
+        .then(r => {
+          if (r.success) {
+            this.setToken(r.data.token)
+            this.setDict()
+            return true
+          } else {
+            return false
+          }
+        })
+        .catch(e => {
+          console.error(e)
           return false
-        }
-      }).catch(e => {
-        console.error(e)
-        return false
-      })
+        })
     },
 
     async logout() {
@@ -104,16 +108,20 @@ const useUserStore = defineStore('user', {
         appStore.changeLayout(setting.layout)
         appStore.useSkin(setting.skin)
       }
-    }
-  }
-
+    },
+    setDict() {
+      // 设置数据字典信息
+      const dictStore = useDictStore()
+      dictStore.setAllDict()
+    },
+  },
 })
 
 //路由扁平化
-const flatAsyncRoutes = (routes, breadcrumb=[]) => {
+const flatAsyncRoutes = (routes, breadcrumb = []) => {
   let res = []
   routes.forEach(route => {
-    const tmp = {...route}
+    const tmp = { ...route }
     if (tmp.children) {
       let childrenBreadcrumb = [...breadcrumb]
       childrenBreadcrumb.push(route)
@@ -138,12 +146,11 @@ const flatAsyncRoutes = (routes, breadcrumb=[]) => {
 const views = import.meta.glob('../../views/**/**.vue')
 
 // 菜单转换路由
-const filterAsyncRouter = (routerMap) => {
+const filterAsyncRouter = routerMap => {
   const accessedRouters = []
   routerMap.forEach(item => {
     if (item.meta.type !== 'B') {
-
-      if(item.meta.type === 'I'){
+      if (item.meta.type === 'I') {
         item.meta.url = item.path
         item.path = `iframe/${item.name}`
       }
@@ -154,7 +161,7 @@ const filterAsyncRouter = (routerMap) => {
         hidden: item.hidden == 1,
         meta: item.meta,
         children: item.children ? filterAsyncRouter(item.children) : null,
-        component: views[`../../views/${item.component}.vue`]
+        component: views[`../../views/${item.component}.vue`],
       }
       accessedRouters.push(route)
     }
@@ -163,10 +170,10 @@ const filterAsyncRouter = (routerMap) => {
 }
 
 // 去除按钮菜单
-const removeButtonMenu = (routers) => {
+const removeButtonMenu = routers => {
   let handlerAfterRouters = []
   routers.forEach(item => {
-    if (item.meta.type !== 'B' && ! item.meta.hidden) {
+    if (item.meta.type !== 'B' && !item.meta.hidden) {
       let route = item
       if (item.children && item.children.length > 0) {
         route.children = removeButtonMenu(item.children)

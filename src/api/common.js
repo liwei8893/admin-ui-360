@@ -9,7 +9,7 @@ export default {
     return request({
       url: 'system/common/getUserList',
       method: 'get',
-      params
+      params,
     })
   },
 
@@ -17,11 +17,11 @@ export default {
    * 通过id 列表获取用户基础信息
    * @returns
    */
-   getUserInfoByIds(data = {}) {
+  getUserInfoByIds(data = {}) {
     return request({
       url: 'system/common/getUserInfoByIds',
       method: 'post',
-      data
+      data,
     })
   },
 
@@ -33,7 +33,7 @@ export default {
     return request({
       url: 'system/common/getDeptTreeList',
       method: 'get',
-      params
+      params,
     })
   },
 
@@ -45,7 +45,7 @@ export default {
     return request({
       url: 'system/common/getRoleList',
       method: 'get',
-      params
+      params,
     })
   },
 
@@ -57,7 +57,7 @@ export default {
     return request({
       url: 'system/common/getPostList',
       method: 'get',
-      params
+      params,
     })
   },
 
@@ -69,7 +69,7 @@ export default {
     return request({
       url: 'system/common/getNoticeList',
       method: 'get',
-      params
+      params,
     })
   },
 
@@ -80,7 +80,7 @@ export default {
   clearAllCache() {
     return request({
       url: 'system/common/clearAllCache',
-      method: 'get'
+      method: 'get',
     })
   },
 
@@ -88,11 +88,11 @@ export default {
    * 获取所有文件
    * @returns
    */
-   getAllFiles (params = {}) {
+  getAllFiles(params = {}) {
     return request({
       url: 'system/getAllFiles',
       method: 'get',
-      params
+      params,
     })
   },
 
@@ -100,12 +100,12 @@ export default {
    * 上传图片接口
    * @returns
    */
-  uploadImage (data = {}) {
+  uploadImage(data = {}) {
     return request({
       url: 'system/uploadImage',
       method: 'post',
       timeout: 30000,
-      data
+      data,
     })
   },
 
@@ -113,12 +113,12 @@ export default {
    * 上传文件接口
    * @returns
    */
-  uploadFile (data = {}) {
+  uploadFile(data = {}) {
     return request({
       url: 'system/uploadFile',
       method: 'post',
       timeout: 30000,
-      data
+      data,
     })
   },
 
@@ -126,12 +126,12 @@ export default {
    * 上传文件接口
    * @returns
    */
-  chunkUpload (data = {}) {
+  chunkUpload(data = {}) {
     return request({
       url: 'system/chunkUpload',
       method: 'post',
       timeout: 30000,
-      data
+      data,
     })
   },
 
@@ -139,18 +139,18 @@ export default {
    * 保存网络图片
    * @returns
    */
-  saveNetWorkImage (data = {}) {
+  saveNetWorkImage(data = {}) {
     return request({
       url: 'system/saveNetworkImage',
       method: 'post',
-      data
+      data,
     })
   },
 
   /**
-   * 通用导入Excel 
+   * 通用导入Excel
    */
-  importExcel (url, data) {
+  importExcel(url, data) {
     return request({ url, method: 'post', data, timeout: 30 * 1000 })
   },
 
@@ -167,7 +167,7 @@ export default {
   getDict(code) {
     return request({
       url: 'system/dataDict/list?code=' + code,
-      method: 'get'
+      method: 'get',
     })
   },
 
@@ -177,7 +177,7 @@ export default {
   getDicts(codes) {
     return request({
       url: 'system/dataDict/lists?codes=' + codes.join(','),
-      method: 'get'
+      method: 'get',
     })
   },
 
@@ -187,7 +187,17 @@ export default {
   getModuleList() {
     return request({
       url: 'setting/common/getModuleList',
-      method: 'get'
+      method: 'get',
     })
-  }
+  },
+  /**
+   * 查询平台下拉
+   * @returns {*}
+   */
+  getPlatformSelect: () => {
+    return request({
+      url: 'system/dept/platformSelect',
+      method: 'get',
+    })
+  },
 }

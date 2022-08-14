@@ -27,7 +27,7 @@
             <a-select
               v-if="['select', 'radio', 'checkbox', 'transfer'].includes(item.formType)"
               v-model="searchForm[item.dataIndex]"
-              :virtual-list-props="{ height:200 }"
+              :virtual-list-props="{ height: 200 }"
               :placeholder="item.searchPlaceholder || `请选择${item.title}`"
               allow-clear
               allow-search
@@ -71,14 +71,16 @@
               v-model="searchForm[item.dataIndex]"
               :placeholder="
                 item.formType === 'range'
-                ? ['请选择开始时间', '请选择结束时间']
-                : item.searchPlaceholder ? item.searchPlaceholder : `请选择${item.title}`
+                  ? ['请选择开始时间', '请选择结束时间']
+                  : item.searchPlaceholder
+                  ? item.searchPlaceholder
+                  : `请选择${item.title}`
               "
               :show-time="item.showTime"
               :format="item.format || ''"
               :mode="item.mode"
               allow-clear
-              style="width: 100%;"
+              style="width: 100%"
             />
 
             <component
@@ -123,9 +125,12 @@ onMounted(() => {
   init()
 })
 
-watch(() => props.columns, () => {
-  init()
-})
+watch(
+  () => props.columns,
+  () => {
+    init()
+  },
+)
 
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
 
@@ -134,7 +139,7 @@ const init = async () => {
   const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
   if (props.columns.length > 0) {
     props.columns.map(async item => {
-      if (item.search && ! isShowSearch.value) isShowSearch.value = true
+      if (item.search && !isShowSearch.value) isShowSearch.value = true
       if (item.dataIndex && item.search) {
         searchForm[item.dataIndex] = item.searchDefaultValue || undefined
       }
@@ -146,11 +151,17 @@ const init = async () => {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
           }
         } else if (item.dict.url) {
-          const response = await requestDict(item.dict.url, item.dict.method || 'GET', item.dict.params || {}, item.dict.data || {})
+          const response = await requestDict(
+            item.dict.url,
+            item.dict.method || 'GET',
+            item.dict.params || {},
+            item.dict.data || {},
+          )
           if (response.data) {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
           }
         } else if (item.dict.data) {
+          console.log(item.dict.data)
           if (isArray(item.dict.data)) {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
           } else if (isFunction(item.dict.data)) {
@@ -164,8 +175,8 @@ const init = async () => {
   searchLoading.value = false
 }
 
-const getComponent = (item => {
-  if (! item.formType) {
+const getComponent = item => {
+  if (!item.formType) {
     return `a-input`
   }
   if (['input', 'password', 'textarea'].includes(item.formType)) {
@@ -175,7 +186,7 @@ const getComponent = (item => {
   } else {
     return `a-input`
   }
-})
+}
 
 const handlerSearch = () => {
   emits('search', searchForm)
@@ -191,15 +202,20 @@ const handlerCascader = (val, column) => {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     searchLoading.value = true
     column.cascaderItem.map(async name => {
-      const dict = props.columns.filter(col => col.dataIndex === name && col.dict )[0].dict
+      const dict = props.columns.filter(col => col.dataIndex === name && col.dict)[0].dict
       if (dict && dict.url && dict.props) {
         let response
         if (dict && dict.url.indexOf('{{key}}') > 0) {
-          response = await requestDict(dict.url.replace('{{key}}', val), dict.method || 'GET', dict.params || {}, dict.data || {})
+          response = await requestDict(
+            dict.url.replace('{{key}}', val),
+            dict.method || 'GET',
+            dict.params || {},
+            dict.data || {},
+          )
         } else {
           let temp = { key: val }
           const params = Object.assign(dict.params || {}, temp)
-          const data   = Object.assign(dict.data || {}, temp)
+          const data = Object.assign(dict.data || {}, temp)
           response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
         }
         // 原始数据格式的
@@ -213,9 +229,9 @@ const handlerCascader = (val, column) => {
         if (response.data && response.code === 200) {
           formDictData.value[name] = response.data.map(dicItem => {
             return {
-              'label': dicItem[ (dict.props && dict.props.label) || 'code'  ],
-              'value': dicItem[ (dict.props && dict.props.value) || 'value' ]
-            } 
+              label: dicItem[(dict.props && dict.props.label) || 'code'],
+              value: dicItem[(dict.props && dict.props.value) || 'value'],
+            }
           })
         }
       }

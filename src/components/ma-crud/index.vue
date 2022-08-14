@@ -246,7 +246,7 @@ const defaultCrud = ref({
   // 设置选择列
   rowSelection: undefined,
   // 是否显示边框
-  bordered: { wrapper: false, cell: true },
+  bordered: { wrapper: true, cell: true },
   // 是否开启拖拽排序
   dragSort: false,
   // 子节点为空隐藏节点按钮

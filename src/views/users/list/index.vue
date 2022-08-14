@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 export default { name: 'users:list' }
 </script>
 <template>
@@ -9,7 +9,7 @@ export default { name: 'users:list' }
       <template #status="{ record }">
         <a-switch
           :checked-value="1"
-          unchecked-value="2"
+          unchecked-value="0"
           @change="switchStatus($event, record)"
           :default-checked="record.status === 1"
         />
@@ -17,12 +17,24 @@ export default { name: 'users:list' }
     </ma-crud>
   </div>
 </template>
-<script setup>
+<script setup lang="ts">
 import { ref, reactive } from 'vue'
 import users from '@/api/users/users'
 import { Message } from '@arco-design/web-vue'
+import { useDictStore } from '@/store'
+import { BasicColumn } from '@cps/ma-crud/types/columns'
 
 const crudRef = ref()
+const dictStore = useDictStore()
+
+import { viewComponent } from '@/views/setting/code/js/vars.js'
+import { BasicCrud } from '@cps/ma-crud/types/crud'
+
+/**
+ * 表单组件类型直接获取代码生成器里定义的页面控件
+ */
+const viewComponentArray = viewComponent.map(item => item.value)
+console.log(viewComponentArray)
 
 const numberOperation = (newValue, id, numberName) => {
   users
@@ -37,7 +49,7 @@ const numberOperation = (newValue, id, numberName) => {
 
 const switchStatus = (status, record) => {
   users
-    .changeStatus({ id: record.id, status })
+    .changeStatus({ id: record.id, status, statusName: 'status' })
     .then(res => {
       res.success && Message.success(res.message)
     })
@@ -46,14 +58,11 @@ const switchStatus = (status, record) => {
     })
 }
 
-const crud = reactive({
-  rowSelection: {
-    showCheckedAll: true,
-  },
+const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
+  showIndex: false,
   pk: 'id',
   api: users.getList,
-  recycleApi: users.getRecycleList,
   add: {
     show: true,
     api: users.save,
@@ -64,23 +73,20 @@ const crud = reactive({
     api: users.update,
     auth: ['users:list:update'],
   },
-  delete: {
-    show: true,
-    api: users.delete,
-    auth: ['users:list:delete'],
-    realApi: users.realDeletes,
-    realAuth: ['users:list:realDeletes'],
-  },
-  recovery: {
-    show: true,
-    api: users.recoverys,
-    auth: ['users:list:recovery'],
-  },
 })
 
-const columns = reactive([
+const columns = reactive<BasicColumn[]>([
   {
-    title: '登录名称',
+    title: '模糊搜索',
+    dataIndex: 'keywords',
+    formType: 'input',
+    search: true,
+    hide: true,
+    addDisplay: false,
+    editDisplay: false,
+  },
+  {
+    title: '用户姓名',
     dataIndex: 'user_name',
     formType: 'input',
     search: true,
@@ -91,7 +97,35 @@ const columns = reactive([
     dataIndex: 'mobile',
     formType: 'input',
     search: true,
-    width: 150,
+    width: 130,
+  },
+  {
+    title: '所属平台',
+    dataIndex: 'platform',
+    formType: 'select',
+    search: true,
+    dict: { data: dictStore.getPlatformDict },
+    searchDefaultValue: undefined,
+    width: 100,
+  },
+  {
+    title: '年级',
+    dataIndex: 'grade_id',
+    formType: 'select',
+    dict: { data: dictStore.getGradeDict },
+    search: true,
+  },
+  {
+    title: '会员类型',
+    dataIndex: 'vipType',
+    width: 100,
+    formType: 'select',
+  },
+  {
+    title: '用户类型',
+    dataIndex: 'user_type',
+    width: 100,
+    formType: 'select',
   },
   {
     title: '状态',
@@ -101,59 +135,24 @@ const columns = reactive([
     align: 'center',
   },
   {
-    title: '创建时间',
-    dataIndex: 'created_at',
-    formType: 'input',
-  },
-  {
-    title: '更新时间',
-    dataIndex: 'updated_at',
-    formType: 'input',
-  },
-  {
-    title: '年级id',
-    dataIndex: 'grade_id',
-    formType: 'input',
-  },
-  {
-    title: '省',
-    dataIndex: 'province_id',
-    formType: 'input',
-  },
-  {
-    title: '市',
-    dataIndex: 'city_id',
-    formType: 'input',
-  },
-  {
-    title: '区',
-    dataIndex: 'area_id',
-    formType: 'input',
-  },
-  {
-    title: '0内部 1外部',
-    dataIndex: 'user_type',
-    formType: 'input',
-  },
-  {
     title: '备注',
     dataIndex: 'remark',
     formType: 'input',
   },
   {
-    title: '所属平台',
-    dataIndex: 'platform',
-    formType: 'input',
+    title: '创建时间',
+    dataIndex: 'created_at',
+    addDisplay: false,
+    editDisplay: false,
+    search: true,
+    formType: 'range',
   },
   {
-    title: '连续签到天数',
-    dataIndex: 'days',
+    title: '更新时间',
+    dataIndex: 'updated_at',
     formType: 'input',
-  },
-  {
-    title: '积分',
-    dataIndex: 'score',
-    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
   },
 ])
 </script>

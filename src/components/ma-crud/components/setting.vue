@@ -117,7 +117,7 @@ const data = ref([])
 const crud = ref([])
 const sourceScroll = ref({})
 const tableWidth = ref('100%')
-const bordered = ref('row')
+const bordered = ref('show')
 
 const emits = defineEmits(['update:modelValue', 'update:crud'])
 
