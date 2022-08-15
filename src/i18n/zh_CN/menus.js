@@ -51,4 +51,6 @@ export default {
   // 用户管理
   users: '用户管理',
   'users:list': '用户列表',
+
+  'menus.order': '订单管理',
 }

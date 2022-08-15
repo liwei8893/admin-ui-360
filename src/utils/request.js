@@ -6,18 +6,18 @@ import qs from 'qs'
 import { h } from 'vue'
 import { IconFaceFrownFill } from '@arco-design/web-vue/dist/arco-vue-icon'
 
-function createService () {
+function createService() {
   // 创建一个 axios 实例
   const service = axios.create()
 
   // HTTP request 拦截器
   service.interceptors.request.use(
-    config => config, 
+    config => config,
     error => {
       // 失败
-      return Promise.reject(error);
-    }
-  );
+      return Promise.reject(error)
+    },
+  )
 
   // HTTP response 拦截器
   service.interceptors.response.use(
@@ -31,19 +31,18 @@ function createService () {
       } else if (response.data.code && response.data.code !== 200) {
         Message.error({
           content: response.data.message,
-          icon: () => h( IconFaceFrownFill )
+          icon: () => h(IconFaceFrownFill),
         })
       }
-      return response.data;
+      return response.data
     },
     error => {
-      const err = (text) => { 
+      const err = text => {
         Message.error({
-          content: ( error.response && error.response.data && error.response.data.message )
-          ? error.response.data.message
-          : text,
-          icon: () => h( IconFaceFrownFill )
-        }) 
+          content:
+            error.response && error.response.data && error.response.data.message ? error.response.data.message : text,
+          icon: () => h(IconFaceFrownFill),
+        })
       }
       if (error.response && error.response.data) {
         switch (error.response.status) {
@@ -61,55 +60,56 @@ function createService () {
           case 403:
             err('没有权限访问该资源')
             break
-          default: 
+          default:
             err('未知错误！')
         }
       } else {
         err('请求超时，服务器无响应！')
       }
       return Promise.reject(error.response && error.response.data ? error.response.data : null)
-    }
-  
+    },
   )
   return service
 }
 
-function stringify (data) {
+function stringify(data) {
   return qs.stringify(data, { allowDots: true, encode: false })
 }
-
+function filterNonNull(obj) {
+  return Object.fromEntries(Object.entries(obj).filter(([k, v]) => v))
+}
 /**
  * @description 创建请求方法
  * @param {Object} service axios 实例
  */
-function createRequest (service) {
+function createRequest(service) {
   return function (config) {
     const env = import.meta.env
     const token = tool.local.get(env.VITE_APP_TOKEN_PREFIX)
     const setting = tool.local.get('setting')
     const configDefault = {
       headers: {
-        Authorization: "Bearer " + token,
+        Authorization: 'Bearer ' + token,
         'Accept-Language': setting.language || 'zh_CN',
-        'Content-Type': get(config, 'headers.Content-Type', 'application/json;charset=UTF-8')
+        'Content-Type': get(config, 'headers.Content-Type', 'application/json;charset=UTF-8'),
       },
 
       timeout: 10000,
       baseURL: env.VITE_APP_OPEN_PROXY === 'true' ? env.VITE_APP_PROXY_PREFIX : env.VITE_APP_BASE_URL,
-      data: {}
+      data: {},
     }
     const option = Object.assign(configDefault, config)
 
     // json
     if (!isEmpty(option.params)) {
-      option.url = option.url + '?' + stringify(option.params)
+      option.url = option.url + '?' + stringify(filterNonNull(option.params))
       option.params = {}
     }
 
     return service(option)
   }
 }
-  
+
 // 用于真实网络请求的实例和请求方法
 export const service = createService()
 export const request = createRequest(service)

@@ -1,23 +1,15 @@
-<script lang="ts">
+<script lang="tsx">
 export default { name: 'users:list' }
 </script>
+
 <template>
   <div class="ma-content-block lg:flex justify-between p-4">
     <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
-      <!-- 状态列 -->
-      <template #status="{ record }">
-        <a-switch
-          :checked-value="1"
-          unchecked-value="0"
-          @change="switchStatus($event, record)"
-          :default-checked="record.status === 1"
-        />
-      </template>
-    </ma-crud>
+    <ma-crud :crud="crud" :columns="columns" ref="crudRef"> </ma-crud>
   </div>
 </template>
-<script setup lang="ts">
+
+<script setup lang="tsx">
 import { ref, reactive } from 'vue'
 import users from '@/api/users/users'
 import { Message } from '@arco-design/web-vue'
@@ -54,6 +46,9 @@ const crud = reactive<BasicCrud>({
   showIndex: false,
   pk: 'id',
   api: users.getList,
+  beforeRequest: params => {
+    params.withVipType = true
+  },
   add: {
     show: true,
     api: users.save,
@@ -80,7 +75,6 @@ const columns = reactive<BasicColumn[]>([
     title: '用户姓名',
     dataIndex: 'user_name',
     formType: 'input',
-    search: true,
     width: 150,
   },
   {
@@ -89,14 +83,20 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: true,
     width: 130,
-    rules: [{ match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: '请输入正确的手机号码' }],
+    rules: [
+      {
+        match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+        message: '请输入正确的手机号码',
+      },
+    ],
   },
   {
     title: '所属平台',
     dataIndex: 'platform',
     formType: 'select',
     search: true,
-    dict: { data: dictStore.getPlatformDict },
+    align: 'center',
+    dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
     searchDefaultValue: undefined,
     width: 100,
   },
@@ -104,27 +104,57 @@ const columns = reactive<BasicColumn[]>([
     title: '年级',
     dataIndex: 'grade_id',
     formType: 'select',
-    dict: { data: dictStore.getGradeDict },
+    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
+    width: 80,
   },
   {
     title: '会员类型',
     dataIndex: 'vipType',
     width: 100,
     formType: 'select',
+    search: true,
+    dict: { data: dictStore.getVipTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    customRender: ({ record }) => {
+      const vipType = record?.vip_type?.vipType ?? 0
+      const color = ['gray', 'purple', 'orangered', 'arcoblue']
+      const label = dictStore.getVipTypeDict.find(item => +item.key === +vipType)?.title
+      return (
+        <a-tag color={color[vipType]} bordered>
+          {label}
+        </a-tag>
+      )
+    },
   },
   {
     title: '用户类型',
     dataIndex: 'user_type',
     width: 100,
     formType: 'select',
+    search: true,
+    dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
   },
   {
     title: '状态',
     dataIndex: 'status',
     formType: 'select',
     width: 100,
+    search: true,
     align: 'center',
+    dict: { data: dictStore.getStatusDict, translation: true, props: { label: 'title', value: 'key' } },
+    customRender: ({ record }) => {
+      const defaultChecked = record.status === 1
+      return (
+        <a-switch
+          checkedValue={1}
+          uncheckedValue={0}
+          onChange={event => {
+            switchStatus(event, record)
+          }}
+          defaultChecked={defaultChecked}
+        />
+      )
+    },
   },
   {
     title: '备注',
@@ -137,6 +167,7 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
     search: true,
+    width: 180,
     formType: 'range',
   },
   {

@@ -3,8 +3,8 @@ import commonApi from '@/api/common.js'
 
 interface DictModel {
   id: number
-  label: string
-  value: string
+  title: string
+  key: string
 }
 
 interface DictState {
@@ -64,7 +64,7 @@ export const useDictStore = defineStore({
       this.userTypeDict = data
     },
     async setStatusDict() {
-      const { data } = await commonApi.getDict('status')
+      const { data } = await commonApi.getDict('data_status')
       this.statusDict = data
     },
     async setOrderStatusDict() {

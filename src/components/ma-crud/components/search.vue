@@ -161,7 +161,6 @@ const init = async () => {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
           }
         } else if (item.dict.data) {
-          console.log(item.dict.data)
           if (isArray(item.dict.data)) {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
           } else if (isFunction(item.dict.data)) {

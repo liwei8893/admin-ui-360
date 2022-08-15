@@ -1,3 +1,5 @@
+import { VNodeChild } from 'vue'
+
 /**
  * 表单组件类型
  */
@@ -44,9 +46,12 @@ export interface ColumnDict {
   // 直接设置字典值
   data?: object
   // 表格列的值是否翻译为字典对应标签
-  translation?: boolean,
+  translation?: boolean
   // 表格key 和 value的props设置
-  props?: object
+  props?: {
+    label?: string
+    value?: string
+  }
 }
 
 export interface BasicColumn {
@@ -82,6 +87,8 @@ export interface BasicColumn {
   addReadonly?: boolean
   // 编辑弹窗是否只读字段
   editReadonly?: boolean
+  // 自定义渲染
+  customRender?: (({ record, column, rowIndex }) => VNodeChild | JSX.Element) | VNodeChild | JSX.Element
   // 字段新增时默认值
   addDefaultValue?: number | string | boolean | undefined | ((record) => number | string | boolean | undefined)
   // 字段编辑时默认值

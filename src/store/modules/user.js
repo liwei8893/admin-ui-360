@@ -61,6 +61,7 @@ const useUserStore = defineStore('user', {
             this.routers = removeButtonMenu(this.routers)
             this.routers.unshift(homePage)
             this.setApp()
+            this.setDict()
             resolve(response.data)
           })
           .catch(error => {
@@ -79,7 +80,6 @@ const useUserStore = defineStore('user', {
         .then(r => {
           if (r.success) {
             this.setToken(r.data.token)
-            this.setDict()
             return true
           } else {
             return false
