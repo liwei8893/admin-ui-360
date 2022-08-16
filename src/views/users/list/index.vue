@@ -88,6 +88,10 @@ const columns = reactive<BasicColumn[]>([
         match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
         message: '请输入正确的手机号码',
       },
+      {
+        required: true,
+        message: '手机号必填',
+      },
     ],
   },
   {
@@ -99,6 +103,7 @@ const columns = reactive<BasicColumn[]>([
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
     searchDefaultValue: undefined,
     width: 100,
+    rules: { required: true, message: '所属平台必填' },
   },
   {
     title: '年级',
@@ -114,7 +119,11 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
     formType: 'select',
     search: true,
+    // addDisplay: false,
+    // editDisplay: false,
     dict: { data: dictStore.getVipTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    addDefaultValue: '0',
+    editDefaultValue: record => record?.vip_type?.vipType ?? '0',
     customRender: ({ record }) => {
       const vipType = record?.vip_type?.vipType ?? 0
       const color = ['gray', 'purple', 'orangered', 'arcoblue']
@@ -132,7 +141,10 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
     formType: 'select',
     search: true,
+    editDefaultValue: '1',
+    addDefaultValue: '1',
     dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    rules: { required: true, message: '所属平台必填' },
   },
   {
     title: '状态',
@@ -141,9 +153,11 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
     search: true,
     align: 'center',
+    editDefaultValue: '1',
+    addDefaultValue: '1',
     dict: { data: dictStore.getStatusDict, translation: true, props: { label: 'title', value: 'key' } },
+    rules: { required: true, message: '状态必填' },
     customRender: ({ record }) => {
-      const defaultChecked = record.status === 1
       return (
         <a-switch
           checkedValue={1}
@@ -151,7 +165,7 @@ const columns = reactive<BasicColumn[]>([
           onChange={event => {
             switchStatus(event, record)
           }}
-          defaultChecked={defaultChecked}
+          defaultChecked={record.status === '1'}
         />
       )
     },
@@ -177,5 +191,26 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
   },
+  {
+    title: '操作',
+    dataIndex: 'operationBeforeExtend',
+    width: 200,
+    customRender: () => {
+      const auth = ['system:dict:clearCache']
+      return (
+        <a-button
+          v-auth={auth}
+          type="outline"
+          onClick={() => {
+            clearCache()
+          }}>
+          重置密码
+        </a-button>
+      )
+    },
+  },
 ])
+const clearCache = () => {
+  Message.success('密码重置成功!')
+}
 </script>
