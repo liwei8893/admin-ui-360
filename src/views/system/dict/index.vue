@@ -67,26 +67,23 @@ const clearCache = async () => {
   const res = await dict.clearCache()
   res.success && Message.success(res.message)
 }
-
-const crud = reactive({
-  api: dictType.getTypeList,
-  recycleApi: dictType.getRecycleTypeList,
-  showIndex: false,
-  searchLabelWidth: '75px',
-  rowSelection: { showCheckedAll: true },
-  operationColumn: true,
-  operationWidth: 240,
-  add: { show: true, api: dictType.save, auth: ['system:dict:add'] },
-  edit: { show: true, api: dictType.update, auth: ['system:dict:update'] },
-  delete: {
-    show: true,
-    api: dictType.deletes,
-    auth: ['system:dict:delete'],
-    realApi: dictType.realDeletes,
-    realAuth: ['system:dict:realDeletes'],
-  },
-  recovery: { show: true, api: dictType.recoverys, auth: ['system:dict:recovery'] },
-})
+  const crud = reactive({
+    api: dictType.getTypeList,
+    recycleApi: dictType.getRecycleTypeList,
+    showIndex: false,
+    searchLabelWidth: '75px',
+    rowSelection: { showCheckedAll: true },
+    operationColumn: true,
+    operationWidth: 240,
+    add: { show: true, api: dictType.save, auth: ['system:dict:add'] },
+    edit: { show: true, api: dictType.update, auth: ['system:dict:update'] },
+    delete: {
+      show: true,
+      api: dictType.deletes, auth: ['system:dict:delete'],
+      realApi: dictType.realDelete, realAuth: ['system:dict:realDeletes']
+    },
+    recovery: { show: true, api: dictType.recoverys, auth: ['system:dict:recovery']},
+  })
 
 const columns = reactive([
   { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
