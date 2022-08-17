@@ -94,7 +94,9 @@ export interface BasicColumn {
   // 字段编辑时默认值
   editDefaultValue?: number | string | boolean | undefined | ((record) => number | string | boolean | undefined)
   // select,radio,treeSelect,下拉字典配置
-  dict?: ColumnDict
+  dict?: ColumnDict;
+  // select 和 tree-select 组件是否开启虚拟列表
+  virtualList?: boolean;
   // 搜索默认值
   searchDefaultValue?: number | string | undefined
   // 搜索描述

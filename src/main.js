@@ -9,6 +9,9 @@ import store from './store'
 import i18n from '@/i18n'
 import directives from './directives'
 
+// 官方样式
+// import '@arco-design/web-vue/dist/arco.css'
+// MineAdmin样式
 import '@arco-themes/vue-mine-admin/index.less'
 import './style/skin.less'
 import './style/index.css'
@@ -39,7 +42,7 @@ app.config.globalProperties.$common = common
 
 app.mount('#app')
 
-tool.capsule('MineAdmin', `v${packageJson.version} release`)
+tool.capsule('MineAdmin', `v${packageJson.version} Release`)
 console.log('MineAdmin 官网  https://www.mineadmin.com')
 console.log('MineAdmin 文档  https://doc.mineadmin.com')
 console.log('MineAdmin Gitee https://gitee.com/xmo/MineAdmin')
