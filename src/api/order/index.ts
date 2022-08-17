@@ -1,4 +1,4 @@
-import * as order from './order.js'
+import order from './order.js'
 
 export const orders = {
   order,

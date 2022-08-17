@@ -12,6 +12,7 @@ export default { name: 'users:list' }
         </a-popconfirm>
       </template>
     </ma-crud>
+    <DetailModal @register="registerDrawer" @success="handleSuccess" />
   </div>
 </template>
 
@@ -21,6 +22,14 @@ import users from '@/api/users/users'
 import { Message } from '@arco-design/web-vue'
 import { useDictStore } from '@/store'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import DetailModal from './detailModal.vue'
+import { useDrawer } from '@cps/drawer'
+
+const [registerDrawer, { openDrawer }] = useDrawer()
+
+const handleSuccess = () => {
+  console.log('Drawer success')
+}
 
 const crudRef = ref()
 const dictStore = useDictStore()
@@ -81,6 +90,19 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'user_name',
     formType: 'input',
     width: 150,
+    customRender: ({ record }) => {
+      return (
+        <A-Link
+          type="primary"
+          onClick={() => {
+            openDrawer(true, {
+              record,
+            })
+          }}>
+          {record.user_name}
+        </A-Link>
+      )
+    },
   },
   {
     title: '手机号',
@@ -88,6 +110,9 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: true,
     width: 130,
+    customRender: ({ record }) => {
+      return <span class="select-all">{record.mobile}</span>
+    },
     rules: [
       {
         match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
@@ -109,6 +134,13 @@ const columns = reactive<BasicColumn[]>([
     searchDefaultValue: undefined,
     width: 100,
     rules: { required: true, message: '所属平台必填' },
+  },
+  {
+    title: '平台编号',
+    dataIndex: 'old_platform',
+    width: 100,
+    addDisplay: false,
+    editDisplay: false,
   },
   {
     title: '年级',
@@ -133,9 +165,9 @@ const columns = reactive<BasicColumn[]>([
       const color = ['gray', 'purple', 'orangered', 'arcoblue']
       const label = dictStore.getVipTypeDict.find(item => +item.key === +vipType)?.title
       return (
-        <a-tag color={color[vipType]} bordered>
+        <A-Tag color={color[vipType]} bordered>
           {label}
-        </a-tag>
+        </A-Tag>
       )
     },
   },
@@ -163,7 +195,7 @@ const columns = reactive<BasicColumn[]>([
     rules: { required: true, message: '状态必填' },
     customRender: ({ record }) => {
       return (
-        <a-switch
+        <A-Switch
           checkedValue={1}
           uncheckedValue={0}
           onChange={event => {
@@ -177,7 +209,9 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '备注',
     dataIndex: 'remark',
-    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    width: 180,
   },
   {
     title: '创建时间',
@@ -194,6 +228,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     addDisplay: false,
     editDisplay: false,
+    width: 180,
   },
 ])
 </script>

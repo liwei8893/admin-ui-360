@@ -203,7 +203,7 @@
 
 <script setup>
 import config from '@/config/crud'
-import { isFunction } from '@vue/shared'
+import { isFunction } from 'lodash-es'
 import { ref, watch, nextTick, onMounted } from 'vue'
 
 import MaSearch from './components/search.vue'
@@ -216,7 +216,6 @@ import checkRole from '@/directives/role/role'
 import { Message } from '@arco-design/web-vue'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
-import _ from 'lodash'
 
 const loading = ref(true)
 const openPagination = ref(false)

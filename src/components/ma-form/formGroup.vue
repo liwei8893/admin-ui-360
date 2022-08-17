@@ -11,23 +11,22 @@
   <div class="w-full">
     <a-spin :loading="loading" tip="加载中..." class="w-full">
       <a-space>
-        <a-button type="primary" @click="add">
-          <icon-plus /> 新增
-        </a-button>
-        <a-button type="primary" @click="flush" status="danger">
-          <icon-stop /> 清空
-        </a-button>
+        <a-button type="primary" @click="add"> <icon-plus /> 新增 </a-button>
+        <a-button type="primary" @click="flush" status="danger"> <icon-stop /> 清空 </a-button>
       </a-space>
-      <a-card v-for="(data, index) in form.datas" :key="index"
-        :class="`mt-3 grid grid-cols-1 lg:grid-cols-${(!props.options.layout || props.options.layout === 'auto') ? (props.options.cols || 1) : 1} `">
+      <a-card
+        v-for="(data, index) in form.datas"
+        :key="index"
+        :class="`mt-3 grid grid-cols-1 lg:grid-cols-${
+          !props.options.layout || props.options.layout === 'auto' ? props.options.cols || 1 : 1
+        } `"
+      >
         <a-space class="mb-2">
-          <a-button status="danger" size="small" @click="deleteCurrent(index)">
-            <icon-close /> 删除
-          </a-button>
+          <a-button status="danger" size="small" @click="deleteCurrent(index)"> <icon-close /> 删除 </a-button>
         </a-space>
         <a-row>
           <template v-for="(item, idx) in rows[index]" :key="idx">
-            <a-col :span="parseInt(props.options.layout === 'customer' ? (item.span || 24) : 24)">
+            <a-col :span="parseInt(props.options.layout === 'customer' ? item.span || 24 : 24)">
               <a-form-item
                 v-show="formItemShow"
                 :label="item.title"
@@ -63,8 +62,10 @@
                   >
                     <a-checkbox
                       v-for="option in formDictData[item.dataIndex]"
-                      :key="option" :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
-                    >{{ option.label }}</a-checkbox>
+                      :key="option"
+                      :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
+                      >{{ option.label }}</a-checkbox
+                    >
                   </a-checkbox-group>
 
                   <a-radio-group
@@ -77,8 +78,10 @@
                   >
                     <a-radio
                       v-for="option in formDictData[item.dataIndex]"
-                      :key="option" :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
-                    >{{ option.label }}</a-radio>
+                      :key="option"
+                      :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
+                      >{{ option.label }}</a-radio
+                    >
                   </a-radio-group>
 
                   <a-transfer
@@ -121,7 +124,7 @@
                     :readonly="item.readonly"
                     allow-clear
                     allow-search
-                    :field-names="(item.dict && item.dict.props) ? item.dict.props : { key: 'value', title: 'label' }"
+                    :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
                     :tree-checkable="item.multiple"
                     :multiple="item.multiple"
                     :data="formDictData[item.dataIndex]"
@@ -134,9 +137,12 @@
                     v-else-if="['date', 'range', 'time'].includes(item.formType)"
                     :is="getComponent(item)"
                     v-model="form[item.dataIndex]"
-                    :placeholder="item.formType === 'range'
-                      ? ['请选择开始时间', '请选择结束时间']
-                      : item.placeholder ? item.placeholder : `请选择${item.title}`
+                    :placeholder="
+                      item.formType === 'range'
+                        ? ['请选择开始时间', '请选择结束时间']
+                        : item.placeholder
+                        ? item.placeholder
+                        : `请选择${item.title}`
                     "
                     :format="item.format || ''"
                     :disabled="item.disabled"
@@ -145,7 +151,7 @@
                     :type="item.type"
                     :mode="item.mode"
                     allow-clear
-                    style="width: 100%;"
+                    style="width: 100%"
                     @change="item.change && item.change($event, { form, item, index })"
                     @click="item.click && item.click($event, { form, item, index })"
                     @blur="item.blur && item.blur($event, { form, item, index })"
@@ -160,7 +166,7 @@
                     :disabled="item.disabled"
                     :readonly="item.readonly"
                     allow-clear
-                    style="width: 100%;"
+                    style="width: 100%"
                     @change="item.change && item.change($event, { form, item, index })"
                     @click="item.click && item.click($event, { form, item, index })"
                     @blur="item.blur && item.blur($event, { form, item, index })"
@@ -191,10 +197,10 @@
                     @click="item.click && item.click($event, { data, item, index })"
                     @blur="item.blur && item.blur($event, { data, item, index })"
                   >
-                    <template #icon v-if="item.icon" >
+                    <template #icon v-if="item.icon">
                       <component :is="item.icon" />
                     </template>
-                    {{ item.text || ''}}
+                    {{ item.text || '' }}
                   </a-button>
 
                   <component
@@ -215,7 +221,7 @@
                     :allow-half="item.half"
                     :type="item.type"
                     :autocomplete="
-                      (item.formType === 'input-password' || item.type == 'password') ? 'off' : item.autocomplete
+                      item.formType === 'input-password' || item.type == 'password' ? 'off' : item.autocomplete
                     "
                     :limit="item.limit || 0"
                     :accept="item.accept || '*'"
@@ -254,7 +260,7 @@
 <script setup>
 import { reactive, ref, watch } from 'vue'
 import { request } from '@/utils/request'
-import { isFunction } from 'lodash'
+import { isFunction } from 'lodash-es'
 import commonApi from '@/api/common'
 
 const loading = ref(true)
@@ -265,23 +271,23 @@ const formDictData = ref({})
 const props = defineProps({
   modelValue: { type: Object },
   options: { type: Object, default: { layout: 'auto' } },
-  columns: { type: Array }
+  columns: { type: Array },
 })
 
 const emit = defineEmits(['update:modelValue'])
 
 watch(
   () => props.modelValue,
-  vl => form.datas = vl
+  vl => (form.datas = vl),
 )
 
 watch(
   () => form.datas,
   vl => emit('update:modelValue', vl),
-  { deep: true }
+  { deep: true },
 )
 
-const done = (status) => {
+const done = status => {
   loading.value = status
 }
 
@@ -291,11 +297,11 @@ const add = () => {
     props.addRow()
   }
   rows.value.push(props.columns)
-  props.columns.map(item => tmp[item.dataIndex] = undefined)
+  props.columns.map(item => (tmp[item.dataIndex] = undefined))
   form.datas.push(tmp)
 }
 
-const deleteCurrent = (index) => {
+const deleteCurrent = index => {
   if (props.deleteRow && isFunction(props.deleteRow)) {
     props.deleteRow()
   }
@@ -317,8 +323,8 @@ const init = () => {
   const arrayDefault = ['checkbox', 'user-select']
   if (props.columns.length > 0) {
     props.columns.map(async item => {
-      if (! formItemShow(item)) return
-      
+      if (!formItemShow(item)) return
+
       if (allowRequestFormType.includes(item.formType) && item.dict) {
         if (item.dict.name) {
           const response = await commonApi.getDict(item.dict.name)
@@ -326,7 +332,12 @@ const init = () => {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
           }
         } else if (item.dict.url) {
-          const response = await requestDict(item.dict.url, item.dict.method || 'GET', item.dict.params || {}, item.dict.body || {})
+          const response = await requestDict(
+            item.dict.url,
+            item.dict.method || 'GET',
+            item.dict.params || {},
+            item.dict.body || {},
+          )
           if (response.data) {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
           }
@@ -349,10 +360,10 @@ const handlerProps = (allowType, item, tmpArr) => {
   let tran = {}
   if (allowType.includes(item.formType)) {
     data = tmpArr.map(dicItem => {
-      const label = dicItem[ (item.dict.props && item.dict.props.label) || 'label'  ]
-      const value = dicItem[ (item.dict.props && item.dict.props.value) || 'code' ]
+      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
+      const value = dicItem[(item.dict.props && item.dict.props.value) || 'code']
       tran[value] = label
-      return { label, value } 
+      return { label, value }
     })
   } else {
     data = tmpArr
@@ -365,15 +376,20 @@ const handlerCascader = (val, column) => {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     loading.value = true
     column.cascaderItem.map(async name => {
-      const dict = props.props.columns.filter(col => col.dataIndex === name && col.dict )[0].dict
+      const dict = props.props.columns.filter(col => col.dataIndex === name && col.dict)[0].dict
       if (dict && dict.url && dict.props) {
         let response
         if (dict && dict.url.indexOf('{{key}}') > 0) {
-          response = await requestDict(dict.url.replace('{{key}}', val), dict.method || 'GET', dict.params || {}, dict.data || {})
+          response = await requestDict(
+            dict.url.replace('{{key}}', val),
+            dict.method || 'GET',
+            dict.params || {},
+            dict.data || {},
+          )
         } else {
           let temp = { key: val }
           const params = Object.assign(dict.params || {}, temp)
-          const data   = Object.assign(dict.data || {}, temp)
+          const data = Object.assign(dict.data || {}, temp)
           response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
         }
         // 原始数据格式的
@@ -386,9 +402,9 @@ const handlerCascader = (val, column) => {
         if (response.data && response.code === 200) {
           formDictData.value[name] = response.data.map(dicItem => {
             return {
-              'label': dicItem[ (dict.props && dict.props.label) || 'code'  ],
-              'value': dicItem[ (dict.props && dict.props.value) || 'value' ]
-            } 
+              label: dicItem[(dict.props && dict.props.label) || 'code'],
+              value: dicItem[(dict.props && dict.props.value) || 'value'],
+            }
           })
         }
       }
@@ -397,14 +413,14 @@ const handlerCascader = (val, column) => {
   }
 }
 
-const formItemShow = (item) => {
+const formItemShow = item => {
   if (typeof item.display == 'undefined' || item.display) {
     return true
   }
   return false
 }
 
-const getComponent = (item) => {
+const getComponent = item => {
   if (!item.formType) {
     return `a-input`
   }
@@ -413,15 +429,24 @@ const getComponent = (item) => {
   }
 
   switch (item.formType) {
-    case 'upload': return 'ma-upload'
-    case 'select-user': return 'ma-user'
-    case 'editor': return 'ma-editor'
-    case 'code-editor': return 'ma-code-editor'
-    case 'icon': return 'ma-icon'
-    case 'user-info': return 'ma-user-info'
-    case 'city-linkage': return 'ma-city-linkage'
-    case 'select-resource': return 'ma-resource-button'
-    default: return `a-${item.formType}`
+    case 'upload':
+      return 'ma-upload'
+    case 'select-user':
+      return 'ma-user'
+    case 'editor':
+      return 'ma-editor'
+    case 'code-editor':
+      return 'ma-code-editor'
+    case 'icon':
+      return 'ma-icon'
+    case 'user-info':
+      return 'ma-user-info'
+    case 'city-linkage':
+      return 'ma-city-linkage'
+    case 'select-resource':
+      return 'ma-resource-button'
+    default:
+      return `a-${item.formType}`
   }
 }
 

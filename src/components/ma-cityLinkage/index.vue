@@ -24,30 +24,34 @@
       :field-names="props.mode == 'name' ? { value: 'name', label: 'name' } : { value: 'code', label: 'name' }"
       allow-search
       allow-clear
-      @clear="() => { 
-        selectData.city = ''
-        selectData.area = ''
-      }"
+      @clear="
+        () => {
+          selectData.city = ''
+          selectData.area = ''
+        }
+      "
       placeholder="请选择省/直辖市/自治区"
-      :style="{width:'220px'}"
+      :style="{ width: '220px' }"
       @change="provinceChange"
     />
-    <a-select v-model="selectData.city"
+    <a-select
+      v-model="selectData.city"
       :options="city"
       :field-names="props.mode == 'name' ? { value: 'name', label: 'name' } : { value: 'code', label: 'name' }"
       allow-search
       allow-clear
-      @clear="() => selectData.area = ''"
+      @clear="() => (selectData.area = '')"
       placeholder="请选择地级市/市辖区"
-      :style="{width:'220px'}"
+      :style="{ width: '220px' }"
       @change="cityChange"
     />
-    <a-select v-model="selectData.area"
+    <a-select
+      v-model="selectData.area"
       :options="area"
       :field-names="props.mode == 'name' ? { value: 'name', label: 'name' } : { value: 'code', label: 'name' }"
       allow-search
       allow-clear
-      :style="{width:'220px'}"
+      :style="{ width: '220px' }"
       placeholder="请选择区县"
     />
   </a-space>
@@ -56,7 +60,7 @@
 <script setup>
 import jsonData from './lib/city.json'
 import { ref, watch } from 'vue'
-import { isObject } from 'lodash'
+import { isObject } from 'lodash-es'
 
 const val = ref()
 const selectData = ref({ province: '', city: '', area: '' })
@@ -66,8 +70,8 @@ const area = ref([])
 
 const emit = defineEmits(['update:modelValue'])
 const props = defineProps({
-  modelValue: [ Number, String, Object ],
-  type: { type: String, default: 'select'},
+  modelValue: [Number, String, Object],
+  type: { type: String, default: 'select' },
   mode: { type: String, default: 'name' },
 })
 
@@ -77,23 +81,23 @@ if (props.type === 'select') {
   })
 }
 
-const provinceChange = (val) => {
+const provinceChange = val => {
   jsonData.map(item => {
-    if ( props.mode == 'name' && val == item.name) {
+    if (props.mode == 'name' && val == item.name) {
       city.value = item.children
     }
-    if ( props.mode == 'code' && val == item.code) {
+    if (props.mode == 'code' && val == item.code) {
       city.value = item.children
     }
   })
 }
 
-const cityChange = (val) => {
+const cityChange = val => {
   city.value.map(item => {
-    if ( props.mode == 'name' && val == item.name) {
+    if (props.mode == 'name' && val == item.name) {
       area.value = item.children
     }
-    if ( props.mode == 'code' && val == item.code) {
+    if (props.mode == 'code' && val == item.code) {
       area.value = item.children
     }
   })
@@ -118,18 +122,19 @@ watch(
   vl => () => {
     val.value = vl
     setSelectData()
-  }, { deep: true }
+  },
+  { deep: true },
 )
 
 watch(
   () => val.value,
-  vl => emit('update:modelValue', vl)
+  vl => emit('update:modelValue', vl),
 )
 
 watch(
   () => selectData.value,
   vl => emit('update:modelValue', vl),
-  { deep: true }
+  { deep: true },
 )
 
 setSelectData()

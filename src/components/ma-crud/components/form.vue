@@ -287,7 +287,7 @@ import { request } from '@/utils/request'
 import { Message } from '@arco-design/web-vue'
 import commonApi from '@/api/common'
 import { handlerProps } from '../js/common'
-import { isArray, isFunction } from 'lodash'
+import { isArray, isFunction } from 'lodash-es'
 import MaFormGroup from '@/components/ma-form/formGroup.vue'
 
 const componentName = ref('a-modal')
@@ -425,7 +425,12 @@ const init = () => {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
           }
         } else if (item.dict.url) {
-          const response = await requestDict(item.dict.url, item.dict.method || 'GET', item.dict.params || {}, item.dict.body || {})
+          const response = await requestDict(
+            item.dict.url,
+            item.dict.method || 'GET',
+            item.dict.params || {},
+            item.dict.body || {},
+          )
           if (response.data) {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
           }
