@@ -161,4 +161,15 @@ export default {
       params,
     })
   },
+
+  /**
+   * 重置密码
+   * @param id
+   * @returns {*}
+   */
+  initUserPassword: id =>
+    request({
+      url: 'users/list/initUserPassword/' + id,
+      method: 'put',
+    }),
 }

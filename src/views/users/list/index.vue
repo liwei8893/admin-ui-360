@@ -3,9 +3,15 @@ export default { name: 'users:list' }
 </script>
 
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block lg:flex justify-between p-4 min-h-full">
     <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef"> </ma-crud>
+    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+      <template #operationAfterExtend="{ record }" v-auth="['users:list:initUserPassword']">
+        <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
+          <a-link type="primary"> 重置密码 </a-link>
+        </a-popconfirm>
+      </template>
+    </ma-crud>
   </div>
 </template>
 
@@ -19,26 +25,16 @@ import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 const crudRef = ref()
 const dictStore = useDictStore()
 
-const numberOperation = (newValue, id, numberName) => {
-  users
-    .numberOperation({ id, numberName, numberValue: newValue })
-    .then(res => {
-      res.success && Message.success(res.message)
-    })
-    .catch(e => {
-      console.log(e)
-    })
+// 切换状态
+const switchStatus = async (status, record) => {
+  const res = await users.changeStatus({ id: record.id, status, statusName: 'status' })
+  res.success && Message.success(res.message)
 }
 
-const switchStatus = (status, record) => {
-  users
-    .changeStatus({ id: record.id, status, statusName: 'status' })
-    .then(res => {
-      res.success && Message.success(res.message)
-    })
-    .catch(e => {
-      console.log(e)
-    })
+const initPassword = async record => {
+  const { id } = record
+  const { success, message } = await users.initUserPassword(id)
+  success && Message.success(message)
 }
 
 const crud = reactive<BasicCrud>({
@@ -49,6 +45,8 @@ const crud = reactive<BasicCrud>({
   beforeRequest: params => {
     params.withVipType = true
   },
+  operationColumn: true,
+  operationWidth: 200,
   add: {
     show: true,
     api: users.save,
@@ -59,6 +57,13 @@ const crud = reactive<BasicCrud>({
     api: users.update,
     auth: ['users:list:update'],
   },
+  import: {
+    show: true,
+    url: 'users/list/import',
+    templateUrl: 'users/list/downloadTemplate',
+    auth: ['users:list:import'],
+  },
+  export: { show: true, url: 'users/list/export', auth: ['users:list:export'] },
 })
 
 const columns = reactive<BasicColumn[]>([
@@ -112,6 +117,7 @@ const columns = reactive<BasicColumn[]>([
     dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 80,
+    rules: { required: true, message: '年级必填' },
   },
   {
     title: '会员类型',
@@ -119,11 +125,9 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
     formType: 'select',
     search: true,
-    // addDisplay: false,
-    // editDisplay: false,
+    addDisplay: false,
+    editDisplay: false,
     dict: { data: dictStore.getVipTypeDict, translation: true, props: { label: 'title', value: 'key' } },
-    addDefaultValue: '0',
-    editDefaultValue: record => record?.vip_type?.vipType ?? '0',
     customRender: ({ record }) => {
       const vipType = record?.vip_type?.vipType ?? 0
       const color = ['gray', 'purple', 'orangered', 'arcoblue']
@@ -144,7 +148,7 @@ const columns = reactive<BasicColumn[]>([
     editDefaultValue: '1',
     addDefaultValue: '1',
     dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
-    rules: { required: true, message: '所属平台必填' },
+    rules: { required: true, message: '用户类型必填' },
   },
   {
     title: '状态',
@@ -191,26 +195,5 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
   },
-  {
-    title: '操作',
-    dataIndex: 'operationBeforeExtend',
-    width: 200,
-    customRender: () => {
-      const auth = ['system:dict:clearCache']
-      return (
-        <a-button
-          v-auth={auth}
-          type="outline"
-          onClick={() => {
-            clearCache()
-          }}>
-          重置密码
-        </a-button>
-      )
-    },
-  },
 ])
-const clearCache = () => {
-  Message.success('密码重置成功!')
-}
 </script>

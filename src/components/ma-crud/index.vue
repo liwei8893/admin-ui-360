@@ -89,7 +89,7 @@
             v-if="defaultCrud.isExpand"
             class="w-full lg:w-auto mt-2 lg:mt-0"
           >
-            <icon-expand v-if="! expandState" />
+            <icon-expand v-if="!expandState" />
             <icon-shrink v-else />
             {{ expandState ? ' 折叠' : ' 展开' }}
           </a-button>
@@ -284,7 +284,7 @@ const defaultCrud = ref({
     // 表单设置一行多少列，会自适应，在布局为 auto 下生效
     cols: 1,
     // 标签对齐方式
-    labelAlign: 'right',
+    labelAlign: 'center',
   },
   add: {
     // 新增api
@@ -456,8 +456,8 @@ const requestData = async () => {
       title: defaultCrud.value.operationColumnText,
       dataIndex: '__operation',
       width: defaultCrud.value.operationWidth,
-      align: 'right',
-      fixed: 'right',
+      align: 'center',
+      ...(!tool.isMobile && { fixed: 'right' }),
     })
   }
   showSearch.value = true
@@ -577,7 +577,7 @@ const addAction = () => {
   maCrudForm.value.add()
 }
 
-const editAction = (record) => {
+const editAction = record => {
   isFunction(defaultCrud.value.beforeOpenEdit) && defaultCrud.value.beforeOpenEdit(record)
   maCrudForm.value.edit(record)
 }
@@ -624,8 +624,8 @@ const deletesMultipleAction = async () => {
     const api = isRecovery.value ? defaultCrud.value.delete.realApi : defaultCrud.value.delete.api
     const response = await api({ ids: selecteds.value })
     response.code === 200
-    ? Message.success(response.message || `删除成功！`)
-    : Message.error(response.message || `删除失败！`)
+      ? Message.success(response.message || `删除成功！`)
+      : Message.error(response.message || `删除失败！`)
     refresh()
   } else {
     Message.error('至少选择一条数据')
@@ -636,8 +636,8 @@ const recoverysMultipleAction = async () => {
   if (selecteds.value && selecteds.value.length > 0) {
     const response = await defaultCrud.value.recovery.api({ ids: selecteds.value })
     response.code === 200
-    ? Message.success(response.message || `恢复成功！`)
-    : Message.error(response.message || `恢复失败！`)
+      ? Message.success(response.message || `恢复成功！`)
+      : Message.error(response.message || `恢复失败！`)
     refresh()
   } else {
     Message.error('至少选择一条数据')

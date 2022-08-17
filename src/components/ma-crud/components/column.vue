@@ -26,7 +26,7 @@
         :width="row.width"
         :ellipsis="true"
         :tooltip="row.dataIndex === '__operation' ? false : true"
-        :align="row.align || 'left'"
+        :align="row.align || 'center'"
         :fixed="row.fixed"
         :sortable="row.sortable"
         v-if="!row.hide"
