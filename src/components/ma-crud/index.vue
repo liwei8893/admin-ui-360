@@ -213,6 +213,7 @@ import MaImport from './components/import.vue'
 import MaColumn from './components/column.vue'
 import checkAuth from '@/directives/auth/auth'
 import checkRole from '@/directives/role/role'
+import { isMobile } from '@/utils'
 import { Message } from '@arco-design/web-vue'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
@@ -456,7 +457,7 @@ const requestData = async () => {
       dataIndex: '__operation',
       width: defaultCrud.value.operationWidth,
       align: 'center',
-      ...(!tool.isMobile && { fixed: 'right' }),
+      ...(!isMobile && { fixed: 'right' }),
     })
   }
   showSearch.value = true
@@ -756,6 +757,7 @@ defineExpose({
   editAction,
   getTableData,
   setSelecteds,
+  selecteds,
   requestParams,
   isRecovery,
   tableRef,

@@ -14,6 +14,7 @@ interface DictState {
   userTypeDict: DictModel[]
   statusDict: DictModel[]
   orderStatusDict: DictModel[]
+  payTypeDict: DictModel[]
 }
 export const useDictStore = defineStore({
   id: 'app-dict',
@@ -25,6 +26,7 @@ export const useDictStore = defineStore({
     userTypeDict: [],
     statusDict: [],
     orderStatusDict: [],
+    payTypeDict: [],
   }),
   getters: {
     getPlatformDict(): DictModel[] {
@@ -44,6 +46,9 @@ export const useDictStore = defineStore({
     },
     getOrderStatusDict(): DictModel[] {
       return this.orderStatusDict
+    },
+    getPayTypeDict(): DictModel[] {
+      return this.payTypeDict
     },
   },
   actions: {
@@ -71,6 +76,10 @@ export const useDictStore = defineStore({
       const { data } = await commonApi.getDict('orderStatus')
       this.orderStatusDict = data
     },
+    async setPayTypeDict() {
+      const { data } = await commonApi.getDict('payType')
+      this.payTypeDict = data
+    },
     setAllDict() {
       this.setPlatformDict().then()
       this.setGradeDict().then()
@@ -78,6 +87,7 @@ export const useDictStore = defineStore({
       this.setUserTypeDict().then()
       this.setStatusDict().then()
       this.setOrderStatusDict().then()
+      this.setPayTypeDict().then()
     },
   },
 })

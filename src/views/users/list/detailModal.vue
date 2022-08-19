@@ -1,5 +1,5 @@
 <template>
-  <BasicDrawer v-bind="$attrs" @register="registerDrawer" title="学员详情" width="80%" @ok="handleSubmit">
+  <BasicDrawer v-bind="$attrs" @register="registerDrawer" title="学员详情" @ok="handleSubmit">
     <template #header>
       <div class="flex items-center space-x-4">
         <a-avatar> <img alt="avatar" :src="userInfo.avatar" /> </a-avatar>
@@ -28,22 +28,20 @@ import { ref } from 'vue'
 import OrderRecord from './orderRecord/index.vue'
 import CourseRecord from './courseRecord/index.vue'
 import QuestionRecord from './questionRecord/index.vue'
+import { isMobile } from '@/utils'
 
 const userInfo = ref({})
 const emit = defineEmits(['success', 'register'])
 const [registerDrawer, { setDrawerProps, closeDrawer }] = useDrawerInner(async data => {
   console.log(data)
+  setDrawerProps({ width: isMobile ? '100%' : '80%' })
   userInfo.value = { ...data?.record }
-  setDrawerProps({
-    confirmLoading: false,
-  })
 })
 async function handleSubmit() {
   try {
     closeDrawer()
     emit('success')
   } finally {
-    setDrawerProps({ confirmLoading: false })
   }
 }
 </script>

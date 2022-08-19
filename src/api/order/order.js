@@ -5,6 +5,9 @@ import { request } from '@/utils/request.js'
  */
 
 export default {
+  changeEndDate(data) {
+    return request({ url: 'order/changeEndDate', method: 'post', data })
+  },
   /**
    * 获取订单管理分页列表
    * @returns

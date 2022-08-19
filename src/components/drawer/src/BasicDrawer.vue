@@ -3,6 +3,9 @@
     <template #header>
       <slot name="header"></slot>
     </template>
+    <template #title>
+      <slot name="title"></slot>
+    </template>
     <slot></slot>
     <template #footer>
       <slot name="footer"></slot>
@@ -17,18 +20,15 @@ import { basicProps } from './props'
 
 const emit = defineEmits(['visible-change', 'ok', 'close', 'register'])
 
-const visibleRef = ref(false)
-const propsRef = ref(null)
-
 const drawerInstance: DrawerInstance = {
   setDrawerProps: setDrawerProps,
   emitVisible: undefined,
 }
-
 const instance = getCurrentInstance()
-
 instance && emit('register', drawerInstance, instance.uid)
 
+const visibleRef = ref(false)
+const propsRef = ref(null)
 const props = defineProps(basicProps)
 const getMergeProps = computed((): DrawerProps => {
   return deepMerge(toRaw(props), unref(propsRef))
@@ -61,7 +61,15 @@ watch(
   { deep: true },
 )
 
-// 取消活动
+function setDrawerProps(props: Partial<DrawerProps>): void {
+  // 保留最后的 setDrawerProps
+  propsRef.value = deepMerge(unref(propsRef) || ({} as any), props)
+
+  if (Reflect.has(props, 'visible')) {
+    visibleRef.value = !!props.visible
+  }
+}
+// 关闭
 async function onClose(e) {
   const { closeFunc } = unref(getProps)
   emit('close', e)
@@ -72,16 +80,6 @@ async function onClose(e) {
   }
   visibleRef.value = false
 }
-
-function setDrawerProps(props: Partial<DrawerProps>): void {
-  // 保留最后的 setDrawerProps
-  propsRef.value = deepMerge(unref(propsRef) || ({} as any), props)
-
-  if (Reflect.has(props, 'visible')) {
-    visibleRef.value = !!props.visible
-  }
-}
-
 function handleOk() {
   emit('ok')
 }

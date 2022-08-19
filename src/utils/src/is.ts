@@ -3,15 +3,7 @@ export { NOOP, isFunction, isString, isArray, isMap } from '@vue/shared'
 
 export { isClient, isWindow } from '@vueuse/core'
 
-export {
-  isNull,
-  isEmpty,
-  isNumber,
-  isBoolean,
-  isEqual,
-  isUndefined,
-  upperFirst,
-} from 'lodash-es'
+export { isNull, isEmpty, isNumber, isBoolean, isEqual, isUndefined, upperFirst } from 'lodash-es'
 
 export const is = (val: unknown, type: string) => {
   return toString.call(val) === `[object ${type}]`
@@ -25,8 +17,10 @@ export const isUrl = (path: string): boolean => {
 
 export const isDefined = <T = unknown>(val?: T): val is T => !isUndefined(val)
 
-export const isNullOrUndefined = <T = unknown>(val?: T): val is T =>
-  isUndefined(val) || isNull(val)
+export const isNullOrUndefined = <T = unknown>(val?: T): val is T => isUndefined(val) || isNull(val)
 
-export const isObject = (val: any): val is Record<any, any> =>
-  val !== null && is(val, 'Object')
+export const isObject = (val: any): val is Record<any, any> => val !== null && is(val, 'Object')
+
+export const isMobile = !!navigator.userAgent.match(
+  /(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i,
+)

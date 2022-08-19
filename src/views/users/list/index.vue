@@ -110,6 +110,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: true,
     width: 130,
+    searchDefaultValue: '18602780217',
     customRender: ({ record }) => {
       return <span class="select-all">{record.mobile}</span>
     },

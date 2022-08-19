@@ -20,6 +20,7 @@ export function useDrawer(): UseDrawerReturnType {
     throw new Error('useDrawer() 只能在 setup() 或功能组件中使用!')
   }
   const drawer = ref<DrawerInstance | null>(null)
+  // @ts-ignore
   const loaded = ref<Nullable<boolean>>(false)
   const uid = ref<string>('')
 
@@ -84,7 +85,9 @@ export function useDrawer(): UseDrawerReturnType {
   return [register, methods]
 }
 
+// @ts-ignore
 export const useDrawerInner = (callbackFn?: AnyFunction<any>): UseDrawerInnerReturnType => {
+  // @ts-ignore
   const drawerInstanceRef = ref<Nullable<DrawerInstance>>(null)
   const currentInstance = getCurrentInstance()
   const uidRef = ref<string>('')
