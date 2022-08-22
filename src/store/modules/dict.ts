@@ -15,6 +15,9 @@ interface DictState {
   statusDict: DictModel[]
   orderStatusDict: DictModel[]
   payTypeDict: DictModel[]
+  courseSignupDict: DictModel[]
+  courseStatusDict: DictModel[]
+  courseTypeDict: DictModel[]
 }
 export const useDictStore = defineStore({
   id: 'app-dict',
@@ -27,67 +30,53 @@ export const useDictStore = defineStore({
     statusDict: [],
     orderStatusDict: [],
     payTypeDict: [],
+    courseSignupDict: [],
+    courseStatusDict: [],
+    courseTypeDict: [],
   }),
   getters: {
-    getPlatformDict(): DictModel[] {
-      return this.platformDict
-    },
-    getGradeDict(): DictModel[] {
-      return this.gradeDict
-    },
-    getVipTypeDict(): DictModel[] {
-      return this.vipTypeDict
-    },
-    getUserTypeDict(): DictModel[] {
-      return this.userTypeDict
-    },
-    getStatusDict(): DictModel[] {
-      return this.statusDict
-    },
-    getOrderStatusDict(): DictModel[] {
-      return this.orderStatusDict
-    },
-    getPayTypeDict(): DictModel[] {
-      return this.payTypeDict
-    },
+    getPlatformDict: (state): DictModel[] => state.platformDict,
+    getGradeDict: (state): DictModel[] => state.gradeDict,
+    getVipTypeDict: (state): DictModel[] => state.vipTypeDict,
+    getUserTypeDict: (state): DictModel[] => state.userTypeDict,
+    getStatusDict: (state): DictModel[] => state.statusDict,
+    getOrderStatusDict: (state): DictModel[] => state.orderStatusDict,
+    getPayTypeDict: (state): DictModel[] => state.payTypeDict,
+    getCourseSignupDict: (state): DictModel[] => state.courseSignupDict,
+    getCourseStatusDict: (state): DictModel[] => state.courseStatusDict,
+    getCourseTypeDict: (state): DictModel[] => state.courseTypeDict,
   },
   actions: {
     async setPlatformDict() {
       const { data } = await commonApi.getPlatformSelect()
       this.platformDict = data
     },
-    async setGradeDict() {
-      const { data } = await commonApi.getDict('grade')
-      this.gradeDict = data
-    },
-    async setVipTypeDict() {
-      const { data } = await commonApi.getDict('vipType')
-      this.vipTypeDict = data
-    },
-    async setUserTypeDict() {
-      const { data } = await commonApi.getDict('userType')
-      this.userTypeDict = data
-    },
-    async setStatusDict() {
-      const { data } = await commonApi.getDict('data_status')
-      this.statusDict = data
-    },
-    async setOrderStatusDict() {
-      const { data } = await commonApi.getDict('orderStatus')
-      this.orderStatusDict = data
-    },
-    async setPayTypeDict() {
-      const { data } = await commonApi.getDict('payType')
-      this.payTypeDict = data
+    async setAll() {
+      const { data } = await commonApi.getDicts([
+        'grade',
+        'vipType',
+        'userType',
+        'data_status',
+        'orderStatus',
+        'payType',
+        'courseSignup',
+        'courseStatus',
+        'courseType',
+      ])
+      console.log(data)
+      this.gradeDict = data.grade
+      this.vipTypeDict = data.vipType
+      this.userTypeDict = data.userType
+      this.statusDict = data.data_status
+      this.orderStatusDict = data.orderStatus
+      this.payTypeDict = data.payType
+      this.courseSignupDict = data.courseSignup
+      this.courseStatusDict = data.courseStatus
+      this.courseTypeDict = data.courseType
     },
     setAllDict() {
+      this.setAll().then()
       this.setPlatformDict().then()
-      this.setGradeDict().then()
-      this.setVipTypeDict().then()
-      this.setUserTypeDict().then()
-      this.setStatusDict().then()
-      this.setOrderStatusDict().then()
-      this.setPayTypeDict().then()
     },
   },
 })

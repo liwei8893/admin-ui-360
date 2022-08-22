@@ -45,11 +45,16 @@ export default {
    * 读取用户表
    * @returns
    */
-  read(data = {}) {
+  read(id) {
     return request({
-      url: 'users/list/read',
+      url: 'users/list/read/' + id,
       method: 'get',
-      data,
+    })
+  },
+  readByMobile(mobile) {
+    return request({
+      url: 'users/list/readByMobile/' + mobile,
+      method: 'get',
     })
   },
 

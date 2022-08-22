@@ -1,6 +1,8 @@
 export interface BasicCrud {
   // 表格接口
   api?: undefined | any
+  // 是否自动请求
+  autoRequest?: boolean
   // 请求接口之前修改参数
   beforeRequest?: (params) => void
   // 主键名称

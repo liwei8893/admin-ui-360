@@ -40,7 +40,7 @@
 
 <script lang="ts">
 export default {
-  name: 'ChangeEndData',
+  name: 'ChangeEndDataModal',
 }
 </script>
 
@@ -48,8 +48,6 @@ export default {
 import { BasicModal, useModalInner } from '@cps/modal'
 import { reactive, ref } from 'vue'
 import { isMobile } from '@/utils'
-import { languages } from 'monaco-editor'
-import register = languages.register
 import { useApi } from '@/api'
 
 const formRef = ref()

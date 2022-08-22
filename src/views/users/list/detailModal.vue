@@ -33,7 +33,6 @@ import { isMobile } from '@/utils'
 const userInfo = ref({})
 const emit = defineEmits(['success', 'register'])
 const [registerDrawer, { setDrawerProps, closeDrawer }] = useDrawerInner(async data => {
-  console.log(data)
   setDrawerProps({ width: isMobile ? '100%' : '80%' })
   userInfo.value = { ...data?.record }
 })

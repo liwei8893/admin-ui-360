@@ -10,17 +10,14 @@
           @click="changeEndDate"
           >更改有效期</a-button
         >
-        <a-button
-          v-auth="['order:list:update']"
-          type="outline"
-          class="w-full lg:w-auto mt-2 lg:mt-0"
-          @click="changeStatus"
-          >更改状态</a-button
-        >
+      </template>
+      <template #operationBeforeExtend="{ record }" v-auth="['order:list:update']">
+        <a-link type="primary" @click="changeStatus(record)"> 异动 </a-link>
       </template>
     </ma-crud>
     <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
     <ViewUsersRenew @register="registerRenewModal" />
+    <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
   </div>
 </template>
 
@@ -31,21 +28,30 @@ export default {
 </script>
 
 <script lang="tsx" setup>
-import { reactive, ref, toRaw } from 'vue'
+import { nextTick, reactive, ref, toRaw, watchEffect } from 'vue'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { Message } from '@arco-design/web-vue'
-import ChangeEndData from './ChangeEndData.vue'
-import ViewUsersRenew from './ViewUsersRenew.vue'
+import ChangeEndData from './ChangeEndDataModal.vue'
+import ViewUsersRenew from './ViewUsersRenewModal.vue'
+import ChangeStatusModal from './ChangeStatusModal.vue'
 import { useModal } from '@cps/modal'
 import { dateUtil } from '@/utils'
 
 const [registerModal, { openModal }] = useModal()
 const [registerRenewModal, { openModal: openViewRenew }] = useModal()
-const props = defineProps({ userInfo: { type: Object } })
+const [registerChangeStatusModal, { openModal: openChangeStatusModal }] = useModal()
+
+const props = defineProps({ userInfo: { type: Object, required: true } })
 const crudRef = ref()
 
+watchEffect(async () => {
+  if (props.userInfo.id) {
+    await nextTick()
+    crudRef.value.requestData()
+  }
+})
 const changeEndDate = () => {
   if (!crudRef.value?.selecteds?.length) {
     Message.error('至少选择一条数据')
@@ -55,16 +61,16 @@ const changeEndDate = () => {
   openModal(true, params)
 }
 const onChangeEndDataOk = () => {
-  console.log('ok')
   crudRef.value.refresh()
 }
-const changeStatus = () => {
-  if (!crudRef.value?.selecteds?.length) {
-    Message.error('至少选择一条数据')
-    return
-  }
-  const params = { ids: crudRef.value.selecteds }
-  console.log(params)
+const changeStatus = record => {
+  const params = { userInfo: props.userInfo, courseInfo: record }
+  openChangeStatusModal(true, params)
+}
+const onChangeStatusOk = () => {
+  // crudRef.value.setSelecteds([])
+  // crudRef.value.tableRef.selectAll(false)
+  crudRef.value.refresh()
 }
 
 const crud = reactive<BasicCrud>({
@@ -75,6 +81,7 @@ const crud = reactive<BasicCrud>({
     showCheckedAll: true,
   },
   api: useApi.orders.order.getList,
+  autoRequest: false,
   beforeRequest: params => {
     params.user_id = props.userInfo?.id
     params.noDeleteOrder = true
@@ -82,8 +89,11 @@ const crud = reactive<BasicCrud>({
     params.orderBy = ['id']
     params.orderType = ['desc']
   },
+  operationColumn: true,
+  operationWidth: 100,
+  operationColumnText: '操作',
   add: {
-    show: true,
+    show: false,
     api: useApi.orders.order.save,
     auth: ['users:list:save'],
   },
@@ -178,11 +188,13 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'remark',
     addDisplay: false,
     editDisplay: false,
+    width: 100,
   },
   {
     title: '支付类型',
     dataIndex: 'pay_type',
     formType: 'select',
+    width: 110,
     dict: { data: dictStore.getPayTypeDict, translation: true, props: { label: 'title', value: 'key' } },
     addDisplay: false,
     editDisplay: false,

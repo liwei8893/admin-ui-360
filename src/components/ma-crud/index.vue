@@ -20,11 +20,7 @@
         class="__search-panel"
         ref="maCrudSearch"
       >
-        <template
-          v-for="(slot, slotIndex) in searchSlots"
-          :key="slotIndex"
-          #[slot]="{ searchForm, item }"
-        >
+        <template v-for="(slot, slotIndex) in searchSlots" :key="slotIndex" #[slot]="{ searchForm, item }">
           <slot :name="`search-${slot}`" v-bind="{ searchForm, item }" />
         </template>
         <template #searchButtons>

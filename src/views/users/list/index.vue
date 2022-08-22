@@ -6,6 +6,9 @@ export default { name: 'users:list' }
   <div class="ma-content-block lg:flex justify-between p-4 min-h-full">
     <!-- CRUD 组件 -->
     <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+      <template #operationBeforeExtend="{ record }" v-auth="['users:list:signup']">
+        <a-link type="primary" @click="onSignup(record)"> 报名</a-link>
+      </template>
       <template #operationAfterExtend="{ record }" v-auth="['users:list:initUserPassword']">
         <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
           <a-link type="primary"> 重置密码 </a-link>
@@ -13,6 +16,7 @@ export default { name: 'users:list' }
       </template>
     </ma-crud>
     <DetailModal @register="registerDrawer" @success="handleSuccess" />
+    <SignupModal @register="registerModal" @success="handleSuccess" />
   </div>
 </template>
 
@@ -23,9 +27,12 @@ import { Message } from '@arco-design/web-vue'
 import { useDictStore } from '@/store'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import DetailModal from './detailModal.vue'
+import SignupModal from './signupModal.vue'
 import { useDrawer } from '@cps/drawer'
+import { useModal } from '@cps/modal'
 
 const [registerDrawer, { openDrawer }] = useDrawer()
+const [registerModal, { openModal }] = useModal()
 
 const handleSuccess = () => {
   console.log('Drawer success')
@@ -44,6 +51,11 @@ const initPassword = async record => {
   const { id } = record
   const { success, message } = await users.initUserPassword(id)
   success && Message.success(message)
+}
+
+const onSignup = record => {
+  console.log(record)
+  openModal(true, { record })
 }
 
 const crud = reactive<BasicCrud>({

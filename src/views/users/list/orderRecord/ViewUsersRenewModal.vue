@@ -22,7 +22,7 @@
 
 <script lang="tsx">
 export default {
-  name: 'ViewUsersRenew',
+  name: 'ViewUsersRenewModal',
 }
 </script>
 
@@ -37,7 +37,6 @@ const tableData = ref([])
 const emit = defineEmits(['ok', 'register'])
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async data => {
   setModalProps({ title: '变更记录', width: isMobile ? '100%' : '1200px' })
-  console.log(data.renew)
   tableData.value = data.renew
 })
 const handleOk = () => {

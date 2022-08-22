@@ -28,11 +28,13 @@ function createService() {
         response.data.code = 500
         response.data.message = '服务器内部错误'
         response.data.success = false
-      } else if (response.data.code && response.data.code !== 200) {
+        return Promise.reject(response.data)
+      } else if (response.data.code !== 200) {
         Message.error({
           content: response.data.message,
           icon: () => h(IconFaceFrownFill),
         })
+        return Promise.reject(response.data)
       }
       return response.data
     },

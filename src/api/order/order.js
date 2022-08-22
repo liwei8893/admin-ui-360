@@ -5,6 +5,35 @@ import { request } from '@/utils/request.js'
  */
 
 export default {
+  /**
+   * 异动转人
+   * @param data
+   * @returns {*}
+   */
+  changeOrderToUser(data) {
+    return request({ url: 'order/changeOrderToUser', method: 'post', data })
+  },
+  /**
+   * 异动退费
+   * @param data
+   * @returns {*}
+   */
+  changeOrderToRefund(data) {
+    return request({ url: 'order/changeOrderToRefund', method: 'post', data })
+  },
+  /**
+   * 异动转班
+   * @param data
+   * @returns {*}
+   */
+  changeOrderToCourse(data) {
+    return request({ url: 'order/changeOrderToCourse', method: 'post', data })
+  },
+  /**
+   * 修改有效期
+   * @param data
+   * @returns {*}
+   */
   changeEndDate(data) {
     return request({ url: 'order/changeEndDate', method: 'post', data })
   },
