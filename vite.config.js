@@ -2,12 +2,14 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 import vueJsx from '@vitejs/plugin-vue-jsx'
+import mkcert from 'vite-plugin-mkcert'
+
 export default ({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   const proxyPrefix = env.VITE_APP_PROXY_PREFIX
 
   return defineConfig({
-    plugins: [vue(), vueJsx()],
+    plugins: [vue(), vueJsx(), mkcert()],
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'),
@@ -20,15 +22,16 @@ export default ({ mode }) => {
     server: {
       host: '0.0.0.0',
       port: env.VITE_APP_PORT || process.env.port,
-      proxy: {
-        [proxyPrefix]: {
-          target: env.VITE_APP_BASE_URL,
-          changeOrigin: true,
-          ws: true,
-          toProxy: true,
-          rewrite: path => path.replace(new RegExp(`^${proxyPrefix}`), ''),
-        },
-      },
+      https: true,
+      // proxy: {
+      //   [proxyPrefix]: {
+      //     target: env.VITE_APP_BASE_URL,
+      //     changeOrigin: true,
+      //     ws: true,
+      //     toProxy: true,
+      //     rewrite: path => path.replace(new RegExp(`^${proxyPrefix}`), ''),
+      //   },
+      // },
     },
   })
 }
