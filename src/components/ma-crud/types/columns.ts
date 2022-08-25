@@ -31,6 +31,8 @@ export type FormDateType =
   | 'city-linkage'
   | 'form-group'
   | 'select-resource'
+  | 'input-number'
+  | 'SelectCourse'
 /**
  * 列字典
  */
@@ -90,13 +92,13 @@ export interface BasicColumn {
   // 自定义渲染
   customRender?: (({ record, column, rowIndex }) => VNodeChild | JSX.Element) | VNodeChild | JSX.Element
   // 字段新增时默认值
-  addDefaultValue?: number | string | boolean | undefined | ((record) => number | string | boolean | undefined)
+  addDefaultValue?: any | ((record) => any)
   // 字段编辑时默认值
-  editDefaultValue?: number | string | boolean | undefined | ((record) => number | string | boolean | undefined)
+  editDefaultValue?: any | ((record) => any)
   // select,radio,treeSelect,下拉字典配置
-  dict?: ColumnDict;
+  dict?: ColumnDict
   // select 和 tree-select 组件是否开启虚拟列表
-  virtualList?: boolean;
+  virtualList?: boolean
   // 搜索默认值
   searchDefaultValue?: number | string | undefined
   // 搜索描述

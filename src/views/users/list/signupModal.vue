@@ -42,17 +42,14 @@ const crud = reactive<BasicCrud>({
   },
   searchLabelWidth: '75px',
   pk: 'id',
-  api: useApi.course.basis.getList,
+  api: useApi.course.signupConfig.getList,
   autoRequest: false,
   beforeRequest: params => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
-    params.is_signup = 1
-    params.select = 'id,title,price'
   },
   isDbClickEdit: false,
 })
-const dictStore = useDictStore()
 const columns = reactive<BasicColumn[]>([
   {
     title: '标题',

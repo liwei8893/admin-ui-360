@@ -1,7 +1,7 @@
 <template>
   <div class="lg:flex justify-between px-4 min-h-full">
     <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+    <ma-crud :crud="crud" :columns="columns" v-model:selected-keys="selecteds" ref="crudRef">
       <template #tableButtons>
         <a-button
           v-auth="['order:list:update']"
@@ -52,12 +52,14 @@ watchEffect(async () => {
     crudRef.value.requestData()
   }
 })
+
+const selecteds = ref([])
 const changeEndDate = () => {
-  if (!crudRef.value?.selecteds?.length) {
+  if (!selecteds.value?.length) {
     Message.error('至少选择一条数据')
     return
   }
-  const params = { ids: toRaw(crudRef.value.selecteds) }
+  const params = { ids: selecteds.value }
   openModal(true, params)
 }
 const onChangeEndDataOk = () => {

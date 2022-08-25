@@ -11,7 +11,7 @@
   <div class="ma-content-block">
     <a-space class="flex">
       <a-button type="primary" @click="visible = true"><icon-select-all /> 选择用户</a-button>
-      <a-tag size="large" color="blue">已选择 {{ _.isArray(selecteds) ? selecteds.length : 0 }} 位用户</a-tag>
+      <a-tag size="large" color="blue">已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位用户</a-tag>
       <a-input-tag
         v-model="userList"
         :style="{ width: '320px' }"

@@ -564,6 +564,8 @@ const getComponent = item => {
       return 'ma-city-linkage'
     case 'select-resource':
       return 'ma-resource-button'
+    case 'SelectCourse':
+      return 'SelectCourse'
     default:
       return `a-${item.formType}`
   }

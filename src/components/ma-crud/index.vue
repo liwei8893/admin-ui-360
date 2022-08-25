@@ -772,7 +772,6 @@ defineExpose({
   editAction,
   getTableData,
   setSelecteds,
-  selecteds,
   requestParams,
   isRecovery,
   tableRef,

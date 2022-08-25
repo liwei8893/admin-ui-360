@@ -22,6 +22,7 @@ import MaIcon from './ma-icon/index.vue'
 import MaCodeEditor from './ma-codeEditor/index.vue'
 import MaUserInfo from './ma-userInfo/index.vue'
 import MaCityLinkage from './ma-cityLinkage/index.vue'
+import { SelectCourse } from '@cps/basic-select/index.ts'
 
 use([
   CanvasRenderer,
@@ -35,7 +36,7 @@ use([
   LegendComponent,
   DataZoomComponent,
   GraphicComponent,
-]);
+])
 
 export default {
   install(Vue) {
@@ -52,5 +53,6 @@ export default {
     Vue.component('MaCodeEditor', MaCodeEditor)
     Vue.component('MaUserInfo', MaUserInfo)
     Vue.component('MaCityLinkage', MaCityLinkage)
-  }
+    Vue.component('SelectCourse', SelectCourse)
+  },
 }
