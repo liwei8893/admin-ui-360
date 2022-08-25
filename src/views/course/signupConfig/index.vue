@@ -57,6 +57,8 @@ const crud = reactive<BasicCrud>({
     params.orderType = ['desc', 'desc']
     params.withCourse = true
   },
+  operationColumn: true,
+  operationWidth: 200,
   add: {
     show: true,
     api: useApi.course.signupConfig.save,
@@ -105,9 +107,10 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '排序',
     dataIndex: 'sort',
-    formType: 'input',
+    formType: 'input-number',
     search: false,
     width: 130,
+    addDefaultValue: 0,
     customRender: ({ record }) => {
       return (
         <A-Input-Number

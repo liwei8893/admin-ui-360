@@ -1,8 +1,8 @@
 <template>
   <div class="w-full">
-    <BasicSelect @onOpen="openModal" v-model:selected="selected" v-model:tagData="tagData"> </BasicSelect>
+    <BasicSelect @onOpen="openModal" v-model:tagData="tagData"></BasicSelect>
     <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk" @close="closeModal">
-      <ma-crud :crud="crud" :columns="columns" ref="crudRef" v-model:selected-keys="selected"> </ma-crud>
+      <ma-crud :crud="crud" :columns="columns" ref="crudRef" v-model:selected-keys="selected"></ma-crud>
     </BasicModal>
   </div>
 </template>
@@ -17,9 +17,10 @@ export default {
 import BasicSelect from './BasicSelect.vue'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { isMobile } from '@/utils'
-import { reactive, ref, shallowRef } from 'vue'
+import { reactive, ref, shallowRef, watch } from 'vue'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
+import { useVModel } from '@vueuse/core'
 
 const selected = ref([])
 
@@ -54,11 +55,14 @@ const columns = reactive<BasicColumn[]>([
     width: 110,
   },
 ])
+const props = defineProps({ modelValue: Array })
 const emit = defineEmits(['ok', 'register', 'update:modelValue'])
+const modelValue = useVModel(props, 'modelValue', emit)
 const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner()
 const openModal = () => {
   setModalProps({ title: '选择课程', width: isMobile ? '100%' : '1200px', visible: true })
   crudRef.value.requestData()
+  //TODO
 }
 const tagData = ref([])
 const handleOk = async () => {
@@ -66,7 +70,7 @@ const handleOk = async () => {
   const tableData = crudRef.value.getTableData().filter(item => selected.value.includes(item.id as never))
   tagData.value = tableData.map(item => item.title)
   closeModal()
-  emit('update:modelValue', selected.value)
+  modelValue.value = selected.value
 }
 </script>
 
