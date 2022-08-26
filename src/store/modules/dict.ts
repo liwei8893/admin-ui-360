@@ -10,6 +10,7 @@ interface DictModel {
 interface DictState {
   platformDict: DictModel[]
   gradeDict: DictModel[]
+  subjectDict: DictModel[]
   vipTypeDict: DictModel[]
   userTypeDict: DictModel[]
   statusDict: DictModel[]
@@ -25,6 +26,7 @@ export const useDictStore = defineStore({
   state: (): DictState => ({
     platformDict: [],
     gradeDict: [],
+    subjectDict: [],
     vipTypeDict: [],
     userTypeDict: [],
     statusDict: [],
@@ -37,6 +39,7 @@ export const useDictStore = defineStore({
   getters: {
     getPlatformDict: (state): DictModel[] => state.platformDict,
     getGradeDict: (state): DictModel[] => state.gradeDict,
+    getSubjectDict: (state): DictModel[] => state.subjectDict,
     getVipTypeDict: (state): DictModel[] => state.vipTypeDict,
     getUserTypeDict: (state): DictModel[] => state.userTypeDict,
     getStatusDict: (state): DictModel[] => state.statusDict,
@@ -54,6 +57,7 @@ export const useDictStore = defineStore({
     async setAll() {
       const { data } = await commonApi.getDicts([
         'grade',
+        'subject',
         'vipType',
         'userType',
         'data_status',
@@ -63,8 +67,8 @@ export const useDictStore = defineStore({
         'courseStatus',
         'courseType',
       ])
-      console.log(data)
       this.gradeDict = data.grade
+      this.subjectDict = data.subject
       this.vipTypeDict = data.vipType
       this.userTypeDict = data.userType
       this.statusDict = data.data_status

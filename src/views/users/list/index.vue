@@ -35,7 +35,7 @@ const [registerDrawer, { openDrawer }] = useDrawer()
 const [registerModal, { openModal }] = useModal()
 
 const handleSuccess = () => {
-  console.log('Drawer success')
+  console.log('success')
 }
 
 const crudRef = ref()
@@ -54,7 +54,6 @@ const initPassword = async record => {
 }
 
 const onSignup = record => {
-  console.log(record)
   openModal(true, { record })
 }
 

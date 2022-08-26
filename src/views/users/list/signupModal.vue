@@ -2,12 +2,12 @@
   <BasicModal v-bind="$attrs" @register="registerModal" title="报名课程" @ok="handleOk">
     <template #title>
       <div class="flex items-center space-x-4">
-        <span>名称:{{ userInfo.user_name }}</span>
-        <span>电话:{{ userInfo.mobile }}</span>
-        <span>平台:{{ userInfo.platform }}</span>
+        <span>名称:{{ userInfo?.user_name }}</span>
+        <span>电话:{{ userInfo?.mobile }}</span>
+        <span>平台:{{ userInfo?.platform }}</span>
       </div>
     </template>
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+    <ma-crud :crud="crud" :columns="columns" ref="crudRef" v-model:selected-keys="selected">
       <template #day="{ record }">
         <a-radio-group v-model="record.day">
           <a-radio :value="185" class="w-[40px]">半年</a-radio>
@@ -29,11 +29,12 @@ export default {
 <script lang="tsx" setup>
 import { BasicModal, useModalInner } from '@/components/modal'
 import { reactive, ref } from 'vue'
-import { isMobile } from '@/utils'
+import { cloneDeep, isMobile } from '@/utils'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import tool from '@/utils/tool'
 import { useDictStore } from '@/store'
+import { Message, Select } from '@arco-design/web-vue'
 
 const crudRef = ref()
 const crud = reactive<BasicCrud>({
@@ -47,9 +48,12 @@ const crud = reactive<BasicCrud>({
   beforeRequest: params => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
+    params.withCourse = true
+    params.select = 'id,day,price,sort,title,remark'
   },
   isDbClickEdit: false,
 })
+const dictStore = useDictStore()
 const columns = reactive<BasicColumn[]>([
   {
     title: '标题',
@@ -74,26 +78,64 @@ const columns = reactive<BasicColumn[]>([
     width: 320,
   },
   {
+    title: '购买年级',
+    dataIndex: 'grade',
+    formType: 'select',
+    search: false,
+    width: 190,
+    customRender: ({ record }) => {
+      return (
+        <A-Select v-model={record.grade} placeholder="请选择年级" multiple max-tag-count={1}>
+          {dictStore.getGradeDict.map(item => (
+            <A-Option value={item.key}>{item.title}</A-Option>
+          ))}
+        </A-Select>
+      )
+    },
+  },
+  {
     title: '购买科目',
     dataIndex: 'subject',
     formType: 'select',
     search: false,
-    width: 110,
+    width: 190,
+    customRender: ({ record }) => {
+      return (
+        <A-Select v-model={record.subject} placeholder="请选择科目" multiple max-tag-count={1}>
+          {dictStore.getSubjectDict.map(item => (
+            <A-Option value={item.key}>{item.title}</A-Option>
+          ))}
+        </A-Select>
+      )
+    },
   },
 ])
 
-const userInfo = ref({})
+const userInfo = ref()
 const emit = defineEmits(['success', 'register'])
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async data => {
   setModalProps({ width: isMobile ? '100%' : '80%' })
   userInfo.value = { ...data?.record }
   crudRef.value.requestData()
 })
+
+const selected = ref([])
+
 async function handleOk() {
-  const tableData = crudRef.value.getTableData()
-  console.log(tableData)
-  // closeModal()
-  // emit('success')
+  const tableData = cloneDeep(crudRef.value.getTableData()).filter(item => selected.value.includes(item.id as never))
+  if (!tableData.length) {
+    Message.error('请勾选报名课程')
+  }
+  const params = tableData.map(item => {
+    item.course_signup = item.course_signup.map(signup => signup.id)
+    item.userId = userInfo.value?.id
+    return item
+  })
+  const res = await useApi.orders.signup.adminSave(params)
+  res.success && Message.success(res.message)
+  crudRef.value.tableRef.selectAll(false)
+  closeModal()
+  emit('success')
 }
 </script>
 

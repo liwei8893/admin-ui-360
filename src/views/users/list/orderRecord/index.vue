@@ -88,6 +88,8 @@ const crud = reactive<BasicCrud>({
     params.user_id = props.userInfo?.id
     params.noDeleteOrder = true
     params.withRenew = true
+    params.withOrderGrade = true
+    params.withOrderSubject = true
     params.orderBy = ['id']
     params.orderType = ['desc']
   },
@@ -183,6 +185,30 @@ const columns = reactive<BasicColumn[]>([
           {label}
         </A-Tag>
       )
+    },
+  },
+  {
+    title: '购买年级',
+    dataIndex: 'remark',
+    addDisplay: false,
+    editDisplay: false,
+    width: 150,
+    customRender: ({ record }) => {
+      const { order_grade } = record
+      if (order_grade && order_grade.length > 0) return order_grade.map(item => item.title).join()
+      else return '全年级'
+    },
+  },
+  {
+    title: '购买科目',
+    dataIndex: 'remark',
+    addDisplay: false,
+    editDisplay: false,
+    width: 150,
+    customRender: ({ record }) => {
+      const { order_subject } = record
+      if (order_subject && order_subject.length > 0) return order_subject.map(item => item.title).join()
+      else return '全科目'
     },
   },
   {
