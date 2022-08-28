@@ -145,15 +145,17 @@ const flatAsyncRoutes = (routes, breadcrumb = []) => {
 }
 
 const views = import.meta.glob('../../views/**/**.vue')
+const empty = import.meta.glob('../../layout/empty.vue')
 
 // 菜单转换路由
 const filterAsyncRouter = routerMap => {
   const accessedRouters = []
   routerMap.forEach(item => {
     if (item.meta.type !== 'B') {
+
       if (item.meta.type === 'I') {
         item.meta.url = item.path
-        item.path = `iframe/${item.name}`
+        item.path = `/maIframe/${item.name}`
       }
 
       const route = {

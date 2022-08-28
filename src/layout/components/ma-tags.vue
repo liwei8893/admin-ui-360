@@ -4,16 +4,16 @@
       <div class="tags" ref="tags">
         <a v-for="tag in tagStore.tags" :key="tag.name" @contextmenu.prevent="openContextMenu($event, tag)"
           :class="route.name == tag.name ? 'active' : ''"
-          @click="$router.push({ name: tag.name, query: tag.query || {} })">
+          @click="tagJump(tag)">
           {{ tag.customTitle ? tag.customTitle : $t('menus.' + tag.name).indexOf('.') > 0 ? tag.title : $t('menus.' + tag.name) }}
           <icon-close class="tag-icon" v-if="!tag.affix" @click.stop="closeTag(tag)" />
         </a>
       </div>
       <span class="ma-tag-prev" v-if="tagShowPrevNext">
-        <IconCaretLeft :size="20" class="tag-scroll-icon" @click="handleScroll(-200)" />
+        <IconLeft :size="20" class="tag-scroll-icon" @click="handleScroll(-200)" />
       </span>
       <span class="ma-tag-next" v-if="tagShowPrevNext">
-        <IconCaretRight :size="20" class="tag-scroll-icon" @click="handleScroll(200)" />
+        <IconRight :size="20" class="tag-scroll-icon" @click="handleScroll(200)" />
       </span>
     </div>
     <a-trigger class="ma-tags-more-dropdown" :popup-translate="[-65, -6]" :show-arrow="true" trigger="hover">
@@ -63,19 +63,15 @@
 import { ref, watch, onMounted, nextTick, h } from 'vue'
 import { useAppStore, useTagStore, useKeepAliveStore } from '@/store'
 import { useRoute, useRouter } from 'vue-router'
-import NProgress from 'nprogress'
-import 'nprogress/nprogress.css'
-
+import { addTag, closeTag, refreshTag } from '@/utils/common'
 import Sortable from "sortablejs"
 import { Message } from '@arco-design/web-vue'
 import { IconFaceFrownFill } from '@arco-design/web-vue/dist/arco-vue-icon'
-
 
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
 const tagStore = useTagStore()
-const keepStore = useKeepAliveStore()
 const tags = ref(null)
 const containerDom = ref(null)
 const scrollbarDom = ref(null)
@@ -117,18 +113,18 @@ watch(
         title: r.meta.title,
         query: r.query
       })
-      nextTick(() => {
-        if (tags.value && tags.value.scrollWidth > tags.value.clientWidth) {
-          tags.value.querySelector('.active').scrollIntoView()
-          if (appStore.tag && onceFlag.value) {
-            Message.error({
-              content: "您已打开页面数数量较多,为了流畅的使用系统可以关闭暂时不用的功能!",
-              icon: () => h(IconFaceFrownFill)
-            })
-            onceFlag.value = false
-          }
-        }
-      })
+      // nextTick(() => {
+      //   if (tags.value && tags.value.scrollWidth > tags.value.clientWidth) {
+      //     tags.value.querySelector('.active').scrollIntoView()
+      //     if (appStore.tag && onceFlag.value) {
+      //       Message.info({
+      //         content: "打开页面数量较多，为了流畅的使用系统可关闭暂时不用的功能!",
+      //         icon: () => h(IconFaceFrownFill)
+      //       })
+      //       onceFlag.value = false
+      //     }
+      //   }
+      // })
     }
   },
   { deep: true }
@@ -150,6 +146,10 @@ watch(
       : document.body.removeEventListener("click", e => handler(e))
   }
 )
+
+const tagJump = tag => {
+  router.push({ name: tag.name, query: tag.query || {} })
+}
 
 const openContextMenu = (e, tag) => {
   contextMenuItem.value = tag
@@ -177,30 +177,16 @@ const contextMenuRefreshTag = () => {
   if (route.name != tag.name) {
     router.push({ name: tag.name, query: tag.query || {} })
   }
-  NProgress.start()
-  keepStore.removeKeepAlive(tag.name)
-  keepStore.hidden()
-  nextTick(() => {
-    keepStore.addKeepAlive(tag.name)
-    keepStore.display()
-    NProgress.done()
-  })
+  refreshTag()
 }
+
 const tagToolRefreshTag = () => {
-  NProgress.start()
-  keepStore.removeKeepAlive(route.name)
-  keepStore.hidden()
-  nextTick(() => {
-    keepStore.addKeepAlive(route.name)
-    keepStore.display()
-    NProgress.done()
-  })
+  refreshTag()
 }
 const tagToolCloseCurrentTag = () => {
-  const currentTagName = route.name
   const list = [...tagStore.tags]
   list.forEach(tag => {
-    if (tag.affix || currentTagName == tag.name) {
+    if (tag.affix || route.name == tag.name) {
       closeTag(tag)
     }
   })
@@ -212,11 +198,9 @@ const contextMenuCloseTag = () => {
   }
 }
 const tagToolCloseOtherTag = () => {
-
-  const currentTagName = route.name
   const list = [...tagStore.tags]
   list.forEach(tag => {
-    if (tag.affix || currentTagName == tag.name) {
+    if (tag.affix || route.name == tag.name) {
       return true
     } else {
       closeTag(tag)
@@ -238,17 +222,6 @@ const contextMenuCloseOtherTag = () => {
     }
   })
   contextMenuVisible.value = false
-}
-
-const addTag = async (tag) => {
-  tagStore.addTag(tag)
-  keepStore.addKeepAlive(tag.name)
-}
-
-const closeTag = async (tag) => {
-  const t = await tagStore.removeTag(tag)
-  keepStore.removeKeepAlive(tag.name)
-  router.push({ name: t.name, query: t.query })
 }
 
 const scrollHandler = event => {
@@ -308,10 +281,9 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
-[mine-skin="mine"] {
   .tag-pn {
-    padding: 0 24px;
-    margin: 0 10px;
+    padding: 0 15px;
+    margin: 0 5px;
   }
 
   .menu-tags-wrapper {
@@ -331,7 +303,7 @@ onMounted(() => {
 
       .tag-scroll-icon {
         cursor: pointer;
-        color: #9a9a9a;
+        color: var(--color-text-3);
         ;
       }
 
@@ -341,11 +313,11 @@ onMounted(() => {
     }
 
     .ma-tag-prev {
-      left: 4px;
+      left: -4px;
     }
 
     .ma-tag-next {
-      right: 4px;
+      right: -4px;
     }
 
     .tags a {
@@ -361,11 +333,13 @@ onMounted(() => {
     text-align: left;
     justify-content: center;
     align-items: center;
-    margin-right: 20px;
+    margin-right: 15px;
+    margin-left: 5px;
+    top: -1px;
 
     .ma-tags-more-icon {
       display: inline-block;
-      color: #9a9a9a;
+      color: var(--color-text-2);
       cursor: pointer;
       transition: transform .3s ease-out;
 
@@ -387,7 +361,7 @@ onMounted(() => {
         width: 6px;
         height: 6px;
         content: "";
-        background: #9a9a9a;
+        background: var(--color-text-3);
       }
 
       .ma-box:after {
@@ -397,7 +371,7 @@ onMounted(() => {
         width: 6px;
         height: 6px;
         content: "";
-        background: #9a9a9a;
+        background: var(--color-text-3);
       }
     }
   }
@@ -442,5 +416,4 @@ onMounted(() => {
       margin: 5px 0;
     }
   }
-}
 </style>
