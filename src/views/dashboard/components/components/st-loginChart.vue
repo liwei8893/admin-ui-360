@@ -14,59 +14,56 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, ref } from "vue"
-import { graphic } from "echarts"
+import { nextTick, onMounted, ref } from 'vue'
+import { graphic } from 'echarts'
 
 function graphicFactory(side) {
   return {
-    type: "text",
-    bottom: "8",
+    type: 'text',
+    bottom: '8',
     ...side,
     style: {
-      text: "",
-      textAlign: "center",
-      fill: "#4E5969",
+      text: '',
+      textAlign: 'center',
+      fill: '#4E5969',
       fontSize: 12,
     },
   }
 }
 
 const xAxis = ref([
-  "2022-07-06",
-  "2022-07-07",
-  "2022-07-08",
-  "2022-07-09",
-  "2022-07-10",
-  "2022-07-11",
-  "2022-07-12",
-  "2022-07-13",
-  "2022-07-14",
-  "2022-07-15",
-]);
-const chartsData = ref([32, 56, 61, 89, 12, 33, 56, 92, 180, 25]);
-const graphicElements = ref([
-  graphicFactory({ left: "2.6%" }),
-  graphicFactory({ right: 0 }),
-]);
+  '2022-07-06',
+  '2022-07-07',
+  '2022-07-08',
+  '2022-07-09',
+  '2022-07-10',
+  '2022-07-11',
+  '2022-07-12',
+  '2022-07-13',
+  '2022-07-14',
+  '2022-07-15',
+])
+const chartsData = ref([32, 56, 61, 89, 12, 33, 56, 92, 180, 25])
+const graphicElements = ref([graphicFactory({ left: '2.6%' }), graphicFactory({ right: 0 })])
 
 const loginChartOptions = ref({
   grid: {
-    left: "2.6%",
-    right: "0",
-    top: "10",
-    bottom: "30",
+    left: '2.6%',
+    right: '0',
+    top: '10',
+    bottom: '30',
   },
   xAxis: {
-    type: "category",
+    type: 'category',
     offset: 2,
     data: xAxis.value,
     boundaryGap: false,
     axisLabel: {
-      color: "#4E5969",
+      color: '#4E5969',
       formatter(value, idx) {
-        if (idx === 0) return "";
-        if (idx === xAxis.value.length - 1) return "";
-        return `${value}`;
+        if (idx === 0) return ''
+        if (idx === xAxis.value.length - 1) return ''
+        return `${value}`
       },
     },
     axisLine: {
@@ -77,51 +74,50 @@ const loginChartOptions = ref({
     },
     splitLine: {
       show: true,
-      interval: (idx) => {
-        if (idx === 0) return false;
-        if (idx === xAxis.value.length - 1) return false;
-        return true;
+      interval: idx => {
+        if (idx === 0) return false
+        return idx !== xAxis.value.length - 1
       },
       lineStyle: {
-        color: "#E5E8EF",
+        color: '#E5E8EF',
       },
     },
     axisPointer: {
       show: true,
       lineStyle: {
-        color: "#23ADFF",
+        color: '#23ADFF',
         width: 2,
       },
     },
   },
   yAxis: {
-    type: "value",
+    type: 'value',
     axisLine: {
       show: false,
     },
     axisLabel: {
       formatter(value, idx) {
-        if (idx === 0) return value;
-        return `${value}`;
+        if (idx === 0) return value
+        return `${value}`
       },
     },
     splitLine: {
       show: true,
       lineStyle: {
-        type: "dashed",
-        color: "#E5E8EF",
+        type: 'dashed',
+        color: '#E5E8EF',
       },
     },
   },
   tooltip: {
-    trigger: "axis",
+    trigger: 'axis',
     formatter(params) {
       return `<div class="login-chart">
         <p class="tooltip-title">${params[0].axisValueLabel}</p>
         <div class="content-panel"><span>登录次数</span><span class="tooltip-value">${Number(
-          params[0].value
+          params[0].value,
         ).toLocaleString()}</span></div>
-      </div>`;
+      </div>`
     },
   },
   graphic: {
@@ -130,11 +126,11 @@ const loginChartOptions = ref({
   series: [
     {
       data: chartsData.value,
-      type: "line",
+      type: 'line',
       smooth: true,
       symbolSize: 12,
       emphasis: {
-        focus: "series",
+        focus: 'series',
         itemStyle: {
           borderWidth: 2,
         },
@@ -144,15 +140,15 @@ const loginChartOptions = ref({
         color: new graphic.LinearGradient(0, 0, 1, 0, [
           {
             offset: 0,
-            color: "rgba(30, 231, 255, 1)",
+            color: 'rgba(30, 231, 255, 1)',
           },
           {
             offset: 0.5,
-            color: "rgba(36, 154, 255, 1)",
+            color: 'rgba(36, 154, 255, 1)',
           },
           {
             offset: 1,
-            color: "rgba(111, 66, 251, 1)",
+            color: 'rgba(111, 66, 251, 1)',
           },
         ]),
       },
@@ -162,11 +158,11 @@ const loginChartOptions = ref({
         color: new graphic.LinearGradient(0, 0, 0, 1, [
           {
             offset: 0,
-            color: "rgba(17, 126, 255, 0.16)",
+            color: 'rgba(17, 126, 255, 0.16)',
           },
           {
             offset: 1,
-            color: "rgba(17, 128, 255, 0)",
+            color: 'rgba(17, 128, 255, 0)',
           },
         ]),
       },
