@@ -6,17 +6,24 @@ export default { name: 'users:list' }
   <div class="ma-content-block lg:flex justify-between p-4 min-h-full">
     <!-- CRUD 组件 -->
     <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+      <template #tableButtons>
+        <a-button @click="onChangePlatform">更换平台</a-button>
+      </template>
       <template #operationBeforeExtend="{ record }" v-auth="['users:list:signup']">
         <a-link type="primary" @click="onSignup(record)"> 报名</a-link>
       </template>
       <template #operationAfterExtend="{ record }" v-auth="['users:list:initUserPassword']">
         <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
-          <a-link type="primary"> 重置密码 </a-link>
+          <a-link type="primary"> 重置密码</a-link>
         </a-popconfirm>
+        <a-link type="primary" @click="onChangeMobile(record)">换号</a-link>
       </template>
     </ma-crud>
     <DetailModal @register="registerDrawer" @success="handleSuccess" />
     <SignupModal @register="registerModal" @success="handleSuccess" />
+    <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
+    <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
+    <BatchResult @register="registerBatchResultModal" />
   </div>
 </template>
 
@@ -26,20 +33,50 @@ import users from '@/api/users/users'
 import { Message } from '@arco-design/web-vue'
 import { useDictStore } from '@/store'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import DetailModal from './detailModal.vue'
-import SignupModal from './signupModal.vue'
+import DetailModal from './components/modal/detailModal.vue'
+import SignupModal from './components/modal/signupModal.vue'
+import ChangePlatformModal from './components/modal/changePlatformModal.vue'
+import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import { useDrawer } from '@cps/drawer'
 import { useModal } from '@cps/modal'
+import BatchResult from '@cps/batch-result/src/BatchResult.vue'
 
-const [registerDrawer, { openDrawer }] = useDrawer()
-const [registerModal, { openModal }] = useModal()
+//更换手机号
+const [registerChangeMobileModal, { openModal: openChangeMobileModal }] = useModal()
+const onChangeMobile = record => {
+  openChangeMobileModal(true, { userInfo: record })
+}
+const onChangeMobileSuccess = () => {
+  crudRef.value.refresh()
+}
 
+//更换平台
+const [registerChangePlatformModal, { openModal: openChangePlatformModal }] = useModal()
+const onChangePlatform = () => {
+  openChangePlatformModal(true)
+}
+// 更换平台结果
+const [registerBatchResultModal, { openModal: openBatchResultModal }] = useModal()
+const onChangePlatformSuccess = data => {
+  openBatchResultModal(true, {
+    columns: [
+      {
+        title: '手机号',
+        dataIndex: 'mobile',
+      },
+      {
+        title: '结果',
+        dataIndex: 'info',
+      },
+    ],
+    data,
+  })
+}
+
+// modal成功回调
 const handleSuccess = () => {
   console.log('success')
 }
-
-const crudRef = ref()
-const dictStore = useDictStore()
 
 // 切换状态
 const switchStatus = async (status, record) => {
@@ -47,26 +84,32 @@ const switchStatus = async (status, record) => {
   res.success && Message.success(res.message)
 }
 
+// 重置密码
 const initPassword = async record => {
   const { id } = record
   const { success, message } = await users.initUserPassword(id)
   success && Message.success(message)
 }
 
+// 注册
+const [registerModal, { openModal }] = useModal()
 const onSignup = record => {
   openModal(true, { record })
 }
 
+const crudRef = ref()
+const dictStore = useDictStore()
 const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
   showIndex: false,
   pk: 'id',
   api: users.getList,
+  isDbClickEdit: false,
   beforeRequest: params => {
     params.withVipType = true
   },
   operationColumn: true,
-  operationWidth: 200,
+  operationWidth: 240,
   add: {
     show: true,
     api: users.save,
@@ -86,6 +129,7 @@ const crud = reactive<BasicCrud>({
   export: { show: true, url: 'users/list/export', auth: ['users:list:export'] },
 })
 
+const [registerDrawer, { openDrawer }] = useDrawer()
 const columns = reactive<BasicColumn[]>([
   {
     title: '模糊搜索',
@@ -121,6 +165,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: true,
     width: 130,
+    editReadonly: true,
     searchDefaultValue: '18602780217',
     customRender: ({ record }) => {
       return <span class="select-all">{record.mobile}</span>
@@ -189,7 +234,6 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
     formType: 'select',
     search: true,
-    editDefaultValue: '1',
     addDefaultValue: '1',
     dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '用户类型必填' },

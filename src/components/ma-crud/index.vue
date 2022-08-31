@@ -81,6 +81,7 @@
             v-if="
               defaultCrud.export.show && ($common.auth(defaultCrud.export.auth || []) || defaultCrud.export.role || [])
             "
+            :loading="exportLoading"
             @click="exportAction"
             class="w-full lg:w-auto mt-2 lg:mt-0"
             ><icon-download /> {{ defaultCrud.export.text || '导出' }}</a-button
@@ -172,7 +173,10 @@
               </template>
             </ma-column>
           </template>
-          <template #summary-cell="{ column, record, rowIndex }" v-if="defaultCrud.customerSummary || defaultCrud.showSummary">
+          <template
+            #summary-cell="{ column, record, rowIndex }"
+            v-if="defaultCrud.customerSummary || defaultCrud.showSummary"
+          >
             <slot name="summaryCell" v-bind="{ record, column, rowIndex }">{{ record[column.dataIndex] }}</slot>
           </template>
         </a-table>
@@ -617,20 +621,24 @@ const dbClickOpenEdit = record => {
 
 const importAction = () => maCrudImport.value.open()
 
+const exportLoading = ref(false)
 const exportAction = () => {
   Message.info('请求服务器下载文件中...')
   const data = settingProps.crud.requestParamsLabel
     ? requestParams.value[settingProps.crud.requestParamsLabel]
     : requestParams.value
-  const download = url => request({ url, data, method: 'post', timeout: 60 * 1000, responseType: 'blob' })
+  const download = url => request({ url, data, method: 'post', timeout: 6 * 60 * 1000, responseType: 'blob' })
 
+  exportLoading.value = true
   download(defaultCrud.value.export.url)
     .then(res => {
       tool.download(res)
       Message.success('请求成功，文件开始下载')
+      exportLoading.value = false
     })
     .catch(e => {
       Message.error('请求服务器错误，下载失败')
+      exportLoading.value = false
     })
 }
 

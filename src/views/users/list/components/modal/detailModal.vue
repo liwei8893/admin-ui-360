@@ -25,9 +25,9 @@ export default {
 <script lang="ts" setup>
 import { BasicDrawer, useDrawerInner } from '@/components/drawer'
 import { ref } from 'vue'
-import OrderRecord from './orderRecord/index.vue'
-import CourseRecord from './courseRecord/index.vue'
-import QuestionRecord from './questionRecord/index.vue'
+import OrderRecord from '../orderRecord/index.vue'
+import CourseRecord from '../courseRecord/index.vue'
+import QuestionRecord from '../questionRecord/index.vue'
 import { isMobile } from '@/utils'
 
 const userInfo = ref({})

@@ -93,14 +93,6 @@ const columns = reactive<BasicColumn[]>([
     search: true,
   },
   {
-    title: '课程类型',
-    dataIndex: 'course_type',
-    formType: 'select',
-    dict: { data: dictStore.getCourseTypeDict, translation: true, props: { label: 'title', value: 'key' } },
-    search: true,
-    width: 100,
-  },
-  {
     title: '课程价格',
     dataIndex: 'price',
     formType: 'input',
@@ -136,16 +128,16 @@ const columns = reactive<BasicColumn[]>([
     dict: { data: dictStore.getCourseStatusDict, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 100,
-    searchDefaultValue: '5',
+    searchDefaultValue: '3',
     customRender: ({ record }) => {
       return (
         <A-Switch
-          checkedValue={5}
-          uncheckedValue={3}
+          checkedValue={3}
+          uncheckedValue={5}
           onChange={event => {
             switchStatus(event, record)
           }}
-          defaultChecked={record.states === '5'}
+          defaultChecked={record.states === '3'}
         />
       )
     },

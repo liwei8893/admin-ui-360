@@ -5,6 +5,20 @@ import { request } from '@/utils/request.js'
  */
 
 export default {
+  changeMobile(data) {
+    return request({
+      url: 'users/changeMobile',
+      method: 'post',
+      data,
+    })
+  },
+  batchChangePlatform(data) {
+    return request({
+      url: 'users/batchChangePlatform',
+      method: 'post',
+      data,
+    })
+  },
   /**
    * 获取用户表分页列表
    * @returns
