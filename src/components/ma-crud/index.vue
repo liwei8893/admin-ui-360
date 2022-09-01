@@ -222,6 +222,7 @@ import { isMobile } from '@/utils'
 import { Message } from '@arco-design/web-vue'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
+import { refreshTag } from '@/utils/common'
 
 const loading = ref(true)
 const openPagination = ref(false)
@@ -580,7 +581,7 @@ const tableSetting = () => {
 }
 
 const requestSuccess = response => {
-  defaultCrud.value.dataCompleteRefresh && refresh()
+  defaultCrud.value.dataCompleteRefresh && refreshTag()
 }
 
 const getIndex = rowIndex => {
