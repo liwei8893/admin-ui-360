@@ -624,6 +624,9 @@ const importAction = () => maCrudImport.value.open()
 
 const exportLoading = ref(false)
 const exportAction = () => {
+  if (total.value > 10000) {
+    return Message.info('不能导出超过1万条的数据!')
+  }
   Message.info('请求服务器下载文件中...')
   const data = settingProps.crud.requestParamsLabel
     ? requestParams.value[settingProps.crud.requestParamsLabel]
