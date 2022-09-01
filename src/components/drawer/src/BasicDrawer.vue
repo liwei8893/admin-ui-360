@@ -14,7 +14,7 @@
 </template>
 <script lang="ts" setup>
 import type { DrawerInstance, DrawerProps } from './typing'
-import { ref, computed, watch, unref, toRaw, getCurrentInstance } from 'vue'
+import { ref, computed, watch, unref, toRaw, getCurrentInstance, nextTick } from 'vue'
 import { isFunction, deepMerge } from '@/utils'
 import { basicProps } from './props'
 
@@ -59,6 +59,16 @@ watch(
     if (newVal !== oldVal) visibleRef.value = newVal
   },
   { deep: true },
+)
+
+watch(
+  () => visibleRef.value,
+  visible => {
+    nextTick(() => {
+      emit('visible-change', visible)
+      instance && drawerInstance.emitVisible?.(visible, instance.uid)
+    })
+  },
 )
 
 function setDrawerProps(props: Partial<DrawerProps>): void {

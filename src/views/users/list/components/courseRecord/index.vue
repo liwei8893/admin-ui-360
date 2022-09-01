@@ -19,15 +19,8 @@ import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 const props = defineProps({ userInfo: { type: Object, required: true } })
 const crudRef = ref()
 
-watchEffect(async () => {
-  if (props.userInfo.id) {
-    await nextTick()
-    crudRef.value.requestData()
-  }
-})
-
 const crud = reactive<BasicCrud>({
-  autoRequest: false,
+  autoRequest: true,
   beforeRequest: params => {
     params.user_id = props.userInfo?.id
     params.withCourseBasis = true

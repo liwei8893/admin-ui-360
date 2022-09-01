@@ -581,7 +581,7 @@ const tableSetting = () => {
 }
 
 const requestSuccess = response => {
-  defaultCrud.value.dataCompleteRefresh && refreshTag()
+  defaultCrud.value.dataCompleteRefresh && refresh()
 }
 
 const getIndex = rowIndex => {

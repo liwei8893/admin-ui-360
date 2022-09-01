@@ -32,9 +32,8 @@ import { reactive, ref } from 'vue'
 import { cloneDeep, isMobile } from '@/utils'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
-import tool from '@/utils/tool'
 import { useDictStore } from '@/store'
-import { Message, Select } from '@arco-design/web-vue'
+import { Message } from '@arco-design/web-vue'
 
 const crudRef = ref()
 const crud = reactive<BasicCrud>({

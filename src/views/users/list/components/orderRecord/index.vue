@@ -46,13 +46,6 @@ const [registerChangeStatusModal, { openModal: openChangeStatusModal }] = useMod
 const props = defineProps({ userInfo: { type: Object, required: true } })
 const crudRef = ref()
 
-watchEffect(async () => {
-  if (props.userInfo.id) {
-    await nextTick()
-    crudRef.value.requestData()
-  }
-})
-
 const selecteds = ref([])
 const changeEndDate = () => {
   if (!selecteds.value?.length) {
@@ -83,7 +76,7 @@ const crud = reactive<BasicCrud>({
     showCheckedAll: true,
   },
   api: useApi.orders.order.getList,
-  autoRequest: false,
+  autoRequest: true,
   beforeRequest: params => {
     params.user_id = props.userInfo?.id
     params.noDeleteOrder = true

@@ -33,6 +33,7 @@ export type FormDateType =
   | 'select-resource'
   | 'input-number'
   | 'SelectCourse'
+
 /**
  * 列字典
  */
@@ -45,8 +46,8 @@ export interface ColumnDict {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   // url查询params,填写url之后生效
   params?: object
-  // 直接设置字典值
-  data?: object
+  // 直接设置字典值 默认 label code
+  data?: { label: string; code: string }[] | any[]
   // 表格列的值是否翻译为字典对应标签
   translation?: boolean
   // 表格key 和 value的props设置

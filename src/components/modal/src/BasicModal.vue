@@ -17,7 +17,7 @@ export default {
 </script>
 
 <script lang="ts" setup>
-import { computed, getCurrentInstance, ref, toRaw, unref, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, ref, toRaw, unref, watch } from 'vue'
 import { basicProps } from '@cps/modal/src/props'
 import { ModalInstance, ModalProps } from '@cps/modal'
 import { deepMerge, isFunction } from '@/utils'
@@ -56,6 +56,19 @@ watch(
     if (newVal !== oldVal) visibleRef.value = newVal
   },
   { deep: true },
+)
+
+watch(
+  () => visibleRef.value,
+  visible => {
+    nextTick(() => {
+      emit('visible-change', visible)
+      instance && modalInstance.emitVisible?.(visible, instance.uid)
+    })
+  },
+  {
+    immediate: false,
+  },
 )
 
 function setModalProps(props: Partial<ModalProps>): void {
