@@ -31,6 +31,7 @@
     <div class="_crud-content">
       <div class="opartion-tools lg:flex justify-between mb-3">
         <a-space class="lg:flex block lg:inline-block">
+          <slot name="tableButtonsBefore"></slot>
           <a-button
             v-if="defaultCrud.add.show && ($common.auth(defaultCrud.add.auth || []) || defaultCrud.add.role || [])"
             @click="addAction"
