@@ -12,11 +12,11 @@ export default function createViteBuild(): BuildOptions {
             return id.toString().split('node_modules/')[1].split('/')[0].toString()
           }
         },
-        // chunkFileNames: chunkInfo => {
-        //   const facadeModuleId = chunkInfo.facadeModuleId ? chunkInfo.facadeModuleId.split('/') : []
-        //   const fileName = facadeModuleId[facadeModuleId.length - 2] || '[name]'
-        //   return `js/${fileName}/[name].[hash].js`
-        // },
+        chunkFileNames: chunkInfo => {
+          const facadeModuleId = chunkInfo.facadeModuleId ? chunkInfo.facadeModuleId.split('/') : []
+          const fileName = facadeModuleId[facadeModuleId.length - 2] || '[name]'
+          return `js/${fileName}/[name].[hash].js`
+        },
       },
     },
   }
