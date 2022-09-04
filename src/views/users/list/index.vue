@@ -166,7 +166,6 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     width: 130,
     editReadonly: true,
-    searchDefaultValue: '18602780217',
     customRender: ({ record }) => {
       return <span class="select-all">{record.mobile}</span>
     },
