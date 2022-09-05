@@ -207,7 +207,6 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'subject_id',
     formType: 'select',
     dict: { data: dictStore.getSubjectDict, translation: true, props: { label: 'title', value: 'key' } },
-    rules: { required: true, message: '科目必填' },
     width: 100,
   },
   {
