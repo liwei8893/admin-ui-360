@@ -64,6 +64,10 @@ export interface BasicColumn {
   dataIndex: string
   // 组件类型
   formType?: FormDateType
+  // formType===upload时限制上传文件格式
+  accept?: string
+  // select 多选
+  multiple?: boolean
   // 表格列对齐方式
   align?: 'center' | 'right' | 'left'
   // 字段是否加入搜索

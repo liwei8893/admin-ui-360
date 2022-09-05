@@ -1,20 +1,11 @@
 <template>
   <div class="ma-content-block lg:flex justify-between p-4">
-    <!-- CRUD 组件 -->
     <ma-crud :crud="crud" :columns="columns" ref="crudRef">
-      <template #tableButtonsBefore>
-        <a-button v-auth="['course:basis:save']" @click="onAdd" type="primary" class="w-full lg:w-auto mt-2 lg:mt-0">
-          <icon-plus />
-          新增
-        </a-button>
-      </template>
       <template #operationBeforeExtend="{ record }" v-auth="['course:basis:update']">
         <a-link type="primary" @click="onEdit(record)"> 购买记录</a-link>
-        <a-link type="primary" @click="onEdit(record)"> 编辑</a-link>
         <a-link type="primary" @click="onEdit(record)"> 章节管理</a-link>
       </template>
     </ma-crud>
-    <AddModal @register="registerAddModal" @success="handleSuccess" />
   </div>
 </template>
 <script lang="tsx">
@@ -27,8 +18,6 @@ import { useApi } from '@/api'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import tool from '@/utils/tool'
 import { useDictStore } from '@/store'
-import AddModal from './components/AddModal.vue'
-import { useModal } from '@cps/modal'
 
 const crudRef = ref()
 
@@ -41,11 +30,7 @@ const onUpdateSort = async record => {
 const onChangeSignupStatus = async () => {
   console.log('onChangeSignupStatus')
 }
-const [registerAddModal, { openModal: openAddModal }] = useModal()
-const onAdd = () => {
-  console.log('新增')
-  openAddModal(true)
-}
+
 const onEdit = async record => {
   console.log(record)
 }
@@ -83,12 +68,12 @@ const crud = reactive<BasicCrud>({
   isDbClickEdit: false,
   recycleApi: useApi.course.basis.getRecycleList,
   add: {
-    show: false,
+    show: true,
     api: useApi.course.basis.save,
     auth: ['course:basis:save'],
   },
   edit: {
-    show: false,
+    show: true,
     api: useApi.course.basis.update,
     auth: ['course:basis:update'],
   },
@@ -112,12 +97,31 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: true,
     width: 200,
+    rules: { required: true, message: '课程标题必填' },
+  },
+  {
+    title: '课程类型',
+    dataIndex: 'course_title',
+    formType: 'select',
+    dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    search: true,
+    width: 100,
+  },
+  {
+    title: '课程封面',
+    dataIndex: 'course_cover',
+    formType: 'upload',
+    accept: '.jpg,jpeg,.png',
+    search: false,
+    hide: true,
+    rules: { required: true, message: '课程封面必填' },
   },
   {
     title: '排序',
     dataIndex: 'sort',
-    formType: 'input',
+    formType: 'input-number',
     search: false,
+    editDisplay: false,
     width: 120,
     customRender: ({ record }) => {
       return (
@@ -139,6 +143,7 @@ const columns = reactive<BasicColumn[]>([
     dict: { data: dictStore.getCourseStatusDict, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     addDisplay: false,
+    editDisplay: false,
     width: 100,
     customRender: ({ record }) => {
       return (
@@ -160,6 +165,7 @@ const columns = reactive<BasicColumn[]>([
     dict: { data: dictStore.getCourseSignupDict, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     addDisplay: false,
+    editDisplay: false,
     width: 100,
     customRender: ({ record }) => {
       return (
@@ -178,12 +184,20 @@ const columns = reactive<BasicColumn[]>([
     title: '总课时',
     dataIndex: 'chapter_count',
     addDisplay: false,
+    editDisplay: false,
     width: 100,
   },
   {
     title: '年级',
-    dataIndex: 'title',
+    dataIndex: 'grade',
+    formType: 'select',
+    multiple: true,
+    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    rules: { required: true, message: '年级必填' },
     width: 100,
+    editDefaultValue: record => {
+      return record.basis_grade?.map(item => item.key)
+    },
     customRender: ({ record }) => {
       return <span>{record.basis_grade?.map(item => item.title)}</span>
     },
@@ -193,22 +207,16 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'subject_id',
     formType: 'select',
     dict: { data: dictStore.getSubjectDict, translation: true, props: { label: 'title', value: 'key' } },
-    width: 100,
-  },
-  {
-    title: '课程类型',
-    dataIndex: 'course_title',
-    formType: 'select',
-    dict: { name: 'courseBasisType', translation: true, props: { label: 'title', value: 'key' } },
-    search: true,
+    rules: { required: true, message: '科目必填' },
     width: 100,
   },
   {
     title: '课程价格',
     dataIndex: 'price',
-    formType: 'input',
+    formType: 'input-number',
     search: false,
     width: 100,
+    rules: { required: true, message: '课程价格必填' },
     customRender: ({ record }) => {
       return <span>{tool.groupSeparator(record.price)}</span>
     },

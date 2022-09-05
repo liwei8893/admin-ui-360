@@ -18,7 +18,7 @@ interface DictState {
   payTypeDict: DictModel[]
   courseSignupDict: DictModel[]
   courseStatusDict: DictModel[]
-  courseTypeDict: DictModel[]
+  courseBasisTypeDict: DictModel[]
 }
 export const useDictStore = defineStore({
   id: 'app-dict',
@@ -34,7 +34,7 @@ export const useDictStore = defineStore({
     payTypeDict: [],
     courseSignupDict: [],
     courseStatusDict: [],
-    courseTypeDict: [],
+    courseBasisTypeDict: [],
   }),
   getters: {
     getPlatformDict: (state): DictModel[] => state.platformDict,
@@ -47,7 +47,7 @@ export const useDictStore = defineStore({
     getPayTypeDict: (state): DictModel[] => state.payTypeDict,
     getCourseSignupDict: (state): DictModel[] => state.courseSignupDict,
     getCourseStatusDict: (state): DictModel[] => state.courseStatusDict,
-    getCourseTypeDict: (state): DictModel[] => state.courseTypeDict,
+    getCourseBasisTypeDict: (state): DictModel[] => state.courseBasisTypeDict,
   },
   actions: {
     async setPlatformDict() {
@@ -65,7 +65,7 @@ export const useDictStore = defineStore({
         'payType',
         'courseSignup',
         'courseStatus',
-        'courseType',
+        'courseBasisType',
       ])
       this.gradeDict = data.grade
       this.subjectDict = data.subject
@@ -76,7 +76,7 @@ export const useDictStore = defineStore({
       this.payTypeDict = data.payType
       this.courseSignupDict = data.courseSignup
       this.courseStatusDict = data.courseStatus
-      this.courseTypeDict = data.courseType
+      this.courseBasisTypeDict = data.courseBasisType
     },
     setAllDict() {
       this.setAll().then()
