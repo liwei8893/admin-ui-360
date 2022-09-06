@@ -794,7 +794,9 @@ defineExpose({
   maCrudSetting,
 })
 </script>
-
+<script>
+export default { name: 'MaCrud' }
+</script>
 <style scoped lang="less">
 .__search-panel {
   transition: display 1s;
