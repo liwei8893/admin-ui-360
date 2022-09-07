@@ -48,9 +48,9 @@
           <a-dropdown trigger="hover" v-if="record.id != 1 && !isRecovery" @select="selectOperation($event, record.id)">
             <a-link><icon-double-right /> 更多</a-link>
             <template #content>
-              <a-doption value="updateCache">更新缓存</a-doption>
-              <a-doption value="setHomePage">设置首页</a-doption>
-              <a-doption value="resetPassword">重置密码</a-doption>
+              <a-doption value="updateCache" v-auth="['system:user:cache']">更新缓存</a-doption>
+              <a-doption value="setHomePage" v-auth="['system:user:homePage']">设置首页</a-doption>
+              <a-doption value="resetPassword" v-auth="['system:user:initUserPassword']">重置密码</a-doption>
             </template>
           </a-dropdown>
         </template>
@@ -150,29 +150,27 @@ const selectOperation = (value, id) => {
   }
 }
 
-const crud = reactive({
-  api: user.getPageList,
-  recycleApi: user.getRecyclePageList,
-  showIndex: false,
-  searchLabelWidth: '75px',
-  rowSelection: { showCheckedAll: true },
-  operationColumn: true,
-  operationWidth: 200,
-  add: { show: true, api: user.save, auth: ['system:user:add'] },
-  edit: { show: true, api: user.update, auth: ['system:user:update'] },
-  delete: {
-    show: true,
-    api: user.deletes,
-    auth: ['system:user:delete'],
-    realApi: user.realDeletes,
-    realAuth: ['system:user:realDeletes'],
-  },
-  recovery: { show: true, api: user.recoverys, auth: ['system:user:recovery'] },
-  import: { show: true, url: 'system/user/import', templateUrl: 'system/user/downloadTemplate' },
-  export: { show: true, url: 'system/user/export' },
-  viewLayoutSetting: { layout: 'customer', width: 800 },
-  isDbClickEdit: false,
-})
+  const crud = reactive({
+    api: user.getPageList,
+    recycleApi: user.getRecyclePageList,
+    showIndex: false,
+    searchLabelWidth: '75px',
+    rowSelection: { showCheckedAll: true },
+    operationColumn: true,
+    operationWidth: 200,
+    add: { show: true, api: user.save, auth: ['system:user:add'] },
+    edit: { show: true, api: user.update, auth: ['system:user:update'] },
+    delete: {
+      show: true,
+      api: user.deletes, auth: ['system:user:delete'],
+      realApi: user.realDeletes, realAuth: ['system:user:realDeletes']
+    },
+    recovery: { show: true, api: user.recoverys, auth: ['system:user:recovery']},
+    import: { show: true, url: 'system/user/import', templateUrl: 'system/user/downloadTemplate', auth: ['system:user:import'] },
+    export: { show: true, url: 'system/user/export', auth: ['system:user:export'] },
+    viewLayoutSetting: { layout: 'customer', width: 800 },
+    isDbClickEdit: false
+  })
 
 const columns = reactive([
   { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
