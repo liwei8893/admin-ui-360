@@ -130,7 +130,7 @@
                     :readonly="formItemReadonly(item) || item.readonly"
                     allow-clear
                     allow-search
-                    :field-names="(item.dict && item.dict.props) ? item.dict.props : { key: 'value', title: 'label' }"
+                    :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
                     :tree-checkable="item.treeCheckable"
                     :multiple="item.multiple"
                     :data="formDictData[item.dataIndex]"
@@ -295,7 +295,7 @@ const dataVisible = ref(false)
 const form = ref({})
 const crudForm = ref(null)
 const actionTitle = ref('')
-const dataLoading = ref(true)
+const dataLoading = ref(false)
 const formDictData = ref({})
 const setting = ref({})
 const emit = defineEmits(['success', 'error'])

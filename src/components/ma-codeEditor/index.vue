@@ -11,6 +11,11 @@
   <div class="editor" ref="dom" :style="'width: 100%; height: ' + props.height + 'px'"></div>
 </template>
 
+<script>
+export default {
+  name: 'MaCodeEditor',
+}
+</script>
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import { useAppStore } from '@/store'
@@ -28,24 +33,24 @@ const appStore = useAppStore()
 const props = defineProps({
   modelValue: {
     type: [String, Object, Array],
-    default: () => ''
+    default: () => '',
   },
   isBind: {
     type: Boolean,
-    default: false
+    default: false,
   },
   height: {
     type: Number,
-    default: 400
+    default: 400,
   },
   language: {
     type: String,
-    default: 'javascript'
+    default: 'javascript',
   },
   readonly: {
     type: Boolean,
-    default: false
-  }
+    default: false,
+  },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -55,7 +60,7 @@ let instance
 
 onMounted(() => {
   instance = monaco.editor.create(dom.value, {
-    value: (typeof props.modelValue === 'string') ? props.modelValue : formatJson(props.modelValue),
+    value: typeof props.modelValue === 'string' ? props.modelValue : formatJson(props.modelValue),
     tabSize: 2,
     automaticLayout: true,
     scrollBeyondLastLine: false,
@@ -67,7 +72,7 @@ onMounted(() => {
     folding: true,
     acceptSuggestionOnCommitCharacter: true,
     acceptSuggestionOnEnter: true,
-    contextmenu: true
+    contextmenu: true,
   })
 
   instance.onDidChangeModelContent(() => {
@@ -78,10 +83,9 @@ onMounted(() => {
 if (props.isBind) {
   watch(
     () => props.modelValue,
-    vl => instance.setValue((typeof vl === 'string') ? vl : formatJson(vl))
+    vl => instance.setValue(typeof vl === 'string' ? vl : formatJson(vl)),
   )
 }
-
 </script>
 
 <style scoped lang="less">

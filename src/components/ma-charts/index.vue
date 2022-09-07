@@ -8,24 +8,25 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <v-charts
-    v-if="renderChart"
-    :option="options"
-    :autoresize="autoresize"
-    :style="{ width, height }"
-  />
+  <v-charts v-if="renderChart" :option="options" :autoresize="autoresize" :style="{ width, height }" />
 </template>
 
+<script>
+export default {
+  name: 'MaChart',
+}
+</script>
 <script setup>
 import { ref, computed, nextTick } from 'vue'
 import VCharts from 'vue-echarts'
 import { useAppStore } from '@/store'
+// import '@cps/ma-charts/index'
 
 const props = defineProps({
   options: {
     type: Object,
     default() {
-      return {};
+      return {}
     },
   },
   autoresize: {
@@ -45,7 +46,7 @@ const props = defineProps({
 const appStore = useAppStore()
 
 let mode = computed(() => {
-  return (appStore.mode === 'dark') ? 'dark' : 'auto'
+  return appStore.mode === 'dark' ? 'dark' : 'auto'
 })
 
 const renderChart = ref(false)
@@ -53,7 +54,6 @@ const renderChart = ref(false)
 nextTick(() => {
   renderChart.value = true
 })
-
 </script>
 
 <style scoped lang="less"></style>

@@ -57,6 +57,11 @@
   </a-space>
 </template>
 
+<script>
+export default {
+  name: 'MaCityLinkage',
+}
+</script>
 <script setup>
 import jsonData from './lib/city.json'
 import { ref, watch } from 'vue'

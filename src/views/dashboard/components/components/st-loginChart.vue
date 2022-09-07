@@ -9,13 +9,14 @@
 -->
 <template>
   <div class="ma-content-block p-3 mt-3">
-    <ma-chart height="300px" :option="loginChartOptions" />
+    <MaCharts height="300px" :option="loginChartOptions" />
   </div>
 </template>
 
 <script setup>
 import { nextTick, onMounted, ref } from 'vue'
 import { graphic } from 'echarts'
+// import MaCharts from '@cps/ma-charts/index.vue'
 
 function graphicFactory(side) {
   return {

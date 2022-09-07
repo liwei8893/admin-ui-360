@@ -12,7 +12,7 @@
     <div class="upload-image flex" v-if="props.type === 'image' && !props.chunk">
       <div
         :class="'image-list ' + (props.rounded ? 'rounded-full' : '')"
-        v-if="! props.multiple && currentItem && props.showList"
+        v-if="!props.multiple && currentItem && props.showList"
       >
         <a-progress
           v-if="currentItem.status === 'uploading' && currentItem.percent < 100"
@@ -22,11 +22,7 @@
           size="small"
           class="progress"
         />
-        <a-button
-          class="delete"
-          @click="removeSignImage()"
-          v-if="currentItem.percent === 100"
-        >
+        <a-button class="delete" @click="removeSignImage()" v-if="currentItem.percent === 100">
           <template #icon><icon-delete /></template>
         </a-button>
         <a-image
@@ -34,17 +30,14 @@
           width="130"
           height="130"
           :class="props.rounded ? 'rounded-full' : ''"
-          :src="fileList.url ? fileList.url : (fileList ? fileList : currentItem.url)"
+          :src="fileList.url ? fileList.url : fileList ? fileList : currentItem.url"
         />
       </div>
       <a-space
         v-else-if="props.multiple && !currentItem && props.showList"
         :class="isArray(fileList) && fileList.length > 0 ? 'mr-2' : ''"
       >
-        <div
-          :class="'image-list ' + (props.rounded ? 'rounded-full' : '')"
-          v-for="(file, idx) in fileList" :key="idx"
-        >
+        <div :class="'image-list ' + (props.rounded ? 'rounded-full' : '')" v-for="(file, idx) in fileList" :key="idx">
           <a-progress
             v-if="file.status === 'uploading' && file.percent < 100"
             :percent="file.percent"
@@ -53,11 +46,7 @@
             size="small"
             class="progress"
           />
-          <a-button
-            class="delete"
-            @click="removeImage(idx)"
-            v-if="file.percent === 100"
-          >
+          <a-button class="delete" @click="removeImage(idx)" v-if="file.percent === 100">
             <template #icon><icon-delete /></template>
           </a-button>
           <a-image
@@ -83,14 +72,7 @@
           <slot name="customer">
             <div
               :class="'upload-skin ' + (props.rounded ? 'rounded-full' : 'rounded-sm')"
-              v-if="
-                (
-                  !props.modelValue
-                  || props.modelValue.length === 0
-                  || props.multiple
-                )
-                || !currentItem
-              "
+              v-if="!props.modelValue || props.modelValue.length === 0 || props.multiple || !currentItem"
             >
               <div class="icon text-3xl"><component :is="props.icon" /></div>
               <div class="title">
@@ -119,7 +101,7 @@
         <template #upload-button v-if="props.fileType === 'drag'">
           <slot name="customer">
             <div
-              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4);"
+              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
               class="rounded text-center p-7 w-full"
             >
               <div>
@@ -127,7 +109,7 @@
                 <div class="text-red-600 font-bold">
                   {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
                 </div>
-                将文件拖到此处，或<span style="color: #3370FF">点击上传</span>
+                将文件拖到此处，或<span style="color: #3370ff">点击上传</span>
               </div>
             </div>
           </slot>
@@ -152,7 +134,7 @@
         <template #upload-button v-if="props.fileType === 'drag'">
           <slot name="customer">
             <div
-              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4);"
+              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
               class="rounded text-center p-7 w-full"
             >
               <div>
@@ -160,7 +142,7 @@
                 <div class="text-red-600 font-bold">
                   {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
                 </div>
-                {{ $t('upload.uploadDesc') }}<span style="color: #3370FF">{{ $t('upload.clickUpload') }}</span>
+                {{ $t('upload.uploadDesc') }}<span style="color: #3370ff">{{ $t('upload.clickUpload') }}</span>
               </div>
             </div>
           </slot>
@@ -169,42 +151,40 @@
       <div class="chunk-upload-list mt-3" v-if="fileList && props.showList">
         <a-space direction="vertical" fill>
           <template v-if="props.multiple">
-            <div
-              class="chunk-file-list flex flex-col"
-              v-for="item in fileList"
-              :key="item.uid"
-            >
+            <div class="chunk-file-list flex flex-col" v-for="item in fileList" :key="item.uid">
               <div class="flex justify-between items-center">
                 <div>{{ item.name }}</div>
                 <a-button shape="circle" @click="removeChunkFile(item)">
                   <template #icon><icon-delete /></template>
                 </a-button>
               </div>
-              <a-progress animation :percent="item.percent || 0" class="mt-2"/>
+              <a-progress animation :percent="item.percent || 0" class="mt-2" />
             </div>
           </template>
-          <div
-            v-else
-            class="chunk-file-list flex flex-col"
-          >
+          <div v-else class="chunk-file-list flex flex-col">
             <div class="flex justify-between items-center">
               <div>{{ fileList.file.name }}</div>
               <a-button shape="circle" @click="removeChunkFile">
                 <template #icon><icon-delete /></template>
               </a-button>
             </div>
-            <a-progress animation :percent="fileList.percent || 0" class="mt-2"/>
+            <a-progress animation :percent="fileList.percent || 0" class="mt-2" />
           </div>
         </a-space>
       </div>
     </div>
   </div>
 </template>
+<script>
+export default {
+  name: 'MaUpload',
+}
+</script>
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
 import commonApi from '@/api/common'
 import file2md5 from 'file2md5'
-import { Message, } from '@arco-design/web-vue'
+import { Message } from '@arco-design/web-vue'
 import tool from '@/utils/tool'
 import { useI18n } from 'vue-i18n'
 import { isArray, isObject, isString } from '@vue/shared'
@@ -212,9 +192,9 @@ import { isArray, isObject, isString } from '@vue/shared'
 const { t } = useI18n()
 const emit = defineEmits(['update:modelValue'])
 const props = defineProps({
-  modelValue: { type: [ String, Object, Array ], default: () => {} },
-  title: { type: String, default: 'buttonText', },
-  icon: { type: String, default: 'icon-plus'},
+  modelValue: { type: [String, Object, Array], default: () => {} },
+  title: { type: String, default: 'buttonText' },
+  icon: { type: String, default: 'icon-plus' },
   rounded: { type: Boolean, default: false },
   multiple: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
@@ -235,10 +215,10 @@ const accept = ref()
 const draggable = ref(false)
 const currentItem = ref(null)
 const storageMode = {
-  '1': 'LOCAL',
-  '2': 'OSS',
-  '3': 'COS',
-  '4': 'QINIU'
+  1: 'LOCAL',
+  2: 'OSS',
+  3: 'COS',
+  4: 'QINIU',
 }
 
 onMounted(() => {
@@ -262,7 +242,7 @@ onMounted(() => {
     fileList.value = props.modelValue
     currentItem.value = {
       status: 'complete',
-      percent: 100
+      percent: 100,
     }
   }
 
@@ -280,23 +260,23 @@ onMounted(() => {
   }
 })
 
-const uploadImageHandler = async (options) => {
-  if (! options.fileItem) return
-  if (! props.multiple) {
+const uploadImageHandler = async options => {
+  if (!options.fileItem) return
+  if (!props.multiple) {
     currentItem.value = options.fileItem
   }
   const file = options.fileItem.file
-  if (! checkSize(file)) {
+  if (!checkSize(file)) {
     Message.warning(file.name + ' ' + t('upload.sizeLimit'))
     currentItem.value = undefined
     return
   }
-  
+
   const result = await uploadRequest(file)
 
   if (result) {
     result.url = tool.attachUrl(result.url, storageMode[result.storage_mode])
-    if (! props.multiple) {
+    if (!props.multiple) {
       fileList.value = props.onlyUrl ? result.url : result
       emit('update:modelValue', fileList.value)
       currentItem.value.percent = 99
@@ -309,7 +289,9 @@ const uploadImageHandler = async (options) => {
       result.status = 'uploading'
       result.percent = 0
       fileList.value.push(result)
-      setTimeout(() => { fileList.value[index].percent = 99 }, 500)
+      setTimeout(() => {
+        fileList.value[index].percent = 99
+      }, 500)
       setTimeout(() => {
         fileList.value[index].status = 'complete'
         fileList.value[index].percent = 100
@@ -323,13 +305,13 @@ const uploadImageHandler = async (options) => {
   }
 }
 
-const uploadFileHandler = async (options) => {
+const uploadFileHandler = async options => {
   const { onError, onSuccess, fileItem } = options
-  if (! checkSize(fileItem.file)) {
+  if (!checkSize(fileItem.file)) {
     Message.warning(fileItem.file.name + ' ' + t('upload.sizeLimit'))
     return false
   }
-  
+
   uploadRequest(fileItem.file).then(res => {
     res ? onSuccess(res) : onError(res)
     res.url = tool.attachUrl(res.url, storageMode[res.storage_mode])
@@ -348,7 +330,7 @@ const uploadFileHandler = async (options) => {
   })
 }
 
-const chunkUpload = async (options) => {
+const chunkUpload = async options => {
   let idx
   if (props.multiple) {
     fileList.value.push(options.fileItem)
@@ -360,16 +342,14 @@ const chunkUpload = async (options) => {
   try {
     const file = options.fileItem.file
     const hash = await file2md5(file)
-    if (! file.type) {
+    if (!file.type) {
       Message.error('获取文件类型失败，无法上传')
       return
     }
     const chunks = Math.ceil(file.size / props.chunkSize)
     for (let currentChunk = 0; currentChunk < chunks; currentChunk++) {
       const start = currentChunk * props.chunkSize
-      const end = (start + props.chunkSize >= file.size)
-                  ? file.size
-                  : start + props.chunkSize
+      const end = start + props.chunkSize >= file.size ? file.size : start + props.chunkSize
       const dataForm = new FormData()
       dataForm.append('package', file.slice(start, end))
       dataForm.append('hash', hash)
@@ -412,7 +392,7 @@ const chunkUpload = async (options) => {
   }
 }
 
-const uploadRequest = async (file) => {
+const uploadRequest = async file => {
   try {
     const hash = await file2md5(file)
     const dataForm = new FormData()
@@ -423,10 +403,11 @@ const uploadRequest = async (file) => {
 
     const api = props.type === 'image' ? commonApi.uploadImage : commonApi.uploadFile
 
-
-      return api(dataForm).then(response => {
+    return api(dataForm)
+      .then(response => {
         return response.data
-      }).catch(e => {
+      })
+      .catch(e => {
         console.error(e)
         Message.error(t('upload.uploadFailed'))
         return false
@@ -443,7 +424,7 @@ const checkSize = file => file.size < props.size
 const removeChunkFile = (file = null) => {
   if (props.multiple) {
     const files = []
-    fileList.value.map( (item, idx) => {
+    fileList.value.map((item, idx) => {
       if (file.uid === item.uid) {
         fileList.value.splice(idx, 1)
       } else if (item.res) {
@@ -457,14 +438,14 @@ const removeChunkFile = (file = null) => {
   }
 }
 
-const removeFile = async (fileItem) => {
+const removeFile = async fileItem => {
   try {
     if (props.multiple) {
       let files = []
-      fileList.value.map( (item, idx) => {
+      fileList.value.map((item, idx) => {
         if (item.uid === fileItem.uid) fileList.value.splice(idx, 1)
       })
-      fileList.value.map( item => {
+      fileList.value.map(item => {
         files.push(props.onlyUrl && item.url ? item.url : item)
       })
       emit('update:modelValue', files)
@@ -477,7 +458,7 @@ const removeFile = async (fileItem) => {
   } catch (e) {
     console.error(e)
     Message.error(t('upload.fileHashFail'))
-    return false;
+    return false
   }
 }
 
@@ -487,36 +468,42 @@ const removeSignImage = () => {
   emit('update:modelValue', undefined)
 }
 
-const removeImage = (idx) => {
+const removeImage = idx => {
   fileList.value.splice(idx, 1)
   let files = []
-  fileList.value.map(item => files.push(item.url || item) )
+  fileList.value.map(item => files.push(item.url || item))
   emit('update:modelValue', files)
 }
-
 </script>
 
 <style scoped lang="less">
 .upload-skin {
   background-color: var(--color-fill-2);
   border: 1px dashed var(--color-fill-4);
-  width: 130px; height: 130px;
+  width: 130px;
+  height: 130px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  .icon, .title
-  {
+  .icon,
+  .title {
     color: var(--color-text-3);
   }
 }
 
 .image-list {
-  cursor: pointer; position: relative;
+  cursor: pointer;
+  position: relative;
   background-color: var(--color-fill-2);
-  width: 130px; height: 130px;
+  width: 130px;
+  height: 130px;
   .delete {
-    position: absolute; z-index: 99; right: 3px; top: 3px; display: none;
+    position: absolute;
+    z-index: 99;
+    right: 3px;
+    top: 3px;
+    display: none;
   }
 
   .progress {
@@ -536,4 +523,3 @@ const removeImage = (idx) => {
   border: 1px dashed rgb(var(--primary-6));
 }
 </style>
-

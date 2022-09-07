@@ -33,5 +33,15 @@
     "lib": ["dom", "esnext"],
     "types": ["vite/client"]
   },
-  "include": ["src", "mock", "vite.config.ts", "node_modules", "dist", "build", "types/**/*.d.ts"]
+  "include": [
+    "src",
+    "mock",
+    "vite.config.ts",
+    "node_modules",
+    "dist",
+    "build",
+    "types/**/*.d.ts",
+    "components.d.ts",
+    "auto-imports.d.ts"
+  ]
 }

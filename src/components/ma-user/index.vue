@@ -35,6 +35,11 @@
   </div>
 </template>
 
+<script>
+export default {
+  name: 'MaUser',
+}
+</script>
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import commonApi from '@/api/common'

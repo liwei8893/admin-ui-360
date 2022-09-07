@@ -1,7 +1,7 @@
 import compression from 'vite-plugin-compression'
 import { PluginOption } from 'vite'
 
-export default function createCompression(env) {
+export const createCompression = env => {
   const { VITE_BUILD_COMPRESS } = env
   const compressList = VITE_BUILD_COMPRESS.split(',')
   const plugin: (PluginOption | PluginOption[])[] = []

@@ -1,14 +1,3 @@
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
-import { BarChart, LineChart, PieChart, RadarChart, GaugeChart } from 'echarts/charts'
-import {
-  GridComponent,
-  TooltipComponent,
-  LegendComponent,
-  DataZoomComponent,
-  GraphicComponent,
-} from 'echarts/components'
-
 import MaCrud from './ma-crud/index.vue'
 import MaForm from './ma-form/index.vue'
 import MaChart from './ma-charts/index.vue'
@@ -23,20 +12,6 @@ import MaCodeEditor from './ma-codeEditor/index.vue'
 import MaUserInfo from './ma-userInfo/index.vue'
 import MaCityLinkage from './ma-cityLinkage/index.vue'
 import { SelectCourse } from '@cps/basic-select/index.ts'
-
-use([
-  CanvasRenderer,
-  BarChart,
-  LineChart,
-  PieChart,
-  RadarChart,
-  GaugeChart,
-  GridComponent,
-  TooltipComponent,
-  LegendComponent,
-  DataZoomComponent,
-  GraphicComponent,
-])
 
 export default {
   install(Vue) {

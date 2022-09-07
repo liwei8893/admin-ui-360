@@ -35,6 +35,11 @@
   </div>
 </template>
 
+<script>
+export default {
+  name: 'MaResourceButton',
+}
+</script>
 <script setup>
 import { onMounted, ref, watch } from 'vue'
 import { isArray } from 'lodash-es'

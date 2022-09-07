@@ -54,6 +54,11 @@
   </a-select>
 </template>
 
+<script>
+export default {
+  name: 'MaUserInfo',
+}
+</script>
 <script setup>
 import { ref, watch } from 'vue'
 import { useUserStore } from '@/store'
@@ -62,24 +67,23 @@ const user = useUserStore().user
 const val = ref()
 
 const emit = defineEmits(['update:modelValue'])
-const props = defineProps({ modelValue: [ String, Number ] })
+const props = defineProps({ modelValue: [String, Number] })
 
 val.value = props.modelValue
 
-const handlerChange = (value) => {
+const handlerChange = value => {
   val.value = value
 }
 
 watch(
   () => props.modelValue,
-  vl => val.value = vl
+  vl => (val.value = vl),
 )
 
 watch(
   () => val.value,
-  vl => emit('update:modelValue', vl)
+  vl => emit('update:modelValue', vl),
 )
-
 </script>
 
 <style scoped>

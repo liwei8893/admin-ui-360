@@ -35,9 +35,11 @@
             v-if="defaultCrud.add.show"
             v-auth="defaultCrud.add.auth || []"
             v-role="defaultCrud.add.role || []"
-            @click="addAction" type="primary"
+            @click="addAction"
+            type="primary"
             class="w-full lg:w-auto mt-2 lg:mt-0"
-          ><icon-plus /> {{ defaultCrud.add.text || '新增' }}</a-button>
+            ><icon-plus /> {{ defaultCrud.add.text || '新增' }}</a-button
+          >
 
           <a-popconfirm
             content="确定要删除数据吗?"
@@ -48,9 +50,12 @@
             <a-button
               v-auth="defaultCrud.delete.auth || []"
               v-role="defaultCrud.delete.role || []"
-              type="primary" status="danger"
+              type="primary"
+              status="danger"
               class="w-full lg:w-auto mt-2 lg:mt-0"
-            ><icon-delete /> {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}</a-button>
+              ><icon-delete />
+              {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}</a-button
+            >
           </a-popconfirm>
 
           <a-popconfirm
@@ -62,9 +67,11 @@
             <a-button
               v-auth="defaultCrud.recovery.auth || []"
               v-role="defaultCrud.recovery.role || []"
-              type="primary" status="success"
+              type="primary"
+              status="success"
               class="w-full lg:w-auto mt-2 lg:mt-0"
-            ><icon-undo /> {{ defaultCrud.recovery.text || '恢复' }}</a-button>
+              ><icon-undo /> {{ defaultCrud.recovery.text || '恢复' }}</a-button
+            >
           </a-popconfirm>
 
           <a-button
@@ -73,7 +80,8 @@
             v-role="defaultCrud.import.role || []"
             @click="importAction"
             class="w-full lg:w-auto mt-2 lg:mt-0"
-          ><icon-upload /> {{ defaultCrud.import.text || '导入' }}</a-button>
+            ><icon-upload /> {{ defaultCrud.import.text || '导入' }}</a-button
+          >
 
           <a-button
             v-if="defaultCrud.export.show"
@@ -81,7 +89,8 @@
             v-role="defaultCrud.export.role || []"
             @click="exportAction"
             class="w-full lg:w-auto mt-2 lg:mt-0"
-          ><icon-download /> {{ defaultCrud.export.text || '导出' }}</a-button>
+            ><icon-download /> {{ defaultCrud.export.text || '导出' }}</a-button
+          >
 
           <a-button
             type="secondary"
@@ -214,13 +223,10 @@ import MaSetting from './components/setting.vue'
 import MaImport from './components/import.vue'
 import MaColumn from './components/column.vue'
 import checkAuth from '@/directives/auth/auth'
-import checkRole from '@/directives/role/role'
-import { isMobile,isArray } from '@/utils'
+import { isMobile, isArray } from '@/utils'
 import { Message } from '@arco-design/web-vue'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
-import { refreshTag } from '@/utils/common'
-import _ from 'lodash'
 
 const loading = ref(true)
 const reloadColumn = ref(true)
@@ -582,14 +588,13 @@ const tableSetting = () => {
 }
 
 const requestSuccess = async response => {
-  defaultCrud.value.dataCompleteRefresh && await refresh()
+  defaultCrud.value.dataCompleteRefresh && (await refresh())
   if (reloadColumn.value) {
     reloadColumn.value = false
     nextTick(() => {
       reloadColumn.value = true
     })
   }
-
 }
 
 const getIndex = rowIndex => {
@@ -619,7 +624,7 @@ const dbClickOpenEdit = record => {
 
     if (isArray(defaultCrud.value.edit.auth)) {
       for (let index in defaultCrud.value.edit.auth) {
-        if (! checkAuth(defaultCrud.value.edit.auth[index])) {
+        if (!checkAuth(defaultCrud.value.edit.auth[index])) {
           Message.error('没有编辑数据的权限')
           return
         }
@@ -629,7 +634,6 @@ const dbClickOpenEdit = record => {
         editAction(record)
       }
     }
-
   }
 }
 

@@ -259,6 +259,11 @@
   </div>
 </template>
 
+<script>
+export default {
+  name: 'MaForm',
+}
+</script>
 <script setup>
 import { ref, watch } from 'vue'
 import { request } from '@/utils/request'
