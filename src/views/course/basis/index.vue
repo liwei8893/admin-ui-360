@@ -2,8 +2,8 @@
   <div class="ma-content-block lg:flex justify-between p-4">
     <ma-crud :crud="crud" :columns="columns" ref="crudRef">
       <template #operationBeforeExtend="{ record }" v-auth="['course:basis:update']">
-        <a-link type="primary" @click="onEdit(record)"> 购买记录</a-link>
-        <a-link type="primary" @click="onEdit(record)"> 章节管理</a-link>
+        <a-link type="primary" v-auth="['course:basis:history']" @click="onEdit(record)"> 购买记录</a-link>
+        <a-link type="primary" v-auth="['course:basis:chapter']" @click="onEdit(record)"> 章节管理</a-link>
       </template>
     </ma-crud>
   </div>
@@ -19,6 +19,7 @@ import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import tool from '@/utils/tool'
 import { useDictStore } from '@/store'
+import { auth } from '@/utils/common'
 
 const crudRef = ref()
 
@@ -91,6 +92,7 @@ const crud = reactive<BasicCrud>({
   export: { show: true, url: 'course/basis/export', auth: ['course:basis:export'] },
 })
 const dictStore = useDictStore()
+const isUpdateAuth = auth(['course:basis:update'])
 const columns = reactive<BasicColumn[]>([
   {
     title: '标题',
@@ -129,6 +131,7 @@ const columns = reactive<BasicColumn[]>([
         <A-Input-Number
           mode="button"
           size="mini"
+          disabled={!isUpdateAuth}
           v-model={record.sort}
           onBlur={() => {
             onUpdateSort(record)
@@ -151,6 +154,7 @@ const columns = reactive<BasicColumn[]>([
         <A-Switch
           checkedValue={3}
           uncheckedValue={5}
+          disabled={!isUpdateAuth}
           onChange={event => {
             switchStatus(event, record)
           }}
@@ -173,6 +177,7 @@ const columns = reactive<BasicColumn[]>([
         <A-Switch
           checkedValue={1}
           uncheckedValue={0}
+          disabled={!isUpdateAuth}
           onChange={event => {
             switchSignup(event, record)
           }}
