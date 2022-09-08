@@ -4,14 +4,14 @@
     <ma-crud :crud="crud" :columns="columns" v-model:selected-keys="selecteds" ref="crudRef">
       <template #tableButtons>
         <a-button
-          v-auth="['order:list:update']"
+          v-auth="['order:changeEndDate']"
           type="outline"
           class="w-full lg:w-auto mt-2 lg:mt-0"
           @click="changeEndDate"
           >更改有效期</a-button
         >
       </template>
-      <template #operationBeforeExtend="{ record }" v-auth="['order:list:update']">
+      <template #operationBeforeExtend="{ record }" v-auth="['order:changeOrder']">
         <a-link type="primary" @click="changeStatus(record)"> 异动 </a-link>
       </template>
     </ma-crud>
@@ -63,8 +63,6 @@ const changeStatus = record => {
   openChangeStatusModal(true, params)
 }
 const onChangeStatusOk = () => {
-  // crudRef.value.setSelecteds([])
-  // crudRef.value.tableRef.selectAll(false)
   crudRef.value.refresh()
 }
 
@@ -89,17 +87,7 @@ const crud = reactive<BasicCrud>({
   operationColumn: true,
   operationWidth: 100,
   operationColumnText: '操作',
-  add: {
-    show: false,
-    api: useApi.orders.order.save,
-    auth: ['users:list:save'],
-  },
   isDbClickEdit: false,
-  // edit: {
-  //   show: true,
-  //   api: useApi.orders.order.update,
-  //   auth: ['users:list:update'],
-  // },
 })
 const dictStore = useDictStore()
 // 切换状态

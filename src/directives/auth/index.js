@@ -26,4 +26,4 @@ export default {
   updated(el, binding) {
     checkAuth(el, binding)
   },
-};
+}

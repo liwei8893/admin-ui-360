@@ -7,7 +7,7 @@ export default { name: 'users:list' }
     <!-- CRUD 组件 -->
     <ma-crud :crud="crud" :columns="columns" ref="crudRef">
       <template #tableButtons>
-        <a-button @click="onChangePlatform">更换平台</a-button>
+        <a-button v-auth="['users:batchChangePlatform']" @click="onChangePlatform">更换平台</a-button>
       </template>
       <template #operationBeforeExtend="{ record }" v-auth="['users:list:signup']">
         <a-link type="primary" @click="onSignup(record)"> 报名</a-link>
@@ -16,7 +16,7 @@ export default { name: 'users:list' }
         <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
           <a-link type="primary"> 重置密码</a-link>
         </a-popconfirm>
-        <a-link type="primary" @click="onChangeMobile(record)">换号</a-link>
+        <a-link type="primary" v-auth="['users:changeMobile']" @click="onChangeMobile(record)">换号</a-link>
       </template>
     </ma-crud>
     <DetailModal @register="registerDrawer" @success="handleSuccess" />
@@ -40,6 +40,7 @@ import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import { useDrawer } from '@cps/drawer'
 import { useModal } from '@cps/modal'
 import BatchResult from '@cps/batch-result/src/BatchResult.vue'
+import { auth } from '@/utils/common'
 
 //更换手机号
 const [registerChangeMobileModal, { openModal: openChangeMobileModal }] = useModal()
