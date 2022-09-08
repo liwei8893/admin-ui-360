@@ -32,15 +32,17 @@
         </template>
         <!-- 工具按钮扩展 -->
         <template #tools>
-          <a-tooltip :content="mode === 'list' ? '切换橱窗模式' : '切换列表模式' ">
-            <a-button shape="circle" @click="switchMode"><icon-apps v-if="mode === 'list'" /><icon-list v-else /></a-button>
+          <a-tooltip :content="mode === 'list' ? '切换橱窗模式' : '切换列表模式'">
+            <a-button shape="circle" @click="switchMode"
+              ><icon-apps v-if="mode === 'list'" /><icon-list v-else
+            /></a-button>
           </a-tooltip>
         </template>
         <!-- 自定义内容 -->
         <template #content="tableData">
           <a-checkbox-group v-if="mode === 'window'" v-model="selecteds" @change="handlerChange">
             <a-image-preview-group infinite>
-              <a-space class="window-list ">
+              <a-space class="window-list">
                 <template v-for="record in tableData" :key="record.id">
                   <div class="mb-2 image-content">
                     <a-checkbox :value="record.id" class="checkbox">
@@ -55,9 +57,9 @@
                       :title="record.object_name"
                       :description="`大小：${record.size_info}`"
                       :src="
-                        /image/g.test(record.mime_type) ?
-                        tool.attachUrl(record.url, getStoreMode(record.storage_mode))
-                        : '/not-image.png'
+                        /image/g.test(record.mime_type)
+                          ? tool.attachUrl(record.url, getStoreMode(record.storage_mode))
+                          : '/not-image.png'
                       "
                     >
                       <template #extra>
@@ -93,7 +95,7 @@
             height="40px"
             :src="tool.attachUrl(record.url, getStoreMode(record.storage_mode))"
           />
-          <a-avatar v-else shape="square" style="top: 0px;">{{ record.suffix }}</a-avatar>
+          <a-avatar v-else shape="square" style="top: 0px">{{ record.suffix }}</a-avatar>
         </template>
 
         <!-- 操作列前置扩展 -->
@@ -106,118 +108,144 @@
 </template>
 
 <script setup>
-  import { ref, onMounted, reactive, computed, nextTick } from 'vue'
-  import attachment from '@/api/system/attachment'
-  import commonApi from '@/api/common'
-  import { useI18n } from 'vue-i18n'
-  import { Message, Modal } from '@arco-design/web-vue'
-  import tool from '@/utils/tool'
+import { ref, onMounted, reactive, computed, nextTick } from 'vue'
+import attachment from '@/api/system/attachment'
+import commonApi from '@/api/common'
+import { useI18n } from 'vue-i18n'
+import { Message, Modal } from '@arco-design/web-vue'
+import tool from '@/utils/tool'
 
-  const { t } = useI18n()
-  const crudRef = ref()
-  const mode = ref('list')
-  const sliderData = ref([])
-  const selecteds = ref([])
+const { t } = useI18n()
+const crudRef = ref()
+const mode = ref('list')
+const sliderData = ref([])
+const selecteds = ref([])
 
-  onMounted(async () => {
-    const treeData = await commonApi.getDict('attachment_type')
-    treeData.data.unshift({ title: '所有', key: 'all' })
-    sliderData.value = treeData.data
-  })
+onMounted(async () => {
+  const treeData = await commonApi.getDict('attachment_type')
+  treeData.data.unshift({ title: '所有', key: 'all' })
+  sliderData.value = treeData.data
+})
 
-  const handlerClick = async (value) => {
-    const type = value[0] === 'all' ? undefined : value[0]
-    crudRef.value.requestParams.mime_type = type
-    crudRef.value.refresh()
+const handlerClick = async value => {
+  const type = value[0] === 'all' ? undefined : value[0]
+  crudRef.value.requestParams.mime_type = type
+  crudRef.value.refresh()
+}
+
+const switchMode = () => {
+  mode.value = mode.value === 'list' ? 'window' : 'list'
+}
+
+const download = async record => {
+  Message.info('请求服务器下载文件中...')
+  const url = 'system/downloadById?id=' + record.id
+  const response = await commonApi.download(url, 'get')
+  if (response) {
+    tool.download(response)
+    Message.success('请求成功，文件开始下载')
+  } else {
+    Message.error('文件下载失败')
   }
+}
 
-  const switchMode = () => {
-    mode.value = mode.value === 'list' ? 'window' : 'list'
+const handlerChange = val => {
+  selecteds.value = val
+  crudRef.value.setSelecteds(val)
+}
+
+const selectAll = () => {
+  crudRef.value.getTableData().map(item => selecteds.value.push(item.id))
+  crudRef.value.setSelecteds(selecteds.value)
+}
+
+const flushAll = () => {
+  selecteds.value = []
+  crudRef.value.setSelecteds([])
+}
+
+const getStoreMode = mode => {
+  switch (mode) {
+    case 1:
+      return 'LOCAL'
+    case 2:
+      return 'OSS'
+    case 3:
+      return 'QINIU'
+    case 4:
+      return 'COS'
   }
+}
 
-  const download = async (record) => {
-    Message.info('请求服务器下载文件中...')
-    const url = 'system/downloadById?id=' + record.id
-    const response = await commonApi.download(url, 'get')
-    if (response) {
-      tool.download(response)
-      Message.success('请求成功，文件开始下载')  
-    } else {
-      Message.error('文件下载失败')  
-    }
-  }
+const crud = reactive({
+  api: attachment.getPageList,
+  recycleApi: attachment.getRecyclePageList,
+  requestParams: {},
+  showIndex: false,
+  searchLabelWidth: '75px',
+  rowSelection: { showCheckedAll: true },
+  operationColumn: true,
+  operationWidth: 200,
+  delete: {
+    show: true,
+    api: attachment.deletes,
+    auth: ['system:attachment:delete'],
+    realApi: attachment.realDeletes,
+    realAuth: ['system:attachment:realDeletes'],
+  },
+  recovery: { show: true, api: attachment.recoverys, auth: ['system:attachment:recovery'] },
+  isDbClickEdit: false,
+})
 
-  const handlerChange = (val) => {
-    selecteds.value = val
-    crudRef.value.setSelecteds(val)
-  }
-
-  const selectAll = () => {
-    crudRef.value.getTableData().map( item => selecteds.value.push(item.id) )
-    crudRef.value.setSelecteds(selecteds.value)
-  }
-
-  const flushAll = () => {
-    selecteds.value = []
-    crudRef.value.setSelecteds([])
-  }
-
-  const getStoreMode = (mode) => {
-    switch(mode) {
-      case 1: return 'LOCAL'
-      case 2: return 'OSS'
-      case 3: return 'COS'
-      case 4: return 'QINIU'
-    }
-  }
-
-  const crud = reactive({
-    api: attachment.getPageList,
-    recycleApi: attachment.getRecyclePageList,
-    requestParams: {},
-    showIndex: false,
-    searchLabelWidth: '75px',
-    rowSelection: { showCheckedAll: true },
-    operationColumn: true,
-    operationWidth: 200,
-    delete: {
-      show: true,
-      api: attachment.deletes, auth: ['system:attachment:delete'],
-      realApi: attachment.realDeletes, realAuth: ['system:attachment:realDeletes']
-    },
-    recovery: { show: true, api: attachment.recoverys, auth: ['system:attachment:recovery']},
-    isDbClickEdit: false,
-  })
-
-  const columns = reactive([
-    // { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50 },
-    { 
-      title: '预览', dataIndex: 'url', width: 80,
-    },
-    { 
-      title: '存储名称', dataIndex: 'object_name', width: 220,
-    },
-    { 
-      title: '原文件名', dataIndex: 'origin_name', width: 150, search: true,
-    },
-    {
-      title: '存储模式', dataIndex: 'storage_mode', width: 100, search: true, formType: 'select',
-      dict: { name: 'upload_mode', props: { label: 'title', value: 'key' }, translation: true },
-    },
-    { 
-      title: '资源类型', dataIndex: 'mime_type', width: 130,
-    },
-    { 
-      title: '存储目录', dataIndex: 'storage_path', width: 130,
-    },
-    { 
-      title: '文件大小', dataIndex: 'size_info', width: 130,
-    },
-    {
-      title: '上传时间', dataIndex: 'created_at', width: 180,
-      search: true, formType: 'range'
-    },
-  ])
+const columns = reactive([
+  // { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50 },
+  {
+    title: '预览',
+    dataIndex: 'url',
+    width: 80,
+  },
+  {
+    title: '存储名称',
+    dataIndex: 'object_name',
+    width: 220,
+  },
+  {
+    title: '原文件名',
+    dataIndex: 'origin_name',
+    width: 150,
+    search: true,
+  },
+  {
+    title: '存储模式',
+    dataIndex: 'storage_mode',
+    width: 100,
+    search: true,
+    formType: 'select',
+    dict: { name: 'upload_mode', props: { label: 'title', value: 'key' }, translation: true },
+  },
+  {
+    title: '资源类型',
+    dataIndex: 'mime_type',
+    width: 130,
+  },
+  {
+    title: '存储目录',
+    dataIndex: 'storage_path',
+    width: 130,
+  },
+  {
+    title: '文件大小',
+    dataIndex: 'size_info',
+    width: 130,
+  },
+  {
+    title: '上传时间',
+    dataIndex: 'created_at',
+    width: 180,
+    search: true,
+    formType: 'range',
+  },
+])
 </script>
 
 <script>
@@ -256,15 +284,17 @@ export default { name: 'system:attachment' }
   align-content: center;
 }
 .image-content {
-  position: relative
+  position: relative;
 }
 .image-content .checkbox {
-  position: absolute; z-index: 10;
-  right: -16px; color: #fff;
+  position: absolute;
+  z-index: 10;
+  right: -16px;
+  color: #fff;
 }
 :deep(.arco-tag-checkable) {
   color: #fff;
-  background: rgba(0,0,0,.5);
+  background: rgba(0, 0, 0, 0.5);
 }
 /* :deep(.arco-tag-checkable:hover) {
   color: #555;
@@ -272,8 +302,9 @@ export default { name: 'system:attachment' }
 .actions {
   display: flex;
   align-items: center;
-  position:absolute;
-  right: 9px; bottom: -24px;
+  position: absolute;
+  right: 9px;
+  bottom: -24px;
 }
 .action {
   padding: 5px 4px;
@@ -288,6 +319,6 @@ export default { name: 'system:attachment' }
 }
 
 .action:hover {
-  background: rgba(0,0,0,.5);
+  background: rgba(0, 0, 0, 0.5);
 }
 </style>

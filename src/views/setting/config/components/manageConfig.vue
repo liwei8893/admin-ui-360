@@ -34,7 +34,7 @@ const inputComponent = [
   { label: '富文本编辑器', code: 'editor' },
 ]
 
-const open = (id) => {
+const open = id => {
   groupId.value = id
   visible.value = true
   crudRef.value.requestData()
@@ -49,14 +49,14 @@ const crud = reactive({
   operationWidth: 160,
   edit: { show: true, api: config.update, auth: ['setting:config:update'] },
   delete: { show: true, api: config.delete, auth: ['setting:config:delete'] },
-  beforeRequest: (params) => params.group_id = groupId.value,
-  beforeEdit: (record) => {
+  beforeRequest: params => (params.group_id = groupId.value),
+  beforeEdit: record => {
     if (record.config_select_data) {
       record.config_select_data = record.config_select_data.replace(/\r|\n|\s/g, '')
       record.config_select_data = record.config_select_data.replace(',]', ']')
     }
   },
-  viewLayoutSetting: { width: '700px' }
+  viewLayoutSetting: { width: '700px' },
 })
 
 const columns = reactive([
@@ -103,7 +103,7 @@ const columns = reactive([
     formType: 'select',
     rules: [{ required: true, message: '输入组件必选' }],
     dict: { data: inputComponent },
-    control: (val) => {
+    control: val => {
       const temp = ['select', 'radio', 'checkbox']
       return { config_select_data: { display: temp.includes(val) } }
     },
@@ -116,7 +116,7 @@ const columns = reactive([
     height: 200,
     hide: true,
     formExtra: '用于配置下拉、单选、复选的数据，格式例子：[{"label":"数据一", "code":"shuju1"},...]',
-  }
+  },
 ])
 
 defineExpose({ open })

@@ -272,6 +272,15 @@ import commonApi from '@/api/common'
 import { isArray, isFunction } from 'lodash-es'
 
 import MaFormGroup from './formGroup.vue'
+import MaUpload from '@cps/ma-upload/index.vue'
+import MaResourceButton from '@cps/ma-resource/button.vue'
+import MaUser from '@cps/ma-user/index.vue'
+import MaEditor from '@cps/ma-editor/index.vue'
+import MaIcon from '@cps/ma-icon/index.vue'
+import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
+import MaUserInfo from '@cps/ma-userInfo/index.vue'
+import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
+import { SelectCourse } from '@cps/basic-select/index.ts'
 
 const columns = ref([])
 const form = ref({})
@@ -480,21 +489,23 @@ const getComponent = item => {
 
   switch (item.formType) {
     case 'upload':
-      return 'ma-upload'
+      return MaUpload
     case 'select-user':
-      return 'ma-user'
+      return MaUser
     case 'editor':
-      return 'ma-editor'
+      return MaEditor
     case 'code-editor':
-      return 'ma-code-editor'
+      return MaCodeEditor
     case 'icon':
-      return 'ma-icon'
+      return MaIcon
     case 'user-info':
-      return 'ma-user-info'
+      return MaUserInfo
     case 'city-linkage':
-      return 'ma-city-linkage'
+      return MaCityLinkage
     case 'select-resource':
-      return 'ma-resource-button'
+      return MaResourceButton
+    case 'SelectCourse':
+      return SelectCourse
     default:
       return `a-${item.formType}`
   }

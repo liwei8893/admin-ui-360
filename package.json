@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "scripts": {
-    "dev": "vite serve --mode development",
+    "dev": "vite serve --mode development --force",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rimraf node_modules && rimraf dist"
@@ -27,6 +27,7 @@
     "pinia": "^2.0.20",
     "pinia-plugin-persistedstate": "^2.1.1",
     "postcss-import": "^14.0.2",
+    "qiniu-js": "^3.4.1",
     "qs": "^6.10.3",
     "resize-observer-polyfill": "^1.5.1",
     "sortablejs": "^1.15.0",

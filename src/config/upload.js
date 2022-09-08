@@ -1,8 +1,8 @@
 export default {
   storage: {
-    LOCAL: 'https://img.mineadmin.com',
+    LOCAL: '',
     OSS: '',
+    QINIU: 'https://oss.hgyk365.com',
     COS: '',
-    QINIU: ''
-  }
+  },
 }

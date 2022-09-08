@@ -97,6 +97,31 @@ export default {
   },
 
   /**
+   * 获取上传七牛云token
+   * @param params
+   * @returns {*}
+   */
+  getUploadToken(params) {
+    return request({
+      url: 'system/getUploadToken',
+      method: 'get',
+      params,
+    })
+  },
+  /**
+   * 七牛云上传之后保存附件信息
+   * @param data
+   * @returns {*}
+   */
+  saveUploadInfo(data) {
+    return request({
+      url: 'system/saveUploadInfo',
+      method: 'post',
+      data,
+    })
+  },
+
+  /**
    * 上传图片接口
    * @returns
    */
@@ -154,18 +179,18 @@ export default {
     return request({
       url: 'system/common/getLoginLogList',
       method: 'get',
-      params
+      params,
     })
   },
 
   /**
    * 获取操作日志列表
    */
-   getOperationLogList(params = {}) {
+  getOperationLogList(params = {}) {
     return request({
       url: 'system/common/getOperationLogList',
       method: 'get',
-      params
+      params,
     })
   },
 

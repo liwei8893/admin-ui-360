@@ -23,7 +23,9 @@
           class="progress"
         />
         <a-button class="delete" @click="removeSignImage()" v-if="currentItem.percent === 100">
-          <template #icon><icon-delete /></template>
+          <template #icon>
+            <icon-delete />
+          </template>
         </a-button>
         <a-image
           v-if="currentItem.percent === 100 && currentItem.status === 'complete'"
@@ -47,7 +49,9 @@
             class="progress"
           />
           <a-button class="delete" @click="removeImage(idx)" v-if="file.percent === 100">
-            <template #icon><icon-delete /></template>
+            <template #icon>
+              <icon-delete />
+            </template>
           </a-button>
           <a-image
             v-if="file.percent === 100 && file.status === 'complete'"
@@ -60,7 +64,7 @@
       </a-space>
 
       <a-upload
-        :custom-request="uploadImageHandler"
+        :custom-request="handleQiniuUpload"
         :show-file-list="false"
         :multiple="props.multiple"
         :accept="accept"
@@ -74,7 +78,9 @@
               :class="'upload-skin ' + (props.rounded ? 'rounded-full' : 'rounded-sm')"
               v-if="!props.modelValue || props.modelValue.length === 0 || props.multiple || !currentItem"
             >
-              <div class="icon text-3xl"><component :is="props.icon" /></div>
+              <div class="icon text-3xl">
+                <component :is="props.icon" />
+              </div>
               <div class="title">
                 {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
               </div>
@@ -86,7 +92,7 @@
 
     <div class="upload-file" v-if="props.type === 'file' && !props.chunk">
       <a-upload
-        :custom-request="uploadFileHandler"
+        :custom-request="handleQiniuUpload"
         :show-file-list="props.showList"
         :multiple="props.multiple"
         :accept="accept"
@@ -155,7 +161,9 @@
               <div class="flex justify-between items-center">
                 <div>{{ item.name }}</div>
                 <a-button shape="circle" @click="removeChunkFile(item)">
-                  <template #icon><icon-delete /></template>
+                  <template #icon>
+                    <icon-delete />
+                  </template>
                 </a-button>
               </div>
               <a-progress animation :percent="item.percent || 0" class="mt-2" />
@@ -165,7 +173,9 @@
             <div class="flex justify-between items-center">
               <div>{{ fileList.file.name }}</div>
               <a-button shape="circle" @click="removeChunkFile">
-                <template #icon><icon-delete /></template>
+                <template #icon>
+                  <icon-delete />
+                </template>
               </a-button>
             </div>
             <a-progress animation :percent="fileList.percent || 0" class="mt-2" />
@@ -187,12 +197,16 @@ import file2md5 from 'file2md5'
 import { Message } from '@arco-design/web-vue'
 import tool from '@/utils/tool'
 import { useI18n } from 'vue-i18n'
-import { isArray, isObject, isString } from '@vue/shared'
+import { isArray, isObject, isString } from '@/utils'
+import { useQiniuUpload } from '@cps/ma-upload'
 
 const { t } = useI18n()
 const emit = defineEmits(['update:modelValue'])
 const props = defineProps({
-  modelValue: { type: [String, Object, Array], default: () => {} },
+  modelValue: {
+    type: [String, Object, Array],
+    default: () => {},
+  },
   title: { type: String, default: 'buttonText' },
   icon: { type: String, default: 'icon-plus' },
   rounded: { type: Boolean, default: false },
@@ -217,8 +231,8 @@ const currentItem = ref(null)
 const storageMode = {
   1: 'LOCAL',
   2: 'OSS',
-  3: 'COS',
-  4: 'QINIU',
+  3: 'QINIU',
+  4: 'COS',
 }
 
 onMounted(() => {
@@ -259,6 +273,31 @@ onMounted(() => {
     })
   }
 })
+
+const handleQiniuUpload = async options => {
+  if (!options.fileItem) return
+  const file = options.fileItem.file
+  currentItem.value = options.fileItem
+
+  if (!checkSize(file)) {
+    Message.warning(file.name + ' ' + t('upload.sizeLimit'))
+    return false
+  }
+
+  const next = response => {
+    currentItem.value.percent = Math.floor(response.total.percent)
+  }
+  const error = err => {
+    Message.error(err)
+  }
+  const complete = res => {
+    currentItem.value.status = 'complete'
+    console.log(res)
+    fileList.value = props.onlyUrl ? res.url : res
+    emit('update:modelValue', fileList.value)
+  }
+  await useQiniuUpload({ file, next, complete, error })
+}
 
 const uploadImageHandler = async options => {
   if (!options.fileItem) return
@@ -486,6 +525,7 @@ const removeImage = idx => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   .icon,
   .title {
     color: var(--color-text-3);
@@ -498,6 +538,7 @@ const removeImage = idx => {
   background-color: var(--color-fill-2);
   width: 130px;
   height: 130px;
+
   .delete {
     position: absolute;
     z-index: 99;
@@ -519,6 +560,7 @@ const removeImage = idx => {
     display: block;
   }
 }
+
 .upload-skin:hover {
   border: 1px dashed rgb(var(--primary-6));
 }

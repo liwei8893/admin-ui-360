@@ -40,7 +40,7 @@
     "node_modules",
     "dist",
     "build",
-    "types/**/*.d.ts",
+    "types/*.d.ts",
     "components.d.ts",
     "auto-imports.d.ts"
   ]

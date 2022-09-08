@@ -52,5 +52,10 @@ export default {
   users: '用户管理',
   'users:list': '用户列表',
 
-  'menus.order': '订单管理',
+  order: '订单管理',
+  'order:list': '订单列表',
+  course: '课程管理',
+  'course:basis': '课程列表',
+  'course:basisType': '课程分类',
+  'course:signupConfig': '报名配置',
 }
