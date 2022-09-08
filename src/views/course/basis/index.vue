@@ -92,7 +92,7 @@ const crud = reactive<BasicCrud>({
   export: { show: true, url: 'course/basis/export', auth: ['course:basis:export'] },
 })
 const dictStore = useDictStore()
-const isUpdateAuth = auth(['course:basis:update'])
+const isUpdateAuth = auth('course:basis:update')
 const columns = reactive<BasicColumn[]>([
   {
     title: '标题',
@@ -200,6 +200,7 @@ const columns = reactive<BasicColumn[]>([
     multiple: true,
     dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '年级必填' },
+    search: true,
     width: 100,
     editDefaultValue: record => {
       return record.basis_grade?.map(item => item.key)
@@ -212,6 +213,7 @@ const columns = reactive<BasicColumn[]>([
     title: '科目',
     dataIndex: 'subject_id',
     formType: 'select',
+    search: true,
     dict: { data: dictStore.getSubjectDict, translation: true, props: { label: 'title', value: 'key' } },
     width: 100,
   },
