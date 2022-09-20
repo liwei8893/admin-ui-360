@@ -5,6 +5,13 @@ import { request } from '@/utils/request.js'
  */
 
 export default {
+  getBuyRecordList(params) {
+    return request({
+      url: 'order/getBuyRecordList',
+      method: 'get',
+      params,
+    })
+  },
   /**
    * 异动转人
    * @param data

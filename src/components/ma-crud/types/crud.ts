@@ -183,6 +183,7 @@ export interface BasicCrud {
   indexLabel?: string
   // 设置请求数据label
   requestParamsLabel?: undefined
+  requestParams?: object
   // 表格滚动默认宽高
   scroll?: {
     x?: string

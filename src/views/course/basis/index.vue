@@ -2,10 +2,11 @@
   <div class="ma-content-block lg:flex justify-between p-4">
     <ma-crud :crud="crud" :columns="columns" ref="crudRef">
       <template #operationBeforeExtend="{ record }" v-auth="['course:basis:update']">
-        <a-link type="primary" v-auth="['course:basis:history']" @click="onEdit(record)"> 购买记录</a-link>
+        <a-link type="primary" v-auth="['course:basis:history']" @click="onBuyRecord(record)"> 购买记录</a-link>
         <a-link type="primary" v-auth="['course:basis:chapter']" @click="onEdit(record)"> 章节管理</a-link>
       </template>
     </ma-crud>
+    <BuyRecordModal @register="registerBuyRecordModal" />
   </div>
 </template>
 <script lang="tsx">
@@ -20,8 +21,18 @@ import MaCrud from '@cps/ma-crud/index.vue'
 import tool from '@/utils/tool'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
+import BuyRecordModal from '@/views/course/basis/components/BuyRecordModal.vue'
+import { useModal } from '@cps/modal'
 
 const crudRef = ref()
+
+// 购买记录
+const [registerBuyRecordModal, { openModal: openBuyRecordModal }] = useModal()
+const onBuyRecord = record => {
+  openBuyRecordModal(true, {
+    record,
+  })
+}
 
 const onUpdateSort = async record => {
   console.log(record.sort)
@@ -227,6 +238,31 @@ const columns = reactive<BasicColumn[]>([
     customRender: ({ record }) => {
       return <span>{tool.groupSeparator(record.price)}</span>
     },
+  },
+  {
+    title: '单独购买',
+    dataIndex: 'is_give',
+    formType: 'select',
+    search: true,
+    width: 100,
+    addDisplay: false,
+    dict: {
+      data: [
+        { title: '是', key: 1 },
+        { title: '否', key: 0 },
+      ],
+      translation: true,
+      props: { label: 'title', value: 'key' },
+    },
+  },
+  {
+    title: '课程会员',
+    dataIndex: 'vip_type',
+    formType: 'select',
+    search: true,
+    width: 100,
+    addDisplay: false,
+    dict: { data: dictStore.getVipTypeDict, translation: true, props: { label: 'title', value: 'key' } },
   },
 ])
 </script>
