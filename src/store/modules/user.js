@@ -49,24 +49,26 @@ const useUserStore = defineStore('user', {
 
     requestUserInfo() {
       return new Promise((resolve, reject) => {
-        loginApi
-          .getInfo()
-          .then(async response => {
-            await this.setInfo(response.data)
-            homePage.children = webRouter[0].children
-            this.setMenu(this.routers)
-            this.routers = removeButtonMenu(this.routers)
-            this.routers.unshift(homePage)
-            this.setApp()
-            this.setDict()
-            resolve(response.data)
-          })
-          .catch(error => {
-            this.clearToken()
-            reject(error)
-          })
+        loginApi.getInfo().then(response => {
+          if (! response || ! response.data) {
+            router.push({ name: 'login' })
+            return
+          }
+          this.setInfo(response.data)
+          homePage.children = webRouter[0].children
+          this.setMenu(this.routers)
+          this.routers = removeButtonMenu(this.routers)
+          this.routers.unshift(homePage)
+          this.setApp()
+          this.setDict()
+          resolve(response.data)
+        }).catch(_ => {
+          this.clearToken()
+          router.push({ name: 'login' })
+        })
       }).catch(error => {
         this.clearToken()
+        router.push({ name: 'login' })
         reject(error)
       })
     },

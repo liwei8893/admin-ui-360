@@ -342,36 +342,33 @@ watch(
   },
   { deep: true },
 )
-const submit = done => {
-  crudForm.value
-    .validate()
-    .then(async result => {
-      if (result) {
-        done(false)
-        return
-      }
-      let response
-      if (currentAction.value === 'add') {
-        isFunction(props.crud.beforeAdd) && props.crud.beforeAdd(form.value)
-        response = await props.crud.add.api(form.value)
-        isFunction(props.crud.afterAdd) && props.crud.afterAdd(response, form.value)
-      } else {
-        isFunction(props.crud.beforeEdit) && props.crud.beforeEdit(form.value)
-        response = await props.crud.edit.api(form.value[props.crud.pk], form.value)
-        isFunction(props.crud.afterEdit) && props.crud.afterEdit(response, form.value)
-      }
-      if (response.code === 200) {
-        Message.success(response.message || `${actionTitle.value}成功！`)
-        emit('success', response)
-        done()
-      } else {
-        Message.error(response.message || `${actionTitle.value}失败！`)
-        emit('error', response)
-        done(false)
-      }
-    })
-    .catch()
-  //.finally( done(false) )
+const submit = async (done) => {
+  return crudForm.value.validate()
+  .then(async result => {
+    if (result) {
+      done(false)
+      return false
+    }
+    let response
+    if (currentAction.value === 'add') {
+      isFunction(props.crud.beforeAdd) && props.crud.beforeAdd(form.value)
+      response = await props.crud.add.api(form.value)
+      isFunction(props.crud.afterAdd) && props.crud.afterAdd(response, form.value)
+    } else {
+      isFunction(props.crud.beforeEdit) && props.crud.beforeEdit(form.value)
+      response = await props.crud.edit.api(form.value[props.crud.pk], form.value)
+      isFunction(props.crud.afterEdit) && props.crud.afterEdit(response, form.value)
+    }
+    if ( response.code === 200 ) {
+      Message.success(response.message || `${actionTitle.value}成功！`)
+      emit('success', response)
+      done(true)
+    } else {
+      Message.error(response.message || `${actionTitle.value}失败！`)
+      emit('error', response)
+      done(false)
+    }
+  })
 }
 const open = () => {
   nextTick(() => {
@@ -491,13 +488,6 @@ const handlerCascader = (val, column) => {
           const data = Object.assign(dict.data || {}, temp)
           response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
         }
-        // 原始数据格式的
-        if (response.data && response.data.data && response.status === 200) {
-          formDictData.value[name] = response.data.data
-        } else {
-          Message.error('字典联动请求失败：' + name)
-          console.error(response)
-        }
         if (response.data && response.code === 200) {
           formDictData.value[name] = response.data.map(dicItem => {
             return {
@@ -505,6 +495,9 @@ const handlerCascader = (val, column) => {
               value: dicItem[(dict.props && dict.props.value) || 'value'],
             }
           })
+        } else {
+          Message.error('字典联动请求失败：' + name)
+          console.error(response)
         }
       }
     })

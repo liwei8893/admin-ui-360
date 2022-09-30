@@ -191,7 +191,7 @@ export default {
 }
 </script>
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, watch, nextTick } from 'vue'
 import commonApi from '@/api/common'
 import file2md5 from 'file2md5'
 import { Message } from '@arco-design/web-vue'
@@ -203,12 +203,9 @@ import { useQiniuUpload } from '@cps/ma-upload'
 const { t } = useI18n()
 const emit = defineEmits(['update:modelValue'])
 const props = defineProps({
-  modelValue: {
-    type: [String, Object, Array],
-    default: () => {},
-  },
-  title: { type: String, default: 'buttonText' },
-  icon: { type: String, default: 'icon-plus' },
+  modelValue: { type: [ String, Array, Object ], default: () => {} },
+  title: { type: String, default: 'buttonText', },
+  icon: { type: String, default: 'icon-plus'},
   rounded: { type: Boolean, default: false },
   multiple: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
@@ -235,7 +232,7 @@ const storageMode = {
   4: 'COS',
 }
 
-onMounted(() => {
+const init = () => {
   nextTick(() => {
     if (props.type === 'image' && props.accept !== '*') {
       accept.value = '.jpg,jpeg,.gif,.png,.svg,.bpm'
@@ -272,7 +269,29 @@ onMounted(() => {
       }
     })
   }
-})
+
+  if (props.type === 'image') {
+    watch(
+      () => props.modelValue,
+      vl => {
+        if (isArray(props.modelValue)) {
+          fileList.value = []
+          props.modelValue.map(item => {
+            if (isObject(item)) {
+              item.status = 'complete'
+              item.percent = 100
+              fileList.value.push(item)
+            } else {
+              fileList.value.push({ status: 'complete', percent: 100, url: item })
+            }
+          })
+        } else if (isString(props.modelValue) || isObject(props.modelValue)) {
+          fileList.value = props.modelValue
+        }
+      }
+    )
+  }
+}
 
 const handleQiniuUpload = async options => {
   if (!options.fileItem) return
@@ -513,6 +532,8 @@ const removeImage = idx => {
   fileList.value.map(item => files.push(item.url || item))
   emit('update:modelValue', files)
 }
+
+init()
 </script>
 
 <style scoped lang="less">

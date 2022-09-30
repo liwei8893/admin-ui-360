@@ -203,7 +203,7 @@ const emits = defineEmits(['search'])
 
 watch(() => props.columns, () => {
   init()
-})
+}, { deep: true })
 
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
 
@@ -291,14 +291,6 @@ const handlerCascader = (val, column) => {
           const data = Object.assign(dict.data || {}, temp)
           response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
         }
-        // 原始数据格式的
-        if (response.data && response.data.data && response.status === 200) {
-          formDictData.value[name] = response.data.data
-        } else {
-          Message.error('字典联动请求失败：' + name)
-          console.error(response)
-        }
-
         if (response.data && response.code === 200) {
           formDictData.value[name] = response.data.map(dicItem => {
             return {
@@ -306,6 +298,9 @@ const handlerCascader = (val, column) => {
               value: dicItem[(dict.props && dict.props.value) || 'value'],
             }
           })
+        } else {
+          Message.error('字典联动请求失败：' + name)
+          console.error(response)
         }
       }
     })
@@ -328,9 +323,17 @@ const dictTrans = (dataIndex, value) => {
   }
 }
 
+const dictColors = (dataIndex, value) => {
+  if (formDictData.value[dataIndex] && formDictData.value[dataIndex].colors) {
+    return formDictData.value[dataIndex].colors[value]
+  } else {
+    return undefined
+  }
+}
+
 init()
 
-defineExpose({ dictTrans, searchForm })
+defineExpose({ dictColors, dictTrans, searchForm })
 </script>
 
 <style scoped lang="less">
