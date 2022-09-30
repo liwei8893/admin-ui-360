@@ -12,7 +12,7 @@ export default function createVitePlugins(viteEnv, isBuild = false) {
     // jsx支持
     vueJsx(),
     // https 证书插件
-    VitePluginCertificate() as PluginOption,
+    VitePluginCertificate({source:'coding'}) as PluginOption,
     // 自动导入组件
     createComponents(),
     // 自动导入api
