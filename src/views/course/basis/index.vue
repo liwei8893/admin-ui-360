@@ -136,7 +136,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input-number',
     search: false,
     editDisplay: false,
-    width: 120,
+    width: 125,
     customRender: ({ record }) => {
       return (
         <A-Input-Number
