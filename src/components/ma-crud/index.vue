@@ -9,7 +9,7 @@
 -->
 <template>
   <a-layout-content class="flex flex-col lg:h-full relative w-full">
-    <div class="_crud-header flex flex-col mb-2" ref="crudHeader">
+    <div class="_crud-header flex flex-col mb-2" ref="crudHeaderRef">
       <ma-search
         :columns="settingProps.columns"
         :search-label-width="defaultCrud.searchLabelWidth"
@@ -28,7 +28,7 @@
       </ma-search>
     </div>
     <div class="_crud-content">
-      <div class="opartion-tools lg:flex justify-between mb-3">
+      <div class="operation-tools lg:flex justify-between mb-3" ref="crudOperationRef">
         <a-space class="lg:flex block lg:inline-block" >
           <slot name="tableBeforeButtons"></slot>
           <slot name="tableButtons">
@@ -116,82 +116,83 @@
           ></a-tooltip>
         </a-space>
       </div>
-      <slot name="content" v-bind="tableData">
-        <a-table
-          v-bind="$attrs"
-          ref="tableRef"
-          :key="defaultCrud.pk"
-          :data="tableData"
-          :loading="loading"
-          :pagination="settingProps.pagination"
-          :stripe="defaultCrud.stripe"
-          :bordered="defaultCrud.bordered"
-          :rowSelection="defaultCrud.rowSelection || undefined"
-          :row-key="(defaultCrud.rowSelection && defaultCrud.rowSelection.key) || 'id'"
-          :scroll="defaultCrud.scroll"
-          :column-resizable="defaultCrud.resizable"
-          :size="defaultCrud.size"
-          :hide-expand-button-on-empty="defaultCrud.hideExpandButtonOnEmpty"
-          :default-expand-all-rows="defaultCrud.expandAllRows"
-          :summary="defaultCrud.customerSummary || __summary || defaultCrud.showSummary"
-          @selection-change="setSelecteds"
-          @sorter-change="handlerSort"
-        >
-          <template #tr="{ record }">
-            <tr class="ma-crud-table-tr" @dblclick="dbClickOpenEdit(record)" />
-          </template>
-
-          <template #expand-row="record" v-if="defaultCrud.showExpandRow">
-            <slot name="expand-row" v-bind="record"></slot>
-          </template>
-          <template #columns>
-            <ma-column
-              v-if="reloadColumn"
-              :options="defaultCrud"
-              :columns="columns"
-              :searchRef="maCrudSearch"
-              :formRef="maCrudForm"
-              :isRecovery="isRecovery"
-              :params="requestParams"
-              @refresh="() => refresh()"
-            >
-              <template #operationBeforeExtend="{ record, column, rowIndex }">
-                <slot name="operationBeforeExtend" v-bind="{ record, column, rowIndex }"></slot>
-              </template>
-
-              <template #operationCell="{ record, column, rowIndex }">
-                <slot name="operationCell" v-bind="{ record, column, rowIndex }"></slot>
-              </template>
-
-              <template #operationAfterExtend="{ record, column, rowIndex }">
-                <slot name="operationAfterExtend" v-bind="{ record, column, rowIndex }"></slot>
-              </template>
-
-              <template v-for="(slot, slotIndex) in slots" :key="slotIndex" #[slot]="{ record, column, rowIndex }">
-                <slot :name="`${slot}`" v-bind="{ record, column, rowIndex }" />
-              </template>
-            </ma-column>
-          </template>
-          <template
-            #summary-cell="{ column, record, rowIndex }"
-            v-if="defaultCrud.customerSummary || defaultCrud.showSummary"
+      <div ref="crudContentRef">
+        <slot name="content" v-bind="tableData">
+          <a-table
+            v-bind="$attrs"
+            ref="tableRef"
+            :key="defaultCrud.pk"
+            :data="tableData"
+            :loading="loading"
+            :sticky-header="defaultCrud.stickyHeader"
+            :pagination="settingProps.pagination"
+            :stripe="defaultCrud.stripe"
+            :bordered="defaultCrud.bordered"
+            :rowSelection="defaultCrud.rowSelection || undefined"
+            :row-key="defaultCrud.rowSelection && defaultCrud.rowSelection.key || 'id'"
+            :scroll="defaultCrud.scroll"
+            :column-resizable="defaultCrud.resizable"
+            :size="defaultCrud.size"
+            :hide-expand-button-on-empty="defaultCrud.hideExpandButtonOnEmpty"
+            :default-expand-all-rows="defaultCrud.expandAllRows"
+            :summary="defaultCrud.customerSummary || __summary || defaultCrud.showSummary"
+            @selection-change="setSelecteds"
+            @sorter-change="handlerSort"
           >
-            <slot name="summaryCell" v-bind="{ record, column, rowIndex }">{{ record[column.dataIndex] }}</slot>
-          </template>
-        </a-table>
-      </slot>
+            <template #tr="{ record }">
+              <tr class="ma-crud-table-tr" @dblclick="dbClickOpenEdit(record)" />
+            </template>
+
+            <template #expand-row="record" v-if="defaultCrud.showExpandRow">
+              <slot name="expand-row" v-bind="record"></slot>
+            </template>
+            <template #columns>
+              <ma-column
+                v-if="reloadColumn"
+                :options="defaultCrud"
+                :columns="columns"
+                :searchRef="maCrudSearch"
+                :formRef="maCrudForm"
+                :isRecovery="isRecovery"
+                :params="requestParams"
+                @refresh="() => refresh()"
+              >
+                <template #operationBeforeExtend="{ record, column, rowIndex }">
+                  <slot name="operationBeforeExtend" v-bind="{ record, column, rowIndex }"></slot>
+                </template>
+
+                <template #operationCell="{ record, column, rowIndex }">
+                  <slot name="operationCell" v-bind="{ record, column, rowIndex }"></slot>
+                </template>
+
+                <template #operationAfterExtend="{ record, column, rowIndex }">
+                  <slot name="operationAfterExtend" v-bind="{ record, column, rowIndex }"></slot>
+                </template>
+
+                <template
+                  v-for="(slot, slotIndex) in slots"
+                  :key="slotIndex"
+                  #[slot]="{ record, column, rowIndex }"
+                >
+                  <slot :name="`${slot}`" v-bind="{ record, column, rowIndex }" />
+                </template>
+              </ma-column>
+            </template>
+            <template #summary-cell="{ column, record, rowIndex }" v-if="defaultCrud.customerSummary || defaultCrud.showSummary">
+              <slot name="summaryCell" v-bind="{ record, column, rowIndex }">{{ record[column.dataIndex] }}</slot>
+            </template>
+          </a-table>
+        </slot>
+      </div>
     </div>
-    <div class="_crud-footer mt-3 text-right">
+    <div class="_crud-footer mt-3 text-right" ref="crudFooterRef" v-if="total > 0 && openPagination && !settingProps.pagination">
       <a-pagination
         :total="total"
-        v-if="total > 0 && openPagination && !settingProps.pagination"
-        show-total
-        show-jumper
-        show-page-size
+        show-total show-jumper show-page-size
         :page-size-options="pageSizeOption"
         @page-size-change="pageSizeChangeHandler"
         @change="pageChangeHandler"
-        :current="requestParams[config.request.page]"
+        v-model:current="requestParams[config.request.page]"
         :page-size="requestParams[config.request.pageSize]"
         style="display: inline-flex"
       />
@@ -233,7 +234,13 @@ const searchSlots = ref([])
 const showSearch = ref(true)
 const isRecovery = ref(false)
 const expandState = ref(false)
-const crudHeader = ref(null)
+
+const crudHeaderRef = ref(null)
+const crudOperationRef = ref(null)
+const crudContentRef = ref(null)
+const crudFooterRef = ref(null)
+const headerHeight = ref(0)
+
 const selecteds = ref([])
 
 const tableData = ref([])
@@ -276,6 +283,10 @@ const defaultCrud = ref({
   customerSummary: false,
   // 是否显示工具栏
   showTools: true,
+  // 表头是否吸顶
+  stickyHeader: true,
+  // 页面布局方式，支持 normal（标准）和 fixed（固定）两种
+  pageLayout: 'normal',
   // 新增和编辑显示设置
   viewLayoutSetting: {
     // 布局方式, 支持 auto（自动） 和 customer（自定义）两种
@@ -413,12 +424,25 @@ watch(
 )
 
 watch(
-  () => settingProps.crud.requestParams,
-  val => {
-    requestParams.value = val
+  () => {
+    return {
+      pageLayout: defaultCrud.value.pageLayout,
+      openPagination: openPagination.value,
+    }
   },
-  { deep: true },
+  (val, oldValue) => {
+    if (val.pageLayout == 'fixed') {
+      nextTick(() => {
+        headerHeight.value = crudHeaderRef.value.offsetHeight
+        settingFixedPage(val.openPagination)
+      })
+    }
+  }
 )
+
+watch(() => settingProps.crud.requestParams, (val) => {
+  requestParams.value = val
+}, { deep: true })
 
 watch(() => settingProps.columns, () => {
   requestData()
@@ -553,7 +577,7 @@ const searchHandler = formData => {
   if (settingProps.crud.beforeSearch && isFunction(settingProps.crud.beforeSearch)) {
     settingProps.crud.beforeSearch(requestParams.value)
   }
-  refresh()
+  pageChangeHandler(1)
 }
 
 const pageSizeChangeHandler = pageSize => {
@@ -568,9 +592,15 @@ const pageChangeHandler = currentPage => {
 }
 
 const toggleSearch = () => {
-  const dom = crudHeader.value.style
+  const dom = crudHeaderRef.value.style
   dom.display = showSearch.value ? 'none' : 'block'
-  showSearch.value = !showSearch.value
+  showSearch.value = ! showSearch.value
+  if (openPagination.value) {
+    headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? 24 : crudHeaderRef.value.offsetHeight + 32
+  } else {
+    headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? -8 : crudHeaderRef.value.offsetHeight
+  }
+  defaultCrud.value.pageLayout == 'fixed' && settingFixedPage()
 }
 
 const tableSetting = () => {
@@ -782,7 +812,16 @@ if (typeof settingProps.crud.autoRequest == 'undefined' || settingProps.crud.aut
   requestData()
 }
 
-onMounted(() => (document.querySelector('.arco-table-body').className += ' customer-scrollbar'))
+onMounted(() => {
+  document.querySelector('.arco-table-body').className += ' customer-scrollbar'
+})
+
+const settingFixedPage = (openPage = false) => {
+  const workAreaHeight = document.querySelector('.work-area').offsetHeight
+  const tempHeight = headerHeight.value + 120 + (openPage ? 32 : -12)
+  const tableHeight = workAreaHeight - tempHeight
+  crudContentRef.value.style.height = tableHeight + 'px'
+}
 
 defineExpose({
   refresh,

@@ -55,26 +55,24 @@ const changeSort = async (value, id) => {
   }
 }
 
-const crud = reactive({
-  api: dept.getList,
-  recycleApi: dept.getRecycleList,
-  showIndex: false,
-  searchLabelWidth: '75px',
-  rowSelection: { showCheckedAll: true },
-  operationColumn: true,
-  operationWidth: 200,
-  add: { show: true, api: dept.save, auth: ['system:dept:add'] },
-  edit: { show: true, api: dept.update, auth: ['system:dept:update'] },
-  delete: {
-    show: true,
-    api: dept.deletes,
-    auth: ['system:dept:delete'],
-    realApi: dept.realDeletes,
-    realAuth: ['system:dept:realDeletes'],
-  },
-  recovery: { show: true, api: dept.recoverys, auth: ['system:dept:recovery'] },
-  isExpand: true,
-})
+  const crud = reactive({
+    api: dept.getList,
+    recycleApi: dept.getRecycleList,
+    showIndex: false,
+    searchLabelWidth: '75px',
+    rowSelection: { showCheckedAll: true },
+    operationColumn: true,
+    operationWidth: 200,
+    add: { show: true, api: dept.save, auth: ['system:dept:save'] },
+    edit: { show: true, api: dept.update, auth: ['system:dept:update'] },
+    delete: {
+      show: true,
+      api: dept.deletes, auth: ['system:dept:delete'],
+      realApi: dept.realDeletes, realAuth: ['system:dept:realDeletes']
+    },
+    recovery: { show: true, api: dept.recoverys, auth: ['system:dept:recovery']},
+    isExpand: true,
+  })
 
 const columns = reactive([
   { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },

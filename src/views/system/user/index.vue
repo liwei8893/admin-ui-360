@@ -172,62 +172,35 @@ const selectOperation = (value, id) => {
     isDbClickEdit: false
   })
 
-const columns = reactive([
-  { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
-  {
-    title: '头像',
-    dataIndex: 'avatar',
-    width: 75,
-    formType: 'upload',
-    type: 'image',
-    rounded: true,
-    span: 24,
-    labelWidth: '86px',
-  },
-  {
-    title: '账户',
-    dataIndex: 'username',
-    width: 130,
-    search: true,
-    rules: [{ required: true, message: '账户必填' }],
-    span: 12,
-  },
-  {
-    title: '所属部门',
-    dataIndex: 'dept_id',
-    hide: true,
-    formType: 'tree-select',
-    span: 12,
-    dict: { url: 'system/dept/tree' },
-    rules: [{ required: true, message: '所属部门必选' }],
-  },
-  {
-    title: '密码',
-    dataIndex: 'password',
-    hide: true,
-    autocomplete: 'off',
-    addDefaultValue: '123456',
-    editDefaultValue: '',
-    type: 'password',
-    span: 12,
-    addRules: [{ required: true, message: '密码必填' }],
-  },
-  { title: '昵称', dataIndex: 'nickname', width: 120, span: 12 },
-  {
-    title: '角色',
-    dataIndex: 'role_ids',
-    width: 120,
-    span: 12,
-    formType: 'select',
-    multiple: true,
-    dict: { url: 'system/role/list', props: { label: 'name', value: 'id' } },
-    hide: true,
-    rules: [{ required: true, message: '角色必选' }],
-    editDefaultValue: async record => {
-      const response = await user.read(record.id)
-      const ids = response.data.roleList.map(item => item.id)
-      return ids
+  const columns = reactive([
+    { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
+    {
+      title: '头像', dataIndex: 'avatar', width: 75, formType: 'upload',
+      type: 'image', rounded: true, span: 24, labelWidth: '86px'
     },
+    { 
+      title: '账户', dataIndex: 'username', width: 130, search: true, editDisabled: true,
+      rules: [{ required: true, message: '账户必填' }], span: 12
+    },
+    {
+      title: '所属部门', dataIndex: 'dept_id', hide: true, formType: 'tree-select', span: 12,
+      dict: { url: 'system/dept/tree' }, rules: [{ required: true, message: '所属部门必选' }]
+    },
+    {
+      title: '密码', dataIndex: 'password', hide: true, autocomplete: 'off',
+      addDefaultValue: '123456', editDefaultValue: '', editDisabled: true, type: 'password',
+      span: 12, addRules: [{ required: true, message: '密码必填' }],
+    },
+    { title: '昵称', dataIndex: 'nickname', width: 120, span: 12 },
+    { 
+      title: '角色', dataIndex: 'role_ids', width: 120, span: 12, formType: 'select', multiple: true,
+      dict: { url: 'system/role/list', props: { label: 'name', value: 'id' } }, hide: true, 
+      rules: [{ required: true, message: '角色必选' }],
+      editDefaultValue: async (record) => {
+        const response = await user.read(record.id)
+        const ids = response.data.roleList.map(item => item.id )
+        return ids
+      },
   },
   {
     title: '手机',
