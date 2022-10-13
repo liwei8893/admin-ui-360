@@ -177,25 +177,24 @@ const getStoreMode = mode => {
   }
 }
 
-const crud = reactive({
-  api: attachment.getPageList,
-  recycleApi: attachment.getRecyclePageList,
-  requestParams: {},
-  showIndex: false,
-  searchLabelWidth: '75px',
-  rowSelection: { showCheckedAll: true },
-  operationColumn: true,
-  operationWidth: 200,
-  delete: {
-    show: true,
-    api: attachment.deletes,
-    auth: ['system:attachment:delete'],
-    realApi: attachment.realDeletes,
-    realAuth: ['system:attachment:realDeletes'],
-  },
-  recovery: { show: true, api: attachment.recoverys, auth: ['system:attachment:recovery'] },
-  isDbClickEdit: false,
-})
+  const crud = reactive({
+    api: attachment.getPageList,
+    recycleApi: attachment.getRecyclePageList,
+    requestParams: {},
+    showIndex: false,
+    searchLabelWidth: '75px',
+    pageLayout: 'fixed',
+    rowSelection: { showCheckedAll: true },
+    operationColumn: true,
+    operationWidth: 200,
+    delete: {
+      show: true,
+      api: attachment.deletes, auth: ['system:attachment:delete'],
+      realApi: attachment.realDeletes, realAuth: ['system:attachment:realDeletes']
+    },
+    recovery: { show: true, api: attachment.recoverys, auth: ['system:attachment:recovery']},
+    isDbClickEdit: false,
+  })
 
 const columns = reactive([
   // { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50 },

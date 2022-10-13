@@ -60,6 +60,7 @@ const changeSort = async (value, id) => {
     recycleApi: dept.getRecycleList,
     showIndex: false,
     searchLabelWidth: '75px',
+    pageLayout: 'fixed',
     rowSelection: { showCheckedAll: true },
     operationColumn: true,
     operationWidth: 200,
