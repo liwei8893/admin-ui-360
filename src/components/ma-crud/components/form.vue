@@ -213,6 +213,7 @@
                     v-else
                     :is="getComponent(item)"
                     v-model="form[item.dataIndex]"
+                    :component="item.component"
                     :placeholder="item.placeholder || `请输入${item.title}`"
                     :disabled="formItemDisabled(item) || item.disabled"
                     :readonly="formItemReadonly(item) || item.readonly"
@@ -295,7 +296,7 @@ import MaIcon from '@cps/ma-icon/index.vue'
 import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
-import { SelectCourse } from '@cps/basic-select/index.ts'
+import { SelectCourse, SelectTable } from '@cps/basic-select/index.ts'
 
 const componentName = ref('a-modal')
 const columns = ref([])
@@ -342,9 +343,8 @@ watch(
   },
   { deep: true },
 )
-const submit = async (done) => {
-  return crudForm.value.validate()
-  .then(async result => {
+const submit = async done => {
+  return crudForm.value.validate().then(async result => {
     if (result) {
       done(false)
       return false
@@ -359,7 +359,7 @@ const submit = async (done) => {
       response = await props.crud.edit.api(form.value[props.crud.pk], form.value)
       isFunction(props.crud.afterEdit) && props.crud.afterEdit(response, form.value)
     }
-    if ( response.code === 200 ) {
+    if (response.code === 200) {
       Message.success(response.message || `${actionTitle.value}成功！`)
       emit('success', response)
       done(true)
@@ -566,6 +566,8 @@ const getComponent = item => {
       return MaResourceButton
     case 'SelectCourse':
       return SelectCourse
+    case 'SelectTable':
+      return SelectTable
     default:
       return `a-${item.formType}`
   }

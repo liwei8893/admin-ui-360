@@ -4,6 +4,7 @@ import { VNodeChild } from 'vue'
  * 表单组件类型
  */
 import { FieldRule } from '@arco-design/web-vue'
+import { BasicCrud } from '@cps/ma-crud/types/crud'
 
 export type FormDateType =
   | 'radio'
@@ -33,6 +34,7 @@ export type FormDateType =
   | 'select-resource'
   | 'input-number'
   | 'SelectCourse'
+  | 'SelectTable'
 
 /**
  * 列字典
@@ -57,6 +59,11 @@ export interface ColumnDict {
   }
 }
 
+export interface ComponentProps {
+  title?: string
+  tagField?: string
+}
+
 export interface BasicColumn {
   // 标题
   title: string
@@ -64,6 +71,14 @@ export interface BasicColumn {
   dataIndex: string
   // 组件类型
   formType?: FormDateType
+  // 组件props
+  component?: {
+    crud?: BasicCrud
+    columns?: BasicColumn[]
+    props?: ComponentProps
+  }
+  //
+  modelValue?: Array<any>
   // formType===upload时限制上传文件格式
   accept?: string
   // select 多选
@@ -116,4 +131,8 @@ export interface BasicColumn {
   editRules?: FieldRule | FieldRule[]
   // 子表单数据
   children?: BasicColumn[]
+  // formType: 'input-number' 时指定步长
+  step?: number
+  // 字段交互控制
+  control?: (val, form) => any
 }

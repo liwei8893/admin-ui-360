@@ -58,4 +58,8 @@ export default {
   'course:basis': '课程列表',
   'course:basisType': '课程分类',
   'course:signupConfig': '报名配置',
+
+  // 积分
+  score: '积分管理',
+  'score:shop': '积分商店',
 }

@@ -2,6 +2,7 @@ import { users } from './users'
 import { orders } from './order'
 import { course } from './course'
 import { question } from './question'
+import { score } from './score'
 import common from './common'
 
 export const useApi = {
@@ -10,4 +11,5 @@ export const useApi = {
   course,
   question,
   common,
+  score,
 }
