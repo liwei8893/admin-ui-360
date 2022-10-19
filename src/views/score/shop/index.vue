@@ -11,10 +11,19 @@ export default { name: 'score:shop' }
 import { ref, reactive } from 'vue'
 import { useApi } from '@/api'
 import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { Message } from '@arco-design/web-vue'
+import { auth } from '@/utils/common'
 
 const crudRef = ref()
 
+const onUpdateSort = async record => {
+  console.log(record.sort)
+  const res = await useApi.score.shop.update(record.id, { sort: record.sort })
+  res.success && Message.success(res.message)
+}
+const isUpdateAuth = auth('course:basis:update')
 const crud = reactive<BasicCrud>({
+  isDbClickEdit: false,
   rowSelection: {
     showCheckedAll: true,
   },
@@ -30,13 +39,25 @@ const crud = reactive<BasicCrud>({
   },
   api: useApi.score.shop.getList,
   beforeRequest: params => {
+    params.orderBy = ['sort', 'id']
+    params.orderType = ['desc', 'desc']
     params.withShop = true
+    console.log(params)
   },
   recycleApi: useApi.score.shop.getRecycleList,
+  beforeAdd: form => {
+    form.avatar_id && (form.shop_id = form.avatar_id)
+    form.course_id && (form.shop_id = form.course_id)
+  },
   add: {
     show: true,
     api: useApi.score.shop.save,
     auth: ['score:shop:save'],
+  },
+  beforeEdit: form => {
+    form.avatar_id && (form.shop_id = form.avatar_id)
+    form.course_id && (form.shop_id = form.course_id)
+    form.shop_id.toString()
   },
   edit: {
     show: true,
@@ -59,19 +80,22 @@ const crud = reactive<BasicCrud>({
 
 const columns = reactive<BasicColumn[]>([
   {
-    title: 'ID',
-    dataIndex: 'id',
+    title: '商品ID',
+    dataIndex: 'shop_id',
     formType: 'input',
+    search: true,
+    width: 80,
     addDisplay: false,
     editDisplay: false,
-    hide: false,
   },
+
   {
     title: '商品类型',
     dataIndex: 'shop_type',
     formType: 'select',
     search: true,
     multiple: false,
+    width: 100,
     addDefaultValue: 'avatar',
     dict: {
       data: [
@@ -102,14 +126,6 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
-    title: '商品ID',
-    dataIndex: 'shop_id',
-    formType: 'input',
-    search: true,
-    addDisplay: false,
-    editDisplay: false,
-  },
-  {
     title: '头像ID',
     dataIndex: 'avatar_id',
     formType: 'SelectTable',
@@ -130,6 +146,26 @@ const columns = reactive<BasicColumn[]>([
           dataIndex: 'id',
           formType: 'input',
           search: true,
+        },
+        {
+          title: '头像类型',
+          dataIndex: 'type',
+          formType: 'select',
+          search: true,
+          hide: true,
+          dict: {
+            data: [
+              {
+                label: '头像',
+                code: 1,
+              },
+              {
+                label: '头像框',
+                code: 2,
+              },
+            ],
+            translation: true,
+          },
         },
         {
           title: '头像',
@@ -201,9 +237,31 @@ const columns = reactive<BasicColumn[]>([
     title: '积分数',
     dataIndex: 'score',
     formType: 'input-number',
+    width: 100,
     addDefaultValue: 100,
     search: false,
     step: 10,
+  },
+  {
+    title: '排序',
+    dataIndex: 'sort',
+    formType: 'input-number',
+    search: false,
+    editDisplay: false,
+    width: 125,
+    customRender: ({ record }) => {
+      return (
+        <A-Input-Number
+          mode="button"
+          size="mini"
+          disabled={!isUpdateAuth}
+          v-model={record.sort}
+          onBlur={() => {
+            onUpdateSort(record)
+          }}
+        />
+      )
+    },
   },
   {
     title: '',
