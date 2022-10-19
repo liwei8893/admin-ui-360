@@ -116,17 +116,18 @@ const rl = ref()
 
 const emit = defineEmits(['update:modelValue'])
 
-const props = defineProps({
-  modelValue: { type: [String, Array] },
-  multiple: { type: Boolean, default: true },
-  onlyUrl: { type: Boolean, default: true },
-})
-
-onMounted(async () => {
-  const treeData = await commonApi.getDict('attachment_type')
-  treeData.data.unshift({ title: '所有', key: 'all' })
-  sliderData.value = treeData.data
-  await getAttachmentList({ pageSize: 1 })
+  const props = defineProps({
+    modelValue: { type: [ String, Array ] },
+    multiple: { type: Boolean, default: true },
+    onlyData: { type: Boolean, default: true },
+    returnType: { type: String, default: 'url'},
+  })
+  
+  onMounted(async () => {
+    const treeData = await commonApi.getDict('attachment_type')
+    treeData.data.unshift({ title: '所有', key: 'all' })
+    sliderData.value = treeData.data
+    await getAttachmentList({pageSize: 1})
 
   if (props.multiple) {
     selecteds.value = []
@@ -168,36 +169,37 @@ const searchFile = async () => {
   await getAttachmentList({ origin_name: filename.value })
 }
 
-const selectFile = (item, index) => {
-  if (!props.multiple && selecteds.value) {
-    if (props.onlyUrl && item.url != selecteds.value) return
-    if (!props.onlyUrl && item.id != selecteds.value.id) return
-  }
+  const selectFile = (item, index) => {
 
-  const children = rl.value.children
-  const className = 'item rounded-sm'
-  if (!/^(http|https)/g.test(item.url)) {
-    item.url = tool.attachUrl(item.url, getStoreMode(item.storage_mode))
-  }
-  if (children[index].className.indexOf('active') !== -1) {
-    children[index].className = className
-    if (props.multiple) {
-      selecteds.value.map((file, idx) => {
-        if (props.onlyUrl && file == item.url) selecteds.value.splice(idx, 1)
-        if (!props.onlyUrl && file.id == item.id) selecteds.value.splice(idx, 1)
-      })
-    } else {
-      selecteds.value = ''
+    if ( ! props.multiple && selecteds.value ) {
+      if (props.onlyData && item.url != selecteds.value) return
+      if (! props.onlyData && item.id != selecteds.value.id) return
     }
-  } else {
-    children[index].className = className + ' active'
-    if (props.multiple) {
-      selecteds.value.push(props.onlyUrl ? item?.url : item)
+
+    const children = rl.value.children
+    const className = 'item rounded-sm'
+    if (! /^(http|https)/g.test(item.url)) {
+      item.url = tool.attachUrl(item.url, getStoreMode(item.storage_mode))
+    }
+    if (children[index].className.indexOf('active') !== -1) {
+      children[index].className = className
+      if (props.multiple) {
+        selecteds.value.map((file, idx) => {
+          if (props.onlyData && file == item.url) selecteds.value.splice(idx, 1)
+          if (! props.onlyData && file.id == item.id) selecteds.value.splice(idx, 1)
+        })
+      } else {
+        selecteds.value = ''
+      }
     } else {
-      selecteds.value = props.onlyUrl ? item?.url : item
+      children[index].className = className + ' active'
+      if (props.multiple) {
+        selecteds.value.push(props.onlyData ? item[props.returnType] : item)
+      } else {
+        selecteds.value = props.onlyData ? item[props.returnType] : item
+      }
     }
   }
-}
 
 const clearSelecteds = () => {
   if (rl.value && rl.value.children) {
