@@ -39,8 +39,8 @@ const crud = reactive<BasicCrud>({
   },
   api: useApi.score.shop.getList,
   beforeRequest: params => {
-    params.orderBy = ['sort', 'id']
-    params.orderType = ['desc', 'desc']
+    params.orderBy = ['sort', 'shop_id']
+    params.orderType = ['desc', 'asc']
     params.withShop = true
     console.log(params)
   },
