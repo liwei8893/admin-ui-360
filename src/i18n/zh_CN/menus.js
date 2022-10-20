@@ -54,8 +54,11 @@ export default {
 
   order: '订单管理',
   'order:list': '订单列表',
+
+  // 课程
   course: '课程管理',
   'course:basis': '课程列表',
+  'course:exp': '体验课程',
   'course:basisType': '课程分类',
   'course:signupConfig': '报名配置',
 
