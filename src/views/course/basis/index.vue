@@ -125,7 +125,7 @@ const columns = reactive<BasicColumn[]>([
     title: '课程封面',
     dataIndex: 'course_cover',
     formType: 'upload',
-    accept: '.jpg,jpeg,.png',
+    accept: '.jpg,.jpeg,.png',
     search: false,
     hide: true,
     rules: { required: true, message: '课程封面必填' },

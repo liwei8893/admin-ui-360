@@ -97,7 +97,7 @@
           </template>
           <slot :name="row.dataIndex" v-bind="{ record, column, rowIndex }" v-else>
             <template v-if="row.dataIndex === '__index'">{{ getIndex(rowIndex) }}</template>
-            
+
             <template v-if="row.dict && row.dict.translation">
               <a-tag v-if="row.dict.tagColors" :color="getTagColor(row, record)">
                 {{ getDataIndex(row, record) }}
@@ -109,7 +109,8 @@
               {{ get(record, row.dataIndex) }}
             </template>
             <template v-else-if="row.formType === 'upload'">
-              <a-link @click="imageSee(row, record)"><icon-image /> 查看图片</a-link>
+              <a-link v-if="row.type === 'video'" @click="videoSee(row, record)"> 查看视频</a-link>
+              <a-link v-else @click="imageSee(row, record)"><icon-image /> 查看图片</a-link>
             </template>
             <template v-else>{{ record[row.dataIndex] }}</template>
           </slot>
@@ -127,7 +128,7 @@ import CustomRender from '../js/custom-render'
 import tool from '@/utils/tool'
 import commonApi from '@/api/common'
 
-const emit = defineEmits(['refresh', 'showImage'])
+const emit = defineEmits(['refresh', 'showImage', 'showVideo'])
 const props = defineProps({
   options: Object,
   searchRef: Object,
@@ -138,34 +139,31 @@ const props = defineProps({
 })
 
 const storageMode = {
-  '1': 'LOCAL',
-  '2': 'OSS',
-  '3': 'COS',
-  '4': 'QINIU'
+  1: 'LOCAL',
+  2: 'OSS',
+  3: 'COS',
+  4: 'QINIU',
 }
 
 const imageSee = async (row, record) => {
   if (row.returnType) {
-    if (! ['id', 'hash'].includes(row.returnType)) {
+    if (!['id', 'hash'].includes(row.returnType)) {
       Message.info('该图片无法查看')
       return
     }
     Message.info('获取图片中，请稍等...')
     const api = row.returnType == 'id' ? commonApi.getFileInfoById : commonApi.getFileInfoByHash
-    const result  = res?.success ?? false
-    if (! result) {
+    const result = res?.success ?? false
+    if (!result) {
       Message.info('图片信息无法获取')
       return
     }
 
     const isImage = res.data.mime_type.indexOf('image') > -1
-    result && emit(
-      'showImage',
-      isImage ? tool.attachUrl(res.data.url, storageMode[res.data.storage_mode]) : 'not-image.png'
-    )
-
+    result &&
+      emit('showImage', isImage ? tool.attachUrl(res.data.url, storageMode[res.data.storage_mode]) : 'not-image.png')
   } else {
-    if (! record[row.dataIndex]) {
+    if (!record[row.dataIndex]) {
       Message.info('无图片')
       return
     }
@@ -173,12 +171,26 @@ const imageSee = async (row, record) => {
   }
 }
 
+const videoSee = (row, record) => {
+  if (!record[row.dataIndex]) {
+    Message.info('无视频')
+    return
+  }
+  emit('showVideo', record[row.dataIndex])
+}
+
 const getTagColor = (row, record) => {
-  return props.searchRef.dictColors( row.dataIndex, (row.dataIndex.indexOf('.') > -1 ) ? get(record, row.dataIndex) : record[row.dataIndex] )
+  return props.searchRef.dictColors(
+    row.dataIndex,
+    row.dataIndex.indexOf('.') > -1 ? get(record, row.dataIndex) : record[row.dataIndex],
+  )
 }
 
 const getDataIndex = (row, record) => {
-  return props.searchRef.dictTrans( row.dataIndex, (row.dataIndex.indexOf('.') > -1 ) ? get(record, row.dataIndex) : record[row.dataIndex] )
+  return props.searchRef.dictTrans(
+    row.dataIndex,
+    row.dataIndex.indexOf('.') > -1 ? get(record, row.dataIndex) : record[row.dataIndex],
+  )
 }
 
 const getIndex = rowIndex => {

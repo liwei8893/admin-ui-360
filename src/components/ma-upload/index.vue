@@ -125,7 +125,7 @@
 
     <div class="chunk" v-if="props.chunk">
       <a-upload
-        :custom-request="chunkUpload"
+        :custom-request="handleQiniuUpload"
         :show-file-list="false"
         :multiple="props.multiple"
         :accept="accept"
@@ -203,9 +203,9 @@ import { useQiniuUpload } from '@cps/ma-upload'
 const { t } = useI18n()
 const emit = defineEmits(['update:modelValue'])
 const props = defineProps({
-  modelValue: { type: [ String, Array, Object ], default: () => {} },
-  title: { type: String, default: 'buttonText', },
-  icon: { type: String, default: 'icon-plus'},
+  modelValue: { type: [String, Array, Object], default: () => {} },
+  title: { type: String, default: 'buttonText' },
+  icon: { type: String, default: 'icon-plus' },
   rounded: { type: Boolean, default: false },
   multiple: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
@@ -289,7 +289,7 @@ const init = () => {
         } else if (isString(props.modelValue) || isObject(props.modelValue)) {
           fileList.value = props.modelValue
         }
-      }
+      },
     )
   }
 }
@@ -313,7 +313,7 @@ const handleQiniuUpload = async options => {
   const complete = res => {
     currentItem.value.status = 'complete'
     console.log(res)
-    fileList.value = props.onlyUrl ? res.url : res
+    fileList.value = props.onlyData ? res[props.returnType] : res
     emit('update:modelValue', fileList.value)
   }
   await useQiniuUpload({ file, next, complete, error })
@@ -335,7 +335,7 @@ const uploadImageHandler = async options => {
 
   if (result) {
     result.url = tool.attachUrl(result.url, storageMode[result.storage_mode])
-    if (! props.multiple) {
+    if (!props.multiple) {
       fileList.value = props.onlyData ? result[props.returnType] : result
       emit('update:modelValue', fileList.value)
       currentItem.value.percent = 99
@@ -504,7 +504,7 @@ const removeFile = async fileItem => {
       fileList.value.map((item, idx) => {
         if (item.uid === fileItem.uid) fileList.value.splice(idx, 1)
       })
-      fileList.value.map( item => {
+      fileList.value.map(item => {
         files.push(props.onlyData && item[props.returnType] ? item[props.returnType] : item)
       })
       emit('update:modelValue', files)

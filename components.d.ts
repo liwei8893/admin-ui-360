@@ -99,5 +99,6 @@ declare module '@vue/runtime-core' {
     SelectCourse: typeof import('./src/components/basic-select/src/SelectCourse.vue')['default']
     SelectTable: typeof import('./src/components/basic-select/src/SelectTable.vue')['default']
     Setting: typeof import('./src/components/ma-crud/components/setting.vue')['default']
+    VideoPreview: typeof import('./src/components/basic/src/VideoPreview.vue')['default']
   }
 }

@@ -77,6 +77,11 @@ export interface BasicColumn {
     columns?: BasicColumn[]
     props?: ComponentProps
   }
+  // 上传类型,暂时不知道意思
+  onlyData?: boolean
+  returnType?: string
+  chunk?: boolean
+  type?: 'image' | 'file' | 'video'
   //
   modelValue?: Array<any>
   // formType===upload时限制上传文件格式

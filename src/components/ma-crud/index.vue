@@ -29,43 +29,42 @@
     </div>
     <div class="_crud-content">
       <div class="operation-tools lg:flex justify-between mb-3" ref="crudOperationRef">
-        <a-space class="lg:flex block lg:inline-block" >
+        <a-space class="lg:flex block lg:inline-block">
           <slot name="tableBeforeButtons"></slot>
           <slot name="tableButtons">
             <a-button
               v-if="defaultCrud.add.show"
               v-auth="defaultCrud.add.auth || []"
               v-role="defaultCrud.add.role || []"
-              @click="addAction" type="primary"
+              @click="addAction"
+              type="primary"
               class="w-full lg:w-auto mt-2 lg:mt-0"
-            ><icon-plus /> {{ defaultCrud.add.text || '新增' }}</a-button>
-
-            <a-popconfirm
-              content="确定要删除数据吗?"
-              position="bottom"
-              @ok="deletesMultipleAction"
+              ><icon-plus /> {{ defaultCrud.add.text || '新增' }}</a-button
             >
+
+            <a-popconfirm content="确定要删除数据吗?" position="bottom" @ok="deletesMultipleAction">
               <a-button
                 v-if="defaultCrud.delete.show"
                 v-auth="defaultCrud.delete.auth || []"
                 v-role="defaultCrud.delete.role || []"
-                type="primary" status="danger"
+                type="primary"
+                status="danger"
                 class="w-full lg:w-auto mt-2 lg:mt-0"
-              ><icon-delete /> {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}</a-button>
+                ><icon-delete />
+                {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}</a-button
+              >
             </a-popconfirm>
 
-            <a-popconfirm
-              content="确定要恢复数据吗?"
-              position="bottom"
-              @ok="recoverysMultipleAction"
-            >
+            <a-popconfirm content="确定要恢复数据吗?" position="bottom" @ok="recoverysMultipleAction">
               <a-button
                 v-if="defaultCrud.recovery.show && isRecovery"
                 v-auth="defaultCrud.recovery.auth || []"
                 v-role="defaultCrud.recovery.role || []"
-                type="primary" status="success"
+                type="primary"
+                status="success"
                 class="w-full lg:w-auto mt-2 lg:mt-0"
-              ><icon-undo /> {{ defaultCrud.recovery.text || '恢复' }}</a-button>
+                ><icon-undo /> {{ defaultCrud.recovery.text || '恢复' }}</a-button
+              >
             </a-popconfirm>
 
             <a-button
@@ -74,7 +73,8 @@
               v-role="defaultCrud.import.role || []"
               @click="importAction"
               class="w-full lg:w-auto mt-2 lg:mt-0"
-            ><icon-upload /> {{ defaultCrud.import.text || '导入' }}</a-button>
+              ><icon-upload /> {{ defaultCrud.import.text || '导入' }}</a-button
+            >
 
             <a-button
               v-if="defaultCrud.export.show"
@@ -82,7 +82,8 @@
               v-role="defaultCrud.export.role || []"
               @click="exportAction"
               class="w-full lg:w-auto mt-2 lg:mt-0"
-            ><icon-download /> {{ defaultCrud.export.text || '导出' }}</a-button>
+              ><icon-download /> {{ defaultCrud.export.text || '导出' }}</a-button
+            >
 
             <a-button
               type="secondary"
@@ -90,7 +91,7 @@
               v-if="defaultCrud.isExpand"
               class="w-full lg:w-auto mt-2 lg:mt-0"
             >
-              <icon-expand v-if="! expandState" />
+              <icon-expand v-if="!expandState" />
               <icon-shrink v-else />
               {{ expandState ? ' 折叠' : ' 展开' }}
             </a-button>
@@ -129,7 +130,7 @@
             :stripe="defaultCrud.stripe"
             :bordered="defaultCrud.bordered"
             :rowSelection="defaultCrud.rowSelection || undefined"
-            :row-key="defaultCrud.rowSelection && defaultCrud.rowSelection.key || 'id'"
+            :row-key="(defaultCrud.rowSelection && defaultCrud.rowSelection.key) || 'id'"
             :scroll="defaultCrud.scroll"
             :column-resizable="defaultCrud.resizable"
             :size="defaultCrud.size"
@@ -157,6 +158,7 @@
                 :params="requestParams"
                 @refresh="() => refresh()"
                 @showImage="showImage"
+                @showVideo="showVideo"
               >
                 <template #operationBeforeExtend="{ record, column, rowIndex }">
                   <slot name="operationBeforeExtend" v-bind="{ record, column, rowIndex }"></slot>
@@ -170,26 +172,31 @@
                   <slot name="operationAfterExtend" v-bind="{ record, column, rowIndex }"></slot>
                 </template>
 
-                <template
-                  v-for="(slot, slotIndex) in slots"
-                  :key="slotIndex"
-                  #[slot]="{ record, column, rowIndex }"
-                >
+                <template v-for="(slot, slotIndex) in slots" :key="slotIndex" #[slot]="{ record, column, rowIndex }">
                   <slot :name="`${slot}`" v-bind="{ record, column, rowIndex }" />
                 </template>
               </ma-column>
             </template>
-            <template #summary-cell="{ column, record, rowIndex }" v-if="defaultCrud.customerSummary || defaultCrud.showSummary">
+            <template
+              #summary-cell="{ column, record, rowIndex }"
+              v-if="defaultCrud.customerSummary || defaultCrud.showSummary"
+            >
               <slot name="summaryCell" v-bind="{ record, column, rowIndex }">{{ record[column.dataIndex] }}</slot>
             </template>
           </a-table>
         </slot>
       </div>
     </div>
-    <div class="_crud-footer mt-3 text-right" ref="crudFooterRef" v-if="total > 0 && openPagination && !settingProps.pagination">
+    <div
+      class="_crud-footer mt-3 text-right"
+      ref="crudFooterRef"
+      v-if="total > 0 && openPagination && !settingProps.pagination"
+    >
       <a-pagination
         :total="total"
-        show-total show-jumper show-page-size
+        show-total
+        show-jumper
+        show-page-size
         :page-size-options="pageSizeOption"
         @page-size-change="pageSizeChangeHandler"
         @change="pageChangeHandler"
@@ -203,12 +210,11 @@
 
     <ma-form ref="maCrudForm" v-model="columns" v-model:crud="defaultCrud" @success="requestSuccess" />
 
-    <ma-import
-      ref="maCrudImport"
-      v-model="defaultCrud.import"
-    />
+    <ma-import ref="maCrudImport" v-model="defaultCrud.import" />
 
     <a-image-preview :src="imgUrl" v-model:visible="imgVisible" />
+
+    <VideoPreview @register="registerVideoPreviewModal" />
   </a-layout-content>
 </template>
 
@@ -227,6 +233,8 @@ import { isMobile, isArray } from '@/utils'
 import { Message } from '@arco-design/web-vue'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
+import { VideoPreview } from '@cps/basic'
+import { useModal } from '@cps/modal'
 
 const loading = ref(true)
 const reloadColumn = ref(true)
@@ -445,16 +453,24 @@ watch(
         settingFixedPage(val.openPagination)
       })
     }
-  }
+  },
 )
 
-watch(() => settingProps.crud.requestParams, (val) => {
-  requestParams.value = val
-}, { deep: true })
+watch(
+  () => settingProps.crud.requestParams,
+  val => {
+    requestParams.value = val
+  },
+  { deep: true },
+)
 
-watch(() => settingProps.columns, () => {
-  requestData()
-}, { deep: true })
+watch(
+  () => settingProps.columns,
+  () => {
+    requestData()
+  },
+  { deep: true },
+)
 
 watch(
   () => settingProps.api,
@@ -480,6 +496,10 @@ const getSlot = (cls = []) => {
 const showImage = url => {
   imgUrl.value = url
   imgVisible.value = true
+}
+const [registerVideoPreviewModal, { openModal: openVideoPreviewModal }] = useModal()
+const showVideo = url => {
+  openVideoPreviewModal(true, { url })
 }
 
 const getSearchSlot = () => {
@@ -607,7 +627,7 @@ const pageChangeHandler = currentPage => {
 const toggleSearch = () => {
   const dom = crudHeaderRef.value.style
   dom.display = showSearch.value ? 'none' : 'block'
-  showSearch.value = ! showSearch.value
+  showSearch.value = !showSearch.value
   if (openPagination.value) {
     headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? 24 : crudHeaderRef.value.offsetHeight + 32
   } else {
@@ -622,7 +642,7 @@ const tableSetting = () => {
 
 const requestSuccess = async response => {
   if (response && response.code && response.code == 200) {
-    defaultCrud.value.dataCompleteRefresh && await refresh()
+    defaultCrud.value.dataCompleteRefresh && (await refresh())
     if (reloadColumn.value) {
       reloadColumn.value = false
       nextTick(() => {
