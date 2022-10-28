@@ -29,9 +29,6 @@ const crud = reactive<BasicCrud>({
     width: 600,
   },
   api: useApi.course.courseIndex.getList,
-  beforeRequest: params => {
-    params.type = 4
-  },
   add: {
     show: true,
     api: useApi.course.courseIndex.save,
@@ -113,6 +110,14 @@ const columns = reactive<BasicColumn[]>([
         {
           label: '同步课',
           code: 4,
+        },
+        {
+          label: '大招课',
+          code: 5,
+        },
+        {
+          label: '素养课',
+          code: 6,
         },
       ],
       translation: true,

@@ -298,6 +298,9 @@ tool.httpBuild = (data, isPrefix = false) => {
 }
 
 tool.attachUrl = (path, defaultStorage = 'LOCAL') => {
+  if (/http/g.test(path)) {
+    return path
+  }
   return uploadConfig.storage[defaultStorage] + path
 }
 
