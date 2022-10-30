@@ -464,9 +464,13 @@ watch(
   { deep: true },
 )
 
-watch(() => settingProps.api, () => {
-  requestData()
-}, { deep: true })
+watch(
+  () => settingProps.api,
+  () => {
+    requestData()
+  },
+  { deep: true },
+)
 
 const getSlot = (cls = []) => {
   let sls = []

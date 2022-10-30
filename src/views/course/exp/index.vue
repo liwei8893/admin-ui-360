@@ -88,7 +88,6 @@ const columns = reactive<BasicColumn[]>([
     formType: 'upload',
     search: false,
     type: 'video',
-    size: 200 * 1024 * 1024,
   },
   {
     title: '类型名称',

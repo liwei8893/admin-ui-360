@@ -8,7 +8,7 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <div class="inline-block">
+  <div class="inline-block w-full">
     <div class="upload-image flex" v-if="props.type === 'image' && !props.chunk">
       <div
         :class="'image-list ' + (props.rounded ? 'rounded-full' : '')"
@@ -123,37 +123,32 @@
       </a-upload>
     </div>
 
-    <div class="upload-file" v-if="props.type === 'video' && !props.chunk">
-      <a-upload
-        :custom-request="handleQiniuUpload"
-        :show-file-list="props.showList"
-        :multiple="props.multiple"
-        :accept="accept"
-        :disabled="props.disabled"
-        :tip="props.tip"
-        :draggable="draggable"
-        :limit="props.limit"
-        :show-retry-button="false"
-        :show-cancel-button="false"
-        @before-remove="removeFile"
-      >
-        <template #upload-button v-if="props.fileType === 'drag'">
-          <slot name="customer">
-            <div
-              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
-              class="rounded text-center p-7 w-full"
-            >
-              <div>
-                <icon-upload class="text-5xl text-gray-400" />
-                <div class="text-red-600 font-bold">
-                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
-                </div>
-                将文件拖到此处，或<span style="color: #3370ff">点击上传</span>
-              </div>
-            </div>
-          </slot>
-        </template>
-      </a-upload>
+    <div class="upload-video flex flex-col" v-if="props.type === 'video' && !props.chunk">
+      <div class="flex">
+        <a-input v-model="fileList"></a-input>
+        <a-upload
+          class="w-auto"
+          :custom-request="handleQiniuUpload"
+          :show-file-list="false"
+          :multiple="false"
+          :accept="accept"
+          :disabled="props.disabled"
+          :tip="props.tip"
+          :draggable="draggable"
+          :limit="props.limit"
+          :show-retry-button="false"
+          :show-cancel-button="false"
+          @before-remove="removeFile"
+        >
+        </a-upload>
+      </div>
+      <a-progress
+        v-if="currentItem && currentItem.status === 'uploading' && currentItem.percent < 100"
+        :percent="currentItem.percent / 100"
+        animation
+        size="small"
+        class="progress"
+      />
     </div>
 
     <div class="chunk" v-if="props.chunk">
@@ -242,7 +237,7 @@ const props = defineProps({
   rounded: { type: Boolean, default: false },
   multiple: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
-  size: { type: Number, default: 4 * 1024 * 1024 },
+  size: { type: Number, default: 200 * 1024 * 1024 },
   chunk: { type: Boolean, default: false },
   chunkSize: { type: Number, default: 1 * 1024 * 1024 },
   limit: { type: Number, default: 0 },
@@ -291,6 +286,19 @@ const init = () => {
     }
   }
 
+  if (props.type === 'video' && (isString(props.modelValue) || isObject(props.modelValue))) {
+    fileList.value = props.modelValue
+    currentItem.value = {
+      status: 'complete',
+      percent: 100,
+    }
+  }
+  if (props.type === 'video') {
+    watch(fileList, val => {
+      emit('update:modelValue', val)
+    })
+  }
+
   if (props.type === 'image' && isArray(props.modelValue)) {
     fileList.value = []
     props.modelValue.map(item => {
@@ -331,12 +339,10 @@ const handleQiniuUpload = async options => {
   if (!options.fileItem) return
   const file = options.fileItem.file
   currentItem.value = options.fileItem
-  console.log(file.size)
-  console.log(props.size)
-  if (!checkSize(file)) {
-    Message.warning(file.name + ' ' + t('upload.sizeLimit'))
-    return false
-  }
+  // if (!checkSize(file)) {
+  //   Message.warning(file.name + ' ' + t('upload.sizeLimit'))
+  //   return false
+  // }
 
   const next = response => {
     currentItem.value.percent = Math.floor(response.total.percent)
