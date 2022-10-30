@@ -88,7 +88,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'upload',
     search: false,
     type: 'video',
-    chunk: true,
+    size: 200 * 1024 * 1024,
   },
   {
     title: '类型名称',
@@ -112,12 +112,8 @@ const columns = reactive<BasicColumn[]>([
           code: 4,
         },
         {
-          label: '大招课',
+          label: '方法课',
           code: 5,
-        },
-        {
-          label: '素养课',
-          code: 6,
         },
       ],
       translation: true,

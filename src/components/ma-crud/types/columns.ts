@@ -81,6 +81,8 @@ export interface BasicColumn {
   onlyData?: boolean
   returnType?: string
   chunk?: boolean
+  // 限制上传文件大小
+  size?: number
   type?: 'image' | 'file' | 'video'
   //
   modelValue?: Array<any>

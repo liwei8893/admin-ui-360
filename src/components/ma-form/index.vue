@@ -17,11 +17,11 @@
         :label-align="props.options?.labelAlign ?? 'right'"
         @submit="submit"
       >
-        <div :class="`grid grid-cols-1 lg:grid-cols-${ (props.options.layout === 'auto') ? ( props.options?.cols ?? 1 ) : 1}`">
+        <div :class="`grid grid-cols-1 lg:grid-cols-${props.options.layout === 'auto' ? props.options?.cols ?? 1 : 1}`">
           <template v-if="props.options.layout === 'auto'">
             <template v-for="(item, index) in columns" :key="index">
               <a-form-item
-                v-show="(typeof item.display == 'undefined' || item.display === true)"
+                v-show="typeof item.display == 'undefined' || item.display === true"
                 :label="item.title"
                 :field="item.dataIndex"
                 label-col-flex="auto"
@@ -30,11 +30,7 @@
                 :validate-trigger="item.validateTrigger"
                 :validate-status="item.validateStatus"
               >
-                <slot
-                  :name="`form-${item.dataIndex}`"
-                  v-bind="{ form, item }"
-                  v-if="item.formType !== 'form-group'"
-                >
+                <slot :name="`form-${item.dataIndex}`" v-bind="{ form, item }" v-if="item.formType !== 'form-group'">
                   <a-select
                     v-if="item.formType === 'select'"
                     v-model="form[item.dataIndex]"
@@ -59,8 +55,10 @@
                   >
                     <a-checkbox
                       v-for="option in formDictData[item.dataIndex]"
-                      :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                    >{{ option.label }}</a-checkbox>
+                      :key="option"
+                      :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                      >{{ option.label }}</a-checkbox
+                    >
                   </a-checkbox-group>
 
                   <a-radio-group
@@ -73,8 +71,10 @@
                   >
                     <a-radio
                       v-for="option in formDictData[item.dataIndex]"
-                      :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                    >{{ option.label }}</a-radio>
+                      :key="option"
+                      :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                      >{{ option.label }}</a-radio
+                    >
                   </a-radio-group>
 
                   <a-transfer
@@ -115,7 +115,7 @@
                     :readonly="item.readonly"
                     allow-clear
                     allow-search
-                    :field-names="(item.dict && item.dict.props) ? item.dict.props : { key: 'value', title: 'label' }"
+                    :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
                     :tree-checkable="item.multiple"
                     :multiple="item.multiple"
                     :data="formDictData[item.dataIndex]"
@@ -128,9 +128,12 @@
                     v-else-if="['date', 'range', 'time'].includes(item.formType)"
                     :is="getComponent(item)"
                     v-model="form[item.dataIndex]"
-                    :placeholder="item.formType === 'range'
-                      ? ['请选择开始时间', '请选择结束时间']
-                      : item.placeholder ? item.placeholder : `请选择${item.title}`
+                    :placeholder="
+                      item.formType === 'range'
+                        ? ['请选择开始时间', '请选择结束时间']
+                        : item.placeholder
+                        ? item.placeholder
+                        : `请选择${item.title}`
                     "
                     :format="item.format || ''"
                     :disabled="item.disabled"
@@ -139,7 +142,7 @@
                     :type="item.type"
                     :mode="item.mode"
                     allow-clear
-                    style="width: 100%;"
+                    style="width: 100%"
                     @change="item.change && item.change($event, { form, item, index })"
                     @click="item.click && item.click($event, { form, item, index })"
                     @blur="item.blur && item.blur($event, { form, item, index })"
@@ -154,7 +157,7 @@
                     :disabled="item.disabled"
                     :readonly="item.readonly"
                     allow-clear
-                    style="width: 100%;"
+                    style="width: 100%"
                     @change="item.change && item.change($event, { form, item, index })"
                     @click="item.click && item.click($event, { form, item, index })"
                     @blur="item.blur && item.blur($event, { form, item, index })"
@@ -194,7 +197,7 @@
                     :allow-half="item.half"
                     :type="item.type"
                     :autocomplete="
-                      (item.formType === 'input-password' || item.type == 'password') ? 'off' : item.autocomplete
+                      item.formType === 'input-password' || item.type == 'password' ? 'off' : item.autocomplete
                     "
                     :limit="item.limit || 0"
                     :accept="item.accept || '*'"
@@ -233,10 +236,7 @@
                     :key="groupIndex"
                     #[groupItem.dataIndex]="{ data }"
                   >
-                    <slot
-                      :name="`${item.dataIndex}-${groupItem.dataIndex}`"
-                      v-bind="{ data, groupItem, groupIndex }"
-                    />
+                    <slot :name="`${item.dataIndex}-${groupItem.dataIndex}`" v-bind="{ data, groupItem, groupIndex }" />
                   </template>
                 </ma-form-group>
                 <template #extra v-if="item.formExtra">{{ item.formExtra }}</template>
@@ -245,9 +245,9 @@
           </template>
           <a-row v-else :gutter="props.options?.gutter ?? 24">
             <template v-for="(item, index) in columns" :key="index">
-              <a-col :span="parseInt(props.options.layout === 'customer' ? ( item.span || 24 ) : 24)">
+              <a-col :span="parseInt(props.options.layout === 'customer' ? item.span || 24 : 24)">
                 <a-form-item
-                  v-show="(typeof item.display == 'undefined' || item.display === true)"
+                  v-show="typeof item.display == 'undefined' || item.display === true"
                   :label="item.title"
                   :field="item.dataIndex"
                   label-col-flex="auto"
@@ -256,11 +256,7 @@
                   :validate-trigger="item.validateTrigger"
                   :validate-status="item.validateStatus"
                 >
-                  <slot
-                    :name="`form-${item.dataIndex}`"
-                    v-bind="{ form, item }"
-                    v-if="item.formType !== 'form-group'"
-                  >
+                  <slot :name="`form-${item.dataIndex}`" v-bind="{ form, item }" v-if="item.formType !== 'form-group'">
                     <a-select
                       v-if="item.formType === 'select'"
                       v-model="form[item.dataIndex]"
@@ -285,8 +281,10 @@
                     >
                       <a-checkbox
                         v-for="option in formDictData[item.dataIndex]"
-                        :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                      >{{ option.label }}</a-checkbox>
+                        :key="option"
+                        :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                        >{{ option.label }}</a-checkbox
+                      >
                     </a-checkbox-group>
 
                     <a-radio-group
@@ -299,8 +297,10 @@
                     >
                       <a-radio
                         v-for="option in formDictData[item.dataIndex]"
-                        :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                      >{{ option.label }}</a-radio>
+                        :key="option"
+                        :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                        >{{ option.label }}</a-radio
+                      >
                     </a-radio-group>
 
                     <a-transfer
@@ -341,7 +341,7 @@
                       :readonly="item.readonly"
                       allow-clear
                       allow-search
-                      :field-names="(item.dict && item.dict.props) ? item.dict.props : { key: 'value', title: 'label' }"
+                      :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
                       :tree-checkable="item.multiple"
                       :multiple="item.multiple"
                       :data="formDictData[item.dataIndex]"
@@ -354,9 +354,12 @@
                       v-else-if="['date', 'range', 'time'].includes(item.formType)"
                       :is="getComponent(item)"
                       v-model="form[item.dataIndex]"
-                      :placeholder="item.formType === 'range'
-                        ? ['请选择开始时间', '请选择结束时间']
-                        : item.placeholder ? item.placeholder : `请选择${item.title}`
+                      :placeholder="
+                        item.formType === 'range'
+                          ? ['请选择开始时间', '请选择结束时间']
+                          : item.placeholder
+                          ? item.placeholder
+                          : `请选择${item.title}`
                       "
                       :format="item.format || ''"
                       :disabled="item.disabled"
@@ -365,7 +368,7 @@
                       :type="item.type"
                       :mode="item.mode"
                       allow-clear
-                      style="width: 100%;"
+                      style="width: 100%"
                       @change="item.change && item.change($event, { form, item, index })"
                       @click="item.click && item.click($event, { form, item, index })"
                       @blur="item.blur && item.blur($event, { form, item, index })"
@@ -380,7 +383,7 @@
                       :disabled="item.disabled"
                       :readonly="item.readonly"
                       allow-clear
-                      style="width: 100%;"
+                      style="width: 100%"
                       @change="item.change && item.change($event, { form, item, index })"
                       @click="item.click && item.click($event, { form, item, index })"
                       @blur="item.blur && item.blur($event, { form, item, index })"
@@ -420,7 +423,7 @@
                       :allow-half="item.half"
                       :type="item.type"
                       :autocomplete="
-                        (item.formType === 'input-password' || item.type == 'password') ? 'off' : item.autocomplete
+                        item.formType === 'input-password' || item.type == 'password' ? 'off' : item.autocomplete
                       "
                       :limit="item.limit || 0"
                       :accept="item.accept || '*'"
@@ -612,7 +615,7 @@ const init = () => {
         handlerCascader(form.value[item.dataIndex], item)
       }
 
-      if (allowRequestFormType.includes(item.formType) && item.dict && ! cascaders.includes(item.dataIndex)) {
+      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
         if (item.dict.name) {
           const response = await commonApi.getDict(item.dict.name)
           if (response.data) {
@@ -664,8 +667,8 @@ const handlerProps = (allowType, item, tmpArr) => {
   let tran = {}
   if (allowType.includes(item.formType)) {
     data = tmpArr.map(dicItem => {
-      const label = dicItem[ (item.dict.props && item.dict.props.label) || 'label'  ]
-      let tmp = dicItem[ (item.dict.props && item.dict.props.value) || 'code' ]
+      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
+      let tmp = dicItem[(item.dict.props && item.dict.props.value) || 'code']
       const value = typeof tmp == 'boolean' ? tmp + '' : tmp
       tran[value] = label
       return { label, value }
