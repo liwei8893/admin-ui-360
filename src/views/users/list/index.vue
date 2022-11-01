@@ -6,7 +6,7 @@ export default { name: 'users:list' }
   <div class="ma-content-block lg:flex justify-between p-4 min-h-full">
     <!-- CRUD 组件 -->
     <ma-crud :crud="crud" :columns="columns" ref="crudRef">
-      <template #tableButtons>
+      <template #tableAfterButtons>
         <a-button v-auth="['users:batchChangePlatform']" @click="onChangePlatform">更换平台</a-button>
       </template>
       <template #operationBeforeExtend="{ record }" v-auth="['users:list:signup']">
