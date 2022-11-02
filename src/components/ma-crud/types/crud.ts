@@ -5,6 +5,7 @@ export interface BasicCrud {
   autoRequest?: boolean
   // 请求接口之前修改参数
   beforeRequest?: (params) => void
+  afterRequest?: (tableData) => void
   // 主键名称
   pk?: string
   // 设置选择列

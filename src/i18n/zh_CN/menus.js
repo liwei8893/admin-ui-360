@@ -65,4 +65,6 @@ export default {
   // 积分
   score: '积分管理',
   'score:shop': '积分商店',
+
+  system: '系统管理',
 }
