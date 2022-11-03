@@ -19,7 +19,7 @@ export default defineConfig(({ command, mode }) => {
     server: {
       host: '0.0.0.0',
       port: env.VITE_APP_PORT || process.env.port,
-      https: true,
+      https: false,
     },
   }
 })
