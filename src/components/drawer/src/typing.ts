@@ -1,7 +1,7 @@
 import type { CSSProperties, VNodeChild, ComputedRef } from 'vue'
 
 export interface DrawerInstance {
-  setDrawerProps: (props: Partial<DrawerProps> | boolean) => void
+  setDrawerProps: (props: Partial<DrawerProps>) => void
   emitVisible?: (visible: boolean, uid: number) => void
 }
 
@@ -11,7 +11,7 @@ export interface ReturnMethods extends DrawerInstance {
   getVisible?: ComputedRef<boolean>
 }
 
-export type RegisterFn = (drawerInstance: DrawerInstance, uuid?: string) => void
+export type RegisterFn = (drawerInstance: DrawerInstance, uuid: string) => void
 
 export interface ReturnInnerMethods extends DrawerInstance {
   closeDrawer: () => void
@@ -27,6 +27,7 @@ export type UseDrawerInnerReturnType = [RegisterFn, ReturnInnerMethods]
 export interface DrawerProps {
   isDetail?: boolean
   loading?: boolean
+  confirmLoading?: boolean
   showDetailBack?: boolean
   visible?: boolean
   closeFunc?: () => Promise<any>

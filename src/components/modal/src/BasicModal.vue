@@ -19,7 +19,7 @@ export default {
 <script lang="ts" setup>
 import { computed, getCurrentInstance, nextTick, ref, toRaw, unref, watch } from 'vue'
 import { basicProps } from '@cps/modal/src/props'
-import { ModalInstance, ModalProps } from '@cps/modal'
+import type { ModalInstance, ModalProps } from '@cps/modal'
 import { deepMerge, isFunction } from '@/utils'
 
 const emit = defineEmits(['visible-change', 'ok', 'close', 'register'])

@@ -7,6 +7,7 @@ export const basicProps = {
   showDetailBack: { type: Boolean, default: true },
   visible: { type: Boolean },
   loading: { type: Boolean },
+  confirmLoading: { type: Boolean },
   maskClosable: { type: Boolean, default: true },
   getContainer: {
     type: [Object, String] as PropType<any>,

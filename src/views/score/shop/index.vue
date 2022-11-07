@@ -10,7 +10,7 @@ export default { name: 'score:shop' }
 <script setup lang="tsx">
 import { ref, reactive } from 'vue'
 import { useApi } from '@/api'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { Message } from '@arco-design/web-vue'
 import { auth } from '@/utils/common'
 

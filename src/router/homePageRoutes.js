@@ -6,7 +6,7 @@ const homePageRoutes = [
       title: '仪表盘',
       icon: 'icon-dashboard',
       type: 'M',
-      affix: true
+      affix: true,
     },
     component: () => import('@/views/dashboard/index.vue'),
   }, {
@@ -27,13 +27,13 @@ const homePageRoutes = [
       type: 'M',
     },
     component: () => import('@/views/userCenter/message.vue'),
-  }
+  },
 ]
 
 export const homePage = {
   name: 'home',
   path: '/home',
-  meta: { title: '首页', icon: 'icon-home', hidden: false, type: 'M' }
+  meta: { title: '首页', icon: 'icon-home', hidden: false, type: 'M' },
 }
 
 export default homePageRoutes

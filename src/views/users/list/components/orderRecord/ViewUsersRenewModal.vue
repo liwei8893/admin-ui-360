@@ -1,41 +1,14 @@
-<template>
-  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <a-table :columns="columns" :data="tableData">
-      <template #columns>
-        <a-table-column v-for="row in columns" :title="row.title" :data-index="row.dataIndex" align="center">
-          <template #cell="{ record, column, rowIndex }">
-            <template v-if="row.customRender">
-              <custom-render
-                :column="column"
-                :record="record"
-                :render="row.customRender"
-                :rowIndex="rowIndex"
-              ></custom-render>
-            </template>
-            <template v-else>{{ record[row.dataIndex] }}</template>
-          </template>
-        </a-table-column>
-      </template>
-    </a-table>
-  </BasicModal>
-</template>
-
-<script lang="tsx">
-export default {
-  name: 'ViewUsersRenewModal',
-}
-</script>
-
 <script lang="tsx" setup>
-import { useModalInner, BasicModal } from '@cps/modal'
-import { isMobile } from '@/utils'
+import { BasicModal, useModalInner } from '@cps/modal'
 import { reactive, ref } from 'vue'
 import CustomRender from '@cps/ma-crud/js/custom-render.js'
+import { isMobile } from '@/utils'
+
+const emit = defineEmits(['ok', 'register'])
 
 const tableData = ref([])
 
-const emit = defineEmits(['ok', 'register'])
-const [registerModal, { setModalProps, closeModal }] = useModalInner(async data => {
+const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
   setModalProps({ title: '变更记录', width: isMobile ? '100%' : '1200px' })
   tableData.value = data.renew
 })
@@ -66,9 +39,9 @@ const columns = reactive([
     customRender: ({ record }) => {
       const color = ['arcoblue', 'red']
       return (
-        <A-Tag color={color[record.status]} bordered>
-          {record.status === '1' ? '续费' : '修改有效期'}
-        </A-Tag>
+          <A-Tag color={color[record.status]} bordered>
+            {record.status === '1' ? '续费' : '修改有效期'}
+          </A-Tag>
       )
     },
   },
@@ -82,5 +55,36 @@ const columns = reactive([
   },
 ])
 </script>
+
+<script lang="tsx">
+export default { name: 'ViewUsersRenewModal' }
+</script>
+
+<template>
+  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
+    <a-table :columns="columns" :data="tableData">
+      <template #columns>
+        <a-table-column
+          v-for="row in columns" :key="row.dataIndex" :title="row.title" :data-index="row.dataIndex"
+          align="center"
+        >
+          <template #cell="{ record, column, rowIndex }">
+            <template v-if="row.customRender">
+              <CustomRender
+                :column="column"
+                :record="record"
+                :render="row.customRender"
+                :row-index="rowIndex"
+              />
+            </template>
+            <template v-else>
+              {{ record[row.dataIndex] }}
+            </template>
+          </template>
+        </a-table-column>
+      </template>
+    </a-table>
+  </BasicModal>
+</template>
 
 <style scoped></style>

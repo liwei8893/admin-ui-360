@@ -42,7 +42,7 @@ export default {
   goHome: '回到首页',
   notFoundPage: '啊哦，访问的页面被火星人劫走了...',
   login: {
-    slogan: '开箱即用的高质量中后台管理系统',
+    slogan: '中后台管理系统',
     title: '登录',
     username: '账户',
     usernameNotice: '请输入账户',
@@ -51,21 +51,21 @@ export default {
     verifyCode: '请输入验证码',
     verifyCodeNotice: '请输入正确的验证码',
     loginBtn: '登录',
-    otherLoginType: '其他登录方式'
+    otherLoginType: '其他登录方式',
   },
   verifyCode: {
     switch: '点击切换验证码',
     error: '验证码错误',
-    notice: '请输入验证码'
+    notice: '请输入验证码',
   },
   animation: '切换动画',
   animationHelp: '工作区页面切换的进场和出场动画效果',
   animate: {
     fade: '页面渐隐渐出',
     sliderLeft: '页面向左渐出',
-    sliderRight:'页面向右渐出',
-    sliderDown:'页面向下渐出',
-    sliderUp:'页面向上渐出',
+    sliderRight: '页面向右渐出',
+    sliderDown: '页面向下渐出',
+    sliderUp: '页面向上渐出',
   },
   tags: {
     refresh: '刷新',

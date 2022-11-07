@@ -1,5 +1,5 @@
 import { computed, getCurrentInstance, nextTick, reactive, ref, toRaw, unref, watchEffect } from 'vue'
-import { ModalInstance, UseModalReturnType, ReturnMethods, ModalProps, UseModalInnerReturnType } from '@cps/modal'
+import type { ModalInstance, UseModalReturnType, ReturnMethods, ModalProps, UseModalInnerReturnType } from '@cps/modal'
 import { error, isEqual, isFunction, tryOnUnmounted } from '@/utils'
 
 const dataTransferRef = reactive<any>({})
@@ -76,9 +76,7 @@ export const useModal = (): UseModalReturnType => {
   return [register, methods]
 }
 
-// @ts-ignore
 export const useModalInner = (callbackFn?: AnyFunction<any>): UseModalInnerReturnType => {
-  // @ts-ignore
   const modalInstanceRef = ref<Nullable<ModalInstance>>(null)
   const currentInstance = getCurrentInstance()
   const uidRef = ref<string>('')

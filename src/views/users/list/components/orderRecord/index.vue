@@ -29,7 +29,7 @@ export default {
 
 <script lang="tsx" setup>
 import { nextTick, reactive, ref, toRaw, watchEffect } from 'vue'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { Message } from '@arco-design/web-vue'

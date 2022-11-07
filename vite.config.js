@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv } from 'vite'
-import { resolve } from 'path'
+import { URL, fileURLToPath } from 'node:url'
 import createVitePlugins from './vite/plugins/index'
 import createViteBuild from './vite/build/index'
 
@@ -9,10 +9,10 @@ export default defineConfig(({ command, mode }) => {
     plugins: createVitePlugins(env, command === 'build'),
     resolve: {
       alias: {
-        '@': resolve(__dirname, 'src'),
-        '@cps': resolve(__dirname, 'src/components'),
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        '@cps': fileURLToPath(new URL('./src/components', import.meta.url)),
         'vue-i18n': 'vue-i18n/dist/vue-i18n.cjs.js',
-        '#': resolve(__dirname, 'types'),
+        '#': fileURLToPath(new URL('./types', import.meta.url)),
       },
     },
     build: createViteBuild(),

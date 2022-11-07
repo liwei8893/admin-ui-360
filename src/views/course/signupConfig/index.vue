@@ -11,7 +11,7 @@ export default { name: 'course:signupConfig' }
 import { ref, reactive } from 'vue'
 import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 
 const crudRef = ref()
 

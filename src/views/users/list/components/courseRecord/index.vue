@@ -14,7 +14,7 @@ export default {
 <script lang="tsx" setup>
 import { nextTick, reactive, ref, watchEffect } from 'vue'
 import { useApi } from '@/api'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 
 const props = defineProps({ userInfo: { type: Object, required: true } })
 const crudRef = ref()

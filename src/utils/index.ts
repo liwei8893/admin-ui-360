@@ -3,7 +3,6 @@ export * from './src'
 export {
   cloneDeep,
   omit,
-  upperFirst,
   uniq,
   uniqBy,
   pick,

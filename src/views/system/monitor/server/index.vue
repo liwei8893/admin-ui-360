@@ -81,56 +81,55 @@
 </template>
 
 <script setup>
-  import { ref, reactive } from 'vue'
-  import monitor from '@/api/system/monitor'
-  import { Message } from '@arco-design/web-vue'
+import { ref, reactive } from 'vue'
+import monitor from '@/api/system/monitor'
+import MaChart from '@cps/ma-charts/index.vue'
 
-  const cpuOptions = ref({})
-  const memoryOptions = ref({})
-  const cpu = ref({})
-  const memory = ref({})
-  const phpenv = ref({})
-  const disk = ref({})
-  const loading = ref(true)
+const cpuOptions = ref({})
+const memoryOptions = ref({})
+const cpu = ref({})
+const memory = ref({})
+const phpenv = ref({})
+const disk = ref({})
+const loading = ref(true)
 
-
-  const getCacheInfo = async () => {
-    loading.value = true
-    const response = await monitor.getServerInfo()
-    cpu.value = response.data?.cpu
-    memory.value = response.data?.memory
-    phpenv.value = response.data?.phpenv
-    disk.value = response.data?.disk
-    cpuOptions.value = {
-      tooltip: { formatter: '{b} : {c}%' },
-      series: [
-        {
-          name: 'CPU使用率',
-          type: 'gauge',
-          progress: { show: true },
-          detail: { valueAnimation: true, formatter: '{value}' },
-          data: [ { value: cpu.value.usage, name: 'CPU使用率' } ]
-        }
-      ]
-    }
-
-    memoryOptions.value = {
-      tooltip: { formatter: '{b} : {c}%' },
-      series: [
-        {
-          name: '内存使用率',
-          type: 'gauge',
-          progress: { show: true },
-          detail: { valueAnimation: true, formatter: '{value}' },
-          data: [ { value: memory.value.rate, name: '内存使用率' } ]
-        }
-      ]
-    }
-
-    loading.value = false
+const getCacheInfo = async () => {
+  loading.value = true
+  const response = await monitor.getServerInfo()
+  cpu.value = response.data?.cpu
+  memory.value = response.data?.memory
+  phpenv.value = response.data?.phpenv
+  disk.value = response.data?.disk
+  cpuOptions.value = {
+    tooltip: { formatter: '{b} : {c}%' },
+    series: [
+      {
+        name: 'CPU使用率',
+        type: 'gauge',
+        progress: { show: true },
+        detail: { valueAnimation: true, formatter: '{value}' },
+        data: [{ value: cpu.value.usage, name: 'CPU使用率' }],
+      },
+    ],
   }
 
-  getCacheInfo()
+  memoryOptions.value = {
+    tooltip: { formatter: '{b} : {c}%' },
+    series: [
+      {
+        name: '内存使用率',
+        type: 'gauge',
+        progress: { show: true },
+        detail: { valueAnimation: true, formatter: '{value}' },
+        data: [{ value: memory.value.rate, name: '内存使用率' }],
+      },
+    ],
+  }
+
+  loading.value = false
+}
+
+getCacheInfo()
 </script>
 
 <script>
@@ -139,11 +138,13 @@ export default { name: 'system:monitor:server' }
 
 <style scoped>
 .redis-info {
-  max-height: 260px; overflow: hidden;
+  max-height: 260px;
+  overflow: hidden;
 }
 .echarts {
   width: 350px;
   position: relative;
-  top: -10px; right: -10px;
+  top: -10px;
+  right: -10px;
 }
 </style>

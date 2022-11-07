@@ -9,7 +9,7 @@ export default { name: 'course:exp' }
 </template>
 <script setup lang="tsx">
 import { ref, reactive } from 'vue'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 
 const crudRef = ref()

@@ -1,3 +1,4 @@
+import { SelectCourse } from '@cps/basic-select/index.ts'
 import MaCrud from './ma-crud/index.vue'
 import MaForm from './ma-form/index.vue'
 import MaChart from './ma-charts/index.vue'
@@ -11,7 +12,6 @@ import MaIcon from './ma-icon/index.vue'
 import MaCodeEditor from './ma-codeEditor/index.vue'
 import MaUserInfo from './ma-userInfo/index.vue'
 import MaCityLinkage from './ma-cityLinkage/index.vue'
-import { SelectCourse } from '@cps/basic-select/index.ts'
 
 export default {
   install(Vue) {

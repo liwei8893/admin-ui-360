@@ -7,19 +7,21 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <a-layout-content class="flex flex-col">
-    <statistics v-if="userStore.user && userStore.user.dashboard === 'statistics'" />
-    <work-panel v-else-if="userStore.user" />
-  </a-layout-content>
-</template>
-
 <script setup>
-import { useUserStore } from '@/store'
 import Statistics from './components/statistics.vue'
 import WorkPanel from './components/work-panel.vue'
+import { useUserStore } from '@/store'
+
 const userStore = useUserStore()
 </script>
+
 <script>
-export default { name: 'dashboard' }
+export default { name: 'Dashboard' }
 </script>
+
+<template>
+  <a-layout-content class="flex flex-col">
+    <Statistics v-if="userStore.user && userStore.user.dashboard === 'statistics'" />
+    <WorkPanel v-else-if="userStore.user" />
+  </a-layout-content>
+</template>

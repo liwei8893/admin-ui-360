@@ -1,28 +1,8 @@
 {
+  "extends": "@vue/tsconfig/tsconfig.web.json",
   "compilerOptions": {
-    "composite": false,
-    "declaration": true,
-    "declarationMap": true,
-    "esModuleInterop": true,
-    "jsx": "preserve",
     "allowJs": true,
-    "strictFunctionTypes": false,
-    "allowSyntheticDefaultImports": true,
-    "forceConsistentCasingInFileNames": true,
-    "inlineSources": false,
-    "isolatedModules": true,
-    "moduleResolution": "node",
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
-    "preserveWatchOutput": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "resolveJsonModule": true,
-    "removeComments": true,
     "noImplicitAny": false,
-    "experimentalDecorators": true,
-    "target": "esnext",
-    "module": "esnext",
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
@@ -34,14 +14,15 @@
     "types": ["vite/client"]
   },
   "include": [
-    "src",
-    "mock",
-    "vite.config.ts",
-    "node_modules",
-    "dist",
-    "build",
+    "src/**/*",
+    "src/**/*.vue",
     "types/*.d.ts",
     "components.d.ts",
     "auto-imports.d.ts"
+  ],
+  "references": [
+    {
+      "path": "./tsconfig.config.json"
+    }
   ]
 }

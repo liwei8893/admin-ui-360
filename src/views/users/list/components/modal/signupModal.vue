@@ -30,7 +30,7 @@ export default {
 import { BasicModal, useModalInner } from '@/components/modal'
 import { reactive, ref } from 'vue'
 import { cloneDeep, isMobile } from '@/utils'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { Message } from '@arco-design/web-vue'

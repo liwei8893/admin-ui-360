@@ -1,10 +1,10 @@
-import { VNodeChild } from 'vue'
+import type { VNodeChild } from 'vue'
 
 /**
  * 表单组件类型
  */
-import { FieldRule } from '@arco-design/web-vue'
-import { BasicCrud } from '@cps/ma-crud/types/crud'
+import type { FieldRule } from '@arco-design/web-vue'
+import type { BasicCrud } from '@cps/ma-crud/types/crud'
 
 export type FormDateType =
   | 'radio'

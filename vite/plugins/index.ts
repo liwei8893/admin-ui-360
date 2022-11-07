@@ -7,7 +7,9 @@ import { createAutoImport } from './autoImport'
 
 export default function createVitePlugins(viteEnv, isBuild = false) {
   const vitePlugins: (PluginOption | PluginOption[])[] = [
-    vue(),
+    vue({
+      reactivityTransform: true,
+    }),
     // jsx支持
     vueJsx(),
     // 自动导入组件

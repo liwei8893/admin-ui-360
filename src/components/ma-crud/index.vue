@@ -7,235 +7,63 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <a-layout-content class="flex flex-col lg:h-full relative w-full">
-    <div class="_crud-header flex flex-col mb-2" ref="crudHeaderRef">
-      <ma-search
-        :columns="settingProps.columns"
-        :search-label-width="defaultCrud.searchLabelWidth"
-        :search-label-align="defaultCrud.searchLabelAlign"
-        :search-customer-layout="defaultCrud.searchCustomerLayout"
-        @search="searchHandler"
-        class="__search-panel"
-        ref="maCrudSearch"
-      >
-        <template v-for="(slot, slotIndex) in searchSlots" :key="slotIndex" #[slot]="{ searchForm, item }">
-          <slot :name="`search-${slot}`" v-bind="{ searchForm, item }" />
-        </template>
-        <template #searchButtons>
-          <slot name="searchButtons"></slot>
-        </template>
-      </ma-search>
-    </div>
-    <div class="_crud-content">
-      <div class="operation-tools lg:flex justify-between mb-3" ref="crudOperationRef">
-        <a-space class="lg:flex block lg:inline-block">
-          <slot name="tableBeforeButtons"></slot>
-          <slot name="tableButtons">
-            <a-button
-              v-if="defaultCrud.add.show"
-              v-auth="defaultCrud.add.auth || []"
-              v-role="defaultCrud.add.role || []"
-              @click="addAction"
-              type="primary"
-              class="w-full lg:w-auto mt-2 lg:mt-0"
-              ><icon-plus /> {{ defaultCrud.add.text || '新增' }}</a-button
-            >
-
-            <a-popconfirm content="确定要删除数据吗?" position="bottom" @ok="deletesMultipleAction">
-              <a-button
-                v-if="defaultCrud.delete.show"
-                v-auth="defaultCrud.delete.auth || []"
-                v-role="defaultCrud.delete.role || []"
-                type="primary"
-                status="danger"
-                class="w-full lg:w-auto mt-2 lg:mt-0"
-                ><icon-delete />
-                {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}</a-button
-              >
-            </a-popconfirm>
-
-            <a-popconfirm content="确定要恢复数据吗?" position="bottom" @ok="recoverysMultipleAction">
-              <a-button
-                v-if="defaultCrud.recovery.show && isRecovery"
-                v-auth="defaultCrud.recovery.auth || []"
-                v-role="defaultCrud.recovery.role || []"
-                type="primary"
-                status="success"
-                class="w-full lg:w-auto mt-2 lg:mt-0"
-                ><icon-undo /> {{ defaultCrud.recovery.text || '恢复' }}</a-button
-              >
-            </a-popconfirm>
-
-            <a-button
-              v-if="defaultCrud.import.show"
-              v-auth="defaultCrud.import.auth || []"
-              v-role="defaultCrud.import.role || []"
-              @click="importAction"
-              class="w-full lg:w-auto mt-2 lg:mt-0"
-              ><icon-upload /> {{ defaultCrud.import.text || '导入' }}</a-button
-            >
-
-            <a-button
-              v-if="defaultCrud.export.show"
-              v-auth="defaultCrud.export.auth || []"
-              v-role="defaultCrud.export.role || []"
-              @click="exportAction"
-              class="w-full lg:w-auto mt-2 lg:mt-0"
-              ><icon-download /> {{ defaultCrud.export.text || '导出' }}</a-button
-            >
-
-            <a-button
-              type="secondary"
-              @click="handlerExpand"
-              v-if="defaultCrud.isExpand"
-              class="w-full lg:w-auto mt-2 lg:mt-0"
-            >
-              <icon-expand v-if="!expandState" />
-              <icon-shrink v-else />
-              {{ expandState ? ' 折叠' : ' 展开' }}
-            </a-button>
-          </slot>
-          <slot name="tableAfterButtons"></slot>
-        </a-space>
-        <a-space class="lg:mt-0 mt-2" v-if="defaultCrud.showTools">
-          <slot name="tools"></slot>
-          <a-tooltip
-            :content="isRecovery ? '显示正常数据' : '显示回收站数据'"
-            v-if="defaultCrud.recycleApi && isFunction(defaultCrud.recycleApi)"
-          >
-            <a-button shape="circle" @click="switchDataType"><icon-swap /></a-button>
-          </a-tooltip>
-          <a-tooltip content="刷新表格"
-            ><a-button shape="circle" @click="refresh"><icon-refresh /></a-button
-          ></a-tooltip>
-          <a-tooltip content="显隐搜索"
-            ><a-button shape="circle" @click="toggleSearch"><icon-search /></a-button
-          ></a-tooltip>
-          <a-tooltip content="设置"
-            ><a-button shape="circle" @click="tableSetting"><icon-settings /></a-button
-          ></a-tooltip>
-        </a-space>
-      </div>
-      <div ref="crudContentRef">
-        <slot name="content" v-bind="tableData">
-          <a-table
-            v-bind="$attrs"
-            ref="tableRef"
-            :key="defaultCrud.pk"
-            :data="tableData"
-            :loading="loading"
-            :sticky-header="defaultCrud.stickyHeader"
-            :pagination="settingProps.pagination"
-            :stripe="defaultCrud.stripe"
-            :bordered="defaultCrud.bordered"
-            :rowSelection="defaultCrud.rowSelection || undefined"
-            :row-key="(defaultCrud.rowSelection && defaultCrud.rowSelection.key) || 'id'"
-            :scroll="defaultCrud.scroll"
-            :column-resizable="defaultCrud.resizable"
-            :size="defaultCrud.size"
-            :hide-expand-button-on-empty="defaultCrud.hideExpandButtonOnEmpty"
-            :default-expand-all-rows="defaultCrud.expandAllRows"
-            :summary="defaultCrud.customerSummary || __summary || defaultCrud.showSummary"
-            @selection-change="setSelecteds"
-            @sorter-change="handlerSort"
-          >
-            <template #tr="{ record }">
-              <tr class="ma-crud-table-tr" @dblclick="dbClickOpenEdit(record)" />
-            </template>
-
-            <template #expand-row="record" v-if="defaultCrud.showExpandRow">
-              <slot name="expand-row" v-bind="record"></slot>
-            </template>
-            <template #columns>
-              <ma-column
-                v-if="reloadColumn"
-                :options="defaultCrud"
-                :columns="columns"
-                :searchRef="maCrudSearch"
-                :formRef="maCrudForm"
-                :isRecovery="isRecovery"
-                :params="requestParams"
-                @refresh="() => refresh()"
-                @showImage="showImage"
-                @showVideo="showVideo"
-              >
-                <template #operationBeforeExtend="{ record, column, rowIndex }">
-                  <slot name="operationBeforeExtend" v-bind="{ record, column, rowIndex }"></slot>
-                </template>
-
-                <template #operationCell="{ record, column, rowIndex }">
-                  <slot name="operationCell" v-bind="{ record, column, rowIndex }"></slot>
-                </template>
-
-                <template #operationAfterExtend="{ record, column, rowIndex }">
-                  <slot name="operationAfterExtend" v-bind="{ record, column, rowIndex }"></slot>
-                </template>
-
-                <template v-for="(slot, slotIndex) in slots" :key="slotIndex" #[slot]="{ record, column, rowIndex }">
-                  <slot :name="`${slot}`" v-bind="{ record, column, rowIndex }" />
-                </template>
-              </ma-column>
-            </template>
-            <template
-              #summary-cell="{ column, record, rowIndex }"
-              v-if="defaultCrud.customerSummary || defaultCrud.showSummary"
-            >
-              <slot name="summaryCell" v-bind="{ record, column, rowIndex }">{{ record[column.dataIndex] }}</slot>
-            </template>
-          </a-table>
-        </slot>
-      </div>
-    </div>
-    <div
-      class="_crud-footer mt-3 text-right"
-      ref="crudFooterRef"
-      v-if="total > 0 && openPagination && !settingProps.pagination"
-    >
-      <a-pagination
-        :total="total"
-        show-total
-        show-jumper
-        show-page-size
-        :page-size-options="pageSizeOption"
-        @page-size-change="pageSizeChangeHandler"
-        @change="pageChangeHandler"
-        v-model:current="requestParams[config.request.page]"
-        :page-size="requestParams[config.request.pageSize]"
-        style="display: inline-flex"
-      />
-    </div>
-
-    <ma-setting ref="maCrudSetting" v-model="columns" v-model:crud="defaultCrud" />
-
-    <ma-form ref="maCrudForm" v-model="columns" v-model:crud="defaultCrud" @success="requestSuccess" />
-
-    <ma-import ref="maCrudImport" v-model="defaultCrud.import" />
-
-    <a-image-preview :src="imgUrl" v-model:visible="imgVisible" />
-
-    <VideoPreview @register="registerVideoPreviewModal" />
-  </a-layout-content>
-</template>
-
 <script setup>
-import config from '@/config/crud'
 import { isFunction } from 'lodash-es'
-import { ref, watch, nextTick, onMounted } from 'vue'
-
+import { nextTick, onMounted, ref, watch } from 'vue'
+import { Message } from '@arco-design/web-vue'
+import { VideoPreview } from '@cps/basic'
+import { useModal } from '@cps/modal'
 import MaSearch from './components/search.vue'
+
 import MaForm from './components/form.vue'
 import MaSetting from './components/setting.vue'
 import MaImport from './components/import.vue'
 import MaColumn from './components/column.vue'
+import config from '@/config/crud'
 import checkAuth from '@/directives/auth/auth'
-import { isMobile, isArray } from '@/utils'
-import { Message } from '@arco-design/web-vue'
+import { isArray, isMobile } from '@/utils'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
-import { VideoPreview } from '@cps/basic'
-import { useModal } from '@cps/modal'
 
+const settingProps = defineProps({
+  // 表格数据
+  data: { type: [Function, Array], default: () => null },
+  // 是否开启表格分页
+  pagination: { type: Boolean, default: false },
+  // 设置每页记录数
+  pageSizeOption: { type: Array, default: () => [] },
+
+  // 增删改查设置
+  crud: {
+    type: Object,
+    default: () => {
+      return {
+        // 请求api方法
+        api: () => {
+        },
+        // 请求回收站api方法
+        recycleApi: undefined,
+        // 请求前置处理
+        beforeRequest: () => {
+        },
+        // 请求后置处理
+        afterRequest: () => {
+        },
+        // 请求参数
+        requestParams: {},
+        // 是否自动请求
+        autoRequest: true,
+      }
+    },
+  },
+
+  // 字段列设置
+  columns: {
+    type: Object,
+    default: () => {
+    },
+  },
+})
 const loading = ref(true)
 const reloadColumn = ref(true)
 const openPagination = ref(false)
@@ -434,7 +262,7 @@ const defaultCrud = ref({
 
 watch(
   () => settingProps.pageSizeOption,
-  val => {
+  (val) => {
     pageSizeOption.value = val
   },
 )
@@ -447,7 +275,7 @@ watch(
     }
   },
   (val, oldValue) => {
-    if (val.pageLayout == 'fixed') {
+    if (val.pageLayout === 'fixed') {
       nextTick(() => {
         headerHeight.value = crudHeaderRef.value.offsetHeight
         settingFixedPage(val.openPagination)
@@ -458,7 +286,7 @@ watch(
 
 watch(
   () => settingProps.crud.requestParams,
-  val => {
+  (val) => {
     requestParams.value = val
   },
   { deep: true },
@@ -473,33 +301,33 @@ watch(
 )
 
 const getSlot = (cls = []) => {
-  let sls = []
-  cls.map(item => {
+  const sls = []
+  cls.forEach((item) => {
     if (item.children && item.children.length > 0) {
-      let tmp = getSlot(item.children)
+      const tmp = getSlot(item.children)
       sls.push(...tmp)
-    } else if (item.dataIndex) {
+    }
+    else if (item.dataIndex) {
       sls.push(item.dataIndex)
     }
   })
   return sls
 }
 
-const showImage = url => {
+const showImage = (url) => {
   imgUrl.value = url
   imgVisible.value = true
 }
 const [registerVideoPreviewModal, { openModal: openVideoPreviewModal }] = useModal()
-const showVideo = url => {
+const showVideo = (url) => {
   openVideoPreviewModal(true, { url })
 }
 
 const getSearchSlot = () => {
-  let sls = []
-  settingProps.columns.map(item => {
-    if (item.search && item.search === true) {
+  const sls = []
+  settingProps.columns.forEach((item) => {
+    if (item.search && item.search === true)
       sls.push(item.dataIndex)
-    }
   })
   return sls
 }
@@ -510,13 +338,13 @@ searchSlots.value = getSearchSlot(settingProps.columns)
 const requestData = async () => {
   defaultCrud.value = Object.assign(defaultCrud.value, settingProps.crud)
   columns.value = Object.assign(settingProps.columns, {})
-  if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index') {
+  if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index')
     columns.value.unshift({ title: defaultCrud.value.indexLabel, dataIndex: '__index', width: 70, fixed: 'left' })
-  }
+
   if (
-    defaultCrud.value.operationColumn &&
-    columns.value.length > 0 &&
-    columns.value[columns.value.length - 1].dataIndex !== '__operation'
+    defaultCrud.value.operationColumn
+      && columns.value.length > 0
+      && columns.value[columns.value.length - 1].dataIndex !== '__operation'
   ) {
     columns.value.push({
       title: defaultCrud.value.operationColumnText,
@@ -534,11 +362,10 @@ const requestData = async () => {
 const initRequestParams = () => {
   requestParams.value[config.request.page] = 1
   requestParams.value[config.request.pageSize] = config.pageSize
-  if (settingProps.crud.requestParamsLabel) {
+  if (settingProps.crud.requestParamsLabel)
     requestParams.value[settingProps.crud.requestParamsLabel] = settingProps.crud.requestParams
-  } else {
+  else
     requestParams.value = Object.assign(requestParams.value, settingProps.crud.requestParams)
-  }
 }
 
 const requestHandle = async () => {
@@ -554,11 +381,13 @@ const requestHandle = async () => {
         total.value = response.pageInfo.total
         openPagination.value = true
       }
-    } else {
+    }
+    else {
       tableData.value = response
     }
-  } else {
-    console.error(`ma-crud error：crud.api not is Function.`)
+  }
+  else {
+    console.error('ma-crud error：crud.api not is Function.')
   }
 
   isFunction(settingProps.crud.afterRequest) && settingProps.crud.afterRequest(tableData.value)
@@ -575,43 +404,47 @@ const refresh = async () => {
     if (data.rows) {
       tableData.value = data.rows
       openPagination.value = true
-    } else {
+    }
+    else {
       tableData.value = data
     }
     loading.value = false
-  } else {
-    currentApi.value =
-      isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
+  }
+  else {
+    currentApi.value
+        = isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
         ? defaultCrud.value.recycleApi
         : defaultCrud.value.api
     await requestHandle()
   }
 }
 
-const searchHandler = formData => {
+const searchHandler = (formData) => {
   if (settingProps.crud.requestParamsLabel && requestParams.value[settingProps.crud.requestParamsLabel]) {
     requestParams.value[settingProps.crud.requestParamsLabel] = Object.assign(
       requestParams.value[settingProps.crud.requestParamsLabel],
       formData,
     )
-  } else if (settingProps.crud.requestParamsLabel) {
+  }
+  else if (settingProps.crud.requestParamsLabel) {
     requestParams.value[settingProps.crud.requestParamsLabel] = Object.assign({}, formData)
-  } else {
+  }
+  else {
     requestParams.value = Object.assign(requestParams.value, formData)
   }
-  if (settingProps.crud.beforeSearch && isFunction(settingProps.crud.beforeSearch)) {
+  if (settingProps.crud.beforeSearch && isFunction(settingProps.crud.beforeSearch))
     settingProps.crud.beforeSearch(requestParams.value)
-  }
+
   pageChangeHandler(1)
 }
 
-const pageSizeChangeHandler = pageSize => {
+const pageSizeChangeHandler = (pageSize) => {
   requestParams.value[config.request.page] = 1
   requestParams.value[config.request.pageSize] = pageSize
   refresh()
 }
 
-const pageChangeHandler = currentPage => {
+const pageChangeHandler = (currentPage) => {
   requestParams.value[config.request.page] = currentPage
   refresh()
 }
@@ -620,20 +453,20 @@ const toggleSearch = () => {
   const dom = crudHeaderRef.value.style
   dom.display = showSearch.value ? 'none' : 'block'
   showSearch.value = !showSearch.value
-  if (openPagination.value) {
-    headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? 24 : crudHeaderRef.value.offsetHeight + 32
-  } else {
-    headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? -8 : crudHeaderRef.value.offsetHeight
-  }
-  defaultCrud.value.pageLayout == 'fixed' && settingFixedPage()
+  if (openPagination.value)
+    headerHeight.value = crudHeaderRef.value.offsetHeight === 0 ? 24 : crudHeaderRef.value.offsetHeight + 32
+  else
+    headerHeight.value = crudHeaderRef.value.offsetHeight === 0 ? -8 : crudHeaderRef.value.offsetHeight
+
+  defaultCrud.value.pageLayout === 'fixed' && settingFixedPage()
 }
 
 const tableSetting = () => {
   maCrudSetting.value.open()
 }
 
-const requestSuccess = async response => {
-  if (response && response.code && response.code == 200) {
+const requestSuccess = async (response) => {
+  if (response && response.code && response.code === 200) {
     defaultCrud.value.dataCompleteRefresh && (await refresh())
     if (reloadColumn.value) {
       reloadColumn.value = false
@@ -644,12 +477,11 @@ const requestSuccess = async response => {
   }
 }
 
-const getIndex = rowIndex => {
-  if (requestParams.value[config.request.page] == 1) {
+const getIndex = (rowIndex) => {
+  if (requestParams.value[config.request.page] === 1)
     return rowIndex + 1
-  } else {
+  else
     return requestParams.value[config.request.page] * requestParams.value[config.request.pageSize] + rowIndex
-  }
 }
 
 const addAction = () => {
@@ -657,12 +489,12 @@ const addAction = () => {
   maCrudForm.value.add()
 }
 
-const editAction = record => {
+const editAction = (record) => {
   isFunction(defaultCrud.value.beforeOpenEdit) && defaultCrud.value.beforeOpenEdit(record)
   maCrudForm.value.edit(record)
 }
 
-const dbClickOpenEdit = record => {
+const dbClickOpenEdit = (record) => {
   if (defaultCrud.value.isDbClickEdit) {
     if (isRecovery.value) {
       Message.error('回收站数据不可编辑')
@@ -670,16 +502,15 @@ const dbClickOpenEdit = record => {
     }
 
     if (isArray(defaultCrud.value.edit.auth)) {
-      for (let index in defaultCrud.value.edit.auth) {
+      for (const index in defaultCrud.value.edit.auth) {
         if (!checkAuth(defaultCrud.value.edit.auth[index])) {
           Message.error('没有编辑数据的权限')
           return
         }
       }
 
-      if (defaultCrud.value.edit.api && isFunction(defaultCrud.value.edit.api)) {
+      if (defaultCrud.value.edit.api && isFunction(defaultCrud.value.edit.api))
         editAction(record)
-      }
     }
   }
 }
@@ -688,9 +519,9 @@ const importAction = () => maCrudImport.value.open()
 
 const exportLoading = ref(false)
 const exportAction = () => {
-  if (total.value > 10000) {
+  if (total.value > 10000)
     return Message.info('不能导出超过1万条的数据!')
-  }
+
   Message.info('请求服务器下载文件中...')
   const data = settingProps.crud.requestParamsLabel
     ? requestParams.value[settingProps.crud.requestParamsLabel]
@@ -699,12 +530,12 @@ const exportAction = () => {
 
   exportLoading.value = true
   download(defaultCrud.value.export.url)
-    .then(res => {
+    .then((res) => {
       tool.download(res)
       Message.success('请求成功，文件开始下载')
       exportLoading.value = false
     })
-    .catch(e => {
+    .catch((e) => {
       Message.error('请求服务器错误，下载失败')
       exportLoading.value = false
     })
@@ -715,10 +546,11 @@ const deletesMultipleAction = async () => {
     const api = isRecovery.value ? defaultCrud.value.delete.realApi : defaultCrud.value.delete.api
     const response = await api({ ids: selecteds.value })
     response.code === 200
-      ? Message.success(response.message || `删除成功！`)
-      : Message.error(response.message || `删除失败！`)
+      ? Message.success(response.message || '删除成功！')
+      : Message.error(response.message || '删除失败！')
     refresh()
-  } else {
+  }
+  else {
     Message.error('至少选择一条数据')
   }
 }
@@ -727,22 +559,23 @@ const recoverysMultipleAction = async () => {
   if (selecteds.value && selecteds.value.length > 0) {
     const response = await defaultCrud.value.recovery.api({ ids: selecteds.value })
     response.code === 200
-      ? Message.success(response.message || `恢复成功！`)
-      : Message.error(response.message || `恢复失败！`)
+      ? Message.success(response.message || '恢复成功！')
+      : Message.error(response.message || '恢复失败！')
     refresh()
-  } else {
+  }
+  else {
     Message.error('至少选择一条数据')
   }
 }
 
-const setSelecteds = key => {
+const setSelecteds = (key) => {
   selecteds.value = key
 }
 
 const switchDataType = () => {
   isRecovery.value = !isRecovery.value
-  currentApi.value =
-    isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
+  currentApi.value
+      = isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
       ? defaultCrud.value.recycleApi
       : defaultCrud.value.api
   requestData()
@@ -754,12 +587,13 @@ const handlerExpand = () => {
 }
 
 const handlerSort = (name, type) => {
-  const col = columns.value.find(item => name == item.dataIndex)
+  const col = columns.value.find(item => name === item.dataIndex)
   if (col.sortable && col.sortable.sorter) {
     if (type) {
       requestParams.value.orderBy = name
       requestParams.value.orderType = type === 'ascend' ? 'asc' : 'desc'
-    } else {
+    }
+    else {
       requestParams.value.orderBy = undefined
       requestParams.value.orderType = undefined
     }
@@ -774,65 +608,27 @@ const getTableData = () => {
 const __summary = ({ data }) => {
   if (defaultCrud.value.showSummary && isArray(defaultCrud.value.summary)) {
     const summary = defaultCrud.value.summary
-    let summaryData = {}
-    let length = data.length || 0
-    summary.map(item => {
+    const summaryData = {}
+    const length = data.length || 0
+    summary.forEach((item) => {
       summaryData[item.dataIndex] = 0
-      data.map(record => {
+      data.forEach((record) => {
         if (record[item.dataIndex]) {
-          if (item.action && item.action == 'sum') {
+          if (item.action && item.action === 'sum')
             summaryData[item.dataIndex] += parseFloat(record[item.dataIndex])
-          }
-          if (item.action && item.action == 'avg') {
+
+          if (item.action && item.action === 'avg')
             summaryData[item.dataIndex] += parseFloat(record[item.dataIndex]) / length
-          }
         }
       })
     })
 
-    for (let i in summaryData) {
+    for (const i in summaryData)
       summaryData[i] = tool.groupSeparator(summaryData[i].toFixed(2))
-    }
 
     return [summaryData]
   }
 }
-
-const settingProps = defineProps({
-  // 表格数据
-  data: { type: [Function, Array], default: () => null },
-  // 是否开启表格分页
-  pagination: { type: Boolean, default: false },
-  // 设置每页记录数
-  pageSizeOption: { type: Array, default: () => [] },
-
-  // 增删改查设置
-  crud: {
-    type: Object,
-    default: () => {
-      return {
-        // 请求api方法
-        api: () => {},
-        // 请求回收站api方法
-        recycleApi: undefined,
-        // 请求前置处理
-        beforeRequest: () => {},
-        // 请求后置处理
-        afterRequest: () => {},
-        // 请求参数
-        requestParams: {},
-        // 是否自动请求
-        autoRequest: true,
-      }
-    },
-  },
-
-  // 字段列设置
-  columns: {
-    type: Object,
-    default: () => {},
-  },
-})
 
 if (typeof settingProps.crud.autoRequest == 'undefined' || settingProps.crud.autoRequest) {
   nextTick()
@@ -847,7 +643,7 @@ const settingFixedPage = (openPage = false) => {
   const workAreaHeight = document.querySelector('.work-area').offsetHeight
   const tempHeight = headerHeight.value + 120 + (openPage ? 32 : -12)
   const tableHeight = workAreaHeight - tempHeight
-  crudContentRef.value.style.height = tableHeight + 'px'
+  crudContentRef.value.style.height = `${tableHeight}px`
 }
 
 defineExpose({
@@ -866,14 +662,247 @@ defineExpose({
   maCrudSetting,
 })
 </script>
+
 <script>
 export default { name: 'MaCrud' }
 </script>
+
+<template>
+  <a-layout-content class="flex flex-col lg:h-full relative w-full">
+    <div ref="crudHeaderRef" class="_crud-header flex flex-col mb-2">
+      <MaSearch
+        ref="maCrudSearch"
+        :columns="settingProps.columns"
+        :search-label-width="defaultCrud.searchLabelWidth"
+        :search-label-align="defaultCrud.searchLabelAlign"
+        :search-customer-layout="defaultCrud.searchCustomerLayout"
+        class="__search-panel"
+        @search="searchHandler"
+      >
+        <template v-for="(slot, slotIndex) in searchSlots" :key="slotIndex" #[slot]="{ searchForm, item }">
+          <slot :name="`search-${slot}`" v-bind="{ searchForm, item }" />
+        </template>
+        <template #searchButtons>
+          <slot name="searchButtons" />
+        </template>
+      </MaSearch>
+    </div>
+    <div class="_crud-content">
+      <div ref="crudOperationRef" class="operation-tools lg:flex justify-between mb-3">
+        <a-space class="lg:flex block lg:inline-block">
+          <slot name="tableBeforeButtons" />
+          <slot name="tableButtons">
+            <a-button
+              v-if="defaultCrud.add.show"
+              v-auth="defaultCrud.add.auth || []"
+              v-role="defaultCrud.add.role || []"
+              type="primary"
+              class="w-full lg:w-auto mt-2 lg:mt-0"
+              @click="addAction"
+            >
+              <icon-plus />
+              {{ defaultCrud.add.text || '新增' }}
+            </a-button>
+
+            <a-popconfirm content="确定要删除数据吗?" position="bottom" @ok="deletesMultipleAction">
+              <a-button
+                v-if="defaultCrud.delete.show"
+                v-auth="defaultCrud.delete.auth || []"
+                v-role="defaultCrud.delete.role || []"
+                type="primary"
+                status="danger"
+                class="w-full lg:w-auto mt-2 lg:mt-0"
+              >
+                <icon-delete />
+                {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}
+              </a-button>
+            </a-popconfirm>
+
+            <a-popconfirm content="确定要恢复数据吗?" position="bottom" @ok="recoverysMultipleAction">
+              <a-button
+                v-if="defaultCrud.recovery.show && isRecovery"
+                v-auth="defaultCrud.recovery.auth || []"
+                v-role="defaultCrud.recovery.role || []"
+                type="primary"
+                status="success"
+                class="w-full lg:w-auto mt-2 lg:mt-0"
+              >
+                <icon-undo />
+                {{ defaultCrud.recovery.text || '恢复' }}
+              </a-button>
+            </a-popconfirm>
+
+            <a-button
+              v-if="defaultCrud.import.show"
+              v-auth="defaultCrud.import.auth || []"
+              v-role="defaultCrud.import.role || []"
+              class="w-full lg:w-auto mt-2 lg:mt-0"
+              @click="importAction"
+            >
+              <icon-upload />
+              {{ defaultCrud.import.text || '导入' }}
+            </a-button>
+
+            <a-button
+              v-if="defaultCrud.export.show"
+              v-auth="defaultCrud.export.auth || []"
+              v-role="defaultCrud.export.role || []"
+              class="w-full lg:w-auto mt-2 lg:mt-0"
+              @click="exportAction"
+            >
+              <icon-download />
+              {{ defaultCrud.export.text || '导出' }}
+            </a-button>
+
+            <a-button
+              v-if="defaultCrud.isExpand"
+              type="secondary"
+              class="w-full lg:w-auto mt-2 lg:mt-0"
+              @click="handlerExpand"
+            >
+              <icon-expand v-if="!expandState" />
+              <icon-shrink v-else />
+              {{ expandState ? ' 折叠' : ' 展开' }}
+            </a-button>
+          </slot>
+          <slot name="tableAfterButtons" />
+        </a-space>
+        <a-space v-if="defaultCrud.showTools" class="lg:mt-0 mt-2">
+          <slot name="tools" />
+          <a-tooltip
+            v-if="defaultCrud.recycleApi && isFunction(defaultCrud.recycleApi)"
+            :content="isRecovery ? '显示正常数据' : '显示回收站数据'"
+          >
+            <a-button shape="circle" @click="switchDataType">
+              <icon-swap />
+            </a-button>
+          </a-tooltip>
+          <a-tooltip content="刷新表格">
+            <a-button shape="circle" @click="refresh">
+              <icon-refresh />
+            </a-button>
+          </a-tooltip>
+          <a-tooltip content="显隐搜索">
+            <a-button shape="circle" @click="toggleSearch">
+              <icon-search />
+            </a-button>
+          </a-tooltip>
+          <a-tooltip content="设置">
+            <a-button shape="circle" @click="tableSetting">
+              <icon-settings />
+            </a-button>
+          </a-tooltip>
+        </a-space>
+      </div>
+      <div ref="crudContentRef">
+        <slot name="content" v-bind="tableData">
+          <a-table
+            v-bind="$attrs"
+            ref="tableRef"
+            :key="defaultCrud.pk"
+            :data="tableData"
+            :loading="loading"
+            :sticky-header="defaultCrud.stickyHeader"
+            :pagination="settingProps.pagination"
+            :stripe="defaultCrud.stripe"
+            :bordered="defaultCrud.bordered"
+            :row-selection="defaultCrud.rowSelection || undefined"
+            :row-key="(defaultCrud.rowSelection && defaultCrud.rowSelection.key) || 'id'"
+            :scroll="defaultCrud.scroll"
+            :column-resizable="defaultCrud.resizable"
+            :size="defaultCrud.size"
+            :hide-expand-button-on-empty="defaultCrud.hideExpandButtonOnEmpty"
+            :default-expand-all-rows="defaultCrud.expandAllRows"
+            :summary="defaultCrud.customerSummary || __summary || defaultCrud.showSummary"
+            @selection-change="setSelecteds"
+            @sorter-change="handlerSort"
+          >
+            <template #tr="{ record }">
+              <tr class="ma-crud-table-tr" @dblclick="dbClickOpenEdit(record)" />
+            </template>
+
+            <template v-if="defaultCrud.showExpandRow" #expand-row="record">
+              <slot name="expand-row" v-bind="record" />
+            </template>
+            <template #columns>
+              <MaColumn
+                v-if="reloadColumn"
+                :options="defaultCrud"
+                :columns="columns"
+                :search-ref="maCrudSearch"
+                :form-ref="maCrudForm"
+                :is-recovery="isRecovery"
+                :params="requestParams"
+                @refresh="() => refresh()"
+                @showImage="showImage"
+                @showVideo="showVideo"
+              >
+                <template #operationBeforeExtend="{ record, column, rowIndex }">
+                  <slot name="operationBeforeExtend" v-bind="{ record, column, rowIndex }" />
+                </template>
+
+                <template #operationCell="{ record, column, rowIndex }">
+                  <slot name="operationCell" v-bind="{ record, column, rowIndex }" />
+                </template>
+
+                <template #operationAfterExtend="{ record, column, rowIndex }">
+                  <slot name="operationAfterExtend" v-bind="{ record, column, rowIndex }" />
+                </template>
+
+                <template v-for="(slot, slotIndex) in slots" :key="slotIndex" #[slot]="{ record, column, rowIndex }">
+                  <slot :name="`${slot}`" v-bind="{ record, column, rowIndex }" />
+                </template>
+              </MaColumn>
+            </template>
+            <template
+              v-if="defaultCrud.customerSummary || defaultCrud.showSummary"
+              #summary-cell="{ column, record, rowIndex }"
+            >
+              <slot name="summaryCell" v-bind="{ record, column, rowIndex }">
+                {{ record[column.dataIndex] }}
+              </slot>
+            </template>
+          </a-table>
+        </slot>
+      </div>
+    </div>
+    <div
+      v-if="total > 0 && openPagination && !settingProps.pagination"
+      ref="crudFooterRef"
+      class="_crud-footer mt-3 text-right"
+    >
+      <a-pagination
+        v-model:current="requestParams[config.request.page]"
+        :total="total"
+        show-total
+        show-jumper
+        show-page-size
+        :page-size-options="pageSizeOption"
+        :page-size="requestParams[config.request.pageSize]"
+        style="display: inline-flex"
+        @page-size-change="pageSizeChangeHandler"
+        @change="pageChangeHandler"
+      />
+    </div>
+
+    <MaSetting ref="maCrudSetting" v-model="columns" v-model:crud="defaultCrud" />
+
+    <MaForm ref="maCrudForm" v-model="columns" v-model:crud="defaultCrud" @success="requestSuccess" />
+
+    <MaImport ref="maCrudImport" v-model="defaultCrud.import" />
+
+    <a-image-preview v-model:visible="imgVisible" :src="imgUrl" />
+
+    <VideoPreview @register="registerVideoPreviewModal" />
+  </a-layout-content>
+</template>
+
 <style scoped lang="less">
 .__search-panel {
   transition: display 1s;
   overflow: hidden;
 }
+
 ._crud-footer {
   z-index: 10;
 }

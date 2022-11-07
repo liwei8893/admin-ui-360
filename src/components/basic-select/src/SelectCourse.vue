@@ -18,7 +18,7 @@ import BasicSelect from './BasicSelect.vue'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { isMobile } from '@/utils'
 import { reactive, ref, shallowRef, watch } from 'vue'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { useVModel } from '@vueuse/core'
 

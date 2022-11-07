@@ -16,7 +16,7 @@ export default { name: 'course:basis' }
 import { ref, reactive } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import tool from '@/utils/tool'
 import { useDictStore } from '@/store'

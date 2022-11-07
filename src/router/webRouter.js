@@ -1,17 +1,17 @@
 import homePageRoutes from './homePageRoutes'
-//系统路由
+// 系统路由
 const routes = [
   {
     name: 'layout',
     path: '/',
     component: () => import('@/layout/index.vue'),
     redirect: 'dashboard',
-    children: homePageRoutes
+    children: homePageRoutes,
   }, {
     name: 'login',
     path: '/login',
     component: () => import('@/views/login.vue'),
-    meta: { title: '登录' }
+    meta: { title: '登录' },
   }, {
     name: 'mineDoc',
     path: '/mineDoc',
@@ -35,15 +35,15 @@ const routes = [
         name: 'signature',
         meta: { title: '签名算法' },
         component: () => import('@/views/mineDoc/page/signature.vue'),
-      }
-    ]
-  }
-  , {
-    path: "/:pathMatch(.*)*",
+      },
+    ],
+  },
+  {
+    path: '/:pathMatch(.*)*',
     hidden: true,
     meta: { title: '访问的页面不存在' },
     component: () => import('@/layout/404.vue'),
-  }
+  },
 ]
 
 export default routes

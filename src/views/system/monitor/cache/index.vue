@@ -47,68 +47,69 @@
 </template>
 
 <script setup>
-  import { ref, reactive } from 'vue'
-  import monitor from '@/api/system/monitor'
-  import { Message } from '@arco-design/web-vue'
-  import { refreshTag } from '@/utils/common'
+import { ref, reactive } from 'vue'
+import monitor from '@/api/system/monitor'
+import { Message } from '@arco-design/web-vue'
+import { refreshTag } from '@/utils/common'
+import MaChart from '@cps/ma-charts/index.vue'
 
-  const options = ref({})
-  const server = ref({})
-  const data = ref([])
-  const content = ref('')
-  const columns = reactive([
-    { title: '缓存键名', dataIndex: 'name' },
-    { title: '操作', slotName: 'operation', width: 150, align:'right' },
-  ])
+const options = ref({})
+const server = ref({})
+const data = ref([])
+const content = ref('')
+const columns = reactive([
+  { title: '缓存键名', dataIndex: 'name' },
+  { title: '操作', slotName: 'operation', width: 150, align: 'right' },
+])
 
-  const viewKey = async (key) => {
-    const response = await monitor.view({ key })
-    content.value = response.data.content
+const viewKey = async key => {
+  const response = await monitor.view({ key })
+  content.value = response.data.content
+}
+
+const del = async row => {
+  const response = await monitor.deleteKey({ key: row.name })
+  if (response.success) {
+    Message.success(response.message)
+    refreshTag()
   }
+}
 
-  const del = async (row) => {
-    const response = await monitor.deleteKey({ key: row.name })
-    if (response.success) {
-      Message.success(response.message)
-      refreshTag()
-    }
-  }
-
-  const getCacheInfo = async () => {
-    const response = await monitor.getCacheInfo()
-    server.value = response.data.server
-    response.data.keys.map(item => {
-      data.value.push({ name: item })
-    })
-    options.value = {
-      tooltip: {
-        formatter: '{b} : {c} kb'
+const getCacheInfo = async () => {
+  const response = await monitor.getCacheInfo()
+  server.value = response.data.server
+  response.data.keys.map(item => {
+    data.value.push({ name: item })
+  })
+  options.value = {
+    tooltip: {
+      formatter: '{b} : {c} kb',
+    },
+    series: [
+      {
+        name: '内存占用情况',
+        type: 'gauge',
+        min: 0,
+        max: 5 * 1024,
+        progress: {
+          show: true,
+        },
+        detail: {
+          valueAnimation: true,
+          formatter: '{value}',
+        },
+        data: [
+          {
+            value: parseInt(response.data.server.use_memory),
+            name: 'Redis占用内存',
+          },
+        ],
       },
-      series: [
-        {
-          name: '内存占用情况',
-          type: 'gauge',
-          min: 0,
-          max: 5 * 1024,
-          progress: {
-            show: true
-          },
-          detail: {
-            valueAnimation: true,
-            formatter: '{value}'
-          },
-          data: [
-            {
-              value: parseInt(response.data.server.use_memory),
-              name: 'Redis占用内存'
-            }
-          ]
-        }
-      ]
-    }
+    ],
   }
+}
 
-  getCacheInfo()
+getCacheInfo()
 </script>
 
 <script>
@@ -117,10 +118,12 @@ export default { name: 'system:cache' }
 
 <style scoped>
 .redis-info {
-  max-height: 260px; overflow: hidden;
+  max-height: 260px;
+  overflow: hidden;
 }
 .echarts {
   position: relative;
-  top: -10px; right: -10px;
+  top: -10px;
+  right: -10px;
 }
 </style>

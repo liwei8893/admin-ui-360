@@ -1,9 +1,9 @@
 import { upload } from 'qiniu-js'
 import { useApi } from '@/api'
-import { Config, Extra } from 'qiniu-js/src/upload/base'
-import { UploadProgress } from 'qiniu-js/esm/upload/base'
-import { QiniuError, QiniuNetworkError, QiniuRequestError } from 'qiniu-js/esm/errors'
-import { UploadCompleteData } from 'qiniu-js/esm/api'
+import type { Config, Extra } from 'qiniu-js/src/upload/base'
+import type { UploadProgress } from 'qiniu-js/esm/upload/base'
+import type { QiniuError, QiniuNetworkError, QiniuRequestError } from 'qiniu-js/esm/errors'
+import type { UploadCompleteData } from 'qiniu-js/esm/api'
 
 /**
  * 上传配置信息

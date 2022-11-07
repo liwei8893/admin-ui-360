@@ -13,7 +13,7 @@ export default {
 <script lang="ts" setup>
 import { useModalInner } from '@cps/modal'
 import { reactive, ref } from 'vue'
-import { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 
 const crudRef = ref()

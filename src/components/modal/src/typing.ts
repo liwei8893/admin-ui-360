@@ -1,12 +1,12 @@
-import { ComputedRef, CSSProperties, StyleValue } from 'vue'
+import type { ComputedRef, CSSProperties, StyleValue } from 'vue'
 
 // modal组件实例
 export interface ModalInstance {
-  setModalProps: (props: Partial<ModalProps> | boolean) => void
+  setModalProps: (props: Partial<ModalProps>) => void
   emitVisible?: (visible: boolean, uid: number) => void
 }
 // 注册方法
-export type RegisterFn = (drawerInstance: ModalInstance, uuid?: string) => void
+export type RegisterFn = (drawerInstance: ModalInstance, uuid: string) => void
 
 export interface ReturnMethods extends ModalInstance {
   openModal: <T = any>(visible?: boolean, data?: T, openOnSet?: boolean) => void
