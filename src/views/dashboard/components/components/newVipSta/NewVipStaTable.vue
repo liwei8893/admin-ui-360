@@ -69,8 +69,8 @@ export default { name: 'NewVipStaTable' }
 <template>
   <div>
     <a-table
-      :columns="columns" :data="data" :loading="loading" :pagination="false"
-      :bordered="{ cell: true }"
+      :columns="columns" :data="data" :loading="loading" :pagination="false" stripe
+      :bordered="{ cell: true }" :scroll="{ x: '100%', y: '100%' }"
     />
   </div>
 </template>
