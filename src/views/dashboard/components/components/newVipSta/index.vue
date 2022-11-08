@@ -6,6 +6,7 @@ import type { StaByPlatformParams } from '@/api/order/sta'
 import NewVipStaTable from '@/views/dashboard/components/components/newVipSta/NewVipStaTable.vue'
 import NewVipStaChart from '@/views/dashboard/components/components/newVipSta/NewVipStaChart.vue'
 import { useDictStore } from '@/store'
+import { StaTimeClassEnum } from '@/enums/staEnum'
 
 const platformData = ref([])
 const chartData = ref([])
@@ -28,28 +29,46 @@ const getPlatformData = async (params?: StaByPlatformParams) => {
   platformLoading.value = false
 }
 
+const dictStore = useDictStore()
+const platformCode = dictStore.getPlatformDict
+
 const exportAction = () => {
-  console.log('导出')
   const dataClone = cloneDeep(platformData.value)
   const data = dataClone.map((item) => {
     for (const i in item) {
+      if (i === 'date') {
+        item['日期'] = item[i]
+        delete item[i]
+      }
+      if (i === 'sum') {
+        item['合计'] = item[i]
+        delete item[i]
+      }
       if (isObject(item[i])) {
-        for (const itemKey in item[i])
-          item[`${i}-${itemKey}`] = item[i][itemKey]
+        for (const itemKey in item[i]) {
+          if (['other', 'sum'].includes(itemKey))
+            continue
+
+          const platformItem = platformCode.find(item => item.key === i)
+          const title = platformItem?.title ?? '无平台'
+          item[`${title}-${StaTimeClassEnum[itemKey] ?? itemKey}`] = item[i][itemKey]
+        }
 
         delete item[i]
       }
     }
     return item
   })
-  console.log(data)
   jsonToSheetXlsx({
     data,
-    filename: '使用key作为默认头部.xlsx',
+    filename: '优课会员新增统计表.xlsx',
+    json2sheetOpts: {
+      // 指定顺序
+      header: ['日期', '合计'],
+    },
   })
 }
-const dictStore = useDictStore()
-const platformCode = dictStore.getPlatformDict
+
 const formData = reactive<StaByPlatformParams>({ dateMonth: '', platform: [] })
 const onSubmit = () => {
   getPlatformData(formData)

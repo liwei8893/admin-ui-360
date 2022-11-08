@@ -11,13 +11,13 @@ const DEF_FILE_NAME = 'excel-list.xlsx'
  * @param worksheet worksheet object
  * @param min min width
  */
-const setColumnWidth = (data, worksheet, min = 5) => {
+const setColumnWidth = (data, worksheet, min = 10) => {
   const obj = {}
   worksheet['!cols'] = []
   data.forEach((item) => {
     Object.keys(item).forEach((key) => {
       const cur = item[key]
-      const length = cur.length
+      const length = String(cur).length
       obj[key] = Math.max(min, length)
     })
   })

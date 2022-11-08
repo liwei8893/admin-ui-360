@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { useDictStore } from '@/store'
 import { isMobile } from '@/utils'
+import { StaTimeClassEnum } from '@/enums/staEnum'
 
 const { loading = true, data = [], platform = [] } = defineProps<{
   data: any[]
@@ -24,25 +25,25 @@ watch(() => platform, () => {
         dataIndex: item.key,
         children: [
           {
-            title: '1年',
+            title: StaTimeClassEnum.d1,
             dataIndex: `${item.key}.d1`,
             align: 'center',
             width: 70,
           },
           {
-            title: '2年',
+            title: StaTimeClassEnum.d2,
             dataIndex: `${item.key}.d2`,
             align: 'center',
             width: 70,
           },
           {
-            title: '3年',
+            title: StaTimeClassEnum.d3,
             dataIndex: `${item.key}.d3`,
             align: 'center',
             width: 70,
           },
           {
-            title: '以上',
+            title: StaTimeClassEnum.d4,
             dataIndex: `${item.key}.d4`,
             align: 'center',
             width: 70,
