@@ -1,26 +1,11 @@
-<template>
-  <div class="w-full">
-    <BasicSelect @onOpen="openModal" v-model:tagData="tagData"></BasicSelect>
-    <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk" @close="closeModal">
-      <ma-crud :crud="crud" :columns="columns" ref="crudRef" v-model:selected-keys="selected"></ma-crud>
-    </BasicModal>
-  </div>
-</template>
-
-<script lang="tsx">
-export default {
-  name: 'SelectCourse',
-}
-</script>
-
 <script lang="tsx" setup>
-import BasicSelect from './BasicSelect.vue'
-import { BasicModal, useModalInner } from '@cps/modal'
-import { isMobile } from '@/utils'
-import { reactive, ref, shallowRef, watch } from 'vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
+import { BasicModal, useModalInner } from '@cps/modal'
 import { useVModel } from '@vueuse/core'
+import { reactive, ref, shallowRef, watch } from 'vue'
+import BasicSelect from './BasicSelect.vue'
+import { isMobile } from '@/utils'
+import { useApi } from '@/api'
 
 const props = defineProps({ modelValue: Array })
 const emit = defineEmits(['ok', 'register', 'update:modelValue'])
@@ -38,7 +23,7 @@ const crud = reactive<BasicCrud>({
   pk: 'id',
   api: useApi.course.basis.getList,
   autoRequest: false,
-  beforeRequest: params => {
+  beforeRequest: (params) => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
     params.select = 'id,title,price'
@@ -62,7 +47,7 @@ const columns = reactive<BasicColumn[]>([
 ])
 
 watch(modelValue, () => {
-  if (!crudRef.value.getTableData().length) {
+  if (!crudRef.value.getTableData().length && modelValue.value?.length) {
     initRecord()
     return
   }
@@ -88,5 +73,18 @@ const handleOk = async () => {
   closeModal()
 }
 </script>
+
+<script lang="tsx">
+export default { name: 'SelectCourse' }
+</script>
+
+<template>
+  <div class="w-full">
+    <BasicSelect v-model:tagData="tagData" @onOpen="openModal" />
+    <BasicModal v-bind="$attrs" @close="closeModal" @ok="handleOk" @register="registerModal">
+      <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
+    </BasicModal>
+  </div>
+</template>
 
 <style scoped></style>

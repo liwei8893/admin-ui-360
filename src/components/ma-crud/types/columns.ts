@@ -1,10 +1,9 @@
-import type { VNodeChild } from 'vue'
-
 /**
  * 表单组件类型
  */
 import type { FieldRule } from '@arco-design/web-vue'
 import type { BasicCrud } from '@cps/ma-crud/types/crud'
+import type { VNodeChild } from 'vue'
 
 export type FormDateType =
   | 'radio'
@@ -92,6 +91,8 @@ export interface BasicColumn {
   multiple?: boolean
   // 表格列对齐方式
   align?: 'center' | 'right' | 'left'
+  // 表格列固定
+  fixed?: 'left' | 'right'
   // 字段是否加入搜索
   search?: boolean
   // 列宽
@@ -130,7 +131,7 @@ export interface BasicColumn {
   searchDefaultValue?: number | string | undefined
   // 搜索描述
   searchPlaceholder?: string
-  //编辑|创建 通用规则
+  // 编辑|创建 通用规则
   rules?: FieldRule | FieldRule[]
   // 创建时规则
   addRules?: FieldRule | FieldRule[]

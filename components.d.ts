@@ -13,7 +13,6 @@ declare module '@vue/runtime-core' {
     BatchResult: typeof import('./src/components/batch-result/src/BatchResult.vue')['default']
     Button: typeof import('./src/components/ma-resource/button.vue')['default']
     Column: typeof import('./src/components/ma-crud/components/column.vue')['default']
-    ExportExcelModal: typeof import('./src/components/excel/src/ExportExcelModal.vue')['default']
     Form: typeof import('./src/components/ma-crud/components/form.vue')['default']
     FormGroup: typeof import('./src/components/ma-form/formGroup.vue')['default']
     Import: typeof import('./src/components/ma-crud/components/import.vue')['default']

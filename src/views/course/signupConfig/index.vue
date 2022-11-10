@@ -1,27 +1,17 @@
-<script lang="tsx">
-export default { name: 'course:signupConfig' }
-</script>
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef"> </ma-crud>
-  </div>
-</template>
-<script setup lang="tsx">
-import { ref, reactive } from 'vue'
-import { useApi } from '@/api'
+<script lang="tsx" setup>
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-
-const crudRef = ref()
+import { reactive } from 'vue'
+import { useDictStore } from '@/store'
+import { useApi } from '@/api'
 
 const numberOperation = (newValue, id, numberName) => {
   useApi.course.signupConfig
     .numberOperation({ id, numberName, numberValue: newValue })
-    .then(res => {
+    .then((res) => {
       res.success && Message.success(res.message)
     })
-    .catch(e => {
+    .catch((e) => {
       console.log(e)
     })
 }
@@ -29,19 +19,21 @@ const numberOperation = (newValue, id, numberName) => {
 const switchStatus = (statusValue, id, statusName) => {
   useApi.course.signupConfig
     .changeStatus({ id, statusName, statusValue })
-    .then(res => {
+    .then((res) => {
       res.success && Message.success(res.message)
     })
-    .catch(e => {
+    .catch((e) => {
       console.log(e)
     })
 }
 
-const onUpdateSort = async record => {
+const onUpdateSort = async (record) => {
   console.log(record.sort)
   const res = await useApi.course.signupConfig.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
 }
+
+const dictStore = useDictStore()
 
 const crud = reactive<BasicCrud>({
   rowSelection: {
@@ -52,10 +44,11 @@ const crud = reactive<BasicCrud>({
   api: useApi.course.signupConfig.getList,
   recycleApi: useApi.course.signupConfig.getRecycleList,
   isDbClickEdit: false,
-  beforeRequest: params => {
+  beforeRequest: (params) => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
     params.withCourse = true
+    params.withGrade = true
   },
   operationColumn: true,
   operationWidth: 200,
@@ -88,6 +81,7 @@ const columns = reactive<BasicColumn[]>([
     title: '课程名称',
     dataIndex: 'title',
     formType: 'input',
+    width: 180,
     search: true,
   },
   {
@@ -129,12 +123,27 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'course_ids',
     formType: 'SelectCourse',
     width: 260,
-    editDefaultValue: record => {
+    editDefaultValue: (record) => {
       return record?.course_signup?.map(item => item.id) ?? []
     },
     customRender: ({ record }) => {
       const tagData = record?.course_signup?.map(item => item.title) ?? []
       return <A-Input-Tag default-value={tagData} style={'width:250px'} max-tag-count={1} readonly />
+    },
+  },
+  {
+    title: '关联年级',
+    dataIndex: 'grade_ids',
+    formType: 'select',
+    width: 170,
+    multiple: true,
+    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    editDefaultValue: (record) => {
+      return record?.grade_signup?.map(item => item.key) ?? []
+    },
+    customRender: ({ record }) => {
+      const tagData = record?.grade_signup?.map(item => item.title) ?? []
+      return <A-Input-Tag default-value={tagData} style={'width:120px'} max-tag-count={1} readonly />
     },
   },
   {
@@ -144,3 +153,14 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 </script>
+
+<script lang="tsx">
+export default { name: 'course:signupConfig' }
+</script>
+
+<template>
+  <div class="ma-content-block lg:flex justify-between p-4">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :columns="columns" :crud="crud" />
+  </div>
+</template>
