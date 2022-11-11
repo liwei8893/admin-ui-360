@@ -3,7 +3,9 @@ import { unref } from 'vue'
 export const getDynamicProps = <T, U>(props: T): Partial<U> => {
   const ret: Recordable = {}
 
-  Object.keys(props).map((key) => {
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-expect-error
+  Object.keys(props).forEach((key) => {
     ret[key] = unref((props as Recordable)[key])
   })
 
@@ -39,9 +41,9 @@ export const openWindow = (
  */
 export const setObjToUrlParams = (baseUrl: string, obj: any): string => {
   let parameters = ''
-  for (const key in obj) {
-    parameters += key + '=' + encodeURIComponent(obj[key]) + '&'
-  }
+  for (const key in obj)
+    parameters += `${key}=${encodeURIComponent(obj[key])}&`
+
   parameters = parameters.replace(/&$/, '')
   return /\?$/.test(baseUrl)
     ? baseUrl + parameters

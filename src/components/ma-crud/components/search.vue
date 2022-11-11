@@ -8,7 +8,6 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { reactive, ref, watch } from 'vue'
 import { concat, isArray, isFunction } from 'lodash-es'
 import { Message } from '@arco-design/web-vue'
 import { handlerProps } from '../js/common'

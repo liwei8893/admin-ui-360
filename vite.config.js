@@ -1,5 +1,5 @@
-import { defineConfig, loadEnv } from 'vite'
 import { URL, fileURLToPath } from 'node:url'
+import { defineConfig, loadEnv } from 'vite'
 import createVitePlugins from './vite/plugins/index'
 import createViteBuild from './vite/build/index'
 

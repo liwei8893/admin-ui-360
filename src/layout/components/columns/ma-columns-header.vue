@@ -8,18 +8,18 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
-<template>
-  <a-layout-header class="layout-header flex flex-col operation-area">
-    <div class="flex justify-between" style="height: 50px">
-      <ma-breadcrumb />
-      <ma-operation />
-    </div>
-    <ma-tags class="hidden lg:flex" />
-  </a-layout-header>
-</template>
-
 <script setup>
 import MaBreadcrumb from '../ma-breadcrumb.vue'
 import MaOperation from '../ma-operation.vue'
 import MaTags from '../ma-tags.vue'
 </script>
+
+<template>
+  <a-layout-header class="layout-header flex flex-col operation-area">
+    <div class="flex justify-between" style="height: 50px">
+      <MaBreadcrumb />
+      <MaOperation />
+    </div>
+    <MaTags class="hidden lg:flex" />
+  </a-layout-header>
+</template>

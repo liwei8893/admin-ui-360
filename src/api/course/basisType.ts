@@ -1,4 +1,4 @@
-import { request } from '@/utils/request.js'
+import { request } from '@/utils/request'
 
 /**
  * 课程分类 API JS
@@ -46,7 +46,7 @@ export default {
    */
   update(id, data = {}) {
     return request({
-      url: 'course/basisType/update/' + id,
+      url: `course/basisType/update/${id}`,
       method: 'put',
       data,
     })

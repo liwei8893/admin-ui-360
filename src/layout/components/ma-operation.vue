@@ -1,7 +1,68 @@
+<script setup>
+import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { Message } from '@arco-design/web-vue'
+import MessageNotification from './components/message-notification.vue'
+import Setting from './components/setting.vue'
+import tool from '@/utils/tool'
+import { useAppStore, useMessageStore, useUserStore } from '@/store'
+import WsMessage from '@/ws-serve/message'
+import { info } from '@/utils/common'
+import commonApi from '@/api/common'
+
+const { t } = useI18n()
+const messageStore = useMessageStore()
+const userStore = useUserStore()
+const appStore = useAppStore()
+const setting = ref(null)
+const router = useRouter()
+const isFullScreen = ref(false)
+const showLogoutModal = ref(false)
+
+const handleSelect = async (name) => {
+  if (name === 'userCenter')
+    await router.push({ name: 'userCenter' })
+
+  if (name === 'clearCache') {
+    const res = await commonApi.clearAllCache()
+    res.success && Message.success(res.message)
+  }
+  if (name === 'logout') {
+    showLogoutModal.value = true
+    document.querySelector('#app').style.filter = 'grayscale(1)'
+  }
+}
+
+const handleLogout = async () => {
+  await userStore.logout()
+  document.querySelector('#app').style.filter = 'grayscale(0)'
+  window.location.href = '/'
+}
+
+const handleLogoutCancel = () => {
+  document.querySelector('#app').style.filter = 'grayscale(0)'
+}
+
+const screen = () => {
+  tool.screen(document.documentElement)
+  isFullScreen.value = !isFullScreen.value
+}
+
+const Wsm = new WsMessage()
+Wsm.connection()
+Wsm.getMessage()
+
+Wsm.ws.on('ev_new_message', (msg, data) => {
+  if (data.length > messageStore.messageList.length)
+    info('新消息提示', '您有新的消息，请注意查收！')
+
+  messageStore.messageList = data
+})
+</script>
+
 <template>
   <div class="mr-2 flex justify-end lg:justify-between w-full lg:w-auto">
     <a-space class="mr-0 lg:mr-5" size="medium">
-
       <!-- <a-tooltip :content="$t('sys.search')">
         <a-button :shape="'circle'" class="hidden lg:inline">
           <template #icon>
@@ -19,7 +80,7 @@
       </a-tooltip> -->
 
       <a-tooltip :content="isFullScreen ? $t('sys.closeFullScreen') : $t('sys.fullScreen')">
-        <a-button :shape="'circle'" class="hidden lg:inline" @click="screen">
+        <a-button shape="circle" class="hidden lg:inline" @click="screen">
           <template #icon>
             <icon-fullscreen-exit v-if="isFullScreen" />
             <icon-fullscreen v-else />
@@ -28,13 +89,13 @@
       </a-tooltip>
 
       <a-trigger trigger="click">
-        <a-button :shape="'circle'">
+        <a-button shape="circle">
           <template #icon>
             <a-badge
+              v-if="messageStore.messageList.length > 0"
               :count="5"
               dot
-              :dotStyle="{ width: '5px', height: '5px' }"
-              v-if="messageStore.messageList.length > 0"
+              :dot-style="{ width: '5px', height: '5px' }"
             >
               <icon-notification />
             </a-badge>
@@ -43,109 +104,50 @@
         </a-button>
 
         <template #content>
-          <message-notification />
+          <MessageNotification />
         </template>
       </a-trigger>
 
       <a-tooltip :content="$t('sys.pageSetting')">
-        <a-button :shape="'circle'" @click="setting.open()" class="hidden lg:inline">
+        <a-button shape="circle" class="hidden lg:inline" @click="setting.open()">
           <template #icon>
             <icon-settings />
           </template>
         </a-button>
       </a-tooltip>
-
     </a-space>
-    <a-dropdown @select="handleSelect" trigger="hover">
-
+    <a-dropdown trigger="hover" @select="handleSelect">
       <a-avatar class="bg-blue-500 text-3xl avatar" style="top: -1px;">
         <img
           :src="(userStore.user && userStore.user.avatar) ? userStore.user.avatar : '/avatar.jpg'"
-        />
+        >
       </a-avatar>
 
       <template #content>
-        <a-doption value="userCenter"><icon-user /> {{ $t('sys.userCenter') }}</a-doption>
-        <a-doption value="clearCache"><icon-delete /> {{ $t('sys.clearCache') }}</a-doption>
+        <a-doption value="userCenter">
+          <icon-user /> {{ $t('sys.userCenter') }}
+        </a-doption>
+        <a-doption value="clearCache">
+          <icon-delete /> {{ $t('sys.clearCache') }}
+        </a-doption>
         <a-divider style="margin: 5px 0" />
-        <a-doption value="logout"><icon-poweroff /> {{ $t('sys.logout') }}</a-doption>
+        <a-doption value="logout">
+          <icon-poweroff /> {{ $t('sys.logout') }}
+        </a-doption>
       </template>
     </a-dropdown>
 
     <a-modal v-model:visible="showLogoutModal" @ok="handleLogout" @cancel="handleLogoutCancel">
-      <template #title>{{ $t('sys.logoutAlert') }}</template>
+      <template #title>
+        {{ $t('sys.logoutAlert') }}
+      </template>
       <div>{{ $t('sys.logoutMessage') }}</div>
     </a-modal>
 
     <Setting ref="setting" />
-
   </div>
 </template>
 
-
-<script setup>
-  import { ref } from 'vue'
-  import { useAppStore, useUserStore, useMessageStore } from '@/store'
-  import tool from '@/utils/tool'
-  import Setting from './components/setting.vue'
-  import MessageNotification from './components/message-notification.vue'
-  import { useRouter } from 'vue-router'
-  import { useI18n } from 'vue-i18n'
-  import { Message } from '@arco-design/web-vue'
-  import WsMessage from '@/ws-serve/message'
-  import { info } from '@/utils/common'
-  import commonApi from '@/api/common'
-
-  const { t } = useI18n()
-  const messageStore = useMessageStore()
-  const userStore = useUserStore()
-  const appStore  = useAppStore()
-  const setting = ref(null)
-  const router = useRouter()
-  const isFullScreen = ref(false)
-  const showLogoutModal = ref(false)
-
-  const handleSelect = async (name) => {
-    if (name === 'userCenter') {
-      router.push({ name: 'userCenter'})
-    }
-    if (name === 'clearCache') {
-      const res = await commonApi.clearAllCache()
-      res.success && Message.success(res.message)
-    }
-    if (name === 'logout') {
-      showLogoutModal.value = true
-      document.querySelector('#app').style.filter = 'grayscale(1)'
-    }
-  }
-
-  const handleLogout = async () => {
-    await userStore.logout()
-    document.querySelector('#app').style.filter = 'grayscale(0)'
-    window.location.href = '/'
-  }
-
-  const handleLogoutCancel = () => {
-    document.querySelector('#app').style.filter = 'grayscale(0)'
-  }
-
-  const screen = () => {
-    tool.screen(document.documentElement)
-    isFullScreen.value = !isFullScreen.value
-  }
-
-  const Wsm = new WsMessage()
-  Wsm.connection()
-  Wsm.getMessage()
-
-  Wsm.ws.on("ev_new_message", (msg, data) => {
-    if (data.length > messageStore.messageList.length) {
-      info('新消息提示', '您有新的消息，请注意查收！')
-    }
-    messageStore.messageList = data
-  });
-
-</script>
 <style scoped>
 :deep(.arco-avatar-text) {
   top: 1px;

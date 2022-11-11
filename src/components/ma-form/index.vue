@@ -7,500 +7,11 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="w-full">
-    <a-spin :loading="formLoading" tip="加载中..." class="w-full">
-      <a-form
-        ref="formRef"
-        v-bind="$attrs"
-        :model="form"
-        :label-align="props.options?.labelAlign ?? 'right'"
-        @submit="submit"
-      >
-        <div :class="`grid grid-cols-1 lg:grid-cols-${props.options.layout === 'auto' ? props.options?.cols ?? 1 : 1}`">
-          <template v-if="props.options.layout === 'auto'">
-            <template v-for="(item, index) in columns" :key="index">
-              <a-form-item
-                v-show="typeof item.display == 'undefined' || item.display === true"
-                :label="item.title"
-                :field="item.dataIndex"
-                label-col-flex="auto"
-                :label-col-style="{ width: item.labelWidth ? item.labelWidth : props.options.labelWidth || '100px' }"
-                :rules="item.rules || []"
-                :validate-trigger="item.validateTrigger"
-                :validate-status="item.validateStatus"
-              >
-                <slot :name="`form-${item.dataIndex}`" v-bind="{ form, item }" v-if="item.formType !== 'form-group'">
-                  <a-select
-                    v-if="item.formType === 'select'"
-                    v-model="form[item.dataIndex]"
-                    :virtual-list-props="item.virtualList ? { height: 200 } : undefined"
-                    :placeholder="item.placeholder || `请选择${item.title}`"
-                    allow-clear
-                    allow-search
-                    :max-tag-count="item.maxTagCount || 1"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    :options="formDictData[item.dataIndex]"
-                    :multiple="item.multiple"
-                    @change="handlerCascader($event, item)"
-                  />
 
-                  <a-checkbox-group
-                    v-else-if="item.formType === 'checkbox'"
-                    v-model="form[item.dataIndex]"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    @change="handlerCascader($event, item)"
-                  >
-                    <a-checkbox
-                      v-for="option in formDictData[item.dataIndex]"
-                      :key="option"
-                      :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                      >{{ option.label }}</a-checkbox
-                    >
-                  </a-checkbox-group>
-
-                  <a-radio-group
-                    v-else-if="item.formType === 'radio'"
-                    v-model="form[item.dataIndex]"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    :type="item.type"
-                    @change="handlerCascader($event, item)"
-                  >
-                    <a-radio
-                      v-for="option in formDictData[item.dataIndex]"
-                      :key="option"
-                      :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                      >{{ option.label }}</a-radio
-                    >
-                  </a-radio-group>
-
-                  <a-transfer
-                    v-else-if="item.formType === 'transfer'"
-                    :title="['源数据', '目标数据']"
-                    v-model="form[item.dataIndex]"
-                    :show-search="item.showSearch"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    :data="formDictData[item.dataIndex]"
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
-                  />
-
-                  <a-cascader
-                    v-else-if="item.formType === 'cascader'"
-                    v-model="form[item.dataIndex]"
-                    :placeholder="item.placeholder || `请选择${item.title}`"
-                    allow-clear
-                    allow-search
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    :expand-trigger="item.trigger || 'click'"
-                    :options="formDictData[item.dataIndex]"
-                    :multiple="item.multiple"
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
-                  />
-
-                  <a-tree-select
-                    v-else-if="item.formType === 'treeSelect' || item.formType === 'tree-select'"
-                    v-model="form[item.dataIndex]"
-                    :treeProps="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
-                    :placeholder="item.placeholder || `请选择${item.title}，可通过 key 搜索`"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    allow-clear
-                    allow-search
-                    :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
-                    :tree-checkable="item.multiple"
-                    :multiple="item.multiple"
-                    :data="formDictData[item.dataIndex]"
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
-                  />
-
-                  <component
-                    v-else-if="['date', 'range', 'time'].includes(item.formType)"
-                    :is="getComponent(item)"
-                    v-model="form[item.dataIndex]"
-                    :placeholder="
-                      item.formType === 'range'
-                        ? ['请选择开始时间', '请选择结束时间']
-                        : item.placeholder
-                        ? item.placeholder
-                        : `请选择${item.title}`
-                    "
-                    :format="item.format || ''"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    :show-time="item.showTime"
-                    :type="item.type"
-                    :mode="item.mode"
-                    allow-clear
-                    style="width: 100%"
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
-                  />
-
-                  <component
-                    v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
-                    :is="getComponent(item)"
-                    v-model="form[item.dataIndex]"
-                    :placeholder="item.placeholder || `请选择${item.title}`"
-                    :format="item.format || ''"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    allow-clear
-                    style="width: 100%"
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
-                  />
-
-                  <component
-                    v-else-if="item.formType === 'mention'"
-                    :is="getComponent(item)"
-                    v-model="form[item.dataIndex]"
-                    :placeholder="item.placeholder || `请输入${item.title}`"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    :split="item.split"
-                    :type="item.type"
-                    allow-clear
-                    :prefix="item.prefix"
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
-                  />
-
-                  <component
-                    v-else
-                    :is="getComponent(item)"
-                    v-model="form[item.dataIndex]"
-                    :placeholder="item.placeholder || `请输入${item.title}`"
-                    :disabled="item.disabled"
-                    :readonly="item.readonly"
-                    :max-length="item.maxLength || 0"
-                    :max="item.max"
-                    :min="item.min"
-                    :step="item.step"
-                    :precision="item.precision"
-                    :checked-value="item.checkedValue"
-                    :unchecked-value="item.uncheckedValue"
-                    :show-ticks="item.showTicks"
-                    :allow-half="item.half"
-                    :type="item.type"
-                    :autocomplete="
-                      item.formType === 'input-password' || item.type == 'password' ? 'off' : item.autocomplete
-                    "
-                    :limit="item.limit || 0"
-                    :accept="item.accept || '*'"
-                    :tip="item.tip"
-                    :multiple="item.multiple || false"
-                    :rounded="item.rounded || false"
-                    :title="item.title || '点击上传'"
-                    :icon="item.icon || 'icon-plus'"
-                    :chunk="item.chunk || false"
-                    :only-data="item?.onlyData ?? true"
-                    :return-type="item?.returnType ?? 'url'"
-                    :only-id="item?.onlyId ?? true"
-                    :file-type="item.fileType || 'button'"
-                    :show-word-limit="['input', 'textarea'].includes(item.formType) ? true : false"
-                    :is-echo="item.isEcho"
-                    :mode="item.mode"
-                    :height="item.height || undefined"
-                    :language="item.language || 'javascript'"
-                    :isBind="item.language || false"
-                    allow-clear
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
-                    :style="item.style"
-                  />
-                </slot>
-
-                <ma-form-group
-                  v-else
-                  v-model="form[item.dataIndex]"
-                  :options="item.childrenOptions"
-                  :columns="item.children"
-                >
-                  <template
-                    v-for="(groupItem, groupIndex) in item.children"
-                    :key="groupIndex"
-                    #[groupItem.dataIndex]="{ data }"
-                  >
-                    <slot :name="`${item.dataIndex}-${groupItem.dataIndex}`" v-bind="{ data, groupItem, groupIndex }" />
-                  </template>
-                </ma-form-group>
-                <template #extra v-if="item.formExtra">{{ item.formExtra }}</template>
-              </a-form-item>
-            </template>
-          </template>
-          <a-row v-else :gutter="props.options?.gutter ?? 24">
-            <template v-for="(item, index) in columns" :key="index">
-              <a-col :span="parseInt(props.options.layout === 'customer' ? item.span || 24 : 24)">
-                <a-form-item
-                  v-show="typeof item.display == 'undefined' || item.display === true"
-                  :label="item.title"
-                  :field="item.dataIndex"
-                  label-col-flex="auto"
-                  :label-col-style="{ width: item.labelWidth ? item.labelWidth : props.options.labelWidth || '100px' }"
-                  :rules="item.rules || []"
-                  :validate-trigger="item.validateTrigger"
-                  :validate-status="item.validateStatus"
-                >
-                  <slot :name="`form-${item.dataIndex}`" v-bind="{ form, item }" v-if="item.formType !== 'form-group'">
-                    <a-select
-                      v-if="item.formType === 'select'"
-                      v-model="form[item.dataIndex]"
-                      :virtual-list-props="item.virtualList ? { height: 200 } : undefined"
-                      :placeholder="item.placeholder || `请选择${item.title}`"
-                      allow-clear
-                      allow-search
-                      :max-tag-count="item.maxTagCount || 1"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      :options="formDictData[item.dataIndex]"
-                      :multiple="item.multiple"
-                      @change="handlerCascader($event, item)"
-                    />
-
-                    <a-checkbox-group
-                      v-else-if="item.formType === 'checkbox'"
-                      v-model="form[item.dataIndex]"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      @change="handlerCascader($event, item)"
-                    >
-                      <a-checkbox
-                        v-for="option in formDictData[item.dataIndex]"
-                        :key="option"
-                        :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                        >{{ option.label }}</a-checkbox
-                      >
-                    </a-checkbox-group>
-
-                    <a-radio-group
-                      v-else-if="item.formType === 'radio'"
-                      v-model="form[item.dataIndex]"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      :type="item.type"
-                      @change="handlerCascader($event, item)"
-                    >
-                      <a-radio
-                        v-for="option in formDictData[item.dataIndex]"
-                        :key="option"
-                        :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                        >{{ option.label }}</a-radio
-                      >
-                    </a-radio-group>
-
-                    <a-transfer
-                      v-else-if="item.formType === 'transfer'"
-                      :title="['源数据', '目标数据']"
-                      v-model="form[item.dataIndex]"
-                      :show-search="item.showSearch"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      :data="formDictData[item.dataIndex]"
-                      @change="item.change && item.change($event, { form, item, index })"
-                      @click="item.click && item.click($event, { form, item, index })"
-                      @blur="item.blur && item.blur($event, { form, item, index })"
-                    />
-
-                    <a-cascader
-                      v-else-if="item.formType === 'cascader'"
-                      v-model="form[item.dataIndex]"
-                      :placeholder="item.placeholder || `请选择${item.title}`"
-                      allow-clear
-                      allow-search
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      :expand-trigger="item.trigger || 'click'"
-                      :options="formDictData[item.dataIndex]"
-                      :multiple="item.multiple"
-                      @change="item.change && item.change($event, { form, item, index })"
-                      @click="item.click && item.click($event, { form, item, index })"
-                      @blur="item.blur && item.blur($event, { form, item, index })"
-                    />
-
-                    <a-tree-select
-                      v-else-if="item.formType === 'treeSelect' || item.formType === 'tree-select'"
-                      v-model="form[item.dataIndex]"
-                      :treeProps="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
-                      :placeholder="item.placeholder || `请选择${item.title}，可通过 key 搜索`"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      allow-clear
-                      allow-search
-                      :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
-                      :tree-checkable="item.multiple"
-                      :multiple="item.multiple"
-                      :data="formDictData[item.dataIndex]"
-                      @change="item.change && item.change($event, { form, item, index })"
-                      @click="item.click && item.click($event, { form, item, index })"
-                      @blur="item.blur && item.blur($event, { form, item, index })"
-                    />
-
-                    <component
-                      v-else-if="['date', 'range', 'time'].includes(item.formType)"
-                      :is="getComponent(item)"
-                      v-model="form[item.dataIndex]"
-                      :placeholder="
-                        item.formType === 'range'
-                          ? ['请选择开始时间', '请选择结束时间']
-                          : item.placeholder
-                          ? item.placeholder
-                          : `请选择${item.title}`
-                      "
-                      :format="item.format || ''"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      :show-time="item.showTime"
-                      :type="item.type"
-                      :mode="item.mode"
-                      allow-clear
-                      style="width: 100%"
-                      @change="item.change && item.change($event, { form, item, index })"
-                      @click="item.click && item.click($event, { form, item, index })"
-                      @blur="item.blur && item.blur($event, { form, item, index })"
-                    />
-
-                    <component
-                      v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
-                      :is="getComponent(item)"
-                      v-model="form[item.dataIndex]"
-                      :placeholder="item.placeholder || `请选择${item.title}`"
-                      :format="item.format || ''"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      allow-clear
-                      style="width: 100%"
-                      @change="item.change && item.change($event, { form, item, index })"
-                      @click="item.click && item.click($event, { form, item, index })"
-                      @blur="item.blur && item.blur($event, { form, item, index })"
-                    />
-
-                    <component
-                      v-else-if="item.formType === 'mention'"
-                      :is="getComponent(item)"
-                      v-model="form[item.dataIndex]"
-                      :placeholder="item.placeholder || `请输入${item.title}`"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      :split="item.split"
-                      :type="item.type"
-                      allow-clear
-                      :prefix="item.prefix"
-                      @change="item.change && item.change($event, { form, item, index })"
-                      @click="item.click && item.click($event, { form, item, index })"
-                      @blur="item.blur && item.blur($event, { form, item, index })"
-                    />
-
-                    <component
-                      v-else
-                      :is="getComponent(item)"
-                      v-model="form[item.dataIndex]"
-                      :placeholder="item.placeholder || `请输入${item.title}`"
-                      :disabled="item.disabled"
-                      :readonly="item.readonly"
-                      :max-length="item.maxLength || 0"
-                      :max="item.max"
-                      :min="item.min"
-                      :step="item.step"
-                      :precision="item.precision"
-                      :checked-value="item.checkedValue"
-                      :unchecked-value="item.uncheckedValue"
-                      :show-ticks="item.showTicks"
-                      :allow-half="item.half"
-                      :type="item.type"
-                      :autocomplete="
-                        item.formType === 'input-password' || item.type == 'password' ? 'off' : item.autocomplete
-                      "
-                      :limit="item.limit || 0"
-                      :accept="item.accept || '*'"
-                      :tip="item.tip"
-                      :multiple="item.multiple || false"
-                      :rounded="item.rounded || false"
-                      :title="item.title || '点击上传'"
-                      :icon="item.icon || 'icon-plus'"
-                      :chunk="item.chunk || false"
-                      :only-data="item?.onlyData ?? true"
-                      :return-type="item?.returnType ?? 'url'"
-                      :only-id="item?.onlyId ?? true"
-                      :file-type="item.fileType || 'button'"
-                      :show-word-limit="['input', 'textarea'].includes(item.formType) ? true : false"
-                      :is-echo="item.isEcho"
-                      :mode="item.mode"
-                      :height="item.height || undefined"
-                      :language="item.language || 'javascript'"
-                      :isBind="item.language || false"
-                      allow-clear
-                      @change="item.change && item.change($event, { form, item, index })"
-                      @click="item.click && item.click($event, { form, item, index })"
-                      @blur="item.blur && item.blur($event, { form, item, index })"
-                      :style="item.style"
-                    />
-                  </slot>
-
-                  <ma-form-group
-                    v-else
-                    v-model="form[item.dataIndex]"
-                    :options="item.childrenOptions"
-                    :columns="item.children"
-                  >
-                    <template
-                      v-for="(groupItem, groupIndex) in item.children"
-                      :key="groupIndex"
-                      #[groupItem.dataIndex]="{ data }"
-                    >
-                      <slot
-                        :name="`${item.dataIndex}-${groupItem.dataIndex}`"
-                        v-bind="{ data, groupItem, groupIndex }"
-                      />
-                    </template>
-                  </ma-form-group>
-                  <template #extra v-if="item.formExtra">{{ item.formExtra }}</template>
-                </a-form-item>
-              </a-col>
-            </template>
-          </a-row>
-        </div>
-        <div class="text-center mt-5" v-if="props.options?.showButtons ?? true">
-          <a-space size="large">
-            <a-button html-type="submit" type="primary">
-              <icon-check /> {{ props.options.submitText || '提交' }}
-            </a-button>
-            <a-button @click="formRef.resetFields()"> <icon-refresh /> 重置 </a-button>
-            <slot name="buttons"></slot>
-          </a-space>
-        </div>
-      </a-form>
-    </a-spin>
-  </div>
-</template>
-
-<script>
-export default {
-  name: 'MaForm',
-}
-</script>
 <script setup>
-import { ref, watch } from 'vue'
-import { request } from '@/utils/request'
 import { Message } from '@arco-design/web-vue'
-import commonApi from '@/api/common'
-import { isArray, isFunction, concat } from 'lodash-es'
+import { concat, isArray, isFunction } from 'lodash-es'
 
-import MaFormGroup from './formGroup.vue'
 import MaUpload from '@cps/ma-upload/index.vue'
 import MaResourceButton from '@cps/ma-resource/button.vue'
 import MaUser from '@cps/ma-user/index.vue'
@@ -510,13 +21,9 @@ import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
 import { SelectCourse } from '@cps/basic-select/index.ts'
-
-const columns = ref([])
-const form = ref({})
-const formRef = ref(null)
-const formLoading = ref(true)
-const formDictData = ref({})
-const emit = defineEmits(['submit', 'update:modelValue'])
+import MaFormGroup from './formGroup.vue'
+import commonApi from '@/api/common'
+import { request } from '@/utils/request'
 const props = defineProps({
   modelValue: Object,
   columns: { type: Array },
@@ -533,6 +40,13 @@ const props = defineProps({
   },
 })
 
+const emit = defineEmits(['submit', 'update:modelValue'])
+
+const columns = ref([])
+const form = ref({})
+const formRef = ref(null)
+const formLoading = ref(true)
+const formDictData = ref({})
 columns.value = props.columns
 form.value = props.modelValue
 
@@ -549,22 +63,20 @@ watch(
 
 watch(
   () => form,
-  vl => {
+  (vl) => {
     const tempForm = vl.value
     const obj = []
-    for (let name in tempForm) {
-      columns.value.map(item => {
-        if (item.dataIndex === name && item.control && isFunction(item.control)) {
+    for (const name in tempForm) {
+      columns.value.forEach((item) => {
+        if (item.dataIndex === name && item.control && isFunction(item.control))
           obj.push(item.control(tempForm[name], tempForm))
-        }
       })
     }
-    obj.map(changItem => {
-      columns.value.map((item, idx) => {
-        for (let name in changItem) {
-          if (name == item.dataIndex) {
+    obj.forEach((changItem) => {
+      columns.value.forEach((item, idx) => {
+        for (const name in changItem) {
+          if (name === item.dataIndex)
             columns.value[idx] = Object.assign(item, changItem[name] || {})
-          }
         }
       })
     })
@@ -573,12 +85,11 @@ watch(
   { deep: true },
 )
 
-const submit = data => {
-  if (!data.errors) {
+const submit = (data) => {
+  if (!data.errors)
     emit('submit', data.values, done)
-  } else {
+  else
     emit('submit', undefined, done)
-  }
 }
 
 const reset = () => {
@@ -596,45 +107,43 @@ const init = () => {
   const arrayDefault = ['checkbox', 'user-select', 'form-group']
   if (columns.value && columns.value.length > 0) {
     let cascaders = []
-    columns.value.map(item => {
-      if (item.cascaderItem && item.cascaderItem.length > 0) {
+    columns.value.forEach((item) => {
+      if (item.cascaderItem && item.cascaderItem.length > 0)
         cascaders = concat(cascaders, item.cascaderItem)
-      }
     })
 
-    columns.value.map(async item => {
+    columns.value.map(async (item) => {
       if (!form.value[item.dataIndex] && typeof form.value[item.dataIndex] == 'undefined') {
         form.value[item.dataIndex] = undefined
-        if (arrayDefault.includes(item.formType)) {
+        if (arrayDefault.includes(item.formType))
           form.value[item.dataIndex] = []
-        }
       }
 
       // 针对联动数据加载回显
-      if (item.cascaderItem && item.cascaderItem.length > 0) {
+      if (item.cascaderItem && item.cascaderItem.length > 0)
         handlerCascader(form.value[item.dataIndex], item)
-      }
 
       if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
         if (item.dict.name) {
           const response = await commonApi.getDict(item.dict.name)
-          if (response.data) {
+          if (response.data)
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-          }
-        } else if (item.dict.url) {
+        }
+        else if (item.dict.url) {
           const response = await requestDict(
             item.dict.url,
             item.dict.method || 'GET',
             item.dict.params || {},
             item.dict.body || {},
           )
-          if (response.data) {
+          if (response.data)
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-          }
-        } else if (item.dict.data) {
+        }
+        else if (item.dict.data) {
           if (isArray(item.dict.data)) {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
-          } else if (isFunction(item.dict.data)) {
+          }
+          else if (isFunction(item.dict.data)) {
             const response = await item.dict.data()
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
           }
@@ -642,19 +151,17 @@ const init = () => {
       }
     })
     const obj = []
-    for (let name in form.value) {
-      columns.value.map(item => {
-        if (item.dataIndex === name && item.control && isFunction(item.control)) {
+    for (const name in form.value) {
+      columns.value.forEach((item) => {
+        if (item.dataIndex === name && item.control && isFunction(item.control))
           obj.push(item.control(form.value[name], form.value))
-        }
       })
     }
-    obj.map(changItem => {
-      columns.value.map((item, idx) => {
-        for (let name in changItem) {
-          if (name == item.dataIndex) {
+    obj.forEach((changItem) => {
+      columns.value.forEach((item, idx) => {
+        for (const name in changItem) {
+          if (name === item.dataIndex)
             columns.value[idx] = Object.assign(item, changItem[name] || {})
-          }
         }
       })
     })
@@ -664,16 +171,17 @@ const init = () => {
 
 const handlerProps = (allowType, item, tmpArr) => {
   let data = []
-  let tran = {}
+  const tran = {}
   if (allowType.includes(item.formType)) {
-    data = tmpArr.map(dicItem => {
+    data = tmpArr.map((dicItem) => {
       const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
-      let tmp = dicItem[(item.dict.props && item.dict.props.value) || 'code']
-      const value = typeof tmp == 'boolean' ? tmp + '' : tmp
+      const tmp = dicItem[(item.dict.props && item.dict.props.value) || 'code']
+      const value = typeof tmp == 'boolean' ? `${tmp}` : tmp
       tran[value] = label
       return { label, value }
     })
-  } else {
+  }
+  else {
     data = tmpArr
   }
   data.tran = tran
@@ -683,7 +191,7 @@ const handlerProps = (allowType, item, tmpArr) => {
 const handlerCascader = (val, column) => {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     formLoading.value = true
-    column.cascaderItem.map(async name => {
+    column.cascaderItem.map(async (name) => {
       const dict = columns.value.filter(col => col.dataIndex === name && col.dict)[0].dict
       if (dict && dict.url && dict.props) {
         let response
@@ -694,21 +202,23 @@ const handlerCascader = (val, column) => {
             dict.params || {},
             dict.data || {},
           )
-        } else {
-          let temp = { key: val }
+        }
+        else {
+          const temp = { key: val }
           const params = Object.assign(dict.params || {}, temp)
           const data = Object.assign(dict.data || {}, temp)
           response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
         }
         if (response.data && response.code === 200) {
-          formDictData.value[name] = response.data.map(dicItem => {
+          formDictData.value[name] = response.data.map((dicItem) => {
             return {
               label: dicItem[(dict.props && dict.props.label) || 'code'],
               value: dicItem[(dict.props && dict.props.value) || 'value'],
             }
           })
-        } else {
-          Message.error('字典联动请求失败：' + name)
+        }
+        else {
+          Message.error(`字典联动请求失败：${name}`)
           console.error(response)
         }
       }
@@ -717,13 +227,12 @@ const handlerCascader = (val, column) => {
   }
 }
 
-const getComponent = item => {
-  if (!item.formType) {
-    return `a-input`
-  }
-  if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType)) {
+const getComponent = (item) => {
+  if (!item.formType)
+    return 'a-input'
+
+  if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType))
     return `a-${item.formType}-picker`
-  }
 
   switch (item.formType) {
     case 'upload':
@@ -753,3 +262,500 @@ props.autoInit && init()
 
 defineExpose({ init, reset })
 </script>
+
+<script>
+export default {
+  name: 'MaForm',
+}
+</script>
+
+<template>
+  <div class="w-full">
+    <a-spin :loading="formLoading" tip="加载中..." class="w-full">
+      <a-form
+        ref="formRef"
+        v-bind="$attrs"
+        :model="form"
+        :label-align="props.options?.labelAlign ?? 'right'"
+        @submit="submit"
+      >
+        <div :class="`grid grid-cols-1 lg:grid-cols-${props.options.layout === 'auto' ? props.options?.cols ?? 1 : 1}`">
+          <template v-if="props.options.layout === 'auto'">
+            <template v-for="(item, index) in columns" :key="index">
+              <a-form-item
+                v-show="typeof item.display == 'undefined' || item.display === true"
+                :label="item.title"
+                :field="item.dataIndex"
+                label-col-flex="auto"
+                :label-col-style="{ width: item.labelWidth ? item.labelWidth : props.options.labelWidth || '100px' }"
+                :rules="item.rules || []"
+                :validate-trigger="item.validateTrigger"
+                :validate-status="item.validateStatus"
+              >
+                <slot v-if="item.formType !== 'form-group'" :name="`form-${item.dataIndex}`" v-bind="{ form, item }">
+                  <a-select
+                    v-if="item.formType === 'select'"
+                    v-model="form[item.dataIndex]"
+                    :virtual-list-props="item.virtualList ? { height: 200 } : undefined"
+                    :placeholder="item.placeholder || `请选择${item.title}`"
+                    allow-clear
+                    allow-search
+                    :max-tag-count="item.maxTagCount || 1"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    :options="formDictData[item.dataIndex]"
+                    :multiple="item.multiple"
+                    @change="handlerCascader($event, item)"
+                  />
+
+                  <a-checkbox-group
+                    v-else-if="item.formType === 'checkbox'"
+                    v-model="form[item.dataIndex]"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    @change="handlerCascader($event, item)"
+                  >
+                    <a-checkbox
+                      v-for="option in formDictData[item.dataIndex]"
+                      :key="option"
+                      :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                    >
+                      {{ option.label }}
+                    </a-checkbox>
+                  </a-checkbox-group>
+
+                  <a-radio-group
+                    v-else-if="item.formType === 'radio'"
+                    v-model="form[item.dataIndex]"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    :type="item.type"
+                    @change="handlerCascader($event, item)"
+                  >
+                    <a-radio
+                      v-for="option in formDictData[item.dataIndex]"
+                      :key="option"
+                      :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                    >
+                      {{ option.label }}
+                    </a-radio>
+                  </a-radio-group>
+
+                  <a-transfer
+                    v-else-if="item.formType === 'transfer'"
+                    v-model="form[item.dataIndex]"
+                    :title="['源数据', '目标数据']"
+                    :show-search="item.showSearch"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    :data="formDictData[item.dataIndex]"
+                    @change="item.change && item.change($event, { form, item, index })"
+                    @click="item.click && item.click($event, { form, item, index })"
+                    @blur="item.blur && item.blur($event, { form, item, index })"
+                  />
+
+                  <a-cascader
+                    v-else-if="item.formType === 'cascader'"
+                    v-model="form[item.dataIndex]"
+                    :placeholder="item.placeholder || `请选择${item.title}`"
+                    allow-clear
+                    allow-search
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    :expand-trigger="item.trigger || 'click'"
+                    :options="formDictData[item.dataIndex]"
+                    :multiple="item.multiple"
+                    @change="item.change && item.change($event, { form, item, index })"
+                    @click="item.click && item.click($event, { form, item, index })"
+                    @blur="item.blur && item.blur($event, { form, item, index })"
+                  />
+
+                  <a-tree-select
+                    v-else-if="item.formType === 'treeSelect' || item.formType === 'tree-select'"
+                    v-model="form[item.dataIndex]"
+                    :tree-props="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
+                    :placeholder="item.placeholder || `请选择${item.title}，可通过 key 搜索`"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    allow-clear
+                    allow-search
+                    :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
+                    :tree-checkable="item.multiple"
+                    :multiple="item.multiple"
+                    :data="formDictData[item.dataIndex]"
+                    @change="item.change && item.change($event, { form, item, index })"
+                    @click="item.click && item.click($event, { form, item, index })"
+                    @blur="item.blur && item.blur($event, { form, item, index })"
+                  />
+
+                  <component
+                    :is="getComponent(item)"
+                    v-else-if="['date', 'range', 'time'].includes(item.formType)"
+                    v-model="form[item.dataIndex]"
+                    :placeholder="
+                      item.formType === 'range'
+                        ? ['请选择开始时间', '请选择结束时间']
+                        : item.placeholder
+                          ? item.placeholder
+                          : `请选择${item.title}`
+                    "
+                    :format="item.format || ''"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    :show-time="item.showTime"
+                    :type="item.type"
+                    :mode="item.mode"
+                    allow-clear
+                    style="width: 100%"
+                    @change="item.change && item.change($event, { form, item, index })"
+                    @click="item.click && item.click($event, { form, item, index })"
+                    @blur="item.blur && item.blur($event, { form, item, index })"
+                  />
+
+                  <component
+                    :is="getComponent(item)"
+                    v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
+                    v-model="form[item.dataIndex]"
+                    :placeholder="item.placeholder || `请选择${item.title}`"
+                    :format="item.format || ''"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    allow-clear
+                    style="width: 100%"
+                    @change="item.change && item.change($event, { form, item, index })"
+                    @click="item.click && item.click($event, { form, item, index })"
+                    @blur="item.blur && item.blur($event, { form, item, index })"
+                  />
+
+                  <component
+                    :is="getComponent(item)"
+                    v-else-if="item.formType === 'mention'"
+                    v-model="form[item.dataIndex]"
+                    :placeholder="item.placeholder || `请输入${item.title}`"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    :split="item.split"
+                    :type="item.type"
+                    allow-clear
+                    :prefix="item.prefix"
+                    @change="item.change && item.change($event, { form, item, index })"
+                    @click="item.click && item.click($event, { form, item, index })"
+                    @blur="item.blur && item.blur($event, { form, item, index })"
+                  />
+
+                  <component
+                    :is="getComponent(item)"
+                    v-else
+                    v-model="form[item.dataIndex]"
+                    :placeholder="item.placeholder || `请输入${item.title}`"
+                    :disabled="item.disabled"
+                    :readonly="item.readonly"
+                    :max-length="item.maxLength || 0"
+                    :max="item.max"
+                    :min="item.min"
+                    :step="item.step"
+                    :precision="item.precision"
+                    :checked-value="item.checkedValue"
+                    :unchecked-value="item.uncheckedValue"
+                    :show-ticks="item.showTicks"
+                    :allow-half="item.half"
+                    :type="item.type"
+                    :autocomplete="
+                      item.formType === 'input-password' || item.type === 'password' ? 'off' : item.autocomplete
+                    "
+                    :limit="item.limit || 0"
+                    :accept="item.accept || '*'"
+                    :tip="item.tip"
+                    :multiple="item.multiple || false"
+                    :rounded="item.rounded || false"
+                    :title="item.title || '点击上传'"
+                    :icon="item.icon || 'icon-plus'"
+                    :chunk="item.chunk || false"
+                    :only-data="item?.onlyData ?? true"
+                    :return-type="item?.returnType ?? 'url'"
+                    :only-id="item?.onlyId ?? true"
+                    :file-type="item.fileType || 'button'"
+                    :show-word-limit="['input', 'textarea'].includes(item.formType) ? true : false"
+                    :is-echo="item.isEcho"
+                    :mode="item.mode"
+                    :height="item.height || undefined"
+                    :language="item.language || 'javascript'"
+                    :is-bind="item.language || false"
+                    allow-clear
+                    :style="item.style"
+                    @change="item.change && item.change($event, { form, item, index })"
+                    @click="item.click && item.click($event, { form, item, index })"
+                    @blur="item.blur && item.blur($event, { form, item, index })"
+                  />
+                </slot>
+
+                <MaFormGroup
+                  v-else
+                  v-model="form[item.dataIndex]"
+                  :options="item.childrenOptions"
+                  :columns="item.children"
+                >
+                  <template
+                    v-for="(groupItem, groupIndex) in item.children"
+                    :key="groupIndex"
+                    #[groupItem.dataIndex]="{ data }"
+                  >
+                    <slot :name="`${item.dataIndex}-${groupItem.dataIndex}`" v-bind="{ data, groupItem, groupIndex }" />
+                  </template>
+                </MaFormGroup>
+                <template v-if="item.formExtra" #extra>
+                  {{ item.formExtra }}
+                </template>
+              </a-form-item>
+            </template>
+          </template>
+          <a-row v-else :gutter="props.options?.gutter ?? 24">
+            <template v-for="(item, index) in columns" :key="index">
+              <a-col :span="parseInt(props.options.layout === 'customer' ? item.span || 24 : 24)">
+                <a-form-item
+                  v-show="typeof item.display == 'undefined' || item.display === true"
+                  :label="item.title"
+                  :field="item.dataIndex"
+                  label-col-flex="auto"
+                  :label-col-style="{ width: item.labelWidth ? item.labelWidth : props.options.labelWidth || '100px' }"
+                  :rules="item.rules || []"
+                  :validate-trigger="item.validateTrigger"
+                  :validate-status="item.validateStatus"
+                >
+                  <slot v-if="item.formType !== 'form-group'" :name="`form-${item.dataIndex}`" v-bind="{ form, item }">
+                    <a-select
+                      v-if="item.formType === 'select'"
+                      v-model="form[item.dataIndex]"
+                      :virtual-list-props="item.virtualList ? { height: 200 } : undefined"
+                      :placeholder="item.placeholder || `请选择${item.title}`"
+                      allow-clear
+                      allow-search
+                      :max-tag-count="item.maxTagCount || 1"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      :options="formDictData[item.dataIndex]"
+                      :multiple="item.multiple"
+                      @change="handlerCascader($event, item)"
+                    />
+
+                    <a-checkbox-group
+                      v-else-if="item.formType === 'checkbox'"
+                      v-model="form[item.dataIndex]"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      @change="handlerCascader($event, item)"
+                    >
+                      <a-checkbox
+                        v-for="option in formDictData[item.dataIndex]"
+                        :key="option"
+                        :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                      >
+                        {{ option.label }}
+                      </a-checkbox>
+                    </a-checkbox-group>
+
+                    <a-radio-group
+                      v-else-if="item.formType === 'radio'"
+                      v-model="form[item.dataIndex]"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      :type="item.type"
+                      @change="handlerCascader($event, item)"
+                    >
+                      <a-radio
+                        v-for="option in formDictData[item.dataIndex]"
+                        :key="option"
+                        :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                      >
+                        {{ option.label }}
+                      </a-radio>
+                    </a-radio-group>
+
+                    <a-transfer
+                      v-else-if="item.formType === 'transfer'"
+                      v-model="form[item.dataIndex]"
+                      :title="['源数据', '目标数据']"
+                      :show-search="item.showSearch"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      :data="formDictData[item.dataIndex]"
+                      @change="item.change && item.change($event, { form, item, index })"
+                      @click="item.click && item.click($event, { form, item, index })"
+                      @blur="item.blur && item.blur($event, { form, item, index })"
+                    />
+
+                    <a-cascader
+                      v-else-if="item.formType === 'cascader'"
+                      v-model="form[item.dataIndex]"
+                      :placeholder="item.placeholder || `请选择${item.title}`"
+                      allow-clear
+                      allow-search
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      :expand-trigger="item.trigger || 'click'"
+                      :options="formDictData[item.dataIndex]"
+                      :multiple="item.multiple"
+                      @change="item.change && item.change($event, { form, item, index })"
+                      @click="item.click && item.click($event, { form, item, index })"
+                      @blur="item.blur && item.blur($event, { form, item, index })"
+                    />
+
+                    <a-tree-select
+                      v-else-if="item.formType === 'treeSelect' || item.formType === 'tree-select'"
+                      v-model="form[item.dataIndex]"
+                      :tree-props="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
+                      :placeholder="item.placeholder || `请选择${item.title}，可通过 key 搜索`"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      allow-clear
+                      allow-search
+                      :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
+                      :tree-checkable="item.multiple"
+                      :multiple="item.multiple"
+                      :data="formDictData[item.dataIndex]"
+                      @change="item.change && item.change($event, { form, item, index })"
+                      @click="item.click && item.click($event, { form, item, index })"
+                      @blur="item.blur && item.blur($event, { form, item, index })"
+                    />
+
+                    <component
+                      :is="getComponent(item)"
+                      v-else-if="['date', 'range', 'time'].includes(item.formType)"
+                      v-model="form[item.dataIndex]"
+                      :placeholder="
+                        item.formType === 'range'
+                          ? ['请选择开始时间', '请选择结束时间']
+                          : item.placeholder
+                            ? item.placeholder
+                            : `请选择${item.title}`
+                      "
+                      :format="item.format || ''"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      :show-time="item.showTime"
+                      :type="item.type"
+                      :mode="item.mode"
+                      allow-clear
+                      style="width: 100%"
+                      @change="item.change && item.change($event, { form, item, index })"
+                      @click="item.click && item.click($event, { form, item, index })"
+                      @blur="item.blur && item.blur($event, { form, item, index })"
+                    />
+
+                    <component
+                      :is="getComponent(item)"
+                      v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
+                      v-model="form[item.dataIndex]"
+                      :placeholder="item.placeholder || `请选择${item.title}`"
+                      :format="item.format || ''"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      allow-clear
+                      style="width: 100%"
+                      @change="item.change && item.change($event, { form, item, index })"
+                      @click="item.click && item.click($event, { form, item, index })"
+                      @blur="item.blur && item.blur($event, { form, item, index })"
+                    />
+
+                    <component
+                      :is="getComponent(item)"
+                      v-else-if="item.formType === 'mention'"
+                      v-model="form[item.dataIndex]"
+                      :placeholder="item.placeholder || `请输入${item.title}`"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      :split="item.split"
+                      :type="item.type"
+                      allow-clear
+                      :prefix="item.prefix"
+                      @change="item.change && item.change($event, { form, item, index })"
+                      @click="item.click && item.click($event, { form, item, index })"
+                      @blur="item.blur && item.blur($event, { form, item, index })"
+                    />
+
+                    <component
+                      :is="getComponent(item)"
+                      v-else
+                      v-model="form[item.dataIndex]"
+                      :placeholder="item.placeholder || `请输入${item.title}`"
+                      :disabled="item.disabled"
+                      :readonly="item.readonly"
+                      :max-length="item.maxLength || 0"
+                      :max="item.max"
+                      :min="item.min"
+                      :step="item.step"
+                      :precision="item.precision"
+                      :checked-value="item.checkedValue"
+                      :unchecked-value="item.uncheckedValue"
+                      :show-ticks="item.showTicks"
+                      :allow-half="item.half"
+                      :type="item.type"
+                      :autocomplete="
+                        item.formType === 'input-password' || item.type === 'password' ? 'off' : item.autocomplete
+                      "
+                      :limit="item.limit || 0"
+                      :accept="item.accept || '*'"
+                      :tip="item.tip"
+                      :multiple="item.multiple || false"
+                      :rounded="item.rounded || false"
+                      :title="item.title || '点击上传'"
+                      :icon="item.icon || 'icon-plus'"
+                      :chunk="item.chunk || false"
+                      :only-data="item?.onlyData ?? true"
+                      :return-type="item?.returnType ?? 'url'"
+                      :only-id="item?.onlyId ?? true"
+                      :file-type="item.fileType || 'button'"
+                      :show-word-limit="['input', 'textarea'].includes(item.formType) ? true : false"
+                      :is-echo="item.isEcho"
+                      :mode="item.mode"
+                      :height="item.height || undefined"
+                      :language="item.language || 'javascript'"
+                      :is-bind="item.language || false"
+                      allow-clear
+                      :style="item.style"
+                      @change="item.change && item.change($event, { form, item, index })"
+                      @click="item.click && item.click($event, { form, item, index })"
+                      @blur="item.blur && item.blur($event, { form, item, index })"
+                    />
+                  </slot>
+
+                  <MaFormGroup
+                    v-else
+                    v-model="form[item.dataIndex]"
+                    :options="item.childrenOptions"
+                    :columns="item.children"
+                  >
+                    <template
+                      v-for="(groupItem, groupIndex) in item.children"
+                      :key="groupIndex"
+                      #[groupItem.dataIndex]="{ data }"
+                    >
+                      <slot
+                        :name="`${item.dataIndex}-${groupItem.dataIndex}`"
+                        v-bind="{ data, groupItem, groupIndex }"
+                      />
+                    </template>
+                  </MaFormGroup>
+                  <template v-if="item.formExtra" #extra>
+                    {{ item.formExtra }}
+                  </template>
+                </a-form-item>
+              </a-col>
+            </template>
+          </a-row>
+        </div>
+        <div v-if="props.options?.showButtons ?? true" class="text-center mt-5">
+          <a-space size="large">
+            <a-button html-type="submit" type="primary">
+              <icon-check /> {{ props.options.submitText || '提交' }}
+            </a-button>
+            <a-button @click="formRef.resetFields()">
+              <icon-refresh /> 重置
+            </a-button>
+            <slot name="buttons" />
+          </a-space>
+        </div>
+      </a-form>
+    </a-spin>
+  </div>
+</template>

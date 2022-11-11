@@ -7,36 +7,204 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import commonApi from '@/api/common'
+import queueMessage from '@/api/system/queueMessage'
+
+const typeIcon = ref({
+  send_box: 'icon-send',
+  receive_box: 'icon-email',
+  carbon_copy_mine: 'icon-copy',
+  todo: 'icon-calendar',
+  announcement: 'icon-mobile',
+  notice: 'icon-notification',
+  private_message: 'icon-message',
+})
+
+const msgType = ref([])
+const msgMenuRef = ref()
+const crudRef = ref()
+const receiveCrudRef = ref()
+const currentKey = ref()
+const detailVisible = ref(false)
+const detailLoading = ref(true)
+const receiveListVisible = ref(false)
+const record = ref({})
+
+onMounted(async () => {
+  const response = await commonApi.getDict('queue_msg_type')
+  msgType.value = response.data
+  msgType.value.unshift(...[
+    { key: 'receive_box', title: '收件箱' }, { key: 'send_box', title: '已发送' },
+  ])
+  await getMessageList('receive_box', 0)
+})
+
+const getMessageList = async (key, index) => {
+  nextTick(() => {
+    const children = msgMenuRef.value.children
+    if (children && !children[index].className.includes('active')) {
+      for (let i = 0; i < children.length; i++) children[i].className = ''
+      children[index].className = 'active'
+      if (!['send_box', 'receive_box'].includes(key))
+        crud.value.requestParams.content_type = key
+      else
+        crud.value.requestParams.content_type = 'all'
+
+      currentKey.value = key
+      loadData(key)
+    }
+    else {
+
+    }
+  })
+}
+
+const loadData = (key) => {
+  crud.value.api = key === 'send_box' ? queueMessage.getSendList : queueMessage.getReceiveList
+  const sendBy = { title: '发送人', dataIndex: 'send_user.nickname', width: 120, addDisplay: false, editDisplay: false }
+  if (key === 'send_box' && columns.value[0].title === '发送人')
+    columns.value.splice(0, 1)
+  else if (key !== 'send_box' && columns.value[0].title !== '发送人')
+    columns.value.unshift(sendBy)
+
+  crudRef.value.requestData()
+}
+
+const changeReadStatus = (key) => {
+  crud.value.requestParams.read_status = key
+  crudRef.value.requestData()
+}
+
+const showDetail = async (row) => {
+  detailVisible.value = true
+  detailLoading.value = true
+  await queueMessage.updateReadStatus({ ids: row.id })
+  record.value = row
+  detailLoading.value = false
+}
+
+const showReceiveList = (id) => {
+  receiveListVisible.value = true
+  receiveCrud.value.requestParams.id = id
+  receiveCrudRef.value.requestData()
+}
+
+const receiveCrud = ref({
+  api: queueMessage.getReceiveUser,
+  requestParams: {},
+  autoRequest: false,
+})
+
+const receiveColumns = ref([
+  { title: '用户名', dataIndex: 'username' },
+  { title: '昵称', dataIndex: 'nickname' },
+  { title: '查看状态', dataIndex: 'read_status' },
+])
+
+const crud = ref({
+  autoRequest: false,
+  showIndex: false,
+  requestParams: { read_status: 'all' },
+  rowSelection: { showCheckedAll: true },
+  add: { show: true, text: '发私信', api: queueMessage.sendPrivateMessage },
+  delete: { show: true, api: queueMessage.deletes },
+  operationColumn: true,
+  operationWidth: 240,
+  viewLayoutSetting: { width: 800 },
+  api: () => {},
+})
+
+const columns = ref([
+  {
+    title: '消息标题',
+    dataIndex: 'title',
+    search: true,
+    rules: [{
+      required: true,
+      message: '消息标题必填',
+    }],
+    validateTrigger: 'blur',
+  },
+  {
+    title: '消息类型',
+    dataIndex: 'content_type',
+    formType: 'select',
+    width: 150,
+    dict: { name: 'queue_msg_type', translation: true, props: { label: 'title', value: 'key' } },
+    addDisplay: false,
+    editDisplay: false,
+  },
+  {
+    title: '接收用户',
+    dataIndex: 'users',
+    formType: 'select-user',
+    isEcho: true,
+    rules: [{
+      required: true,
+      message: '请选择接收用户',
+    }],
+    hide: true,
+  },
+  {
+    title: '消息内容',
+    dataIndex: 'content',
+    formType: 'editor',
+    hide: true,
+  },
+  {
+    title: '发送时间',
+    dataIndex: 'created_at',
+    width: 180,
+    search: true,
+    formType: 'range',
+    addDisplay: false,
+    editDisplay: false,
+  },
+])
+</script>
+
+<script>
+export default { name: 'Message' }
+</script>
+
 <template>
   <div class="ma-content-block p-3 lg:h-full block lg:border-0 lg:flex justify-between">
-    <ul class="w-full lg:w-52 msg-menu p-2 shadow" ref="msgMenuRef">
+    <ul ref="msgMenuRef" class="w-full lg:w-52 msg-menu p-2 shadow">
       <li
         v-for="(item, index) in msgType"
         :key="item"
         @click="getMessageList(item.key, index)"
       >
-        <Component :is="typeIcon[item.key] ? typeIcon[item.key] : 'icon-message'" /> 
-        <span class="pl-3">{{ item.title }}</span></li>
+        <Component :is="typeIcon[item.key] ? typeIcon[item.key] : 'icon-message'" />
+        <span class="pl-3">{{ item.title }}</span>
+      </li>
     </ul>
     <div class="h-hull w-full lg:ml-3 lg:mr-2 pt-2">
-      <ma-crud :crud="crud" :columns="columns" ref="crudRef">
-
+      <ma-crud ref="crudRef" :crud="crud" :columns="columns">
         <template #operation>
           <a-radio-group
+            v-if="currentKey !== 'send_box'"
             class="mt-2 lg:mt-0"
             type="button"
-            default-value="all"
-            @change="changeReadStatus" v-if="currentKey !== 'send_box'">
-            <a-radio value="all">全部</a-radio>
-            <a-radio value="1">未读</a-radio>
-            <a-radio value="2">已读</a-radio>
+            default-value="all" @change="changeReadStatus"
+          >
+            <a-radio value="all">
+              全部
+            </a-radio>
+            <a-radio value="1">
+              未读
+            </a-radio>
+            <a-radio value="2">
+              已读
+            </a-radio>
           </a-radio-group>
         </template>
 
         <template #operationBeforeExtend="{ record }">
           <a-link
-            @click="showReceiveList(record.id)"
             v-if="currentKey === 'send_box'"
+            @click="showReceiveList(record.id)"
           >
             <icon-user-group /> 接收用户
           </a-link>
@@ -49,7 +217,9 @@
     </div>
 
     <a-drawer v-model:visible="detailVisible" width="1000px" :footer="false">
-      <template #title>消息详情</template>
+      <template #title>
+        消息详情
+      </template>
       <a-spin :loading="detailLoading" tip="数据加载中..." class="block">
         <a-typography :style="{ marginTop: '-30px' }">
           <a-typography-title>
@@ -61,178 +231,20 @@
             </a-space>
           </a-typography-paragraph>
           <a-typography-paragraph>
-            <div v-html="record?.content" ></div>
+            <div v-html="record?.content" />
           </a-typography-paragraph>
         </a-typography>
       </a-spin>
     </a-drawer>
 
     <a-modal v-model:visible="receiveListVisible" width="1000px">
-      <template #title>接收用户列表</template>
-      <ma-crud :crud="receiveCrud" :columns="receiveColumns" ref="receiveCrudRef" />
+      <template #title>
+        接收用户列表
+      </template>
+      <ma-crud ref="receiveCrudRef" :crud="receiveCrud" :columns="receiveColumns" />
     </a-modal>
   </div>
-
 </template>
-<script setup>
-  import { nextTick, onMounted, ref } from 'vue'
-  import commonApi from '@/api/common'
-  import queueMessage from '@/api/system/queueMessage'
-
-  const typeIcon = ref({
-    send_box: 'icon-send',
-    receive_box: 'icon-email',
-    carbon_copy_mine: 'icon-copy',
-    todo: 'icon-calendar',
-    announcement: 'icon-mobile',
-    notice: 'icon-notification',
-    private_message : 'icon-message',
-  })
-
-  const msgType = ref([])
-  const msgMenuRef = ref()
-  const crudRef = ref()
-  const receiveCrudRef = ref()
-  const currentKey = ref()
-  const detailVisible = ref(false)
-  const detailLoading = ref(true)
-  const receiveListVisible = ref(false)
-  const record = ref({})
-  
-  onMounted(async () => {
-    const response = await commonApi.getDict('queue_msg_type')
-    msgType.value = response.data
-    msgType.value.unshift(...[
-      { key: 'receive_box', title: '收件箱' }, { key: 'send_box', title: '已发送' }
-    ])
-    await getMessageList('receive_box', 0)
-  })
-
-  const getMessageList = async (key, index) => {
-    nextTick(() => {
-      const children = msgMenuRef.value.children
-      if (children && children[index].className.indexOf('active') === -1) {
-        for ( let i = 0; i < children.length; i++) children[i].className = ''
-        children[index].className = 'active'
-        if (! ['send_box', 'receive_box'].includes(key)) {
-          crud.value.requestParams.content_type = key
-        } else {
-          crud.value.requestParams.content_type = 'all'
-        }
-        currentKey.value = key
-        loadData(key)
-      } else {
-        return
-      }
-    })
-  }
-
-  const loadData = (key) => {
-    crud.value.api = key === 'send_box' ? queueMessage.getSendList : queueMessage.getReceiveList
-    const sendBy = { title: '发送人', dataIndex: 'send_user.nickname', width: 120, addDisplay: false, editDisplay: false  }
-    if (key === 'send_box' && columns.value[0].title === '发送人') {
-      columns.value.splice(0, 1)
-    } else if (key !== 'send_box' && columns.value[0].title !== '发送人') {
-      columns.value.unshift(sendBy)
-    }
-    crudRef.value.requestData()
-  }
-
-  const changeReadStatus = (key) => {
-    crud.value.requestParams.read_status = key
-    crudRef.value.requestData()
-  }
-
-  const showDetail = async(row) => {
-    detailVisible.value = true
-    detailLoading.value = true
-    await queueMessage.updateReadStatus({ ids: row.id })
-    record.value = row
-    detailLoading.value = false
-  }
-
-  const showReceiveList = (id) => {
-    receiveListVisible.value = true
-    receiveCrud.value.requestParams.id = id
-    receiveCrudRef.value.requestData()
-  }
-
-  const receiveCrud = ref({
-    api: queueMessage.getReceiveUser,
-    requestParams: {},
-    autoRequest: false
-  })
-
-  const receiveColumns = ref([
-    { title: '用户名', dataIndex: 'username' },
-    { title: '昵称', dataIndex: 'nickname' },
-    { title: '查看状态', dataIndex: 'read_status' }
-  ])
-
-  const crud = ref({
-    autoRequest: false,
-    showIndex: false,
-    requestParams: { read_status: 'all' },
-    rowSelection: { showCheckedAll: true },
-    add: { show: true, text: '发私信', api: queueMessage.sendPrivateMessage },
-    delete: { show: true, api: queueMessage.deletes },
-    operationColumn: true,
-    operationWidth: 240,
-    viewLayoutSetting: { width: 800 },
-    api: () => {}
-  })
-
-  const columns = ref([
-    {
-      title: '消息标题',
-      dataIndex: 'title',
-      search: true,
-      rules: [{
-        required: true,
-        message: '消息标题必填',
-      }],
-      validateTrigger: 'blur',
-    },
-    {
-      title: '消息类型',
-      dataIndex: 'content_type',
-      formType: 'select',
-      width: 150,
-      dict: { name: 'queue_msg_type', translation: true, props: { label: 'title', value: 'key' } },
-      addDisplay: false, editDisplay: false 
-    },
-    {
-      title: '接收用户',
-      dataIndex: 'users',
-      formType: 'select-user',
-      isEcho: true,
-      rules: [{
-        required: true,
-        message: '请选择接收用户',
-      }],
-      hide: true,
-    },
-    {
-      title: '消息内容',
-      dataIndex: 'content',
-      formType: 'editor',
-      hide: true,
-    },
-    {
-      title: '发送时间',
-      dataIndex: 'created_at',
-      width: 180,
-      search: true,
-      formType: 'range',
-      addDisplay: false,
-      editDisplay: false 
-    },
-  ])
-
-</script>
-<script>
-export default { name: 'message' }
-</script>
 
 <style scoped lang="less">
 .msg-menu{

@@ -1,4 +1,4 @@
-import order from './order.js'
+import order from './order'
 import * as signup from './signup'
 import * as sta from './sta'
 

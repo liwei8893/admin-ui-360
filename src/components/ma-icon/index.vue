@@ -7,14 +7,56 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+
+<script setup>
+import * as arcoIcons from '@arco-design/web-vue/es/icon'
+import * as maIcons from '@/assets/ma-icons'
+const props = defineProps({
+  modelValue: { type: String },
+})
+
+const emit = defineEmits(['update:modelValue'])
+
+const mineadminIcons = reactive([])
+const arcodesignIcons = reactive([])
+const visible = ref(false)
+const currentIcon = ref()
+
+onMounted(() => (currentIcon.value = props.modelValue))
+
+for (const icon in arcoIcons)
+  arcodesignIcons.push(icon)
+
+arcodesignIcons.pop()
+
+for (const icon in maIcons)
+  mineadminIcons.push(`ma-icon-${icon}`.toLowerCase())
+
+const selectIcon = (icon, className) => {
+  currentIcon.value = icon
+  emit('update:modelValue', currentIcon.value)
+  visible.value = false
+}
+
+const handlerChange = (value) => {
+  selectIcon(value, '')
+}
+</script>
+
+<script>
+export default {
+  name: 'MaIcon',
+}
+</script>
+
 <template>
   <div>
     <a-input-group class="flex">
       <a-select
+        v-model="currentIcon"
         placeholder="输入、下拉选择或点击右侧按钮选择"
         allow-search
         allow-clear
-        v-model="currentIcon"
         @change="handlerChange"
       >
         <a-optgroup label="Arco Design">
@@ -37,11 +79,15 @@
       <div class="icon-container">
         <component :is="currentIcon" v-if="currentIcon" />
       </div>
-      <a-button type="primary" @click="() => (visible = true)">选择图标</a-button>
+      <a-button type="primary" @click="() => (visible = true)">
+        选择图标
+      </a-button>
     </a-input-group>
 
     <a-modal v-model:visible="visible" width="800px" draggable :footer="false">
-      <template #title>选择图标</template>
+      <template #title>
+        选择图标
+      </template>
       <a-tabs class="tabs">
         <a-tab-pane key="arco" title="Arco Design">
           <ul class="arco">
@@ -61,50 +107,6 @@
     </a-modal>
   </div>
 </template>
-
-<script>
-export default {
-  name: 'MaIcon',
-}
-</script>
-<script setup>
-import { reactive, ref, onMounted } from 'vue'
-import * as arcoIcons from '@arco-design/web-vue/es/icon'
-import * as maIcons from '@/assets/ma-icons'
-
-const mineadminIcons = reactive([])
-const arcodesignIcons = reactive([])
-const visible = ref(false)
-const currentIcon = ref()
-
-const props = defineProps({
-  modelValue: { type: String },
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-onMounted(() => (currentIcon.value = props.modelValue))
-
-for (let icon in arcoIcons) {
-  arcodesignIcons.push(icon)
-}
-
-arcodesignIcons.pop()
-
-for (let icon in maIcons) {
-  mineadminIcons.push(`ma-icon-${icon}`.toLowerCase())
-}
-
-const selectIcon = (icon, className) => {
-  currentIcon.value = icon
-  emit('update:modelValue', currentIcon.value)
-  visible.value = false
-}
-
-const handlerChange = value => {
-  selectIcon(value, '')
-}
-</script>
 
 <style scoped lang="less">
 .icon-container {

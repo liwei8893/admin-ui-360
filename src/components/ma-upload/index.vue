@@ -7,229 +7,15 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="inline-block w-full">
-    <div class="upload-image flex" v-if="props.type === 'image' && !props.chunk">
-      <div
-        :class="'image-list ' + (props.rounded ? 'rounded-full' : '')"
-        v-if="!props.multiple && currentItem && props.showList"
-      >
-        <a-progress
-          v-if="currentItem.status === 'uploading' && currentItem.percent < 100"
-          :percent="currentItem.percent"
-          animation
-          type="circle"
-          size="small"
-          class="progress"
-        />
-        <a-button class="delete" @click="removeSignImage()" v-if="currentItem.percent === 100">
-          <template #icon>
-            <icon-delete />
-          </template>
-        </a-button>
-        <a-image
-          v-if="currentItem.percent === 100 && currentItem.status === 'complete'"
-          width="130"
-          height="130"
-          :class="props.rounded ? 'rounded-full' : ''"
-          :src="fileList.url ? fileList.url : fileList ? fileList : currentItem.url"
-        />
-      </div>
-      <a-space
-        v-else-if="props.multiple && !currentItem && props.showList"
-        :class="isArray(fileList) && fileList.length > 0 ? 'mr-2' : ''"
-      >
-        <div :class="'image-list ' + (props.rounded ? 'rounded-full' : '')" v-for="(file, idx) in fileList" :key="idx">
-          <a-progress
-            v-if="file.status === 'uploading' && file.percent < 100"
-            :percent="file.percent"
-            animation
-            type="circle"
-            size="small"
-            class="progress"
-          />
-          <a-button class="delete" @click="removeImage(idx)" v-if="file.percent === 100">
-            <template #icon>
-              <icon-delete />
-            </template>
-          </a-button>
-          <a-image
-            v-if="file.percent === 100 && file.status === 'complete'"
-            width="130"
-            height="130"
-            :class="props.rounded ? 'rounded-full' : ''"
-            :src="file.url ? file.url : file"
-          />
-        </div>
-      </a-space>
 
-      <a-upload
-        :custom-request="handleQiniuUpload"
-        :show-file-list="false"
-        :multiple="props.multiple"
-        :accept="accept"
-        :disabled="props.disabled"
-        :tip="props.tip"
-        :limit="props.limit"
-      >
-        <template #upload-button>
-          <slot name="customer">
-            <div
-              :class="'upload-skin ' + (props.rounded ? 'rounded-full' : 'rounded-sm')"
-              v-if="!props.modelValue || props.modelValue.length === 0 || props.multiple || !currentItem"
-            >
-              <div class="icon text-3xl">
-                <component :is="props.icon" />
-              </div>
-              <div class="title">
-                {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
-              </div>
-            </div>
-          </slot>
-        </template>
-      </a-upload>
-    </div>
-
-    <div class="upload-file" v-if="props.type === 'file' && !props.chunk">
-      <a-upload
-        :custom-request="handleQiniuUpload"
-        :show-file-list="props.showList"
-        :multiple="props.multiple"
-        :accept="accept"
-        :disabled="props.disabled"
-        :tip="props.tip"
-        :draggable="draggable"
-        :limit="props.limit"
-        :show-retry-button="false"
-        :show-cancel-button="false"
-        @before-remove="removeFile"
-      >
-        <template #upload-button v-if="props.fileType === 'drag'">
-          <slot name="customer">
-            <div
-              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
-              class="rounded text-center p-7 w-full"
-            >
-              <div>
-                <icon-upload class="text-5xl text-gray-400" />
-                <div class="text-red-600 font-bold">
-                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
-                </div>
-                将文件拖到此处，或<span style="color: #3370ff">点击上传</span>
-              </div>
-            </div>
-          </slot>
-        </template>
-      </a-upload>
-    </div>
-
-    <div class="upload-video flex flex-col" v-if="props.type === 'video' && !props.chunk">
-      <div class="flex">
-        <a-input v-model="fileList"></a-input>
-        <a-upload
-          class="w-auto"
-          :custom-request="handleQiniuUpload"
-          :show-file-list="false"
-          :multiple="false"
-          :accept="accept"
-          :disabled="props.disabled"
-          :tip="props.tip"
-          :draggable="draggable"
-          :limit="props.limit"
-          :show-retry-button="false"
-          :show-cancel-button="false"
-          @before-remove="removeFile"
-        >
-        </a-upload>
-      </div>
-      <a-progress
-        v-if="currentItem && currentItem.status === 'uploading' && currentItem.percent < 100"
-        :percent="currentItem.percent / 100"
-        animation
-        size="small"
-        class="progress"
-      />
-    </div>
-
-    <div class="chunk" v-if="props.chunk">
-      <a-upload
-        :custom-request="handleQiniuUpload"
-        :show-file-list="false"
-        :multiple="props.multiple"
-        :accept="accept"
-        :disabled="props.disabled"
-        :tip="props.tip"
-        :draggable="draggable"
-        :limit="props.limit"
-        :show-retry-button="false"
-        :show-cancel-button="false"
-        @before-remove="removeFile"
-      >
-        <template #upload-button v-if="props.fileType === 'drag'">
-          <slot name="customer">
-            <div
-              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
-              class="rounded text-center p-7 w-full"
-            >
-              <div>
-                <icon-upload class="text-5xl text-gray-400" />
-                <div class="text-red-600 font-bold">
-                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
-                </div>
-                {{ $t('upload.uploadDesc') }}<span style="color: #3370ff">{{ $t('upload.clickUpload') }}</span>
-              </div>
-            </div>
-          </slot>
-        </template>
-      </a-upload>
-      <div class="chunk-upload-list mt-3" v-if="fileList && props.showList">
-        <a-space direction="vertical" fill>
-          <template v-if="props.multiple">
-            <div class="chunk-file-list flex flex-col" v-for="item in fileList" :key="item.uid">
-              <div class="flex justify-between items-center">
-                <div>{{ item.name }}</div>
-                <a-button shape="circle" @click="removeChunkFile(item)">
-                  <template #icon>
-                    <icon-delete />
-                  </template>
-                </a-button>
-              </div>
-              <a-progress animation :percent="item.percent || 0" class="mt-2" />
-            </div>
-          </template>
-          <div v-else class="chunk-file-list flex flex-col">
-            <div class="flex justify-between items-center">
-              <div>{{ fileList.file.name }}</div>
-              <a-button shape="circle" @click="removeChunkFile">
-                <template #icon>
-                  <icon-delete />
-                </template>
-              </a-button>
-            </div>
-            <a-progress animation :percent="fileList.percent || 0" class="mt-2" />
-          </div>
-        </a-space>
-      </div>
-    </div>
-  </div>
-</template>
-<script>
-export default {
-  name: 'MaUpload',
-}
-</script>
 <script setup>
-import { ref, watch, nextTick } from 'vue'
-import commonApi from '@/api/common'
 import file2md5 from 'file2md5'
 import { Message } from '@arco-design/web-vue'
-import tool from '@/utils/tool'
 import { useI18n } from 'vue-i18n'
-import { isArray, isObject, isString } from '@/utils'
 import { useQiniuUpload } from '@cps/ma-upload'
-
-const { t } = useI18n()
-const emit = defineEmits(['update:modelValue'])
+import tool from '@/utils/tool'
+import commonApi from '@/api/common'
+import { isArray, isObject, isString } from '@/utils'
 const props = defineProps({
   modelValue: { type: [String, Array, Object], default: () => {} },
   title: { type: String, default: 'buttonText' },
@@ -239,7 +25,7 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   size: { type: Number, default: 200 * 1024 * 1024 },
   chunk: { type: Boolean, default: false },
-  chunkSize: { type: Number, default: 1 * 1024 * 1024 },
+  chunkSize: { type: Number, default: 1024 * 1024 },
   limit: { type: Number, default: 0 },
   tip: { type: String, default: undefined },
   type: { type: String, default: 'image' },
@@ -250,6 +36,9 @@ const props = defineProps({
   showList: { type: Boolean, default: true },
 })
 
+const emit = defineEmits(['update:modelValue'])
+
+const { t } = useI18n()
 const fileList = ref()
 const accept = ref()
 const draggable = ref(false)
@@ -263,20 +52,17 @@ const storageMode = {
 
 const init = () => {
   nextTick(() => {
-    if (props.type === 'image' && props.accept !== '*') {
+    if (props.type === 'image' && props.accept !== '*')
       accept.value = '.jpg,jpeg,.gif,.png,.svg,.bpm'
-    } else {
+    else
       accept.value = props.accept
-    }
   })
 
-  if ((props.type === 'file' || props.chunk) && props.fileType === 'drag') {
+  if ((props.type === 'file' || props.chunk) && props.fileType === 'drag')
     draggable.value = true
-  }
 
-  if (props.multiple) {
+  if (props.multiple)
     fileList.value = []
-  }
 
   if (props.type === 'image' && (isString(props.modelValue) || isObject(props.modelValue))) {
     fileList.value = props.modelValue
@@ -294,19 +80,20 @@ const init = () => {
     }
   }
   if (props.type === 'video') {
-    watch(fileList, val => {
+    watch(fileList, (val) => {
       emit('update:modelValue', val)
     })
   }
 
   if (props.type === 'image' && isArray(props.modelValue)) {
     fileList.value = []
-    props.modelValue.map(item => {
+    props.modelValue.forEach((item) => {
       if (isObject(item)) {
         item.status = 'complete'
         item.percent = 100
         fileList.value.push(item)
-      } else {
+      }
+      else {
         fileList.value.push({ status: 'complete', percent: 100, url: item })
       }
     })
@@ -315,19 +102,21 @@ const init = () => {
   if (props.type === 'image') {
     watch(
       () => props.modelValue,
-      vl => {
+      (vl) => {
         if (isArray(props.modelValue)) {
           fileList.value = []
-          props.modelValue.map(item => {
+          props.modelValue.forEach((item) => {
             if (isObject(item)) {
               item.status = 'complete'
               item.percent = 100
               fileList.value.push(item)
-            } else {
+            }
+            else {
               fileList.value.push({ status: 'complete', percent: 100, url: item })
             }
           })
-        } else if (isString(props.modelValue) || isObject(props.modelValue)) {
+        }
+        else if (isString(props.modelValue) || isObject(props.modelValue)) {
           fileList.value = props.modelValue
         }
       },
@@ -335,8 +124,9 @@ const init = () => {
   }
 }
 
-const handleQiniuUpload = async options => {
-  if (!options.fileItem) return
+const handleQiniuUpload = async (options) => {
+  if (!options.fileItem)
+    return
   const file = options.fileItem.file
   currentItem.value = options.fileItem
   // if (!checkSize(file)) {
@@ -344,29 +134,29 @@ const handleQiniuUpload = async options => {
   //   return false
   // }
 
-  const next = response => {
+  const next = (response) => {
     currentItem.value.percent = Math.floor(response.total.percent)
   }
-  const error = err => {
+  const error = (err) => {
     Message.error(err)
   }
-  const complete = res => {
+  const complete = (res) => {
     currentItem.value.status = 'complete'
-    console.log(res)
     fileList.value = props.onlyData ? res[props.returnType] : res
     emit('update:modelValue', fileList.value)
   }
   await useQiniuUpload({ file, next, complete, error })
 }
 
-const uploadImageHandler = async options => {
-  if (!options.fileItem) return
-  if (!props.multiple) {
+const uploadImageHandler = async (options) => {
+  if (!options.fileItem)
+    return
+  if (!props.multiple)
     currentItem.value = options.fileItem
-  }
+
   const file = options.fileItem.file
   if (!checkSize(file)) {
-    Message.warning(file.name + ' ' + t('upload.sizeLimit'))
+    Message.warning(`${file.name} ${t('upload.sizeLimit')}`)
     currentItem.value = undefined
     return
   }
@@ -383,7 +173,8 @@ const uploadImageHandler = async options => {
         currentItem.value.status = 'complete'
         currentItem.value.percent = 100
       }, 1000)
-    } else {
+    }
+    else {
       const index = fileList.value.length
       result.status = 'uploading'
       result.percent = 0
@@ -395,8 +186,8 @@ const uploadImageHandler = async options => {
         fileList.value[index].status = 'complete'
         fileList.value[index].percent = 100
       }, 1200)
-      let files = []
-      fileList.value.map(item => {
+      const files = []
+      fileList.value.forEach((item) => {
         files.push(props.onlyData ? item[props.returnType] : item)
       })
       emit('update:modelValue', files)
@@ -404,37 +195,39 @@ const uploadImageHandler = async options => {
   }
 }
 
-const uploadFileHandler = async options => {
+const uploadFileHandler = async (options) => {
   const { onError, onSuccess, fileItem } = options
   if (!checkSize(fileItem.file)) {
-    Message.warning(fileItem.file.name + ' ' + t('upload.sizeLimit'))
+    Message.warning(`${fileItem.file.name} ${t('upload.sizeLimit')}`)
     return false
   }
 
-  uploadRequest(fileItem.file).then(res => {
+  uploadRequest(fileItem.file).then((res) => {
     res ? onSuccess(res) : onError(res)
     res.url = tool.attachUrl(res.url, storageMode[res.storage_mode])
     res.uid = fileItem.uid
     if (props.multiple) {
-      let files = []
+      const files = []
       fileList.value.push(res)
-      fileList.value.map(item => {
+      fileList.value.forEach((item) => {
         files.push(props.onlyData && item[props.returnType] ? item[props.returnType] : item)
       })
       emit('update:modelValue', files)
-    } else {
+    }
+    else {
       fileList.value = res
       emit('update:modelValue', props.onlyData && res[props.returnType] ? res[props.returnType] : res)
     }
   })
 }
 
-const chunkUpload = async options => {
+const chunkUpload = async (options) => {
   let idx
   if (props.multiple) {
     fileList.value.push(options.fileItem)
     idx = fileList.value.length - 1
-  } else {
+  }
+  else {
     fileList.value = options.fileItem
   }
 
@@ -466,11 +259,12 @@ const chunkUpload = async options => {
           fileList.value[idx].percent = 1
           fileList.value[idx].res = res.data
           const files = []
-          fileList.value.map(item => {
+          fileList.value.forEach((item) => {
             item.percent === 1 && files.push(props.onlyData ? item.res[props.returnType] : item.res)
           })
           emit('update:modelValue', files)
-        } else {
+        }
+        else {
           fileList.value.percent = 1
           emit('update:modelValue', props.onlyData ? res.data[props.returnType] : res.data)
         }
@@ -478,20 +272,20 @@ const chunkUpload = async options => {
       }
       if (res.data && res.data.code && res.data.code === 201) {
         const percent = parseFloat((1 / chunks).toFixed(2))
-        if (props.multiple) {
+        if (props.multiple)
           fileList.value[idx].percent += percent
-        } else {
+        else
           fileList.value.percent += percent
-        }
       }
     }
-  } catch (e) {
+  }
+  catch (e) {
     console.error(e)
     Message.error(t('upload.fileHashFail'))
   }
 }
 
-const uploadRequest = async file => {
+const uploadRequest = async (file) => {
   try {
     const hash = await file2md5(file)
     const dataForm = new FormData()
@@ -503,15 +297,16 @@ const uploadRequest = async file => {
     const api = props.type === 'image' ? commonApi.uploadImage : commonApi.uploadFile
 
     return api(dataForm)
-      .then(response => {
+      .then((response) => {
         return response.data
       })
-      .catch(e => {
+      .catch((e) => {
         console.error(e)
         Message.error(t('upload.uploadFailed'))
         return false
       })
-  } catch (e) {
+  }
+  catch (e) {
     console.error(e)
     Message.error(t('upload.fileHashFail'))
     return false
@@ -523,38 +318,41 @@ const checkSize = file => file.size < props.size
 const removeChunkFile = (file = null) => {
   if (props.multiple) {
     const files = []
-    fileList.value.map((item, idx) => {
-      if (file.uid === item.uid) {
+    fileList.value.forEach((item, idx) => {
+      if (file.uid === item.uid)
         fileList.value.splice(idx, 1)
-      } else if (item.res) {
+      else if (item.res)
         files.push(props.onlyData ? item.res[props.returnType] : item.res)
-      }
     })
     emit('update:modelValue', files)
-  } else {
+  }
+  else {
     fileList.value = undefined
     emit('update:modelValue', undefined)
   }
 }
 
-const removeFile = async fileItem => {
+const removeFile = async (fileItem) => {
   try {
     if (props.multiple) {
-      let files = []
-      fileList.value.map((item, idx) => {
-        if (item.uid === fileItem.uid) fileList.value.splice(idx, 1)
+      const files = []
+      fileList.value.forEach((item, idx) => {
+        if (item.uid === fileItem.uid)
+          fileList.value.splice(idx, 1)
       })
-      fileList.value.map(item => {
+      fileList.value.forEach((item) => {
         files.push(props.onlyData && item[props.returnType] ? item[props.returnType] : item)
       })
       emit('update:modelValue', files)
       return true
-    } else {
+    }
+    else {
       fileList.value = undefined
       emit('update:modelValue', undefined)
       return true
     }
-  } catch (e) {
+  }
+  catch (e) {
     console.error(e)
     Message.error(t('upload.fileHashFail'))
     return false
@@ -567,15 +365,227 @@ const removeSignImage = () => {
   emit('update:modelValue', undefined)
 }
 
-const removeImage = idx => {
+const removeImage = (idx) => {
   fileList.value.splice(idx, 1)
-  let files = []
+  const files = []
   fileList.value.map(item => files.push(item.url || item))
   emit('update:modelValue', files)
 }
 
 init()
 </script>
+
+<script>
+export default {
+  name: 'MaUpload',
+}
+</script>
+
+<template>
+  <div class="inline-block w-full">
+    <div v-if="props.type === 'image' && !props.chunk" class="upload-image flex">
+      <div
+        v-if="!props.multiple && currentItem && props.showList"
+        :class="`image-list ${props.rounded ? 'rounded-full' : ''}`"
+      >
+        <a-progress
+          v-if="currentItem.status === 'uploading' && currentItem.percent < 100"
+          :percent="currentItem.percent"
+          animation
+          type="circle"
+          size="small"
+          class="progress"
+        />
+        <a-button v-if="currentItem.percent === 100" class="delete" @click="removeSignImage()">
+          <template #icon>
+            <icon-delete />
+          </template>
+        </a-button>
+        <a-image
+          v-if="currentItem.percent === 100 && currentItem.status === 'complete'"
+          width="130"
+          height="130"
+          :class="props.rounded ? 'rounded-full' : ''"
+          :src="fileList.url ? fileList.url : fileList ? fileList : currentItem.url"
+        />
+      </div>
+      <a-space
+        v-else-if="props.multiple && !currentItem && props.showList"
+        :class="isArray(fileList) && fileList.length > 0 ? 'mr-2' : ''"
+      >
+        <div v-for="(file, idx) in fileList" :key="idx" :class="`image-list ${props.rounded ? 'rounded-full' : ''}`">
+          <a-progress
+            v-if="file.status === 'uploading' && file.percent < 100"
+            :percent="file.percent"
+            animation
+            type="circle"
+            size="small"
+            class="progress"
+          />
+          <a-button v-if="file.percent === 100" class="delete" @click="removeImage(idx)">
+            <template #icon>
+              <icon-delete />
+            </template>
+          </a-button>
+          <a-image
+            v-if="file.percent === 100 && file.status === 'complete'"
+            width="130"
+            height="130"
+            :class="props.rounded ? 'rounded-full' : ''"
+            :src="file.url ? file.url : file"
+          />
+        </div>
+      </a-space>
+
+      <a-upload
+        :custom-request="handleQiniuUpload"
+        :show-file-list="false"
+        :multiple="props.multiple"
+        :accept="accept"
+        :disabled="props.disabled"
+        :tip="props.tip"
+        :limit="props.limit"
+      >
+        <template #upload-button>
+          <slot name="customer">
+            <div
+              v-if="!props.modelValue || props.modelValue.length === 0 || props.multiple || !currentItem"
+              :class="`upload-skin ${props.rounded ? 'rounded-full' : 'rounded-sm'}`"
+            >
+              <div class="icon text-3xl">
+                <component :is="props.icon" />
+              </div>
+              <div class="title">
+                {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
+              </div>
+            </div>
+          </slot>
+        </template>
+      </a-upload>
+    </div>
+
+    <div v-if="props.type === 'file' && !props.chunk" class="upload-file">
+      <a-upload
+        :custom-request="handleQiniuUpload"
+        :show-file-list="props.showList"
+        :multiple="props.multiple"
+        :accept="accept"
+        :disabled="props.disabled"
+        :tip="props.tip"
+        :draggable="draggable"
+        :limit="props.limit"
+        :show-retry-button="false"
+        :show-cancel-button="false"
+        @before-remove="removeFile"
+      >
+        <template v-if="props.fileType === 'drag'" #upload-button>
+          <slot name="customer">
+            <div
+              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
+              class="rounded text-center p-7 w-full"
+            >
+              <div>
+                <icon-upload class="text-5xl text-gray-400" />
+                <div class="text-red-600 font-bold">
+                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
+                </div>
+                将文件拖到此处，或<span style="color: #3370ff">点击上传</span>
+              </div>
+            </div>
+          </slot>
+        </template>
+      </a-upload>
+    </div>
+
+    <div v-if="props.type === 'video' && !props.chunk" class="upload-video flex flex-col">
+      <div class="flex">
+        <a-input v-model="fileList" />
+        <a-upload
+          class="w-auto"
+          :custom-request="handleQiniuUpload"
+          :show-file-list="false"
+          :multiple="false"
+          :accept="accept"
+          :disabled="props.disabled"
+          :tip="props.tip"
+          :draggable="draggable"
+          :limit="props.limit"
+          :show-retry-button="false"
+          :show-cancel-button="false"
+          @before-remove="removeFile"
+        />
+      </div>
+      <a-progress
+        v-if="currentItem && currentItem.status === 'uploading' && currentItem.percent < 100"
+        :percent="currentItem.percent / 100"
+        animation
+        size="small"
+        class="progress"
+      />
+    </div>
+
+    <div v-if="props.chunk" class="chunk">
+      <a-upload
+        :custom-request="handleQiniuUpload"
+        :show-file-list="false"
+        :multiple="props.multiple"
+        :accept="accept"
+        :disabled="props.disabled"
+        :tip="props.tip"
+        :draggable="draggable"
+        :limit="props.limit"
+        :show-retry-button="false"
+        :show-cancel-button="false"
+        @before-remove="removeFile"
+      >
+        <template v-if="props.fileType === 'drag'" #upload-button>
+          <slot name="customer">
+            <div
+              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
+              class="rounded text-center p-7 w-full"
+            >
+              <div>
+                <icon-upload class="text-5xl text-gray-400" />
+                <div class="text-red-600 font-bold">
+                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
+                </div>
+                {{ $t('upload.uploadDesc') }}<span style="color: #3370ff">{{ $t('upload.clickUpload') }}</span>
+              </div>
+            </div>
+          </slot>
+        </template>
+      </a-upload>
+      <div v-if="fileList && props.showList" class="chunk-upload-list mt-3">
+        <a-space direction="vertical" fill>
+          <template v-if="props.multiple">
+            <div v-for="item in fileList" :key="item.uid" class="chunk-file-list flex flex-col">
+              <div class="flex justify-between items-center">
+                <div>{{ item.name }}</div>
+                <a-button shape="circle" @click="removeChunkFile(item)">
+                  <template #icon>
+                    <icon-delete />
+                  </template>
+                </a-button>
+              </div>
+              <a-progress animation :percent="item.percent || 0" class="mt-2" />
+            </div>
+          </template>
+          <div v-else class="chunk-file-list flex flex-col">
+            <div class="flex justify-between items-center">
+              <div>{{ fileList.file.name }}</div>
+              <a-button shape="circle" @click="removeChunkFile">
+                <template #icon>
+                  <icon-delete />
+                </template>
+              </a-button>
+            </div>
+            <a-progress animation :percent="fileList.percent || 0" class="mt-2" />
+          </div>
+        </a-space>
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped lang="less">
 .upload-skin {

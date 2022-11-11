@@ -7,120 +7,30 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="pl-2 pr-2">
-    <a-form :model="form">
-      <a-input-group>
-        <div class="mr-3 w-28">请求地址</div>
-        <a-select :options="methods" style="width: 130px" v-model="form.mode" />
-        <a-input v-model="form.url" placeholder="请输入接口地址" />
-        <a-button type="primary" @click="requestServer"><icon-send /> 发送请求</a-button>
-      </a-input-group>
-    </a-form>
-    <a-tabs v-model:active-key="activeTab" class="mt-5">
-      <a-tab-pane key="query" title="设置Query">
-        <div class="pl-2 pr-2">
-          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
-          <a-table :data="params.query" :pagination="false">
-            <template #columns>
-              <a-table-column title="#">
-                <template #cell="{rowIndex}">
-                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
-                </template>
-              </a-table-column>
-              <a-table-column title="键名" field="name">
-                <template #cell="{ record }">
-                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
-                </template>
-              </a-table-column>
-              <a-table-column title="值" field="value">
-                <template #cell="{ record }">
-                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
-                </template>
-              </a-table-column>
-            </template>
-          </a-table>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane key="body" title="设置Body">
-        <div class="pl-2 pr-2">
-          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
-          <a-table :data="params.body" :pagination="false">
-            <template #columns>
-              <a-table-column title="#">
-                <template #cell="{rowIndex}">
-                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
-                </template>
-              </a-table-column>
-              <a-table-column title="键名" field="name">
-                <template #cell="{ record }">
-                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
-                </template>
-              </a-table-column>
-              <a-table-column title="值" field="value">
-                <template #cell="{ record }">
-                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
-                </template>
-              </a-table-column>
-            </template>
-          </a-table>
-        </div>
-      </a-tab-pane>
-      <a-tab-pane key="header" title="设置Header">
-        <div class="pl-2 pr-2">
-          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
-          <a-table :data="params.header" :pagination="false">
-            <template #columns>
-              <a-table-column title="#">
-                <template #cell="{rowIndex}">
-                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
-                </template>
-              </a-table-column>
-              <a-table-column title="键名" field="name">
-                <template #cell="{ record }">
-                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
-                </template>
-              </a-table-column>
-              <a-table-column title="值" field="value">
-                <template #cell="{ record }">
-                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
-                </template>
-              </a-table-column>
-            </template>
-          </a-table>
-        </div>
-      </a-tab-pane>
-    </a-tabs>
-
-    <a-divider orientation="left">服务器响应</a-divider>
-    <ma-code-editor v-model="response" :height="240" :readonly="true" :isBind="true" />
-  </div>
-</template>
-
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
+import { Message } from '@arco-design/web-vue'
 import { useDocStore } from '@/store'
 import { formatJson } from '@/utils/common'
-import { request } from '@/utils/request.js'
-import { Message } from '@arco-design/web-vue'
+import { request } from '@/utils/request'
 
+const props = defineProps({ row: Object })
 const docStore = useDocStore()
 const response = ref('')
 
-const props = defineProps({ row: Object })
 const activeTab = ref('query')
 const methods = ref([
-  { label: '所有模式', value: 'A'},
-  { label: 'GET', value: 'G'},
-  { label: 'POST', value: 'P'},
-  { label: 'PUT', value: 'U'},
-  { label: 'DELETE', value: 'D'},
+  { label: '所有模式', value: 'A' },
+  { label: 'GET', value: 'G' },
+  { label: 'POST', value: 'P' },
+  { label: 'PUT', value: 'U' },
+  { label: 'DELETE', value: 'D' },
 ])
 
 const params = reactive({
   header: [],
   query: [],
-  body: []
+  body: [],
 })
 
 const add = () => {
@@ -133,7 +43,7 @@ const del = (idx) => {
 
 const form = ref({
   mode: props.row?.request_mode,
-  url: `/api/v1/${props.row?.access_name}`
+  url: `/api/v1/${props.row?.access_name}`,
 })
 
 const requestServer = async () => {
@@ -159,24 +69,24 @@ const requestServer = async () => {
     default: mode = 'GET'
   }
 
-  let header = {}
-  let query  = {}
-  let body   = {}
+  const header = {}
+  const query = {}
+  const body = {}
 
-  params.header.map(item => {
+  params.header.map((item) => {
     header[item.name] = item.value
   })
-  params.query.map(item => {
+  params.query.map((item) => {
     query[item.name] = item.value
   })
-  params.body.map(item => {
+  params.body.map((item) => {
     body[item.name] = item.value
   })
 
   const config = {
     header: Object.assign(header, docStore.globalParams?.header),
     params: Object.assign(query, docStore.globalParams?.query),
-    data  : Object.assign(body, docStore.globalParams?.body),
+    data: Object.assign(body, docStore.globalParams?.body),
     url: form.value.url,
     method: mode,
   }
@@ -187,9 +97,123 @@ const requestServer = async () => {
 
 watch(
   () => props.row,
-  vl => {
+  (vl) => {
     form.value.mode = vl?.request_mode
-    form.value.url  = `/api/v1/${vl?.access_name}`
-  }
+    form.value.url = `/api/v1/${vl?.access_name}`
+  },
 )
 </script>
+
+<template>
+  <div class="pl-2 pr-2">
+    <a-form :model="form">
+      <a-input-group>
+        <div class="mr-3 w-28">
+          请求地址
+        </div>
+        <a-select v-model="form.mode" :options="methods" style="width: 130px" />
+        <a-input v-model="form.url" placeholder="请输入接口地址" />
+        <a-button type="primary" @click="requestServer">
+          <icon-send /> 发送请求
+        </a-button>
+      </a-input-group>
+    </a-form>
+    <a-tabs v-model:active-key="activeTab" class="mt-5">
+      <a-tab-pane key="query" title="设置Query">
+        <div class="pl-2 pr-2">
+          <a-button type="primary" class="mb-3" @click="add">
+            <icon-plus /> 新增
+          </a-button>
+          <a-table :data="params.query" :pagination="false">
+            <template #columns>
+              <a-table-column title="#">
+                <template #cell="{ rowIndex }">
+                  <a-button type="outline" @click="del(rowIndex)">
+                    <template #icon>
+                      <icon-delete />
+                    </template>
+                  </a-button>
+                </template>
+              </a-table-column>
+              <a-table-column title="键名" field="name">
+                <template #cell="{ record }">
+                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
+                </template>
+              </a-table-column>
+              <a-table-column title="值" field="value">
+                <template #cell="{ record }">
+                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
+                </template>
+              </a-table-column>
+            </template>
+          </a-table>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane key="body" title="设置Body">
+        <div class="pl-2 pr-2">
+          <a-button type="primary" class="mb-3" @click="add">
+            <icon-plus /> 新增
+          </a-button>
+          <a-table :data="params.body" :pagination="false">
+            <template #columns>
+              <a-table-column title="#">
+                <template #cell="{ rowIndex }">
+                  <a-button type="outline" @click="del(rowIndex)">
+                    <template #icon>
+                      <icon-delete />
+                    </template>
+                  </a-button>
+                </template>
+              </a-table-column>
+              <a-table-column title="键名" field="name">
+                <template #cell="{ record }">
+                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
+                </template>
+              </a-table-column>
+              <a-table-column title="值" field="value">
+                <template #cell="{ record }">
+                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
+                </template>
+              </a-table-column>
+            </template>
+          </a-table>
+        </div>
+      </a-tab-pane>
+      <a-tab-pane key="header" title="设置Header">
+        <div class="pl-2 pr-2">
+          <a-button type="primary" class="mb-3" @click="add">
+            <icon-plus /> 新增
+          </a-button>
+          <a-table :data="params.header" :pagination="false">
+            <template #columns>
+              <a-table-column title="#">
+                <template #cell="{ rowIndex }">
+                  <a-button type="outline" @click="del(rowIndex)">
+                    <template #icon>
+                      <icon-delete />
+                    </template>
+                  </a-button>
+                </template>
+              </a-table-column>
+              <a-table-column title="键名" field="name">
+                <template #cell="{ record }">
+                  <a-input v-model="record.name" allow-clear placeholder="请输入键名" />
+                </template>
+              </a-table-column>
+              <a-table-column title="值" field="value">
+                <template #cell="{ record }">
+                  <a-input v-model="record.value" allow-clear placeholder="请输入值" />
+                </template>
+              </a-table-column>
+            </template>
+          </a-table>
+        </div>
+      </a-tab-pane>
+    </a-tabs>
+
+    <a-divider orientation="left">
+      服务器响应
+    </a-divider>
+    <ma-code-editor v-model="response" :height="240" :readonly="true" :is-bind="true" />
+  </div>
+</template>

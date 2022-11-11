@@ -7,24 +7,25 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import IframeView from './components/iframe-view.vue'
+import { useAppStore, useKeepAliveStore } from '@/store'
+
+const appStore = useAppStore()
+const keepStore = useKeepAliveStore()
+</script>
+
 <template>
   <a-layout-content class="work-area customer-scrollbar relative">
-    <div class="h-full" :class="{ 'p-3': $route.path.indexOf('maIframe') === -1 }">
+    <div :class="{ 'p-3': $route.path.indexOf('maIframe') === -1 }" class="h-full">
       <router-view v-slot="{ Component }">
         <transition :name="appStore.animation" mode="out-in">
           <keep-alive :include="keepStore.keepAlives">
-            <component :is="Component" :key="$route.fullPath" v-if="keepStore.show" />
+            <component :is="Component" v-if="keepStore.show" :key="$route.fullPath" />
           </keep-alive>
         </transition>
       </router-view>
-      <iframe-view />
+      <IframeView />
     </div>
   </a-layout-content>
 </template>
-
-<script setup>
-  import { useAppStore, useKeepAliveStore } from '@/store'
-  import IframeView from './components/iframe-view.vue'
-  const appStore = useAppStore()
-  const keepStore = useKeepAliveStore()
-</script>

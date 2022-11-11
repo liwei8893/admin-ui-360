@@ -1,7 +1,6 @@
 <script lang="tsx" setup>
 import { BasicModal, useModalInner } from '@cps/modal'
-import { reactive, ref } from 'vue'
-import CustomRender from '@cps/ma-crud/js/custom-render.js'
+import CustomRender from '@cps/ma-crud/js/custom-render'
 import { isMobile } from '@/utils'
 
 const emit = defineEmits(['ok', 'register'])
@@ -73,7 +72,7 @@ export default { name: 'ViewUsersRenewModal' }
               <CustomRender
                 :column="column"
                 :record="record"
-                :render="row.customRender"
+                :custom-render="row.customRender"
                 :row-index="rowIndex"
               />
             </template>

@@ -9,7 +9,6 @@
 -->
 <script setup>
 import { isFunction } from 'lodash-es'
-import { nextTick, onMounted, ref, watch } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import { VideoPreview } from '@cps/basic'
 import { useModal } from '@cps/modal'

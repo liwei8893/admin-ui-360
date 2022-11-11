@@ -7,45 +7,11 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block">
-    <a-space class="flex">
-      <a-button type="primary" @click="visible = true"><icon-select-all /> 选择用户</a-button>
-      <a-tag size="large" color="blue">已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位用户</a-tag>
-      <a-input-tag
-        v-model="userList"
-        :style="{ width: '320px' }"
-        placeholder="请点击前面按钮选择用户"
-        :max-tag-count="3"
-        disabled
-      />
-    </a-space>
 
-    <a-modal v-model:visible="visible" width="1000px" draggable :on-before-ok="close" unmountOnClose>
-      <template #title>选择用户</template>
-
-      <ma-crud
-        ref="crudRef"
-        :crud="crud"
-        :columns="columns"
-        v-model:selected-keys="selecteds"
-        @selection-change="selectHandler"
-      />
-    </a-modal>
-  </div>
-</template>
-
-<script>
-export default {
-  name: 'MaUser',
-}
-</script>
 <script setup>
-import { onMounted, ref, watch } from 'vue'
-import commonApi from '@/api/common'
 import { Message } from '@arco-design/web-vue'
 import { isArray, isEmpty } from 'lodash-es'
-
+import commonApi from '@/api/common'
 const props = defineProps({
   modelValue: { type: Array },
   isEcho: { type: Boolean, default: false },
@@ -59,35 +25,38 @@ const selecteds = ref([])
 const userList = ref([])
 
 onMounted(() => {
-  if (props.isEcho && props.onlyId) selecteds.value = props.modelValue
+  if (props.isEcho && props.onlyId)
+    selecteds.value = props.modelValue
 })
 
 watch(
   () => props.modelValue,
-  val => {
-    if (props.isEcho && props.onlyId) selecteds.value = val
+  (val) => {
+    if (props.isEcho && props.onlyId)
+      selecteds.value = val
   },
 )
 
-const selectHandler = rows => {
+const selectHandler = (rows) => {
   selecteds.value = rows
 }
 
-const close = async done => {
+const close = async (done) => {
   if (isArray(selecteds.value) && selecteds.value.length > 0) {
     const response = await commonApi.getUserInfoByIds({ ids: selecteds.value })
     if (!isEmpty(response) && isArray(response.data)) {
-      userList.value = response.data.map(item => {
+      userList.value = response.data.map((item) => {
         return `${item.username}(${item.id})`
       })
-      if (props.onlyId) {
+      if (props.onlyId)
         emit('update:modelValue', selecteds.value)
-      } else {
+      else
         emit('update:modelValue', response.data)
-      }
+
       Message.success('选择成功')
     }
-  } else {
+  }
+  else {
     emit('update:modelValue', [])
     userList.value = []
   }
@@ -131,6 +100,46 @@ const columns = ref([
   },
 ])
 </script>
+
+<script>
+export default {
+  name: 'MaUser',
+}
+</script>
+
+<template>
+  <div class="ma-content-block">
+    <a-space class="flex">
+      <a-button type="primary" @click="visible = true">
+        <icon-select-all /> 选择用户
+      </a-button>
+      <a-tag size="large" color="blue">
+        已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位用户
+      </a-tag>
+      <a-input-tag
+        v-model="userList"
+        :style="{ width: '320px' }"
+        placeholder="请点击前面按钮选择用户"
+        :max-tag-count="3"
+        disabled
+      />
+    </a-space>
+
+    <a-modal v-model:visible="visible" width="1000px" draggable :on-before-ok="close" unmount-on-close>
+      <template #title>
+        选择用户
+      </template>
+
+      <ma-crud
+        ref="crudRef"
+        v-model:selected-keys="selecteds"
+        :crud="crud"
+        :columns="columns"
+        @selection-change="selectHandler"
+      />
+    </a-modal>
+  </div>
+</template>
 
 <style scoped>
 :deep(.arco-tabs-nav-type-capsule .arco-tabs-nav-tab) {

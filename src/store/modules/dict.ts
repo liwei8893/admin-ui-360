@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import commonApi from '@/api/common.js'
+import commonApi from '@/api/common'
 
 interface DictModel {
   id: number

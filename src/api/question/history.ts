@@ -1,4 +1,4 @@
-import { request } from '@/utils/request.js'
+import { request } from '@/utils/request'
 
 /**
  * 错题表 API JS
@@ -35,7 +35,7 @@ export default {
    */
   update(id, data = {}) {
     return request({
-      url: 'question/history/update/' + id,
+      url: `question/history/update/${id}`,
       method: 'put',
       data,
     })

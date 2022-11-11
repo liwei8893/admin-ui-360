@@ -7,9 +7,28 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import { useAppStore } from '@/store'
+import skins from '@/config/skins'
+
+const visible = ref(false)
+const appStore = useAppStore()
+
+const open = () => visible.value = true
+const close = () => visible.value = false
+
+const useSkin = name => appStore.useSkin(name)
+
+const skinList = reactive(skins)
+
+defineExpose({ open })
+</script>
+
 <template>
-  <a-modal v-model:visible="visible" width="600px" @cancel="close" :footer="false">
-    <template #title>{{ $t('sys.changeSkin') }}</template>
+  <a-modal v-model:visible="visible" width="600px" :footer="false" @cancel="close">
+    <template #title>
+      {{ $t('sys.changeSkin') }}
+    </template>
     <div class="flex flex-col">
       <a-card
         v-for="(item, index) in skinList"
@@ -19,7 +38,9 @@
       >
         <a-row class="w-full flex items-center">
           <a-col :span="3" class="flex flex-col text-center">
-            <div class="leading-6">{{ $t(`skin.${item.name}`) }}</div>
+            <div class="leading-6">
+              {{ $t(`skin.${item.name}`) }}
+            </div>
           </a-col>
           <a-col :span="6" class="flex flex-col text-center">
             <a-image :src="item.thumb" class="rounded border" />
@@ -41,24 +62,6 @@
     </div>
   </a-modal>
 </template>
-
-<script setup>
-import { reactive, ref } from 'vue'
-import { useAppStore } from '@/store'
-import skins from '@/config/skins'
-
-const visible = ref(false)
-const appStore = useAppStore()
-
-const open = () => visible.value = true
-const close = () => visible.value = false
-
-const useSkin = (name) => appStore.useSkin(name)
-
-const skinList = reactive(skins)
-
-defineExpose({ open })
-</script>
 
 <style scoped lang="less">
 </style>

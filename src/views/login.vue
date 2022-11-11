@@ -8,9 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { reactive, ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '@/store'
-import { useRouter, useRoute } from 'vue-router'
 
 const router = useRouter()
 const route = useRoute()
@@ -23,9 +22,9 @@ const userStore = useUserStore()
 const redirect = route.query.redirect ? route.query.redirect : '/'
 
 const handleSubmit = async ({ values, errors }) => {
-  if (loading.value) {
+  if (loading.value)
     return
-  }
+
   loading.value = true
   if (!errors) {
     const result = await userStore.login(form)
@@ -33,23 +32,28 @@ const handleSubmit = async ({ values, errors }) => {
       loading.value = false
       return
     }
-    router.push(redirect)
+    await router.push(redirect)
   }
   loading.value = false
 }
 </script>
+
 <template>
   <div class="bg-gray-200 login-container">
     <div class="mx-auto flex h-full items-center justify-between login-width">
       <div class="mx-auto hidden w-6/12 rounded-l bg-blue-50 pr-5 pl-5 left-panel md:block">
-        <div class="logo"><img src="/logo.svg" width="45" alt="" /><span>HGYKAdmin</span></div>
+        <div class="logo">
+          <img src="/logo.svg" width="45" alt=""><span>HGYKAdmin</span>
+        </div>
         <div class="flex justify-end slogan">
           <span>---- {{ $t('sys.login.slogan') }}</span>
         </div>
       </div>
 
       <div class="md:w-6/12 w-11/12 md:rounded-r mx-auto pl-5 pr-5 pb-10 bg-white h-[433px]">
-        <h2 class="mt-10 mb-10 pb-0 text-3xl">{{ $t('sys.login.title') }}</h2>
+        <h2 class="mt-10 mb-10 pb-0 text-3xl">
+          {{ $t('sys.login.title') }}
+        </h2>
         <a-form :model="form" @submit="handleSubmit">
           <a-form-item
             field="username"
@@ -63,7 +67,9 @@ const handleSubmit = async ({ values, errors }) => {
               :placeholder="$t('sys.login.username')"
               allow-clear
             >
-              <template #prefix><icon-user /></template>
+              <template #prefix>
+                <icon-user />
+              </template>
             </a-input>
           </a-form-item>
 
@@ -73,7 +79,9 @@ const handleSubmit = async ({ values, errors }) => {
             :rules="[{ required: true, message: $t('sys.login.passwordNotice') }]"
           >
             <a-input-password v-model="form.password" :placeholder="$t('sys.login.password')" size="large" allow-clear>
-              <template #prefix><icon-lock /></template>
+              <template #prefix>
+                <icon-lock />
+              </template>
             </a-input-password>
           </a-form-item>
 
@@ -83,13 +91,13 @@ const handleSubmit = async ({ values, errors }) => {
             </a-button>
           </a-form-item>
 
-          <!--          <a-divider orientation="center">{{ $t('sys.login.otherLoginType') }}</a-divider>-->
-          <!--          <div class="mx-auto flex w-3/4 items-stretch justify-around pt-2">-->
-          <!--            <a-avatar class="other-login wechat"><icon-wechat /></a-avatar>-->
-          <!--            <a-avatar class="other-login alipay"><icon-alipay-circle /></a-avatar>-->
-          <!--            <a-avatar class="other-login qq"><icon-qq /></a-avatar>-->
-          <!--            <a-avatar class="other-login weibo"><icon-weibo /></a-avatar>-->
-          <!--          </div>-->
+          <!--          <a-divider orientation="center">{{ $t('sys.login.otherLoginType') }}</a-divider> -->
+          <!--          <div class="mx-auto flex w-3/4 items-stretch justify-around pt-2"> -->
+          <!--            <a-avatar class="other-login wechat"><icon-wechat /></a-avatar> -->
+          <!--            <a-avatar class="other-login alipay"><icon-alipay-circle /></a-avatar> -->
+          <!--            <a-avatar class="other-login qq"><icon-qq /></a-avatar> -->
+          <!--            <a-avatar class="other-login weibo"><icon-weibo /></a-avatar> -->
+          <!--          </div> -->
         </a-form>
       </div>
     </div>

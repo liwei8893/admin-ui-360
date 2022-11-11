@@ -1,6 +1,6 @@
-import basis from './basis.js'
-import signupConfig from './signupConfig.js'
-import basisType from './basisType.js'
+import basis from './basis'
+import signupConfig from './signupConfig'
+import basisType from './basisType'
 import courseIndex from '@/api/course/courseIndex'
 
 export const course = {

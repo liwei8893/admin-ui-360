@@ -46,7 +46,6 @@ const onChangePlatformSuccess = (data) => {
 
 // modal成功回调
 const handleSuccess = () => {
-  console.log('success')
 }
 
 // 切换状态

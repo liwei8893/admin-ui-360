@@ -7,14 +7,7 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block p-3 mt-3">
-    <MaCharts height="300px" :option="loginChartOptions" />
-  </div>
-</template>
-
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
 import { graphic } from 'echarts'
 // import MaCharts from '@cps/ma-charts/index.vue'
 
@@ -62,8 +55,10 @@ const loginChartOptions = ref({
     axisLabel: {
       color: '#4E5969',
       formatter(value, idx) {
-        if (idx === 0) return ''
-        if (idx === xAxis.value.length - 1) return ''
+        if (idx === 0)
+          return ''
+        if (idx === xAxis.value.length - 1)
+          return ''
         return `${value}`
       },
     },
@@ -75,8 +70,9 @@ const loginChartOptions = ref({
     },
     splitLine: {
       show: true,
-      interval: idx => {
-        if (idx === 0) return false
+      interval: (idx) => {
+        if (idx === 0)
+          return false
         return idx !== xAxis.value.length - 1
       },
       lineStyle: {
@@ -98,7 +94,8 @@ const loginChartOptions = ref({
     },
     axisLabel: {
       formatter(value, idx) {
-        if (idx === 0) return value
+        if (idx === 0)
+          return value
         return `${value}`
       },
     },
@@ -171,3 +168,9 @@ const loginChartOptions = ref({
   ],
 })
 </script>
+
+<template>
+  <div class="ma-content-block p-3 mt-3">
+    <MaCharts height="300px" :option="loginChartOptions" />
+  </div>
+</template>

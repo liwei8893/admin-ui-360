@@ -1,5 +1,5 @@
-import user from './users.js'
-import courseRecord from './courseRecord.js'
+import user from './users'
+import courseRecord from './courseRecord'
 
 export const users = {
   user,

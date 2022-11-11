@@ -11,65 +11,69 @@ export interface ViewportOffsetResult {
 }
 
 export const getBoundingClientRect = (element: Element): DOMRect | number => {
-  if (!element || !element.getBoundingClientRect) {
+  if (!element || !element.getBoundingClientRect)
     return 0
-  }
+
   return element.getBoundingClientRect()
 }
 
 /* istanbul ignore next */
 export const hasClass = (el: Element, cls: string) => {
-  if (!el || !cls) return false
-  if (cls.indexOf(' ') !== -1)
+  if (!el || !cls)
+    return false
+  if (cls.includes(' '))
     throw new Error('className should not contain space.')
-  if (el.classList) {
+  if (el.classList)
     return el.classList.contains(cls)
-  } else {
-    return (' ' + el.className + ' ').indexOf(' ' + cls + ' ') > -1
-  }
+  else
+    return (` ${el.className} `).includes(` ${cls} `)
 }
 
 /* istanbul ignore next */
 export const addClass = (el: Element, cls: string) => {
-  if (!el) return
+  if (!el)
+    return
   let curClass = el.className
   const classes = (cls || '').split(' ')
 
   for (let i = 0, j = classes.length; i < j; i++) {
     const clsName = classes[i]
-    if (!clsName) continue
+    if (!clsName)
+      continue
 
-    if (el.classList) {
+    if (el.classList)
       el.classList.add(clsName)
-    } else if (!hasClass(el, clsName)) {
-      curClass += ' ' + clsName
-    }
+    else if (!hasClass(el, clsName))
+      curClass += ` ${clsName}`
   }
-  if (!el.classList) {
+  if (!el.classList)
     el.className = curClass
-  }
 }
+
+const trim = (string: string) =>
+  (string || '').replace(/^[\s\uFEFF]+|[\s\uFEFF]+$/g, '')
 
 /* istanbul ignore next */
 export const removeClass = (el: Element, cls: string) => {
-  if (!el || !cls) return
+  if (!el || !cls)
+    return
   const classes = cls.split(' ')
-  let curClass = ' ' + el.className + ' '
+  let curClass = ` ${el.className} `
 
   for (let i = 0, j = classes.length; i < j; i++) {
     const clsName = classes[i]
-    if (!clsName) continue
+    if (!clsName)
+      continue
 
-    if (el.classList) {
+    if (el.classList)
       el.classList.remove(clsName)
-    } else if (hasClass(el, clsName)) {
-      curClass = curClass.replace(' ' + clsName + ' ', ' ')
-    }
+    else if (hasClass(el, clsName))
+      curClass = curClass.replace(` ${clsName} `, ' ')
   }
-  if (!el.classList) {
+  if (!el.classList)
     el.className = trim(curClass)
-  }
 }
+
 /**
  * Get the left and top offset of the current element
  * left: the distance between the leftmost element and the left side of the document
@@ -112,8 +116,8 @@ export const getViewportOffset = (element: Element): ViewportOffsetResult => {
   const clientWidth = window.document.documentElement.clientWidth
   const clientHeight = window.document.documentElement.clientHeight
   return {
-    left: left,
-    top: top,
+    left,
+    top,
     right: clientWidth - rectWidth - left,
     bottom: clientHeight - rectHeight - top,
     rightIncludeBody: clientWidth - left,
@@ -133,39 +137,39 @@ export const hackCss = (attr: string, value: string) => {
     [attr]: value,
   }
 }
-
 /* istanbul ignore next */
+
 export const on = (
   element: Element | HTMLElement | Document | Window,
   event: string,
   handler: EventListenerOrEventListenerObject,
 ) => {
-  if (element && event && handler) {
+  if (element && event && handler)
     element.addEventListener(event, handler, false)
-  }
 }
-
 /* istanbul ignore next */
+
 export const off = (
   element: Element | HTMLElement | Document | Window,
   event: string,
   handler: AnyFunction<any>,
 ) => {
-  if (element && event && handler) {
+  if (element && event && handler)
     element.removeEventListener(event, handler, false)
-  }
 }
-
 /* istanbul ignore next */
+
 export const once = (
   el: HTMLElement,
   event: string,
   fn: EventListener,
 ): void => {
   const listener = function (this: any, ...args: unknown[]) {
-    if (fn) {
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    if (fn) { // @ts-expect-error
       fn.apply(this, args)
     }
+
     off(el, event, listener)
   }
   on(el, event, listener)
@@ -173,17 +177,17 @@ export const once = (
 
 export const useRafThrottle = <T extends FunctionArgs>(fn: T): T => {
   let locked = false
-  // @ts-ignore
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-expect-error
   return function (...args: any[]) {
-    if (locked) return
+    if (locked)
+      return
     locked = true
     window.requestAnimationFrame(() => {
-      // @ts-ignore
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
       fn.apply(this, args)
       locked = false
     })
   }
 }
-
-const trim = (string: string) =>
-  (string || '').replace(/^[\s\uFEFF]+|[\s\uFEFF]+$/g, '')
