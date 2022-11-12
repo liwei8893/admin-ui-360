@@ -1,7 +1,6 @@
 <script lang="tsx" setup>
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { reactive, ref } from 'vue'
 import { useApi } from '@/api'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { useDictStore } from '@/store'
@@ -67,7 +66,11 @@ const columns = reactive<BasicColumn[]>([
     search: false,
     width: 190,
     customRender: ({ record }) => {
-      record.grade = record.grade_signup.map(item => item.key)
+      if (!record.grade?.length && record?.grade_signup) {
+        record.grade = record.grade_signup.map(item => item.key)
+        delete record.grade_signup
+      }
+
       return (
         <A-Select v-model={record.grade} placeholder="请选择年级" multiple max-tag-count={1}>
           {dictStore.getGradeDict.map(item => (

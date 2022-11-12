@@ -76,6 +76,11 @@ export interface BasicColumn {
     columns?: BasicColumn[]
     props?: ComponentProps
   }
+  // showTime 日期选择组件,是否显示时间
+  showTime?: boolean
+  // 时间日期选择器 格式化
+  format?: string
+  timePickerProps?: { defaultValue?: string[] }
   // 上传类型,暂时不知道意思
   onlyData?: boolean
   returnType?: string

@@ -29,10 +29,6 @@ const columns = ref([])
 
 const searchForm = reactive({})
 
-watch(() => props.columns, () => {
-  init()
-}, { deep: true })
-
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
 
 const init = async () => {
@@ -44,7 +40,7 @@ const init = async () => {
   if (props.columns.length > 0) {
     isShowSearch.value = columns.value.length > 0
     let cascaders = []
-    props.columns.map((item) => {
+    props.columns.forEach((item) => {
       if (item.cascaderItem && item.cascaderItem.length > 0)
         cascaders = concat(cascaders, item.cascaderItem)
     })
@@ -79,6 +75,10 @@ const init = async () => {
   }
   searchLoading.value = false
 }
+
+watch(() => props.columns, () => {
+  init()
+}, { deep: true })
 
 const getComponent = (item) => {
   if (!item.formType)
@@ -230,6 +230,7 @@ defineExpose({ dictColors, dictTrans, searchForm })
                       : item.searchPlaceholder ? item.searchPlaceholder : `请选择${item.title}`
                   "
                   :show-time="item.showTime"
+                  :time-picker-props="item.timePickerProps || {}"
                   :format="item.format || ''"
                   :mode="item.mode"
                   allow-clear

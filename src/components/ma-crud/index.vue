@@ -115,7 +115,7 @@ const defaultCrud = ref({
   // 表格大小
   size: 'large',
   // 是否开启双击编辑数据
-  isDbClickEdit: true,
+  isDbClickEdit: false,
   // 是否显示展开/折叠按钮
   isExpand: false,
   // 是否显示自定义

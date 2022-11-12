@@ -1,23 +1,12 @@
-<script lang="tsx">
-export default { name: 'score:shop' }
-</script>
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef"> </ma-crud>
-  </div>
-</template>
 <script setup lang="tsx">
-import { ref, reactive } from 'vue'
-import { useApi } from '@/api'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { Message } from '@arco-design/web-vue'
+import { useApi } from '@/api'
 import { auth } from '@/utils/common'
 
 const crudRef = ref()
 
-const onUpdateSort = async record => {
-  console.log(record.sort)
+const onUpdateSort = async (record) => {
   const res = await useApi.score.shop.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
 }
@@ -38,14 +27,13 @@ const crud = reactive<BasicCrud>({
     width: 600,
   },
   api: useApi.score.shop.getList,
-  beforeRequest: params => {
+  beforeRequest: (params) => {
     params.orderBy = ['sort', 'shop_id']
     params.orderType = ['desc', 'asc']
     params.withShop = true
-    console.log(params)
   },
   recycleApi: useApi.score.shop.getRecycleList,
-  beforeAdd: form => {
+  beforeAdd: (form) => {
     form.avatar_id && (form.shop_id = form.avatar_id)
     form.course_id && (form.shop_id = form.course_id)
   },
@@ -54,7 +42,7 @@ const crud = reactive<BasicCrud>({
     api: useApi.score.shop.save,
     auth: ['score:shop:save'],
   },
-  beforeEdit: form => {
+  beforeEdit: (form) => {
     form.avatar_id && (form.shop_id = form.avatar_id)
     form.course_id && (form.shop_id = form.course_id)
     form.shop_id.toString()
@@ -133,7 +121,7 @@ const columns = reactive<BasicColumn[]>([
     component: {
       crud: {
         api: useApi.score.avatar.getList,
-        beforeRequest: params => {
+        beforeRequest: (params) => {
           params.orderBy = ['sort', 'id']
           params.orderType = ['desc', 'desc']
           params.pageSize = 5
@@ -191,7 +179,7 @@ const columns = reactive<BasicColumn[]>([
     component: {
       crud: {
         api: useApi.course.basis.getList,
-        beforeRequest: params => {
+        beforeRequest: (params) => {
           params.orderBy = ['sort', 'id']
           params.orderType = ['desc', 'desc']
           params.pageSize = 10
@@ -289,3 +277,14 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 </script>
+
+<script lang="tsx">
+export default { name: 'score:shop' }
+</script>
+
+<template>
+  <div class="ma-content-block lg:flex justify-between p-4">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
