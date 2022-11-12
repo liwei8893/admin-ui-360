@@ -17,7 +17,7 @@ const crud = reactive<BasicCrud>({
     params.withUsers = true
     params.withPayment = true
     params.noDeleteOrder = true
-    params['users.user_type'] = 1
+    params['users.user_type'] = params['users.user_type'] ?? 1
     params.orderBy = ['created_at']
     params.orderType = ['desc']
     if (params.created_at?.length === 2) {
@@ -114,6 +114,14 @@ const columns = reactive<BasicColumn[]>([
     customRender: ({ record }) => {
       return <span>{record?.payment?.map(item => item.payment_number)?.join() ?? ''}</span>
     },
+  },
+  {
+    title: '用户类型',
+    dataIndex: 'users.user_type',
+    formType: 'select',
+    search: true,
+    width: 120,
+    dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
   },
   {
     title: '支付类型',
