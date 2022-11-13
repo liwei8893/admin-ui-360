@@ -17,7 +17,7 @@ const crud = reactive<BasicCrud>({
     params.withUsers = true
     params.withPayment = true
     params.noDeleteOrder = true
-    params['users.user_type'] = params['users.user_type'] ?? 1
+    params.users_user_type = params.users_user_type ?? 1
     params.orderBy = ['created_at']
     params.orderType = ['desc']
     if (params.created_at?.length === 2) {
@@ -47,32 +47,45 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '用户名称',
-    dataIndex: 'users.user_name',
+    dataIndex: 'users_user_name',
     formType: 'input',
     width: 130,
     search: false,
+    customRender: ({ record }) => {
+      return <span>{record?.users?.user_name ?? ''}</span>
+    },
   },
   {
     title: '手机号',
-    dataIndex: 'users.mobile',
+    dataIndex: 'users_mobile',
     formType: 'input',
     width: 160,
     search: true,
+    customRender: ({ record }) => {
+      return <span>{record?.users?.mobile ?? ''}</span>
+    },
   },
   {
     title: '用户平台',
-    dataIndex: 'users.platform',
+    dataIndex: 'users_platform',
     formType: 'select',
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
     width: 100,
     search: true,
+    customRender: ({ record }) => {
+      const platform = record?.users?.platform
+      return <span>{dictStore.getPlatformDict.find(item => item.key === platform)?.title ?? ''}</span>
+    },
   },
   {
     title: '平台编号',
-    dataIndex: 'users.old_platform',
+    dataIndex: 'users_old_platform',
     formType: 'input',
     width: 160,
     search: false,
+    customRender: ({ record }) => {
+      return <span>{record?.users?.old_platform ?? ''}</span>
+    },
   },
   {
     title: '有效期(天)',
@@ -117,11 +130,16 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '用户类型',
-    dataIndex: 'users.user_type',
+    dataIndex: 'users_user_type',
     formType: 'select',
     search: true,
     width: 120,
+    searchDefaultValue: '1',
     dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    customRender: ({ record }) => {
+      const userType = record?.users?.user_type
+      return <span>{dictStore.getUserTypeDict.find(item => +item.key === +userType)?.title ?? ''}</span>
+    },
   },
   {
     title: '支付类型',
