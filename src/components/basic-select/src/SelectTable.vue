@@ -1,30 +1,16 @@
-<template>
-  <div class="w-full">
-    <BasicSelect @onOpen="openModal" v-model:tagData="tagData"></BasicSelect>
-    <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk" @close="closeModal">
-      <ma-crud :crud="crud" :columns="columns" ref="crudRef" v-model:selected-keys="selected"></ma-crud>
-    </BasicModal>
-  </div>
-</template>
-
-<script lang="tsx">
-export default {
-  name: 'SelectCourse',
-}
-</script>
-
 <script lang="tsx" setup>
-import BasicSelect from './BasicSelect.vue'
 import { BasicModal, useModalInner } from '@cps/modal'
-import { isMobile } from '@/utils'
-import { computed, PropType, reactive, ref, shallowRef, toRaw, unref, watch } from 'vue'
-import { BasicColumn, BasicCrud, ComponentProps } from '@cps/ma-crud/types'
+import type { BasicColumn, BasicCrud, ComponentProps } from '@cps/ma-crud/types'
 import { useVModel } from '@vueuse/core'
+import BasicSelect from './BasicSelect.vue'
+import { isMobile } from '@/utils'
 
 const props = defineProps({
   component: { type: Object },
   modelValue: { type: [Array, Object, String, Number] as PropType<any> },
 })
+
+const emit = defineEmits(['ok', 'register', 'update:modelValue'])
 
 type GetPropsType = Pick<BasicColumn, 'component'> & { modelValue: Array<any> }
 const getProps: GetPropsType = { ...unref(toRaw(props)) } as GetPropsType
@@ -40,7 +26,7 @@ const BasisCrud: BasicCrud = {
   searchLabelWidth: '75px',
   pk: 'id',
   autoRequest: false,
-  beforeRequest: params => {
+  beforeRequest: (params) => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
   },
@@ -49,7 +35,6 @@ const BasisCrud: BasicCrud = {
 const crud = reactive<BasicCrud>({ ...BasisCrud, ...getProps.component?.crud })
 const columns = reactive<BasicColumn[]>(getProps.component?.columns ?? [])
 
-const emit = defineEmits(['ok', 'register', 'update:modelValue'])
 const modelValue = useVModel(props, 'modelValue', emit)
 const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner()
 const openModal = () => {
@@ -58,14 +43,25 @@ const openModal = () => {
 }
 const tagData = ref([])
 const handleOk = async () => {
-  console.log('ok')
   const selectedValue = [...selected.value]
-  console.log(selectedValue)
   const tableData = crudRef.value.getTableData().filter(item => selectedValue.includes(item.id as never))
   tagData.value = tableData.map(item => item[getComponentProps?.tagField ?? 'title'])
   closeModal()
   modelValue.value = selectedValue
 }
 </script>
+
+<script lang="tsx">
+export default { name: 'SelectCourse' }
+</script>
+
+<template>
+  <div class="w-full">
+    <BasicSelect v-model:tagData="tagData" @on-open="openModal" />
+    <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk" @close="closeModal">
+      <ma-crud ref="crudRef" v-model:selected-keys="selected" :crud="crud" :columns="columns" />
+    </BasicModal>
+  </div>
+</template>
 
 <style scoped></style>

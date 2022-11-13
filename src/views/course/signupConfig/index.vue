@@ -1,7 +1,6 @@
 <script lang="tsx" setup>
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { reactive } from 'vue'
 import { useDictStore } from '@/store'
 import { useApi } from '@/api'
 
@@ -12,7 +11,7 @@ const numberOperation = (newValue, id, numberName) => {
       res.success && Message.success(res.message)
     })
     .catch((e) => {
-      console.log(e)
+      console.error(e)
     })
 }
 
@@ -23,12 +22,11 @@ const switchStatus = (statusValue, id, statusName) => {
       res.success && Message.success(res.message)
     })
     .catch((e) => {
-      console.log(e)
+      console.error(e)
     })
 }
 
 const onUpdateSort = async (record) => {
-  console.log(record.sort)
   const res = await useApi.course.signupConfig.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
 }
@@ -64,7 +62,7 @@ const crud = reactive<BasicCrud>({
   },
   delete: {
     show: true,
-    api: useApi.course.signupConfig.delete,
+    api: useApi.course.signupConfig.deletes,
     auth: ['course:signupConfig:delete'],
     realApi: useApi.course.signupConfig.realDeletes,
     realAuth: ['course:signupConfig:realDeletes'],

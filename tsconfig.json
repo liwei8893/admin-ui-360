@@ -1,7 +1,7 @@
 {
   "extends": "@vue/tsconfig/tsconfig.web.json",
   "compilerOptions": {
-    "allowJs": false,
+    "allowJs": true,
     "noImplicitAny": false,
     "baseUrl": ".",
     "paths": {
@@ -14,8 +14,9 @@
     "types": ["vite/client"]
   },
   "include": [
-    "src/**/*",
     "src/**/*.vue",
+    "src/**/*.ts",
+    "src/**/*.tsx",
     "types/*.d.ts",
     "components.d.ts",
     "auto-imports.d.ts"

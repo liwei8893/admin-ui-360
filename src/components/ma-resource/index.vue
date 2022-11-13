@@ -9,7 +9,6 @@
 -->
 
 <script setup>
-import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Message } from '@arco-design/web-vue'
 import commonApi from '@/api/common'

@@ -54,9 +54,6 @@ const getMessageList = async (key, index) => {
       currentKey.value = key
       loadData(key)
     }
-    else {
-
-    }
   })
 }
 

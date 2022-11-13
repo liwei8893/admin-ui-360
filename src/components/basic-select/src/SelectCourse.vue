@@ -2,7 +2,6 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { useVModel } from '@vueuse/core'
-import { reactive, ref, shallowRef, watch } from 'vue'
 import BasicSelect from './BasicSelect.vue'
 import { isMobile } from '@/utils'
 import { useApi } from '@/api'
@@ -68,7 +67,6 @@ const openModal = () => {
 }
 
 const handleOk = async () => {
-  console.log('ok')
   modelValue.value = selected.value
   closeModal()
 }

@@ -7,68 +7,49 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div>
-    <editor v-model="content" :init="initConfig" :id="props.id"></editor>
-
-    <a-modal v-model:visible="resourceVisible" :width="1080" :footer="false" draggable>
-      <template #title>资源选择器</template>
-      <ma-resource v-model="list" multiple ref="resource" />
-    </a-modal>
-  </div>
-</template>
-
-<script>
-export default {
-  name: 'MaEditor',
-}
-</script>
 <script setup>
-import { reactive, ref, watch, computed } from 'vue'
-import { useAppStore } from '@/store'
-
 import Editor from '@tinymce/tinymce-vue'
 import tinymce from 'tinymce/tinymce'
+import { auth } from '@/utils/common'
+import { useAppStore } from '@/store'
 
 import 'tinymce/icons/default'
 import 'tinymce/models/dom'
 import 'tinymce/themes/silver'
 
-import 'tinymce/plugins/advlist' //高级列表
-import 'tinymce/plugins/anchor' //锚点
-import 'tinymce/plugins/autolink' //自动链接
-import 'tinymce/plugins/autosave' //自动存稿
-import 'tinymce/plugins/charmap' //特殊字符
-import 'tinymce/plugins/code' //编辑源码
-import 'tinymce/plugins/codesample' //代码示例
-import 'tinymce/plugins/directionality' //文字方向
-import 'tinymce/plugins/emoticons' //表情
-import 'tinymce/plugins/fullscreen' //全屏
-import 'tinymce/plugins/help' //帮助
-import 'tinymce/plugins/image' //插入编辑图片
-import 'tinymce/plugins/importcss' //引入css
-import 'tinymce/plugins/insertdatetime' //插入日期时间
-import 'tinymce/plugins/link' //超链接
-import 'tinymce/plugins/lists' //列表插件
-import 'tinymce/plugins/media' //插入编辑媒体
-import 'tinymce/plugins/nonbreaking' //插入不间断空格
-import 'tinymce/plugins/pagebreak' //插入分页符
-import 'tinymce/plugins/preview' //预览
-import 'tinymce/plugins/quickbars' //快速工具栏
-import 'tinymce/plugins/save' //保存
-import 'tinymce/plugins/searchreplace' //查找替换
-import 'tinymce/plugins/table' //表格
-import 'tinymce/plugins/template' //内容模板
-import 'tinymce/plugins/visualblocks' //显示元素范围
-import 'tinymce/plugins/visualchars' //显示不可见字符
-import 'tinymce/plugins/wordcount' //字数统计
-
-const appStore = useAppStore()
+import 'tinymce/plugins/advlist' // 高级列表
+import 'tinymce/plugins/anchor' // 锚点
+import 'tinymce/plugins/autolink' // 自动链接
+import 'tinymce/plugins/autosave' // 自动存稿
+import 'tinymce/plugins/charmap' // 特殊字符
+import 'tinymce/plugins/code' // 编辑源码
+import 'tinymce/plugins/codesample' // 代码示例
+import 'tinymce/plugins/directionality' // 文字方向
+import 'tinymce/plugins/emoticons' // 表情
+import 'tinymce/plugins/fullscreen' // 全屏
+import 'tinymce/plugins/help' // 帮助
+import 'tinymce/plugins/image' // 插入编辑图片
+import 'tinymce/plugins/importcss' // 引入css
+import 'tinymce/plugins/insertdatetime' // 插入日期时间
+import 'tinymce/plugins/link' // 超链接
+import 'tinymce/plugins/lists' // 列表插件
+import 'tinymce/plugins/media' // 插入编辑媒体
+import 'tinymce/plugins/nonbreaking' // 插入不间断空格
+import 'tinymce/plugins/pagebreak' // 插入分页符
+import 'tinymce/plugins/preview' // 预览
+import 'tinymce/plugins/quickbars' // 快速工具栏
+import 'tinymce/plugins/save' // 保存
+import 'tinymce/plugins/searchreplace' // 查找替换
+import 'tinymce/plugins/table' // 表格
+import 'tinymce/plugins/template' // 内容模板
+import 'tinymce/plugins/visualblocks' // 显示元素范围
+import 'tinymce/plugins/visualchars' // 显示不可见字符
+import 'tinymce/plugins/wordcount'
 
 const props = defineProps({
   modelValue: { type: String },
   height: { type: Number, default: 400 },
-  id: { type: String, default: () => 'tinymce' + new Date().getTime().toString() },
+  id: { type: String, default: () => `tinymce${new Date().getTime().toString()}` },
   plugins: {
     type: [String, Array],
     default:
@@ -76,16 +57,17 @@ const props = defineProps({
   },
   toolbar: {
     type: [String, Array],
-    default:
-      'code undo redo restoredraft | paste pastetext | forecolor backcolor bold italic underline strikethrough link codesample | fullscreen preview | alignleft aligncenter alignright alignjustify outdent indent formatpainter | \
-    styleselect formatselect fontselect fontsizeselect | bullist numlist | blockquote subscript superscript removeformat | table media \
-    charmap pagebreak insertdatetime | resource',
+    default: 'code undo redo restoredraft | paste pastetext | forecolor backcolor bold italic underline strikethrough link codesample | fullscreen preview | alignleft aligncenter alignright alignjustify outdent indent formatpainter |styleselect formatselect fontselect fontsizeselect | bullist numlist | blockquote subscript superscript removeformat | table media charmap pagebreak insertdatetime | resource',
   },
 })
 
 const emit = defineEmits(['update:modelValue'])
 
-let content = computed({
+// 字数统计
+
+const appStore = useAppStore()
+
+const content = computed({
   get() {
     return props.modelValue
   },
@@ -96,6 +78,7 @@ let content = computed({
 
 const list = ref([])
 const resource = ref()
+const resourceAuth = ref(false)
 const resourceVisible = ref(false)
 
 const initConfig = reactive({
@@ -108,32 +91,35 @@ const initConfig = reactive({
   plugins: props.plugins,
   toolbar: props.toolbar,
   branding: false,
-  setup: editor => {
+  content_css: '/tinymce/skins/content/default/content.css',
+  setup: (editor) => {
     editor.on('init', () => {
       editor.getBody().style.fontSize = '14px'
     })
-    editor.ui.registry.addButton('resource', {
-      text: '资源选择器',
-      onAction: () => (resourceVisible.value = true),
-    })
+    if (auth('system:attachment:index')) {
+      resourceAuth.value = true
+      editor.ui.registry.addButton('resource', {
+        text: '资源选择器',
+        onAction: () => (resourceVisible.value = true),
+      })
+    }
   },
 })
 
 watch(
   () => list.value,
-  imgs => {
+  (imgs) => {
     let tmp = ''
-    imgs.map(img => {
+    imgs.forEach((img) => {
       if (
-        img.indexOf('.jpg') > -1 ||
-        img.indexOf('.png') > -1 ||
-        img.indexOf('.bmp') > -1 ||
-        img.indexOf('.jpeg') > -1 ||
-        img.indexOf('.svg') > -1 ||
-        img.indexOf('.gif') > -1
-      ) {
+        img.includes('.jpg')
+        || img.includes('.png')
+        || img.includes('.bmp')
+        || img.includes('.jpeg')
+        || img.includes('.svg')
+        || img.includes('.gif')
+      )
         tmp += `<img src=${img} width="100%" />`
-      }
     })
     content.value = content.value ? content.value + tmp : tmp
     resource.value.clearSelecteds()
@@ -141,3 +127,20 @@ watch(
   },
 )
 </script>
+
+<script>
+export default { name: 'MaEditor' }
+</script>
+
+<template>
+  <div>
+    <Editor :id="props.id" v-model="content" :init="initConfig" />
+
+    <a-modal v-model:visible="resourceVisible" :width="1080" :footer="false" draggable>
+      <template #title>
+        资源选择器
+      </template>
+      <ma-resource v-if="resourceAuth" ref="resource" v-model="list" multiple />
+    </a-modal>
+  </div>
+</template>
