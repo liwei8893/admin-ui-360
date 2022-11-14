@@ -36,7 +36,7 @@ const dataVisible = ref(false)
 const form = ref({})
 const crudForm = ref(null)
 const actionTitle = ref('')
-const dataLoading = ref(false)
+const dataLoading = ref(true)
 const formDictData = ref({})
 const setting = ref({})
 setting.value = props.crud.viewLayoutSetting
@@ -71,11 +71,9 @@ const formItemShow = (item) => {
   if ((currentAction.value === 'add' && typeof item.addDisplay == 'undefined') || item.addDisplay)
     return true
 
-  if ((currentAction.value === 'edit' && typeof item.editDisplay == 'undefined') || item.editDisplay)
-    return true
-
-  return false
+  return (currentAction.value === 'edit' && typeof item.editDisplay == 'undefined') || item.editDisplay
 }
+
 const submit = async (done) => {
   return crudForm.value.validate().then(async (result) => {
     if (result) {
@@ -345,7 +343,9 @@ defineExpose({ add, edit })
         :label-align="setting.labelAlign || 'right'"
         @submit="submit"
       >
-        <div :class="`w-full grid grid-cols-1 lg:grid-cols-${(!setting.layout || setting.layout === 'auto') ? (setting.cols || 1) : 1}`">
+        <div
+          :class="`w-full grid grid-cols-1 lg:grid-cols-${(!setting.layout || setting.layout === 'auto') ? (setting.cols || 1) : 1}`"
+        >
           <template v-if="(!setting.layout || setting.layout === 'auto')">
             <template v-for="(item, index) in columns" :key="index">
               <a-form-item
@@ -387,7 +387,8 @@ defineExpose({ add, edit })
                   >
                     <a-checkbox
                       v-for="option in formDictData[item.dataIndex]"
-                      :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                      :key="option"
+                      :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
                     >
                       {{ option.label }}
                     </a-checkbox>
@@ -403,7 +404,8 @@ defineExpose({ add, edit })
                   >
                     <a-radio
                       v-for="option in formDictData[item.dataIndex]"
-                      :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                      :key="option"
+                      :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
                     >
                       {{ option.label }}
                     </a-radio>
@@ -574,7 +576,7 @@ defineExpose({ add, edit })
                   v-model="form[item.dataIndex]"
                   :options="item.childrenOptions"
                   :columns="item.children"
-                  :dataIndex="item.dataIndex"
+                  :data-index="item.dataIndex"
                 >
                   <template
                     v-for="(groupItem, groupIndex) in item.children"
@@ -637,7 +639,8 @@ defineExpose({ add, edit })
                     >
                       <a-checkbox
                         v-for="option in formDictData[item.dataIndex]"
-                        :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                        :key="option"
+                        :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
                       >
                         {{ option.label }}
                       </a-checkbox>
@@ -653,7 +656,8 @@ defineExpose({ add, edit })
                     >
                       <a-radio
                         v-for="option in formDictData[item.dataIndex]"
-                        :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
+                        :key="option"
+                        :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
                       >
                         {{ option.label }}
                       </a-radio>
@@ -825,7 +829,7 @@ defineExpose({ add, edit })
                     v-model="form[item.dataIndex]"
                     :options="item.childrenOptions"
                     :columns="item.children"
-                    :dataIndex="item.dataIndex"
+                    :data-index="item.dataIndex"
                   >
                     <template
                       v-for="(groupItem, groupIndex) in item.children"

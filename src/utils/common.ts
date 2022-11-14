@@ -183,9 +183,9 @@ export const formatJson = (jsonObj, callback) => {
     }
     else if (
       item.match(/\}$/)
-      || item.match(/\]$/)
-      || item.match(/\},$/)
-      || item.match(/\],$/)
+            || item.match(/\]$/)
+            || item.match(/\},$/)
+            || item.match(/\],$/)
     ) {
       // 匹配到以}和]结尾的时候indent减1
       if (pad !== 0)
@@ -202,4 +202,30 @@ export const formatJson = (jsonObj, callback) => {
   })
   // 返回的数据需要去除两边的空格
   return formatted.trim()
+}
+
+export const handlerProps = (allowType, item, tmpArr) => {
+  let data = []
+  const tran = {}
+  const colors = {}
+  if (allowType.includes(item.formType)) {
+    data = tmpArr.map((dicItem) => {
+      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
+      const tmp = dicItem[(item.dict.props && item.dict.props.value) || 'code']
+      const value = typeof tmp == 'boolean' ? `${tmp}` : tmp
+      colors[value] = (item.dict.tagColors && item.dict.tagColors[value]) || undefined
+      tran[value] = label
+      return { label, value }
+    })
+  }
+  else {
+    data = tmpArr
+  }
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-expect-error
+  data.tran = tran
+  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // @ts-expect-error
+  data.colors = colors
+  return data
 }

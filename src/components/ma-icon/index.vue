@@ -11,8 +11,11 @@
 <script setup>
 import * as arcoIcons from '@arco-design/web-vue/es/icon'
 import * as maIcons from '@/assets/ma-icons'
+
 const props = defineProps({
   modelValue: { type: String },
+  type: { type: String, default: 'select' },
+  preview: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:modelValue'])
@@ -53,12 +56,12 @@ export default {
   <div>
     <a-input-group class="flex">
       <a-select
+        v-if="props.type === 'select'"
         v-model="currentIcon"
         placeholder="输入、下拉选择或点击右侧按钮选择"
         allow-search
         allow-clear
         @change="handlerChange"
-        v-if="props.type === 'select'"
       >
         <a-optgroup label="Arco Design">
           <a-option v-for="icon in arcodesignIcons" :key="icon" :value="icon" class="w-full">
@@ -77,8 +80,8 @@ export default {
           </a-option>
         </a-optgroup>
       </a-select>
-      <a-input v-else-if="props.type === 'input'" placeholder="请点击右侧按钮选择图标" allow-clear v-model="currentIcon" />
-      <div class="icon-container" v-if="props.preview">
+      <a-input v-else-if="props.type === 'input'" v-model="currentIcon" placeholder="请点击右侧按钮选择图标" allow-clear />
+      <div v-if="props.preview" class="icon-container">
         <component :is="currentIcon" v-if="currentIcon" />
       </div>
       <a-button type="primary" @click="() => (visible = true)">
@@ -109,47 +112,6 @@ export default {
     </a-modal>
   </div>
 </template>
-
-<script setup>
-  import { reactive, ref, onMounted } from 'vue'
-  import * as arcoIcons from '@arco-design/web-vue/es/icon'
-  import * as maIcons from '@/assets/ma-icons'
-
-  const mineadminIcons = reactive([])
-  const arcodesignIcons = reactive([])
-  const visible = ref(false)
-  const currentIcon = ref()
-
-  const props = defineProps({
-    modelValue: { type: String },
-    type: { type: String, default: 'select' },
-    preview: { type: Boolean, default: true },
-  })
-  
-  const emit = defineEmits(['update:modelValue'])
-
-  onMounted( () => currentIcon.value = props.modelValue )
-
-  for (let icon in arcoIcons) {
-    arcodesignIcons.push(icon)
-  }
-
-  arcodesignIcons.pop()
-
-  for (let icon in maIcons) {
-    mineadminIcons.push(`ma-icon-${icon}`.toLowerCase())
-  }
-
-  const selectIcon = (icon, className) => {
-    currentIcon.value = icon
-    emit('update:modelValue', currentIcon.value)
-    visible.value = false
-  }
-
-  const handlerChange = (value) => { 
-    selectIcon(value, '')
-  }
-</script>
 
 <style scoped lang="less">
 .icon-container {
