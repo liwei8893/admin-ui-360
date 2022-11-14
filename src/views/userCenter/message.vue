@@ -7,6 +7,73 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<template>
+  <div class="ma-content-block p-3 lg:h-full block lg:border-0 lg:flex justify-between">
+    <ul class="w-full lg:w-52 msg-menu p-2 shadow" ref="msgMenuRef">
+      <li
+        v-for="(item, index) in msgType"
+        :key="item"
+        @click="getMessageList(item.key, index)"
+      >
+        <Component :is="typeIcon[item.key] ? typeIcon[item.key] : 'icon-message'" /> 
+        <span class="pl-3">{{ item.title }}</span></li>
+    </ul>
+    <div class="h-hull w-full lg:ml-3 lg:mr-2 pt-2">
+      <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+
+        <template #tableAfterButtons>
+          <a-radio-group
+            class="mt-2 lg:mt-0"
+            type="button"
+            default-value="all"
+            @change="changeReadStatus" v-if="currentKey !== 'send_box'">
+            <a-radio value="all">全部</a-radio>
+            <a-radio value="1">未读</a-radio>
+            <a-radio value="2">已读</a-radio>
+          </a-radio-group>
+        </template>
+
+        <template #operationBeforeExtend="{ record }">
+          <a-link
+            @click="showReceiveList(record.id)"
+            v-if="currentKey === 'send_box'"
+          >
+            <icon-user-group /> 接收用户
+          </a-link>
+
+          <a-link @click="showDetail(record)">
+            <icon-eye /> 详细
+          </a-link>
+        </template>
+      </ma-crud>
+    </div>
+
+    <a-drawer v-model:visible="detailVisible" width="1000px" :footer="false">
+      <template #title>消息详情</template>
+      <a-spin :loading="detailLoading" tip="数据加载中..." class="block">
+        <a-typography :style="{ marginTop: '-30px' }">
+          <a-typography-title>
+            {{ record?.title }}
+          </a-typography-title>
+          <a-typography-paragraph class="text-right" style="font-size: 13px; color: var(--color-text-3)">
+            <a-space size="large">
+              <span>创建时间：{{ record?.created_at }}</span>
+            </a-space>
+          </a-typography-paragraph>
+          <a-typography-paragraph>
+            <div v-html="record?.content" ></div>
+          </a-typography-paragraph>
+        </a-typography>
+      </a-spin>
+    </a-drawer>
+
+    <a-modal v-model:visible="receiveListVisible" width="1000px">
+      <template #title>接收用户列表</template>
+      <ma-crud :crud="receiveCrud" :columns="receiveColumns" ref="receiveCrudRef" />
+    </a-modal>
+  </div>
+
+</template>
 <script setup>
 import commonApi from '@/api/common'
 import queueMessage from '@/api/system/queueMessage'

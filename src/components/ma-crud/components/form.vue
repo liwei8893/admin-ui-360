@@ -574,6 +574,7 @@ defineExpose({ add, edit })
                   v-model="form[item.dataIndex]"
                   :options="item.childrenOptions"
                   :columns="item.children"
+                  :dataIndex="item.dataIndex"
                 >
                   <template
                     v-for="(groupItem, groupIndex) in item.children"
@@ -824,6 +825,7 @@ defineExpose({ add, edit })
                     v-model="form[item.dataIndex]"
                     :options="item.childrenOptions"
                     :columns="item.children"
+                    :dataIndex="item.dataIndex"
                   >
                     <template
                       v-for="(groupItem, groupIndex) in item.children"

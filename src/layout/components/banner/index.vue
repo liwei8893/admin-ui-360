@@ -45,22 +45,39 @@ watch(
         <span class="ml-2 text-xl mt-2.5 hidden md:block">HGYKAdmin</span>
       </div>
       <div class="flex justify-between w-full layout-banner">
-        <a-menu
-          ref="MaMenuRef"
-          mode="horizontal"
-          class="layout-banner-menu hidden lg:flex"
-          :popup-max-height="360"
-          :selected-keys="actives"
-        >
-          <ChildrenMenu v-model="userStore.routers" />
-        </a-menu>
-        <MaOperation />
+        <children-banner v-model="userStore.routers" />
+        <ma-operation />
       </div>
     </a-layout-header>
     <MaTags class="hidden lg:flex" />
     <MaWorkerArea />
   </a-layout>
 </template>
+
+<script setup>
+  import { ref, watch, onMounted } from 'vue'
+  import { useAppStore, useUserStore } from '@/store'
+  import { useRoute } from 'vue-router'
+  import MaOperation from '../ma-operation.vue'
+  import MaWorkerArea from '../ma-workerArea.vue'
+  import MaTags from '../ma-tags.vue'
+  import ChildrenBanner from '../components/children-banner.vue'
+
+  const route = useRoute()
+
+  const MaMenuRef = ref(null)
+  const userStore = useUserStore()
+  const appStore = useAppStore()
+  const actives = ref([])
+
+  onMounted(() => {
+    actives.value = [ route.name ]
+  })
+
+  watch(() => route, v => {
+    actives.value = [ v.name ]
+  }, { deep: true })
+</script>
 
 <style scoped lang="less">
 .tags {
