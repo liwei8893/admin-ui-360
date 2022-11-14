@@ -11,6 +11,7 @@ import SignupModal from './components/modal/signupModal.vue'
 import { isMobile } from '@/utils'
 import { useDictStore } from '@/store'
 import users from '@/api/users/users'
+import { auth } from '@/utils/common'
 
 // 更换手机号
 const [registerChangeMobileModal, { openModal: openChangeMobileModal }] = useModal()
@@ -100,6 +101,7 @@ const crud = reactive<BasicCrud>({
 })
 
 const [registerDrawer, { openDrawer }] = useDrawer()
+const isUpdateAuth = auth('course:basis:update')
 const columns = reactive<BasicColumn[]>([
   {
     title: '模糊搜索',
@@ -224,6 +226,7 @@ const columns = reactive<BasicColumn[]>([
         <A-Switch
           checkedValue={1}
           uncheckedValue={0}
+          disabled={!isUpdateAuth}
           onChange={(event) => {
             switchStatus(event, record)
           }}

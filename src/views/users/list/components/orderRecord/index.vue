@@ -1,49 +1,19 @@
-<template>
-  <div class="lg:flex justify-between px-4 min-h-full">
-    <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" v-model:selected-keys="selecteds" ref="crudRef">
-      <template #tableButtons>
-        <a-button
-          v-auth="['order:changeEndDate']"
-          type="outline"
-          class="w-full lg:w-auto mt-2 lg:mt-0"
-          @click="changeEndDate"
-          >更改有效期</a-button
-        >
-      </template>
-      <template #operationBeforeExtend="{ record }" v-auth="['order:changeOrder']">
-        <a-link type="primary" @click="changeStatus(record)"> 异动 </a-link>
-      </template>
-    </ma-crud>
-    <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
-    <ViewUsersRenew @register="registerRenewModal" />
-    <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
-  </div>
-</template>
-
-<script lang="tsx">
-export default {
-  name: 'OrderRecord',
-}
-</script>
-
 <script lang="tsx" setup>
-import { nextTick, reactive, ref, toRaw, watchEffect } from 'vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
-import { useDictStore } from '@/store'
 import { Message } from '@arco-design/web-vue'
+import { useModal } from '@cps/modal'
 import ChangeEndData from './ChangeEndDataModal.vue'
 import ViewUsersRenew from './ViewUsersRenewModal.vue'
 import ChangeStatusModal from './ChangeStatusModal.vue'
-import { useModal } from '@cps/modal'
+import { useApi } from '@/api'
+import { useDictStore } from '@/store'
 import { dateUtil } from '@/utils'
 
+const props = defineProps({ userInfo: { type: Object, required: true } })
 const [registerModal, { openModal }] = useModal()
 const [registerRenewModal, { openModal: openViewRenew }] = useModal()
 const [registerChangeStatusModal, { openModal: openChangeStatusModal }] = useModal()
 
-const props = defineProps({ userInfo: { type: Object, required: true } })
 const crudRef = ref()
 
 const selecteds = ref([])
@@ -58,7 +28,7 @@ const changeEndDate = () => {
 const onChangeEndDataOk = () => {
   crudRef.value.refresh()
 }
-const changeStatus = record => {
+const changeStatus = (record) => {
   const params = { userInfo: props.userInfo, courseInfo: record }
   openChangeStatusModal(true, params)
 }
@@ -75,7 +45,7 @@ const crud = reactive<BasicCrud>({
   },
   api: useApi.orders.order.getList,
   autoRequest: true,
-  beforeRequest: params => {
+  beforeRequest: (params) => {
     params.user_id = props.userInfo?.id
     params.noDeleteOrder = true
     params.withRenew = true
@@ -113,17 +83,14 @@ const columns = reactive<BasicColumn[]>([
     editDisplay: false,
     customRender: ({ record }) => {
       const hasRenew = !!record?.users_renew?.length
-      return hasRenew ? (
-        <A-Link
+      return hasRenew
+        ? (<A-Link
           type="primary"
           onClick={() => {
             openViewRenew(true, { renew: record.users_renew })
           }}>
-          查看记录
-        </A-Link>
-      ) : (
-        '无记录'
-      )
+          查看记录</A-Link>)
+        : (<span>'无记录'</span>)
     },
   },
   {
@@ -176,7 +143,8 @@ const columns = reactive<BasicColumn[]>([
     width: 150,
     customRender: ({ record }) => {
       const { order_grade } = record
-      if (order_grade && order_grade.length > 0) return order_grade.map(item => item.title).join()
+      if (order_grade && order_grade.length > 0)
+        return order_grade.map(item => item.title).join()
       else return '全年级'
     },
   },
@@ -188,7 +156,8 @@ const columns = reactive<BasicColumn[]>([
     width: 150,
     customRender: ({ record }) => {
       const { order_subject } = record
-      if (order_subject && order_subject.length > 0) return order_subject.map(item => item.title).join()
+      if (order_subject && order_subject.length > 0)
+        return order_subject.map(item => item.title).join()
       else return '全科目'
     },
   },
@@ -210,5 +179,35 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 </script>
+
+<script lang="tsx">
+export default { name: 'OrderRecord' }
+</script>
+
+<template>
+  <div class="lg:flex justify-between px-4 min-h-full">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" v-model:selected-keys="selecteds" :crud="crud" :columns="columns">
+      <template #tableButtons>
+        <a-button
+          v-auth="['order:changeEndDate']"
+          type="outline"
+          class="w-full lg:w-auto mt-2 lg:mt-0"
+          @click="changeEndDate"
+        >
+          更改有效期
+        </a-button>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['order:changeOrder']" type="primary" @click="changeStatus(record)">
+          异动
+        </a-link>
+      </template>
+    </ma-crud>
+    <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
+    <ViewUsersRenew @register="registerRenewModal" />
+    <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
+  </div>
+</template>
 
 <style scoped></style>

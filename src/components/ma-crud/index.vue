@@ -334,6 +334,20 @@ const getSearchSlot = () => {
 slots.value = getSlot(settingProps.columns)
 searchSlots.value = getSearchSlot(settingProps.columns)
 
+const initRequestParams = () => {
+  // 修复第一次自动请求不携带搜索默认值
+  const searchDefaultValue = {}
+  settingProps.columns.forEach((item) => {
+    item.searchDefaultValue && (searchDefaultValue[item.dataIndex] = item.searchDefaultValue)
+  })
+  requestParams.value[config.request.page] = 1
+  requestParams.value[config.request.pageSize] = config.pageSize
+  if (settingProps.crud.requestParamsLabel)
+    requestParams.value[settingProps.crud.requestParamsLabel] = settingProps.crud.requestParams
+  else
+    requestParams.value = Object.assign(requestParams.value, settingProps.crud.requestParams, searchDefaultValue)
+}
+
 const requestData = async () => {
   defaultCrud.value = Object.assign(defaultCrud.value, settingProps.crud)
   columns.value = Object.assign(settingProps.columns, {})
@@ -356,15 +370,6 @@ const requestData = async () => {
   showSearch.value = true
   initRequestParams()
   await refresh()
-}
-
-const initRequestParams = () => {
-  requestParams.value[config.request.page] = 1
-  requestParams.value[config.request.pageSize] = config.pageSize
-  if (settingProps.crud.requestParamsLabel)
-    requestParams.value[settingProps.crud.requestParamsLabel] = settingProps.crud.requestParams
-  else
-    requestParams.value = Object.assign(requestParams.value, settingProps.crud.requestParams)
 }
 
 const requestHandle = async () => {

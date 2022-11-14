@@ -78,6 +78,8 @@ export interface BasicColumn {
   }
   // showTime 日期选择组件,是否显示时间
   showTime?: boolean
+  // defaultValue 日期选择组件 默认值
+  defaultValue?: (Date | string | number)[] | Date | string | number
   // 时间日期选择器 格式化
   format?: string
   timePickerProps?: { defaultValue?: string[] }
@@ -133,7 +135,7 @@ export interface BasicColumn {
   // select 和 tree-select 组件是否开启虚拟列表
   virtualList?: boolean
   // 搜索默认值
-  searchDefaultValue?: number | string | undefined
+  searchDefaultValue?: number | string | undefined | string[]
   // 搜索描述
   searchPlaceholder?: string
   // 编辑|创建 通用规则

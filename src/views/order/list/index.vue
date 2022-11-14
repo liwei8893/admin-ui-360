@@ -2,6 +2,7 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useDictStore } from '@/store'
 import { useApi } from '@/api'
+import { dateUtil } from '@/utils'
 
 const crudRef = ref()
 
@@ -17,7 +18,6 @@ const crud = reactive<BasicCrud>({
     params.withUsers = true
     params.withPayment = true
     params.noDeleteOrder = true
-    params.users_user_type = params.users_user_type ?? 1
     params.orderBy = ['created_at']
     params.orderType = ['desc']
     if (params.created_at?.length === 2) {
@@ -107,6 +107,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'range',
     timePickerProps: { defaultValue: ['00:00:00', '23:59:59'] },
     format: 'YYYY-MM-DD HH:mm',
+    searchDefaultValue: [dateUtil().startOf('month').format('YYYY-MM-DD HH:mm:ss'), dateUtil().endOf('month').format('YYYY-MM-DD HH:mm:ss')],
     showTime: true,
     hide: false,
     search: true,

@@ -1,40 +1,25 @@
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
-      <template #operationBeforeExtend="{ record }" v-auth="['course:basis:update']">
-        <a-link type="primary" v-auth="['course:basis:history']" @click="onBuyRecord(record)"> 购买记录</a-link>
-        <a-link type="primary" v-auth="['course:basis:chapter']" @click="onEdit(record)"> 章节管理</a-link>
-      </template>
-    </ma-crud>
-    <BuyRecordModal @register="registerBuyRecordModal" />
-  </div>
-</template>
-<script lang="tsx">
-export default { name: 'course:basis' }
-</script>
 <script setup lang="tsx">
-import { ref, reactive } from 'vue'
 import { Message } from '@arco-design/web-vue'
-import { useApi } from '@/api'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal } from '@cps/modal'
+import { useApi } from '@/api'
 import tool from '@/utils/tool'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
 import BuyRecordModal from '@/views/course/basis/components/BuyRecordModal.vue'
-import { useModal } from '@cps/modal'
 
 const crudRef = ref()
 
 // 购买记录
 const [registerBuyRecordModal, { openModal: openBuyRecordModal }] = useModal()
-const onBuyRecord = record => {
+const onBuyRecord = (record) => {
   openBuyRecordModal(true, {
     record,
   })
 }
 
-const onUpdateSort = async record => {
+const onUpdateSort = async (record) => {
   console.log(record.sort)
   const res = await useApi.course.basis.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
@@ -44,7 +29,7 @@ const onChangeSignupStatus = async () => {
   console.log('onChangeSignupStatus')
 }
 
-const onEdit = async record => {
+const onEdit = async (record) => {
   console.log(record)
 }
 
@@ -72,7 +57,7 @@ const crud = reactive<BasicCrud>({
   operationColumn: true,
   operationWidth: 280,
   operationColumnText: '操作',
-  beforeRequest: params => {
+  beforeRequest: (params) => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
     params.withBasisGrade = true
@@ -166,7 +151,7 @@ const columns = reactive<BasicColumn[]>([
           checkedValue={3}
           uncheckedValue={5}
           disabled={!isUpdateAuth}
-          onChange={event => {
+          onChange={(event) => {
             switchStatus(event, record)
           }}
           defaultChecked={record.states === '3'}
@@ -189,7 +174,7 @@ const columns = reactive<BasicColumn[]>([
           checkedValue={1}
           uncheckedValue={0}
           disabled={!isUpdateAuth}
-          onChange={event => {
+          onChange={(event) => {
             switchSignup(event, record)
           }}
           defaultChecked={record.is_signup === '1'}
@@ -213,7 +198,7 @@ const columns = reactive<BasicColumn[]>([
     rules: { required: true, message: '年级必填' },
     search: true,
     width: 100,
-    editDefaultValue: record => {
+    editDefaultValue: (record) => {
       return record.basis_grade?.map(item => item.key)
     },
     customRender: ({ record }) => {
@@ -266,3 +251,23 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 </script>
+
+<script lang="tsx">
+export default { name: 'course:basis' }
+</script>
+
+<template>
+  <div class="ma-content-block lg:flex justify-between p-4">
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['course:basis:history']" type="primary" @click="onBuyRecord(record)">
+          购买记录
+        </a-link>
+        <a-link v-auth="['course:basis:chapter']" type="primary" @click="onEdit(record)">
+          章节管理
+        </a-link>
+      </template>
+    </MaCrud>
+    <BuyRecordModal @register="registerBuyRecordModal" />
+  </div>
+</template>
