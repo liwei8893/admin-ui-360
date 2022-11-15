@@ -1,3 +1,10 @@
+<template>
+  <div class="ma-content-block lg:flex justify-between p-4">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
+
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useDictStore } from '@/store'
@@ -248,10 +255,3 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'order:list' }
 </script>
-
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>

@@ -1,8 +1,16 @@
-<script lang="ts" setup>
+<template>
+  <BasicModal v-bind="$attrs" title="购买记录" @register="registerModal" @ok="handleOk">
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </BasicModal>
+</template>
+
+<script lang="tsx" setup>
 import { useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import BasicModal from '@cps/modal/src/BasicModal.vue'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import { dateUtil } from '@/utils'
 const emit = defineEmits(['success', 'register'])
 
 const crudRef = ref()
@@ -12,75 +20,113 @@ const crud = reactive<BasicCrud>({
   showIndex: false,
   pk: 'id',
   api: useApi.orders.order.getBuyRecordList,
+  beforeRequest: (params) => {
+    params.orderBy = ['created_at']
+    params.orderType = ['desc']
+  },
   isDbClickEdit: false,
   export: { show: true, url: 'order/list/export', auth: ['order:list:export'] },
 })
+const dictStore = useDictStore()
 const columns = reactive<BasicColumn[]>([
   {
-    title: '姓名',
-    dataIndex: 'users.user_name',
+    title: '用户名称',
+    dataIndex: 'users_user_name',
     formType: 'input',
-    search: true,
-  },
-  {
-    title: '档案编号',
-    dataIndex: 'users.old_platform',
-    formType: 'input',
-    search: true,
-  },
-  {
-    title: '手机号',
-    dataIndex: 'users.mobile',
-    formType: 'input',
-    search: true,
+    width: 130,
+    search: false,
+    customRender: ({ record }) => {
+      return <span>{record?.users?.user_name ?? ''}</span>
+    },
   },
   {
     title: '平台编号',
-    dataIndex: 'users.mobile',
+    dataIndex: 'users_old_platform',
     formType: 'input',
-    search: true,
+    width: 160,
+    search: false,
+    customRender: ({ record }) => {
+      return <span>{record?.users?.old_platform ?? ''}</span>
+    },
   },
   {
-    title: '购买日期',
-    dataIndex: 'users.mobile',
+    title: '手机号',
+    dataIndex: 'users_mobile',
     formType: 'input',
+    width: 160,
     search: true,
+    customRender: ({ record }) => {
+      return <span>{record?.users?.mobile ?? ''}</span>
+    },
   },
   {
-    title: '到期日期',
-    dataIndex: 'course_end_date',
-    formType: 'input',
+    title: '用户平台',
+    dataIndex: 'users_platform',
+    formType: 'select',
+    dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
+    width: 100,
     search: true,
+    customRender: ({ record }) => {
+      const platform = record?.users?.platform
+      return <span>{dictStore.getPlatformDict.find(item => item.key === platform)?.title ?? ''}</span>
+    },
+  },
+  {
+    title: '创建时间',
+    dataIndex: 'created_at',
+    formType: 'range',
+    hide: false,
+    search: true,
+    width: 180,
+  },
+  {
+    title: '到期时间',
+    dataIndex: 'course_end_time',
+    formType: 'range',
+    search: true,
+    width: 180,
   },
   {
     title: '购买年级',
-    dataIndex: 'users.mobile',
+    dataIndex: 'order_grade',
     formType: 'input',
-    search: true,
+    width: 100,
+    customRender: ({ record }) => {
+      return <span>{record?.order_grade?.map(item => item.title)?.join() ?? ''}</span>
+    },
   },
   {
     title: '购买科目',
-    dataIndex: 'users.mobile',
+    dataIndex: 'order_subject',
     formType: 'input',
-    search: true,
+    width: 100,
+    customRender: ({ record }) => {
+      return <span>{record?.order_subject?.map(item => item.title)?.join() ?? ''}</span>
+    },
   },
   {
-    title: '支付金额',
-    dataIndex: 'users.mobile',
+    title: '实际付款金额',
+    dataIndex: 'actual_price',
     formType: 'input',
-    search: true,
+    search: false,
+    width: 120,
   },
   {
-    title: '购买时长',
+    title: '有效期(天)',
     dataIndex: 'indate',
     formType: 'input',
-    search: true,
+    search: false,
+    width: 100,
   },
   {
     title: '备注',
-    dataIndex: 'users.remark',
+    dataIndex: 'users_remark',
     formType: 'input',
-    search: true,
+    search: false,
+    width: 200,
+    customRender: ({ record }) => {
+      return <span>{record?.users?.remark ?? ''}</span>
+    },
   },
 ])
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
@@ -99,14 +145,8 @@ const handleOk = async () => {
 }
 </script>
 
-<script lang="ts">
+<script lang="tsx">
 export default { name: 'BuyRecordModal' }
 </script>
-
-<template>
-  <BasicModal v-bind="$attrs" title="购买记录" @register="registerModal" @ok="handleOk">
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </BasicModal>
-</template>
 
 <style scoped></style>
