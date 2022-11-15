@@ -3,6 +3,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Sortable from 'sortablejs'
 import { addTag, closeTag, refreshTag } from '@/utils/common'
 import { useAppStore, useTagStore } from '@/store'
+import tool from '@/utils/tool'
 
 const route = useRoute()
 const router = useRouter()
@@ -75,7 +76,7 @@ watch(
 )
 
 const tagJump = (tag) => {
-  router.push({ path: tag.path })
+  router.push({ path: tag.path, query: tool.getRequestParams(tag.path) })
 }
 
 const openContextMenu = (e, tag) => {
@@ -206,7 +207,7 @@ onMounted(() => {
     <div ref="scrollbarDom" class="menu-tags-wrapper" :class="{ 'tag-pn': tagShowPrevNext }">
       <div ref="tags" class="tags">
         <a
-          v-for="tag in tagStore.tags" :key="tag.path" :class="route.path === tag.path ? 'active' : ''"
+          v-for="tag in tagStore.tags" :key="tag.path" :class="route.fullPath === tag.path ? 'active' : ''"
           @contextmenu.prevent="openContextMenu($event, tag)"
           @click="tagJump(tag)"
         >

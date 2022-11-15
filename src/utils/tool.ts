@@ -302,6 +302,18 @@ const httpBuild = (data, isPrefix = false) => {
   return _result.length ? prefix + _result.join('&') : ''
 }
 
+const getRequestParams = (url) => {
+  const theRequest = {}
+  if (url.includes('?')) {
+    const params = url.split('?')[1].split('&')
+    for (let i = 0; i < params.length; i++) {
+      const param = params[i].split('=')
+      theRequest[param[0]] = decodeURIComponent(param[1])
+    }
+  }
+  return theRequest
+}
+
 const attachUrl = (path, defaultStorage = 'LOCAL') => {
   if (/http/g.test(path))
     return path
@@ -348,4 +360,5 @@ export default {
   getToken,
   toUnixTime,
   arrSum,
+  getRequestParams,
 }

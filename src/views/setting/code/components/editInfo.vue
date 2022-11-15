@@ -37,6 +37,9 @@ const form = ref({
   generate_menus: ['save', 'update', 'read', 'delete', 'recycle', 'changeStatus', 'numberOperation', 'import', 'export'],
   columns: [],
 })
+
+const formRef = ref()
+
 // form扩展组
 const formOptions = ref({
   relations: [],
@@ -63,14 +66,21 @@ const open = async (id) => {
 }
 
 const confrimSetting = (name, value) => {
-  form.value.columns.find((item, idx) => {
-    if (item.column_name == name)
+  form.value.columns.forEach((item, idx) => {
+    if (item.column_name === name)
       form.value.columns[idx].options = value
   })
   Message.success('组件设置成功')
 }
 
 const save = async (done) => {
+  const validResult = await formRef.value.validate()
+  if (validResult) {
+    for (const i in validResult)
+      Message.error(validResult[i].message)
+
+    return false
+  }
   form.value.options = formOptions.value
   if (!form.value.generate_menus)
     form.value.generate_menus = ['save', 'update', 'read', 'delete', 'recycle', 'changeStatus', 'numberOperation', 'import', 'export']
@@ -107,7 +117,7 @@ const init = () => {
   // 请求表字段
   generate.getTableColumns({ table_id: record.value.id }).then((res) => {
     form.value.columns = []
-    res.data.map((item) => {
+    res.data.forEach((item) => {
       item.is_required = item.is_required === 2
       item.is_insert = item.is_insert === 2
       item.is_edit = item.is_edit === 2
@@ -148,7 +158,7 @@ export default { name: 'setting:code:update' }
     </template>
 
     <a-spin :loading="loading" tip="加载数据中..." class="w-full">
-      <a-form :model="form">
+      <a-form ref="formRef" :model="form">
         <a-tabs v-model:active-key="activeTab">
           <a-tab-pane key="base_config" title="配置信息">
             <a-divider orientation="left">
@@ -527,7 +537,7 @@ export default { name: 'setting:code:update' }
             </a-alert>
             <a-checkbox-group v-model="form.generate_menus" direction="vertical" class="mt-3" :default-value="form.generate_menus">
               <a-checkbox v-for="(menu, index) in vars.menuList" :key="index" :value="menu.value">
-                {{ `${menu.name}　-　${menu.comment}` }}
+                {{ `${menu.name}-${menu.comment}` }}
               </a-checkbox>
             </a-checkbox-group>
           </a-tab-pane>

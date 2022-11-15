@@ -7,7 +7,7 @@ interface TagType {
   title: string
   path: string
   affix?: boolean
-  customeTitle?: string
+  customTitle?: string
   query?: any
 }
 interface StateType {
@@ -65,7 +65,7 @@ const useTagStore = defineStore('tag', {
     updateTagTitle(path, title) {
       this.tags.forEach((item) => {
         if (item.path === path)
-          item.customeTitle = title
+          item.customTitle = title
       })
       this.updateTagsToLocal()
     },

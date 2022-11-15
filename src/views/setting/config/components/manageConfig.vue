@@ -7,15 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <a-modal fullscreen v-model:visible="visible" :footer="false">
-    <template #title>管理配置</template>
-    <div class="h-full">
-      <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-    </div>
-  </a-modal>
-</template>
-
 <script setup>
 import { reactive, ref } from 'vue'
 import config from '@/api/setting/config'
@@ -24,17 +15,17 @@ const visible = ref(false)
 const groupId = ref()
 const crudRef = ref()
 const inputComponent = [
-  { label: '文本框', code: 'input' },
-  { label: '文本域', code: 'textarea' },
-  { label: '下拉选择框', code: 'select' },
-  { label: '单选框', code: 'radio' },
-  { label: '复选框', code: 'checkbox' },
-  { label: '开关', code: 'switch' },
-  { label: '图片上传', code: 'upload' },
-  { label: '富文本编辑器', code: 'editor' },
+  { label: '文本框', value: 'input' },
+  { label: '文本域', value: 'textarea' },
+  { label: '下拉选择框', value: 'select' },
+  { label: '单选框', value: 'radio' },
+  { label: '复选框', value: 'checkbox' },
+  { label: '开关', value: 'switch' },
+  { label: '图片上传', value: 'upload' },
+  { label: '富文本编辑器', value: 'editor' },
 ]
 
-const open = id => {
+const open = (id) => {
   groupId.value = id
   visible.value = true
   crudRef.value.requestData()
@@ -50,7 +41,7 @@ const crud = reactive({
   edit: { show: true, api: config.update, auth: ['setting:config:update'] },
   delete: { show: true, api: config.delete, auth: ['setting:config:delete'] },
   beforeRequest: params => (params.group_id = groupId.value),
-  beforeEdit: record => {
+  beforeEdit: (record) => {
     if (record.config_select_data) {
       record.config_select_data = record.config_select_data.replace(/\r|\n|\s/g, '')
       record.config_select_data = record.config_select_data.replace(',]', ']')
@@ -103,7 +94,7 @@ const columns = reactive([
     formType: 'select',
     rules: [{ required: true, message: '输入组件必选' }],
     dict: { data: inputComponent },
-    control: val => {
+    control: (val) => {
       const temp = ['select', 'radio', 'checkbox']
       return { config_select_data: { display: temp.includes(val) } }
     },
@@ -121,3 +112,14 @@ const columns = reactive([
 
 defineExpose({ open })
 </script>
+
+<template>
+  <a-modal v-model:visible="visible" fullscreen :footer="false">
+    <template #title>
+      管理配置
+    </template>
+    <div class="h-full">
+      <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+    </div>
+  </a-modal>
+</template>

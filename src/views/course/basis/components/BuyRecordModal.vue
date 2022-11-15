@@ -1,20 +1,9 @@
-<template>
-  <BasicModal v-bind="$attrs" @register="registerModal" title="购买记录" @ok="handleOk">
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef"></ma-crud>
-  </BasicModal>
-</template>
-
-<script lang="ts">
-export default {
-  name: 'BuyRecordModal',
-}
-</script>
-
 <script lang="ts" setup>
 import { useModalInner } from '@cps/modal'
-import { reactive, ref } from 'vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import BasicModal from '@cps/modal/src/BasicModal.vue'
 import { useApi } from '@/api'
+const emit = defineEmits(['success', 'register'])
 
 const crudRef = ref()
 const crud = reactive<BasicCrud>({
@@ -46,7 +35,7 @@ const columns = reactive<BasicColumn[]>([
     search: true,
   },
   {
-    title: '手机号',
+    title: '平台编号',
     dataIndex: 'users.mobile',
     formType: 'input',
     search: true,
@@ -58,8 +47,8 @@ const columns = reactive<BasicColumn[]>([
     search: true,
   },
   {
-    title: '有效期至',
-    dataIndex: 'users.mobile',
+    title: '到期日期',
+    dataIndex: 'course_end_date',
     formType: 'input',
     search: true,
   },
@@ -83,19 +72,18 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '购买时长',
-    dataIndex: 'users.mobile',
+    dataIndex: 'indate',
     formType: 'input',
     search: true,
   },
   {
     title: '备注',
-    dataIndex: 'users.mobile',
+    dataIndex: 'users.remark',
     formType: 'input',
     search: true,
   },
 ])
-const emit = defineEmits(['success', 'register'])
-const [registerModal, { setModalProps, closeModal }] = useModalInner(async data => {
+const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
   setModalProps({ fullscreen: true })
   const { record } = data
   crud.requestParams = {
@@ -110,5 +98,15 @@ const handleOk = async () => {
   closeModal()
 }
 </script>
+
+<script lang="ts">
+export default { name: 'BuyRecordModal' }
+</script>
+
+<template>
+  <BasicModal v-bind="$attrs" title="购买记录" @register="registerModal" @ok="handleOk">
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </BasicModal>
+</template>
 
 <style scoped></style>

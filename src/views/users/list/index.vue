@@ -8,7 +8,7 @@ import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
 import SignupModal from './components/modal/signupModal.vue'
-import { isMobile } from '@/utils'
+import { dateUtil, isMobile } from '@/utils'
 import { useDictStore } from '@/store'
 import users from '@/api/users/users'
 import { auth } from '@/utils/common'
@@ -250,6 +250,7 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     width: 180,
     formType: 'range',
+    searchDefaultValue: [dateUtil().startOf('month').format('YYYY-MM-DD'), dateUtil().endOf('month').format('YYYY-MM-DD')],
   },
   {
     title: '更新时间',

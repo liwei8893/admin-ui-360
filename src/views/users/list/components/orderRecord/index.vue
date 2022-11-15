@@ -90,7 +90,7 @@ const columns = reactive<BasicColumn[]>([
             openViewRenew(true, { renew: record.users_renew })
           }}>
           查看记录</A-Link>)
-        : (<span>'无记录'</span>)
+        : (<span>无记录</span>)
     },
   },
   {
