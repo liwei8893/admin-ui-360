@@ -10,7 +10,6 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import BasicModal from '@cps/modal/src/BasicModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import { dateUtil } from '@/utils'
 const emit = defineEmits(['success', 'register'])
 
 const crudRef = ref()
@@ -19,13 +18,13 @@ const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
   showIndex: false,
   pk: 'id',
-  api: useApi.orders.order.getBuyRecordList,
+  api: useApi.course.history.getHistoryList,
   beforeRequest: (params) => {
     params.orderBy = ['created_at']
     params.orderType = ['desc']
   },
   isDbClickEdit: false,
-  export: { show: true, url: 'order/list/export', auth: ['order:list:export'] },
+  export: { show: true, url: 'course/history/export', auth: ['course:history:export'] },
 })
 const dictStore = useDictStore()
 const columns = reactive<BasicColumn[]>([
@@ -130,8 +129,8 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
-  setModalProps({ fullscreen: true })
   const { record } = data
+  setModalProps({ fullscreen: true, title: `${record.title}-购买记录` ?? '购买记录' })
   crud.requestParams = {
     shop_id: record.id,
     page: 1,

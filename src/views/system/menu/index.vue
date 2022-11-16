@@ -7,8 +7,49 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<template>
+  <div class="ma-content-block lg:flex justify-between p-4">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+      <!-- 排序列 -->
+      <template #sort="{ record }">
+        <a-input-number
+          :default-value="record.sort"
+          mode="button"
+          :min="0"
+          :max="1000"
+          @change="changeSort($event, record.id)"
+        />
+      </template>
+      <!-- 图标列 -->
+      <template #icon="{ record }">
+        <component :is="record.icon" v-if="record.icon" />
+      </template>
+      <!-- 状态列 -->
+      <template #status="{ record }">
+        <a-switch
+          :checked-value="1"
+          unchecked-value="2"
+          :default-checked="record.status === 1"
+          @change="changeStatus($event, record.id)"
+        />
+      </template>
+
+      <!-- 操作前置扩展 -->
+      <template #operationBeforeExtend="{ record }">
+        <a-link
+          v-if=" record.type === 'M' && !isRecovery "
+          v-auth="['system:menu:save']"
+          @click="openAdd(record.id)"
+        >
+          <icon-plus /> 新增
+        </a-link>
+      </template>
+    </ma-crud>
+  </div>
+</template>
+
 <script setup>
-import { computed, reactive, ref } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import menu from '@/api/system/menu'
 
@@ -75,7 +116,7 @@ const columns = reactive([
     dict: { url: 'system/menu/tree', params: { onlyMenu: true } },
     addDefaultValue: 0,
     editDefaultValue: (record) => {
-      return record.parent_id == 0 ? undefined : record.parent_id
+      return record.parent_id === 0 ? undefined : record.parent_id
     },
   },
   {
@@ -89,12 +130,12 @@ const columns = reactive([
     width: 100,
     dict: {
       data: menuType,
-      props: { label: 'label', value: 'code' },
+      props: { label: 'label', value: 'value' },
       translation: true,
       tagColors: { M: 'blue', B: 'green', L: 'orangered', I: 'pinkpurple' },
     },
     control: (value) => {
-      if (value == 'B') {
+      if (value === 'B') {
         return {
           icon: { display: false },
           route: { display: false },
@@ -105,7 +146,7 @@ const columns = reactive([
           restful: { display: false },
         }
       }
-      else if (value == 'I' || value == 'L') {
+      else if (value === 'I' || value === 'L') {
         return {
           icon: { display: true },
           route: { display: true },
@@ -197,48 +238,6 @@ const columns = reactive([
 <script>
 export default { name: 'system:menu' }
 </script>
-
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-      <!-- 排序列 -->
-      <template #sort="{ record }">
-        <a-input-number
-          :default-value="record.sort"
-          mode="button"
-          :min="0"
-          :max="1000"
-          @change="changeSort($event, record.id)"
-        />
-      </template>
-      <!-- 图标列 -->
-      <template #icon="{ record }">
-        <component :is="record.icon" v-if="record.icon" />
-      </template>
-      <!-- 状态列 -->
-      <template #status="{ record }">
-        <a-switch
-          :checked-value="1"
-          unchecked-value="2"
-          :default-checked="record.status == 1"
-          @change="changeStatus($event, record.id)"
-        />
-      </template>
-
-      <!-- 操作前置扩展 -->
-      <template #operationBeforeExtend="{ record }">
-        <a-link
-          v-if=" record.type === 'M' && !isRecovery "
-          v-auth="['system:menu:save']"
-          @click="openAdd(record.id)"
-        >
-          <icon-plus /> 新增
-        </a-link>
-      </template>
-    </ma-crud>
-  </div>
-</template>
 
 <style scoped>
 .icon {

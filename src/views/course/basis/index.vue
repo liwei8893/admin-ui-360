@@ -1,3 +1,19 @@
+<template>
+  <div class="ma-content-block lg:flex justify-between p-4">
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['course:history:index']" type="primary" @click="onBuyRecord(record)">
+          购买记录
+        </a-link>
+        <a-link v-auth="['course:basis:chapter']" type="primary" @click="onEdit(record)">
+          章节管理
+        </a-link>
+      </template>
+    </MaCrud>
+    <BuyRecordModal @register="registerBuyRecordModal" />
+  </div>
+</template>
+
 <script setup lang="tsx">
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
@@ -20,7 +36,6 @@ const onBuyRecord = (record) => {
 }
 
 const onUpdateSort = async (record) => {
-  console.log(record.sort)
   const res = await useApi.course.basis.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
 }
@@ -255,19 +270,3 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'course:basis' }
 </script>
-
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['course:basis:history']" type="primary" @click="onBuyRecord(record)">
-          购买记录
-        </a-link>
-        <a-link v-auth="['course:basis:chapter']" type="primary" @click="onEdit(record)">
-          章节管理
-        </a-link>
-      </template>
-    </MaCrud>
-    <BuyRecordModal @register="registerBuyRecordModal" />
-  </div>
-</template>
