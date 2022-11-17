@@ -7,6 +7,7 @@
 
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { forEach } from 'lodash-es'
 import { useDictStore } from '@/store'
 import { useApi } from '@/api'
 import { dateUtil } from '@/utils'
@@ -27,9 +28,13 @@ const crud = reactive<BasicCrud>({
     params.noDeleteOrder = true
     params.orderBy = ['created_at']
     params.orderType = ['desc']
-    if (params.created_at?.length === 2) {
-      params.created_at_time = params.created_at
-      delete params.created_at
+    if (params.created_date?.length === 2) {
+      const tmpTime: string[] = []
+      tmpTime.push(`${params.created_date[0]} ${params?.created_time?.[0] ?? '00:00:00'}`)
+      tmpTime.push(`${params.created_date[1]} ${params?.created_time?.[1] ?? '23:59:59'}`)
+      params.created_at_time = tmpTime
+      delete params.created_date
+      delete params.created_time
     }
   },
   export: { show: true, url: 'order/list/export', auth: ['order:list:export'] },
@@ -44,6 +49,7 @@ const columns = reactive<BasicColumn[]>([
     hide: false,
     width: 100,
     search: true,
+    searchSort: 97,
   },
   {
     title: '课程名称',
@@ -51,6 +57,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     width: 200,
     search: true,
+    searchSort: 96,
   },
   {
     title: '用户名称',
@@ -68,6 +75,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     width: 160,
     search: true,
+    searchSort: 99,
     customRender: ({ record }) => {
       return <span>{record?.users?.mobile ?? ''}</span>
     },
@@ -76,6 +84,8 @@ const columns = reactive<BasicColumn[]>([
     title: '用户平台',
     dataIndex: 'users_platform',
     formType: 'select',
+    searchSort: 89,
+    multiple: true,
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
     width: 100,
     search: true,
@@ -112,13 +122,34 @@ const columns = reactive<BasicColumn[]>([
     title: '创建时间',
     dataIndex: 'created_at',
     formType: 'range',
-    timePickerProps: { defaultValue: ['00:00:00', '23:59:59'] },
-    format: 'YYYY-MM-DD HH:mm',
-    searchDefaultValue: [dateUtil().startOf('month').format('YYYY-MM-DD HH:mm:ss'), dateUtil().endOf('month').format('YYYY-MM-DD HH:mm:ss')],
-    showTime: true,
     hide: false,
+    search: false,
+    width: 180,
+  },
+  {
+    title: '创建日期',
+    dataIndex: 'created_date',
+    formType: 'range',
+    format: 'YYYY-MM-DD',
+    searchDefaultValue: [dateUtil().startOf('month').format('YYYY-MM-DD'), dateUtil().endOf('month').format('YYYY-MM-DD')],
+    hide: true,
     search: true,
     width: 180,
+    searchSort: 87,
+  },
+  {
+    title: '创建时间',
+    dataIndex: 'created_time',
+    formType: 'time',
+    timeType: 'time-range',
+    disableConfirm: true,
+    searchDefaultValue: ['00:00:00', '23:59:59'],
+    format: 'HH:mm:ss',
+    showTime: true,
+    hide: true,
+    search: true,
+    width: 180,
+    searchSort: 86,
   },
   {
     title: '到期时间',
@@ -132,6 +163,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     width: 200,
     search: true,
+    searchSort: 98,
     customRender: ({ record }) => {
       return <span>{record?.payment?.map(item => item.payment_number)?.join() ?? ''}</span>
     },
@@ -142,6 +174,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     width: 120,
+    searchSort: 88,
     searchDefaultValue: '1',
     dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
     customRender: ({ record }) => {

@@ -56,7 +56,7 @@ const curPlatformCode = ref<string[]>([])
 const getPlatformData = async (params?: StaByPlatformParams) => {
   platformLoading.value = true
   const apiParams = { ...params }
-  const { data } = await useApi.orders.sta.getNewVipSta(apiParams)
+  const { data } = await useApi.orders.sta.getRefundSta(apiParams)
   platformData.value = data
   curPlatformCode.value = Object.keys(data[0] ?? {}).filter(item => !['', 'date', 'sum'].includes(item))
   const chartDataClone = cloneDeep(data).filter(item => item.date !== '合计')

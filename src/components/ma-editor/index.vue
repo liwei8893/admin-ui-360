@@ -20,7 +20,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import Editor from '@tinymce/tinymce-vue'
 import tinymce from 'tinymce/tinymce'
 import { auth } from '@/utils/common'
@@ -89,7 +89,7 @@ const content = computed({
   },
 })
 
-const list = ref([])
+const list = ref<any[]>([])
 const resource = ref()
 const resourceAuth = ref(false)
 const resourceVisible = ref(false)
@@ -141,6 +141,6 @@ watch(
 )
 </script>
 
-<script>
+<script lang="ts">
 export default { name: 'MaEditor' }
 </script>

@@ -195,6 +195,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     align: 'center',
+    multiple: true,
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
     searchDefaultValue: undefined,
     width: 100,
@@ -286,7 +287,6 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     width: 180,
     formType: 'range',
-    searchDefaultValue: [dateUtil().startOf('month').format('YYYY-MM-DD'), dateUtil().endOf('month').format('YYYY-MM-DD')],
   },
   {
     title: '更新时间',

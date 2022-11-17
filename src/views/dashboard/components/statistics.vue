@@ -9,17 +9,12 @@
 -->
 <template>
   <StWelcome />
-  <!--  <st-count /> -->
-  <StLoginChart />
-
   <div class="block lg:flex">
     <StAnnounced />
-    <!--    <st-mineadmin /> -->
   </div>
 </template>
 
 <script setup>
 import StWelcome from './components/st-welcome.vue'
-import StLoginChart from './components/st-loginChart.vue'
 import StAnnounced from './components/st-announced.vue'
 </script>

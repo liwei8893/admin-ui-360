@@ -64,6 +64,8 @@ export interface ComponentProps {
 }
 
 export interface BasicColumn {
+  // sort 排序从大到小
+  searchSort?: number
   // 标题
   title: string
   // 字段名称
@@ -82,6 +84,10 @@ export interface BasicColumn {
   defaultValue?: (Date | string | number)[] | Date | string | number
   // 时间日期选择器 格式化
   format?: string
+  // 时间选择组件类型
+  timeType?: 'time' | 'time-range'
+  // 选择时间跳过确认
+  disableConfirm?: boolean
   timePickerProps?: { defaultValue?: string[] }
   // 上传类型,暂时不知道意思
   onlyData?: boolean
