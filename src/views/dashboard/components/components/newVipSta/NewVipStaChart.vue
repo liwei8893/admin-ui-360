@@ -1,3 +1,9 @@
+<template>
+  <div class="ma-content-block p-3 mt-3">
+    <MaChart height="400px" :option="chartOptions" />
+  </div>
+</template>
+
 <script lang="ts" setup>
 import { graphic } from 'echarts'
 
@@ -141,12 +147,6 @@ const chartOptions = ref({
 <script lang="ts">
 export default { name: 'NewVipStaChart' }
 </script>
-
-<template>
-  <div class="ma-content-block p-3 mt-3">
-    <MaCharts height="400px" :option="chartOptions" />
-  </div>
-</template>
 
 <style scoped>
 

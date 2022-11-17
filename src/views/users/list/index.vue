@@ -1,3 +1,38 @@
+<template>
+  <div class="ma-content-block lg:flex justify-between p-4 min-h-full">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :columns="columns" :crud="crud">
+      <template #tableAfterButtons>
+        <a-button v-auth="['users:batchChangePlatform']" @click="onChangePlatform">
+          更换平台
+        </a-button>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
+          报名
+        </a-link>
+      </template>
+      <template #operationAfterExtend="{ record }">
+        <div v-auth="['users:list:initUserPassword']">
+          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
+            <a-link type="primary">
+              重置密码
+            </a-link>
+          </a-popconfirm>
+        </div>
+        <a-link v-auth="['users:changeMobile']" type="primary" @click="onChangeMobile(record)">
+          换号
+        </a-link>
+      </template>
+    </ma-crud>
+    <DetailModal @register="registerDrawer" @success="handleSuccess" />
+    <SignupModal @register="registerModal" @success="handleSuccess" />
+    <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
+    <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
+    <BatchResult @register="registerBatchResultModal" />
+  </div>
+</template>
+
 <script lang="tsx" setup>
 import { Message } from '@arco-design/web-vue'
 import BatchResult from '@cps/batch-result/src/BatchResult.vue'
@@ -12,6 +47,7 @@ import { dateUtil, isMobile } from '@/utils'
 import { useDictStore } from '@/store'
 import users from '@/api/users/users'
 import { auth } from '@/utils/common'
+import type { UserInfoType } from '@/types/users'
 
 // 更换手机号
 const [registerChangeMobileModal, { openModal: openChangeMobileModal }] = useModal()
@@ -123,7 +159,7 @@ const columns = reactive<BasicColumn[]>([
         <A-Link
           type="primary"
           onClick={() => {
-            openDrawer(true, {
+            openDrawer<{ record: UserInfoType }>(true, {
               record,
             })
           }}>
@@ -266,38 +302,3 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'users:list' }
 </script>
-
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4 min-h-full">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :columns="columns" :crud="crud">
-      <template #tableAfterButtons>
-        <a-button v-auth="['users:batchChangePlatform']" @click="onChangePlatform">
-          更换平台
-        </a-button>
-      </template>
-      <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
-          报名
-        </a-link>
-      </template>
-      <template #operationAfterExtend="{ record }">
-        <div v-auth="['users:list:initUserPassword']">
-          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
-            <a-link type="primary">
-              重置密码
-            </a-link>
-          </a-popconfirm>
-        </div>
-        <a-link v-auth="['users:changeMobile']" type="primary" @click="onChangeMobile(record)">
-          换号
-        </a-link>
-      </template>
-    </ma-crud>
-    <DetailModal @register="registerDrawer" @success="handleSuccess" />
-    <SignupModal @register="registerModal" @success="handleSuccess" />
-    <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
-    <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
-    <BatchResult @register="registerBatchResultModal" />
-  </div>
-</template>

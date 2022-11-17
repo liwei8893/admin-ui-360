@@ -57,9 +57,8 @@ export const mitt = (all?: EventHandlerMap): Emitter => {
     on<T = any>(type: EventType, handler: Handler<T>) {
       const handlers = all?.get(type)
       const added = handlers && handlers.push(handler)
-      if (!added) {
+      if (!added)
         all?.set(type, [handler])
-      }
     },
 
     /**
@@ -70,9 +69,8 @@ export const mitt = (all?: EventHandlerMap): Emitter => {
      */
     off<T = any>(type: EventType, handler: Handler<T>) {
       const handlers = all?.get(type)
-      if (handlers) {
+      if (handlers)
         handlers.splice(handlers.indexOf(handler) >>> 0, 1)
-      }
     },
 
     /**
@@ -86,12 +84,12 @@ export const mitt = (all?: EventHandlerMap): Emitter => {
      * @memberOf mitt
      */
     emit<T = any>(type: EventType, evt: T) {
-      ;((all?.get(type) || []) as EventHandlerList).slice().map((handler) => {
+      ((all?.get(type) || []) as EventHandlerList).slice().forEach((handler) => {
         handler(evt)
       })
       ;((all?.get('*') || []) as WildCardEventHandlerList)
         .slice()
-        .map((handler) => {
+        .forEach((handler) => {
           handler(type, evt)
         })
     },

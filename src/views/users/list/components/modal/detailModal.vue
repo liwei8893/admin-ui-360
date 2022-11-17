@@ -1,12 +1,37 @@
+<template>
+  <BasicDrawer v-bind="$attrs" title="学员详情" @register="registerDrawer" @ok="handleSubmit">
+    <template #header>
+      <div class="flex items-center space-x-4">
+        <a-avatar><img alt="avatar" :src="userInfo?.avatar"></a-avatar>
+        <span>姓名：{{ userInfo?.user_name }}</span>
+        <span>手机号：{{ userInfo?.mobile }}</span>
+        <span>备注：{{ userInfo?.remark }}</span>
+      </div>
+    </template>
+    <a-tabs v-if="getVisible" default-active-key="1" type="card-gutter" lazy-load>
+      <a-tab-pane key="1" title="订单记录">
+        <OrderRecord :key="userInfo?.id" :user-info="userInfo" />
+      </a-tab-pane>
+      <a-tab-pane key="2" title="听课记录">
+        <CourseRecord :key="userInfo?.id" :user-info="userInfo" />
+      </a-tab-pane>
+      <a-tab-pane key="3" title="做题记录">
+        <QuestionRecord :key="userInfo?.id" :user-info="userInfo" />
+      </a-tab-pane>
+    </a-tabs>
+  </BasicDrawer>
+</template>
+
 <script lang="ts" setup>
 import OrderRecord from '../orderRecord/index.vue'
 import CourseRecord from '../courseRecord/index.vue'
 import QuestionRecord from '../questionRecord/index.vue'
 import { BasicDrawer, useDrawerInner } from '@/components/drawer'
 import { isMobile } from '@/utils'
+import type { UserInfoType } from '@/types/users'
 
 const emit = defineEmits(['success', 'register'])
-const userInfo = ref({})
+const userInfo = ref<UserInfoType>()
 const [registerDrawer, { setDrawerProps, closeDrawer, getVisible }] = useDrawerInner(async (data) => {
   setDrawerProps({ width: isMobile ? '100%' : '80%' })
   userInfo.value = { ...data?.record }
@@ -21,29 +46,5 @@ async function handleSubmit() {
 <script lang="ts">
 export default { name: 'DetailModal' }
 </script>
-
-<template>
-  <BasicDrawer v-bind="$attrs" title="学员详情" @register="registerDrawer" @ok="handleSubmit">
-    <template #header>
-      <div class="flex items-center space-x-4">
-        <a-avatar><img alt="avatar" :src="userInfo.avatar"></a-avatar>
-        <span>姓名：{{ userInfo.user_name }}</span>
-        <span>手机号：{{ userInfo.mobile }}</span>
-        <span>备注：{{ userInfo.remark }}</span>
-      </div>
-    </template>
-    <a-tabs v-if="getVisible" default-active-key="1" type="card-gutter" lazy-load>
-      <a-tab-pane key="1" title="订单记录">
-        <OrderRecord :key="userInfo.id" :user-info="userInfo" />
-      </a-tab-pane>
-      <a-tab-pane key="2" title="听课记录">
-        <CourseRecord :key="userInfo.id" :user-info="userInfo" />
-      </a-tab-pane>
-      <a-tab-pane key="3" title="做题记录">
-        <QuestionRecord :key="userInfo.id" :user-info="userInfo" />
-      </a-tab-pane>
-    </a-tabs>
-  </BasicDrawer>
-</template>
 
 <style scoped></style>

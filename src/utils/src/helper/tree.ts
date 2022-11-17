@@ -42,7 +42,8 @@ export const treeToList = <T = any>(
   const { children } = config
   const result: any = [...tree]
   for (let i = 0; i < result.length; i++) {
-    if (!result[i][children!]) continue
+    if (!result[i][children!])
+      continue
     result.splice(i + 1, 0, ...result[i][children!])
   }
   return result
@@ -57,7 +58,8 @@ export const findTreeNode = <T = any>(
   const { children } = config
   const list = [...tree]
   for (const node of list) {
-    if (func(node)) return node
+    if (func(node))
+      return node
     node[children!] && list.push(...node[children!])
   }
   return null
@@ -94,13 +96,13 @@ export const findTreeParentPath = <T = any>(
     if (visitedSet.has(node)) {
       path.pop()
       list.shift()
-    } else {
+    }
+    else {
       visitedSet.add(node)
       node[children!] && list.unshift(...node[children!])
       path.push(node)
-      if (func(node)) {
+      if (func(node))
         return path
-      }
     }
   }
   return null
@@ -115,14 +117,15 @@ export const findAllTreeParentPath = (
   const path: any[] = []
   const list = [...tree]
   const result: any[] = []
-  const visitedSet = new Set(),
-    { children } = config
+  const visitedSet = new Set()
+  const { children } = config
   while (list.length) {
     const node = list[0]
     if (visitedSet.has(node)) {
       path.pop()
       list.shift()
-    } else {
+    }
+    else {
       visitedSet.add(node)
       node[children!] && list.unshift(...node[children!])
       path.push(node)
@@ -159,11 +162,41 @@ export const forEachTree = <T = any>(
   const list: any[] = [...tree]
   const { children } = config
   for (let i = 0; i < list.length; i++) {
-    //func 返回true就终止遍历，避免大量节点场景下无意义循环，引起浏览器卡顿
-    if (func(list[i])) {
+    // func 返回true就终止遍历，避免大量节点场景下无意义循环，引起浏览器卡顿
+    if (func(list[i]))
       return
-    }
+
     children && list[i][children] && list.splice(i + 1, 0, ...list[i][children])
+  }
+}
+/**
+ * @description: Extract tree specified structure
+ */
+const treeMapEach = (
+  data: any,
+  {
+    children = 'children',
+    conversion,
+  }: { children?: string; conversion: AnyFunction<any> },
+) => {
+  const haveChildren
+      = Array.isArray(data[children]) && data[children].length > 0
+  const conversionData = conversion(data) || {}
+  if (haveChildren) {
+    return {
+      ...conversionData,
+      [children]: data[children].map((i: number) =>
+        treeMapEach(i, {
+          children,
+          conversion,
+        }),
+      ),
+    }
+  }
+  else {
+    return {
+      ...conversionData,
+    }
   }
 }
 
@@ -174,7 +207,7 @@ export const treeMap = <T = any>(
   treeData: T[],
   opt: { children?: string; conversion: AnyFunction<any> },
 ): T[] => {
-  return treeData.map((item) => treeMapEach(item, opt))
+  return treeData.map(item => treeMapEach(item, opt))
 }
 
 /**
@@ -187,38 +220,8 @@ export const treeTraverse = (
 ) => {
   data.forEach((element) => {
     const newNode = callBack(element, parentNode) || element
-    if (element.children) {
+    if (element.children)
       treeTraverse(element.children, callBack, newNode)
-    }
   })
 }
 
-/**
- * @description: Extract tree specified structure
- */
-const treeMapEach = (
-  data: any,
-  {
-    children = 'children',
-    conversion,
-  }: { children?: string; conversion: AnyFunction<any> },
-) => {
-  const haveChildren =
-    Array.isArray(data[children]) && data[children].length > 0
-  const conversionData = conversion(data) || {}
-  if (haveChildren) {
-    return {
-      ...conversionData,
-      [children]: data[children].map((i: number) =>
-        treeMapEach(i, {
-          children,
-          conversion,
-        }),
-      ),
-    }
-  } else {
-    return {
-      ...conversionData,
-    }
-  }
-}

@@ -1,3 +1,29 @@
+<template>
+  <div class="lg:flex justify-between px-4 min-h-full">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" v-model:selected-keys="selecteds" :crud="crud" :columns="columns">
+      <template #tableButtons>
+        <a-button
+          v-auth="['order:changeEndDate']"
+          type="outline"
+          class="w-full lg:w-auto mt-2 lg:mt-0"
+          @click="changeEndDate"
+        >
+          更改有效期
+        </a-button>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['order:changeOrder']" type="primary" @click="changeStatus(record)">
+          异动
+        </a-link>
+      </template>
+    </ma-crud>
+    <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
+    <ViewUsersRenew @register="registerRenewModal" />
+    <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
+  </div>
+</template>
+
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { Message } from '@arco-design/web-vue'
@@ -8,8 +34,9 @@ import ChangeStatusModal from './ChangeStatusModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { dateUtil } from '@/utils'
+import type { UserInfoType } from '@/types/users'
 
-const props = defineProps({ userInfo: { type: Object, required: true } })
+const props = defineProps<{ userInfo?: UserInfoType }>()
 const [registerModal, { openModal }] = useModal()
 const [registerRenewModal, { openModal: openViewRenew }] = useModal()
 const [registerChangeStatusModal, { openModal: openChangeStatusModal }] = useModal()
@@ -183,31 +210,5 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'OrderRecord' }
 </script>
-
-<template>
-  <div class="lg:flex justify-between px-4 min-h-full">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" v-model:selected-keys="selecteds" :crud="crud" :columns="columns">
-      <template #tableButtons>
-        <a-button
-          v-auth="['order:changeEndDate']"
-          type="outline"
-          class="w-full lg:w-auto mt-2 lg:mt-0"
-          @click="changeEndDate"
-        >
-          更改有效期
-        </a-button>
-      </template>
-      <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['order:changeOrder']" type="primary" @click="changeStatus(record)">
-          异动
-        </a-link>
-      </template>
-    </ma-crud>
-    <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
-    <ViewUsersRenew @register="registerRenewModal" />
-    <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
-  </div>
-</template>
 
 <style scoped></style>

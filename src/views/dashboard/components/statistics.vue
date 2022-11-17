@@ -7,12 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<script setup>
-import StWelcome from './components/st-welcome.vue'
-import StLoginChart from './components/st-loginChart.vue'
-import StAnnounced from './components/st-announced.vue'
-</script>
-
 <template>
   <StWelcome />
   <!--  <st-count /> -->
@@ -23,3 +17,9 @@ import StAnnounced from './components/st-announced.vue'
     <!--    <st-mineadmin /> -->
   </div>
 </template>
+
+<script setup>
+import StWelcome from './components/st-welcome.vue'
+import StLoginChart from './components/st-loginChart.vue'
+import StAnnounced from './components/st-announced.vue'
+</script>

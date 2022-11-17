@@ -1,3 +1,12 @@
+<template>
+  <div>
+    <a-table
+      :columns="columns" :data="data" :loading="loading" :pagination="false" stripe
+      :bordered="{ cell: true }" :scroll="{ x: '100%', y: '100%' }"
+    />
+  </div>
+</template>
+
 <script lang="ts" setup>
 import { useDictStore } from '@/store'
 import { isMobile } from '@/utils'
@@ -65,15 +74,6 @@ watch(() => platform, () => {
 <script lang="ts">
 export default { name: 'NewVipStaTable' }
 </script>
-
-<template>
-  <div>
-    <a-table
-      :columns="columns" :data="data" :loading="loading" :pagination="false" stripe
-      :bordered="{ cell: true }" :scroll="{ x: '100%', y: '100%' }"
-    />
-  </div>
-</template>
 
 <style scoped>
 

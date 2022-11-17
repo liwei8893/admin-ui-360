@@ -5,8 +5,20 @@ export interface StaByPlatformParams {
   platform?: string[]
 }
 
-export const getStaByPlatform = (params: StaByPlatformParams) => request({
-  url: 'order/sta/getStaByPlatform',
+export const getNewVipSta = (params: StaByPlatformParams) => request({
+  url: 'order/sta/getNewVipSta',
+  method: 'get',
+  params,
+})
+
+export const getRenewalSta = (params: StaByPlatformParams) => request({
+  url: 'order/sta/getRenewalSta',
+  method: 'get',
+  params,
+})
+
+export const getRefundSta = (params: StaByPlatformParams) => request({
+  url: 'order/sta/getRefundSta',
   method: 'get',
   params,
 })

@@ -1,3 +1,44 @@
+<template>
+  <div class="ma-content-block p-4">
+    <a-tabs default-active-key="1">
+      <a-tab-pane key="1" title="图表">
+        <a-spin :loading="platformLoading" tip="加载中..." class="w-full h-[400px]">
+          <NewVipStaChart v-if="!platformLoading" :data="chartData" :platform="curPlatformCode" />
+        </a-spin>
+      </a-tab-pane>
+      <a-tab-pane key="2" title="表格">
+        <NewVipStaTable :data="platformData" :loading="platformLoading" :platform="curPlatformCode" />
+      </a-tab-pane>
+      <template #extra>
+        <div class="flex flex-col lg:flex-row justify-between">
+          <a-space :fill="isMobile" :direction="isMobile ? 'vertical' : 'horizontal'">
+            <a-tooltip content="天数小于100不统计,100>=1年<=730,731>=2年<=1095,1096>=3年<=1200,以上>=1200,">
+              <span class="flex items-center font-bold">会员新增统计表<icon-question-circle /></span>
+            </a-tooltip>
+            <a-month-picker v-model="formData.dateMonth" />
+            <a-select
+              v-model="formData.platform" multiple :max-tag-count="1" placeholder="过滤平台"
+              :trigger-props="{ autoFitPopupMinWidth: true }"
+            >
+              <a-option v-for="item in platformCode" :key="item.id" :value="item.key">
+                {{ item.title }}
+              </a-option>
+            </a-select>
+            <a-button class="w-full  lg:w-auto" type="primary" html-type="submit" @click="onSubmit">
+              <icon-search />
+              提交
+            </a-button>
+            <a-button class="w-full  lg:mt-0 lg:w-auto" @click="exportAction">
+              <icon-download />
+              导出
+            </a-button>
+          </a-space>
+        </div>
+      </template>
+    </a-tabs>
+  </div>
+</template>
+
 <script lang="ts" setup>
 import { jsonToSheetXlsx } from '@cps/excel'
 import { useApi } from '@/api'
@@ -15,7 +56,7 @@ const curPlatformCode = ref<string[]>([])
 const getPlatformData = async (params?: StaByPlatformParams) => {
   platformLoading.value = true
   const apiParams = { ...params }
-  const { data } = await useApi.orders.sta.getStaByPlatform(apiParams)
+  const { data } = await useApi.orders.sta.getNewVipSta(apiParams)
   platformData.value = data
   curPlatformCode.value = Object.keys(data[0] ?? {}).filter(item => !['', 'date', 'sum'].includes(item))
   const chartDataClone = cloneDeep(data).filter(item => item.date !== '合计')
@@ -61,7 +102,7 @@ const exportAction = () => {
   })
   jsonToSheetXlsx({
     data,
-    filename: '优课会员新增统计表.xlsx',
+    filename: '会员新增统计表.xlsx',
     json2sheetOpts: {
       // 指定顺序
       header: ['日期', '合计'],
@@ -79,45 +120,6 @@ getPlatformData()
 <script lang="ts">
 export default { name: 'NewVipSta' }
 </script>
-
-<template>
-  <div class="bg-white p-4">
-    <div class="mb-3 flex flex-col lg:flex-row justify-between">
-      <a-space :fill="isMobile" :direction="isMobile ? 'vertical' : 'horizontal'">
-        <a-tooltip content="天数小于100不统计,100>=1年<=730,731>=2年<=1095,1096>=3年<=1200,以上>=1200,">
-          <span class="flex items-center font-bold">优课会员新增统计表<icon-question-circle /></span>
-        </a-tooltip>
-        <a-month-picker v-model="formData.dateMonth" />
-        <a-select
-          v-model="formData.platform" multiple :max-tag-count="2" placeholder="过滤平台"
-          :trigger-props="{ autoFitPopupMinWidth: true }"
-        >
-          <a-option v-for="item in platformCode" :key="item.id" :value="item.key">
-            {{ item.title }}
-          </a-option>
-        </a-select>
-        <a-button class="w-full lg:mt-0 lg:w-auto" type="primary" html-type="submit" @click="onSubmit">
-          <icon-search />
-          提交
-        </a-button>
-      </a-space>
-      <a-space :fill="isMobile" :direction="isMobile ? 'vertical' : 'horizontal'">
-        <a-button class="w-full mt-2 lg:mt-0 lg:w-auto" @click="exportAction">
-          <icon-download />
-          导出
-        </a-button>
-      </a-space>
-    </div>
-    <a-tabs default-active-key="1">
-      <a-tab-pane key="1" title="图表">
-        <NewVipStaChart v-if="!platformLoading" :data="chartData" :platform="curPlatformCode" />
-      </a-tab-pane>
-      <a-tab-pane key="2" title="表格">
-        <NewVipStaTable :data="platformData" :loading="platformLoading" :platform="curPlatformCode" />
-      </a-tab-pane>
-    </a-tabs>
-  </div>
-</template>
 
 <style scoped>
 

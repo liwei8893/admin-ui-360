@@ -7,6 +7,19 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<template>
+  <div>
+    <Editor :id="props.id" v-model="content" :init="initConfig" />
+
+    <a-modal v-model:visible="resourceVisible" :width="1080" :footer="false" draggable>
+      <template #title>
+        资源选择器
+      </template>
+      <ma-resource v-if="resourceAuth" ref="resource" v-model="list" multiple />
+    </a-modal>
+  </div>
+</template>
+
 <script setup>
 import Editor from '@tinymce/tinymce-vue'
 import tinymce from 'tinymce/tinymce'
@@ -131,16 +144,3 @@ watch(
 <script>
 export default { name: 'MaEditor' }
 </script>
-
-<template>
-  <div>
-    <Editor :id="props.id" v-model="content" :init="initConfig" />
-
-    <a-modal v-model:visible="resourceVisible" :width="1080" :footer="false" draggable>
-      <template #title>
-        资源选择器
-      </template>
-      <ma-resource v-if="resourceAuth" ref="resource" v-model="list" multiple />
-    </a-modal>
-  </div>
-</template>

@@ -1,23 +1,15 @@
 <template>
   <div class="lg:flex justify-between px-4 min-h-full">
     <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef"></ma-crud>
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
   </div>
 </template>
 
-<script lang="tsx">
-export default {
-  name: 'QuestionRecord',
-}
-</script>
-
 <script lang="tsx" setup>
-import { ref, reactive } from 'vue'
-import { useApi } from '@/api'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { Message } from '@arco-design/web-vue'
-
-const props = defineProps({ userInfo: { type: Object } })
+import { useApi } from '@/api'
+import type { UserInfoType } from '@/types/users'
+const props = defineProps<{ userInfo?: UserInfoType }>()
 
 const crudRef = ref()
 
@@ -33,7 +25,7 @@ const crud = reactive<BasicCrud>({
     width: 600,
   },
   api: useApi.question.history.getList,
-  beforeRequest: params => {
+  beforeRequest: (params) => {
     params.withQuestion = true
     params.user_id = props.userInfo?.id
     params.orderBy = ['created_at']
@@ -115,6 +107,10 @@ const columns = reactive<BasicColumn[]>([
     hide: false,
   },
 ])
+</script>
+
+<script lang="tsx">
+export default { name: 'QuestionRecord' }
 </script>
 
 <style scoped></style>

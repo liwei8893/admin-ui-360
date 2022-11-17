@@ -41,15 +41,12 @@ const onUpdateSort = async (record) => {
 }
 
 const onChangeSignupStatus = async () => {
-  console.log('onChangeSignupStatus')
 }
 
 const onEdit = async (record) => {
-  console.log(record)
 }
 
 const handleSuccess = () => {
-  console.log('成功')
 }
 
 const switchStatus = async (value, record) => {

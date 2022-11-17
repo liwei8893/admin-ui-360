@@ -1,27 +1,21 @@
 <template>
   <div class="lg:flex justify-between px-4 min-h-full">
     <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef"></ma-crud>
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
   </div>
 </template>
 
-<script lang="tsx">
-export default {
-  name: 'CourseRecord',
-}
-</script>
-
 <script lang="tsx" setup>
-import { nextTick, reactive, ref, watchEffect } from 'vue'
-import { useApi } from '@/api'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
+import type { UserInfoType } from '@/types/users'
+const props = defineProps<{ userInfo?: UserInfoType }>()
 
-const props = defineProps({ userInfo: { type: Object, required: true } })
 const crudRef = ref()
 
 const crud = reactive<BasicCrud>({
   autoRequest: true,
-  beforeRequest: params => {
+  beforeRequest: (params) => {
     params.user_id = props.userInfo?.id
     params.withCourseBasis = true
     params.withCoursePeriod = true
@@ -62,7 +56,7 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
     width: 120,
-    customRender: ({ record }) => <span>{`${parseInt(record.watch_time / 60 + '')}分钟`}</span>,
+    customRender: ({ record }) => <span>{`${parseInt(`${record.watch_time / 60}`)}分钟`}</span>,
   },
   {
     title: '课程总时间',
@@ -71,7 +65,7 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
     width: 120,
-    customRender: ({ record }) => <span>{`${parseInt(record.video_duration / 60 + '')}分钟`}</span>,
+    customRender: ({ record }) => <span>{`${parseInt(`${record.video_duration / 60}`)}分钟`}</span>,
   },
   {
     title: '听课进度',
@@ -87,6 +81,10 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'created_at',
   },
 ])
+</script>
+
+<script lang="tsx">
+export default { name: 'CourseRecord' }
 </script>
 
 <style scoped></style>

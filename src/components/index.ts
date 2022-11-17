@@ -1,7 +1,7 @@
 import { SelectCourse } from '@cps/basic-select'
 import MaCrud from './ma-crud/index.vue'
 import MaForm from './ma-form/index.vue'
-import MaChart from './ma-charts/index.vue'
+import MaChart from './ma-chart/index.vue'
 import MaUpload from './ma-upload/index.vue'
 import MaTreeSlider from './ma-treeSlider/index.vue'
 import MaResource from './ma-resource/index.vue'

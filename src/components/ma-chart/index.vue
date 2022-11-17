@@ -7,10 +7,14 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<script setup>
+<template>
+  <VCharts v-if="renderChart" :option="options" :autoresize="autoresize" :style="{ width, height }" />
+</template>
+
+<script setup lang="ts">
 import VCharts from 'vue-echarts'
 import { useAppStore } from '@/store'
-// import '@cps/ma-charts/index'
+// import '@cps/ma-chart/index'
 
 const props = defineProps({
   options: {
@@ -46,12 +50,8 @@ nextTick(() => {
 })
 </script>
 
-<script>
+<script lang="ts">
 export default { name: 'MaChart' }
 </script>
-
-<template>
-  <VCharts v-if="renderChart" :option="options" :autoresize="autoresize" :style="{ width, height }" />
-</template>
 
 <style scoped lang="less"></style>
