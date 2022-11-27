@@ -183,6 +183,13 @@
                   />
 
                   <component
+                    v-else-if="item.formType === 'component'"
+                    :is="item.dataIndex"
+                    :columns="columns"
+                    :item="item"
+                  />
+
+                  <component
                     :is="getComponent(item)"
                     v-else
                     v-model="form[item.dataIndex]"
@@ -414,6 +421,13 @@
                     />
 
                     <component
+                      v-else-if="item.formType === 'component'"
+                      :is="item.dataIndex"
+                      :columns="columns"
+                      :item="item"
+                    />
+
+                    <component
                       :is="getComponent(item)"
                       v-else
                       v-model="form[item.dataIndex]"
@@ -533,8 +547,11 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['submit', 'update:modelValue'])
 
+const emit = defineEmits(['submit', 'update:modelValue'])
+const app = getCurrentInstance().appContext.app
+
+provide('form', form)
 const columns = ref([])
 const form = ref({})
 const formRef = ref(null)
@@ -603,6 +620,11 @@ const init = () => {
     columns.value.forEach((item) => {
       if (item.cascaderItem && item.cascaderItem.length > 0)
         cascaders = concat(cascaders, item.cascaderItem)
+      }
+
+      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex]) {
+        app.component(item.dataIndex, item.component)
+      }
     })
 
     columns.value.map(async (item) => {
@@ -753,7 +775,7 @@ const getComponent = (item) => {
 
 props.autoInit && init()
 
-defineExpose({ init, reset })
+defineExpose({ init, reset, formRef })
 </script>
 
 <script>

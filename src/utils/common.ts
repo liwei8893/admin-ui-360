@@ -5,8 +5,8 @@ import useClipboard from 'vue-clipboard3'
 import checkAuth from '@/directives/auth/auth'
 import checkRole from '@/directives/role/role'
 import router from '@/router'
-import { useKeepAliveStore, useTagStore } from '@/store'
-import 'nprogress/nprogress.css'
+import { useTagStore, useKeepAliveStore } from '@/store'
+import tool from '@/utils/tool'
 
 export const refreshTag = () => {
   const route = router.currentRoute.value
@@ -33,10 +33,7 @@ export const closeTag = (tag) => {
   const keepStore = useKeepAliveStore()
   const t = tagStore.removeTag(tag)
   keepStore.removeKeepAlive(tag)
-  router.push({
-    name: t.name,
-    query: t.query,
-  }).then()
+  router.push({ path: t.path, query: tool.getRequestParams(t.path) })
 }
 
 export const success = (title, content) => {

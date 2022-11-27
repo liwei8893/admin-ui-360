@@ -197,6 +197,13 @@
                     @blur="item.blur && item.blur($event, { form, item, currentAction, index })"
                   />
 
+                  <component
+                    v-else-if="item.formType === 'component'"
+                    :is="item.dataIndex"
+                    :columns="columns"
+                    :item="item"
+                  />
+
                   <a-button
                     v-else-if="item.formType === 'button'"
                     :disabled="formItemDisabled(item) || item.disabled"
@@ -449,6 +456,13 @@
                       @blur="item.blur && item.blur($event, { form, item, currentAction, index })"
                     />
 
+                    <component
+                      v-else-if="item.formType === 'component'"
+                      :is="item.dataIndex"
+                      :columns="columns"
+                      :item="item"
+                    />
+
                     <a-button
                       v-else-if="item.formType === 'button'"
                       :disabled="formItemDisabled(item) || item.disabled"
@@ -544,6 +558,8 @@
 </template>
 
 <script setup>
+import { ref, nextTick, watch, toRaw, getCurrentInstance, provide } from 'vue'
+import { request } from '@/utils/request'
 import { Message } from '@arco-design/web-vue'
 import { concat, isArray, isFunction } from 'lodash-es'
 import MaUpload from '@cps/ma-upload/index.vue'
@@ -564,6 +580,9 @@ const props = defineProps({
   modelValue: Array,
   crud: { type: Object },
 })
+const app = getCurrentInstance().appContext.app
+provide('form', toRaw(form))
+
 const emit = defineEmits(['success', 'error'])
 const componentName = ref('a-modal')
 const columns = ref([])
@@ -690,6 +709,11 @@ const init = () => {
     columns.value.forEach((item) => {
       if (item.cascaderItem && item.cascaderItem.length > 0)
         cascaders = concat(cascaders, item.cascaderItem)
+      }
+
+      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex]) {
+        app.component(item.dataIndex, item.component)
+      }
     })
     columns.value.map(async (item) => {
       if (!formItemShow(item) || ['__index', '__operation'].includes(item.dataIndex))

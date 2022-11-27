@@ -46,7 +46,7 @@
                 ><icon-eye /> {{ props.options.see.text || '查看' }}</a-link> -->
 
                 <a-link
-                  v-if="props.options.edit.show && !props.isRecovery"
+                  v-if="(isFunction(props.options.edit.show) ? props.options.edit.show(record):props.options.edit.show) && !props.isRecovery"
                   v-auth="props.options.edit.auth || []"
                   v-role="props.options.edit.role || []"
                   type="primary"
@@ -56,12 +56,12 @@
                 </a-link>
 
                 <a-popconfirm
-                  v-if="props.options.recovery.show && props.isRecovery"
-                  v-auth="props.options.recovery.auth || []"
-                  v-role="props.options.recovery.role || []"
                   content="确定要恢复该数据吗?"
                   position="bottom"
                   @ok="recoveryAction(record)"
+                  v-if="(isFunction(props.options.recovery.show) ? props.options.recovery.show(record):props.options.recovery.show) && props.isRecovery"
+                  v-auth="props.options.recovery.auth || []"
+                  v-role="props.options.recovery.role || []"
                 >
                   <a-link type="primary">
                     <icon-undo /> {{ props.options.recovery.text || '恢复' }}
@@ -69,10 +69,10 @@
                 </a-popconfirm>
 
                 <a-popconfirm
-                  v-if="props.options.delete.show"
                   content="确定要删除该数据吗?"
                   position="bottom"
                   @ok="deleteAction(record)"
+                  v-if="(isFunction(props.options.delete.show) ? props.options.delete.show(record):props.options.delete.show)"
                 >
                   <a-link
                     v-auth="props.options.delete.auth || []"
@@ -158,14 +158,20 @@ const storageMode = {
 
 const imageSee = async (row, record) => {
   if (row.returnType) {
-    if (!['id', 'hash'].includes(row.returnType)) {
+
+    if (row.returnType == 'url') {
+      emit('showImage', record.url)
+      return
+    }
+
+    if (! ['id', 'hash'].includes(row.returnType)) {
       Message.info('该图片无法查看')
       return
     }
     Message.info('获取图片中，请稍等...')
-    const res = row.returnType === 'id' ? commonApi.getFileInfoById : commonApi.getFileInfoByHash
-    const result = res?.success ?? false
-    if (!result) {
+    const res = row.returnType == 'id' ? await commonApi.getFileInfoById({ id: record.id }) : await commonApi.getFileInfoByHash({ hash: record.hash })
+    const result  = res?.success ?? false
+    if (! result) {
       Message.info('图片信息无法获取')
       return
     }

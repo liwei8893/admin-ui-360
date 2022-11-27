@@ -337,6 +337,8 @@ const defaultCrud = ref({
   hideExpandButtonOnEmpty: true,
   // 默认展开所有行
   expandAllRows: false,
+  // 默认展开搜索
+  expandSearch: true,
   // 斑马线
   stripe: true,
   // 新增、编辑、删除完成后是否刷新表格
@@ -359,6 +361,8 @@ const defaultCrud = ref({
   stickyHeader: true,
   // 页面布局方式，支持 normal（标准）和 fixed（固定）两种
   pageLayout: 'normal',
+  // 默认统一设置列宽度
+  columnWidth: 100,
   // 新增和编辑显示设置
   viewLayoutSetting: {
     // 布局方式, 支持 auto（自动） 和 customer（自定义）两种
@@ -580,7 +584,10 @@ const initRequestParams = () => {
 const requestData = async () => {
   defaultCrud.value = Object.assign(defaultCrud.value, settingProps.crud)
   columns.value = Object.assign(settingProps.columns, {})
-  if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index')
+  columns.value.map(item => {
+    !item.width && (item.width = defaultCrud.value.columnWidth)
+  })
+  if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index') {
     columns.value.unshift({ title: defaultCrud.value.indexLabel, dataIndex: '__index', width: 70, fixed: 'left' })
 
   if (
@@ -596,7 +603,7 @@ const requestData = async () => {
       ...(!isMobile && { fixed: 'right' }),
     })
   }
-  showSearch.value = true
+  showSearch.value = !defaultCrud.value.expandSearch
   initRequestParams()
   await refresh()
 }
@@ -870,6 +877,7 @@ if (typeof settingProps.crud.autoRequest == 'undefined' || settingProps.crud.aut
 
 onMounted(() => {
   document.querySelector('.arco-table-body').className += ' customer-scrollbar'
+  toggleSearch()
 })
 
 const settingFixedPage = (openPage = false) => {
