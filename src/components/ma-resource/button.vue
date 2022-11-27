@@ -15,63 +15,67 @@
         <template #content>
           <div class="trigger-content">
             <a-empty v-if="!list" />
-            <a-image :src="inputValue" v-else-if="list && !isArray(list)" />
+            <a-image v-else-if="list && !isArray(list)" :src="inputValue" />
             <div v-else>
               <a-image-preview-group infinite>
                 <a-space>
-                  <a-image :src="item" v-for="(item, index) in list" width="100%" :key="index" />
+                  <a-image v-for="(item, index) in list" :key="index" :src="item" width="100%" />
                 </a-space>
               </a-image-preview-group>
             </div>
           </div>
         </template>
       </a-trigger>
-      <a-button type="primary" @click="visible = true"><icon-experiment /> 资源选择器</a-button>
+      <a-button type="primary" @click="visible = true">
+        <icon-experiment /> 资源选择器
+      </a-button>
     </a-input-group>
     <a-modal v-model:visible="visible" :width="props.width" :footer="false" draggable>
-      <template #title>资源选择器</template>
+      <template #title>
+        资源选择器
+      </template>
       <ma-resource v-model="list" :multiple="props.multiple" :only-data="props.onlyData" />
     </a-modal>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'MaResourceButton',
-}
-</script>
-<script setup>
-import { onMounted, ref, watch } from 'vue'
+<script setup lang="ts">
 import { isArray } from 'lodash-es'
+
+const props = defineProps({
+  modelValue: { type: [String, Array] },
+  multiple: { type: Boolean, default: true },
+  onlyData: { type: Boolean, default: true },
+  width: { type: Number, default: 1080 },
+})
+
+const emit = defineEmits(['update:modelValue'])
 
 const list = ref()
 const visible = ref(false)
 const inputValue = ref('')
 
-const emit = defineEmits(['update:modelValue'])
-
-  const props = defineProps({
-    modelValue: { type: [ String, Array ] },
-    multiple: { type: Boolean, default: true },
-    onlyData: { type: Boolean, default: true },
-    width: { type: Number, default: 1080 },
-  })
-
 onMounted(() => (list.value = props.modelValue))
 
 watch(
   () => list.value,
-  vl => {
+  (vl) => {
     emit('update:modelValue', list.value)
-    if (props.multiple) {
+    if (props.multiple)
       inputValue.value = list.value.join(',')
-    } else {
+    else
       inputValue.value = list.value
-    }
+
     visible.value = false
   },
   { deep: true },
 )
+</script>
+
+<script lang="ts">
+export default {
+  name: 'MaResourceButton',
+}
 </script>
 
 <style scoped>

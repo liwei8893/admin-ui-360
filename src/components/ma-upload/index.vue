@@ -8,6 +8,212 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
+<template>
+  <div class="inline-block w-full">
+    <div v-if="props.type === 'image' && !props.chunk" class="upload-image flex">
+      <div
+        v-if="!props.multiple && currentItem && props.showList"
+        :class="`image-list ${props.rounded ? 'rounded-full' : ''}`"
+      >
+        <a-progress
+          v-if="currentItem.status === 'uploading' && currentItem.percent < 100"
+          :percent="currentItem.percent"
+          animation
+          type="circle"
+          size="small"
+          class="progress"
+        />
+        <a-button v-if="currentItem.percent === 100" class="delete" @click="removeSignImage()">
+          <template #icon>
+            <icon-delete />
+          </template>
+        </a-button>
+        <a-image
+          v-if="currentItem.percent === 100 && currentItem.status === 'complete'"
+          width="130"
+          height="130"
+          :class="props.rounded ? 'rounded-full' : ''"
+          :src="fileList.url ? fileList.url : fileList ? fileList : currentItem.url"
+        />
+      </div>
+      <a-space
+        v-else-if="props.multiple && !currentItem && props.showList"
+        :class="isArray(fileList) && fileList.length > 0 ? 'mr-2' : ''"
+      >
+        <div v-for="(file, idx) in fileList" :key="idx" :class="`image-list ${props.rounded ? 'rounded-full' : ''}`">
+          <a-progress
+            v-if="file.status === 'uploading' && file.percent < 100"
+            :percent="file.percent"
+            animation
+            type="circle"
+            size="small"
+            class="progress"
+          />
+          <a-button v-if="file.percent === 100" class="delete" @click="removeImage(idx)">
+            <template #icon>
+              <icon-delete />
+            </template>
+          </a-button>
+          <a-image
+            v-if="file.percent === 100 && file.status === 'complete'"
+            width="130"
+            height="130"
+            :class="props.rounded ? 'rounded-full' : ''"
+            :src="file.url ? file.url : file"
+          />
+        </div>
+      </a-space>
+
+      <a-upload
+        :custom-request="handleQiniuUpload"
+        :show-file-list="false"
+        :multiple="props.multiple"
+        :accept="accept"
+        :disabled="props.disabled"
+        :tip="props.tip"
+        :limit="props.limit"
+      >
+        <template #upload-button>
+          <slot name="customer">
+            <div
+              v-if="!props.modelValue || props.modelValue.length === 0 || props.multiple || !currentItem"
+              :class="`upload-skin ${props.rounded ? 'rounded-full' : 'rounded-sm'}`"
+            >
+              <div class="icon text-3xl">
+                <component :is="props.icon" />
+              </div>
+              <div class="title">
+                {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
+              </div>
+            </div>
+          </slot>
+        </template>
+      </a-upload>
+    </div>
+
+    <div v-if="props.type === 'file' && !props.chunk" class="upload-file">
+      <a-upload
+        :custom-request="handleQiniuUpload"
+        :show-file-list="props.showList"
+        :multiple="props.multiple"
+        :accept="accept"
+        :disabled="props.disabled"
+        :tip="props.tip"
+        :draggable="draggable"
+        :limit="props.limit"
+        :show-retry-button="false"
+        :show-cancel-button="false"
+        @before-remove="removeFile"
+      >
+        <template v-if="props.fileType === 'drag'" #upload-button>
+          <slot name="customer">
+            <div
+              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
+              class="rounded text-center p-7 w-full"
+            >
+              <div>
+                <icon-upload class="text-5xl text-gray-400" />
+                <div class="text-red-600 font-bold">
+                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
+                </div>
+                将文件拖到此处，或<span style="color: #3370ff">点击上传</span>
+              </div>
+            </div>
+          </slot>
+        </template>
+      </a-upload>
+    </div>
+
+    <div v-if="props.type === 'video' && !props.chunk" class="upload-video flex flex-col">
+      <div class="flex">
+        <a-input v-model="fileList" />
+        <a-upload
+          class="w-auto"
+          :custom-request="handleQiniuUpload"
+          :show-file-list="false"
+          :multiple="false"
+          :accept="accept"
+          :disabled="props.disabled"
+          :tip="props.tip"
+          :draggable="draggable"
+          :limit="props.limit"
+          :show-retry-button="false"
+          :show-cancel-button="false"
+          @before-remove="removeFile"
+        />
+      </div>
+      <a-progress
+        v-if="currentItem && currentItem.status === 'uploading' && currentItem.percent < 100"
+        :percent="currentItem.percent / 100"
+        animation
+        size="small"
+        class="progress"
+      />
+    </div>
+
+    <div v-if="props.chunk" class="chunk">
+      <a-upload
+        :custom-request="handleQiniuUpload"
+        :show-file-list="false"
+        :multiple="props.multiple"
+        :accept="accept"
+        :disabled="props.disabled"
+        :tip="props.tip"
+        :draggable="draggable"
+        :limit="props.limit"
+        :show-retry-button="false"
+        :show-cancel-button="false"
+        @before-remove="removeFile"
+      >
+        <template v-if="props.fileType === 'drag'" #upload-button>
+          <slot name="customer">
+            <div
+              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
+              class="rounded text-center p-7 w-full"
+            >
+              <div>
+                <icon-upload class="text-5xl text-gray-400" />
+                <div class="text-red-600 font-bold">
+                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
+                </div>
+                {{ $t('upload.uploadDesc') }}<span style="color: #3370ff">{{ $t('upload.clickUpload') }}</span>
+              </div>
+            </div>
+          </slot>
+        </template>
+      </a-upload>
+      <div v-if="fileList && props.showList" class="chunk-upload-list mt-3">
+        <a-space direction="vertical" fill>
+          <template v-if="props.multiple">
+            <div v-for="item in fileList" :key="item.uid" class="chunk-file-list flex flex-col">
+              <div class="flex justify-between items-center">
+                <div>{{ item.name }}</div>
+                <a-button shape="circle" @click="removeChunkFile(item)">
+                  <template #icon>
+                    <icon-delete />
+                  </template>
+                </a-button>
+              </div>
+              <a-progress animation :percent="item.percent || 0" class="mt-2" />
+            </div>
+          </template>
+          <div v-else class="chunk-file-list flex flex-col">
+            <div class="flex justify-between items-center">
+              <div>{{ fileList.file.name }}</div>
+              <a-button shape="circle" @click="removeChunkFile">
+                <template #icon>
+                  <icon-delete />
+                </template>
+              </a-button>
+            </div>
+            <a-progress animation :percent="fileList.percent || 0" class="mt-2" />
+          </div>
+        </a-space>
+      </div>
+    </div>
+  </div>
+</template>
+
 <script setup>
 import file2md5 from 'file2md5'
 import { Message } from '@arco-design/web-vue'
@@ -380,212 +586,6 @@ export default {
   name: 'MaUpload',
 }
 </script>
-
-<template>
-  <div class="inline-block w-full">
-    <div v-if="props.type === 'image' && !props.chunk" class="upload-image flex">
-      <div
-        v-if="!props.multiple && currentItem && props.showList"
-        :class="`image-list ${props.rounded ? 'rounded-full' : ''}`"
-      >
-        <a-progress
-          v-if="currentItem.status === 'uploading' && currentItem.percent < 100"
-          :percent="currentItem.percent"
-          animation
-          type="circle"
-          size="small"
-          class="progress"
-        />
-        <a-button v-if="currentItem.percent === 100" class="delete" @click="removeSignImage()">
-          <template #icon>
-            <icon-delete />
-          </template>
-        </a-button>
-        <a-image
-          v-if="currentItem.percent === 100 && currentItem.status === 'complete'"
-          width="130"
-          height="130"
-          :class="props.rounded ? 'rounded-full' : ''"
-          :src="fileList.url ? fileList.url : fileList ? fileList : currentItem.url"
-        />
-      </div>
-      <a-space
-        v-else-if="props.multiple && !currentItem && props.showList"
-        :class="isArray(fileList) && fileList.length > 0 ? 'mr-2' : ''"
-      >
-        <div v-for="(file, idx) in fileList" :key="idx" :class="`image-list ${props.rounded ? 'rounded-full' : ''}`">
-          <a-progress
-            v-if="file.status === 'uploading' && file.percent < 100"
-            :percent="file.percent"
-            animation
-            type="circle"
-            size="small"
-            class="progress"
-          />
-          <a-button v-if="file.percent === 100" class="delete" @click="removeImage(idx)">
-            <template #icon>
-              <icon-delete />
-            </template>
-          </a-button>
-          <a-image
-            v-if="file.percent === 100 && file.status === 'complete'"
-            width="130"
-            height="130"
-            :class="props.rounded ? 'rounded-full' : ''"
-            :src="file.url ? file.url : file"
-          />
-        </div>
-      </a-space>
-
-      <a-upload
-        :custom-request="handleQiniuUpload"
-        :show-file-list="false"
-        :multiple="props.multiple"
-        :accept="accept"
-        :disabled="props.disabled"
-        :tip="props.tip"
-        :limit="props.limit"
-      >
-        <template #upload-button>
-          <slot name="customer">
-            <div
-              v-if="!props.modelValue || props.modelValue.length === 0 || props.multiple || !currentItem"
-              :class="`upload-skin ${props.rounded ? 'rounded-full' : 'rounded-sm'}`"
-            >
-              <div class="icon text-3xl">
-                <component :is="props.icon" />
-              </div>
-              <div class="title">
-                {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
-              </div>
-            </div>
-          </slot>
-        </template>
-      </a-upload>
-    </div>
-
-    <div v-if="props.type === 'file' && !props.chunk" class="upload-file">
-      <a-upload
-        :custom-request="handleQiniuUpload"
-        :show-file-list="props.showList"
-        :multiple="props.multiple"
-        :accept="accept"
-        :disabled="props.disabled"
-        :tip="props.tip"
-        :draggable="draggable"
-        :limit="props.limit"
-        :show-retry-button="false"
-        :show-cancel-button="false"
-        @before-remove="removeFile"
-      >
-        <template v-if="props.fileType === 'drag'" #upload-button>
-          <slot name="customer">
-            <div
-              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
-              class="rounded text-center p-7 w-full"
-            >
-              <div>
-                <icon-upload class="text-5xl text-gray-400" />
-                <div class="text-red-600 font-bold">
-                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
-                </div>
-                将文件拖到此处，或<span style="color: #3370ff">点击上传</span>
-              </div>
-            </div>
-          </slot>
-        </template>
-      </a-upload>
-    </div>
-
-    <div v-if="props.type === 'video' && !props.chunk" class="upload-video flex flex-col">
-      <div class="flex">
-        <a-input v-model="fileList" />
-        <a-upload
-          class="w-auto"
-          :custom-request="handleQiniuUpload"
-          :show-file-list="false"
-          :multiple="false"
-          :accept="accept"
-          :disabled="props.disabled"
-          :tip="props.tip"
-          :draggable="draggable"
-          :limit="props.limit"
-          :show-retry-button="false"
-          :show-cancel-button="false"
-          @before-remove="removeFile"
-        />
-      </div>
-      <a-progress
-        v-if="currentItem && currentItem.status === 'uploading' && currentItem.percent < 100"
-        :percent="currentItem.percent / 100"
-        animation
-        size="small"
-        class="progress"
-      />
-    </div>
-
-    <div v-if="props.chunk" class="chunk">
-      <a-upload
-        :custom-request="handleQiniuUpload"
-        :show-file-list="false"
-        :multiple="props.multiple"
-        :accept="accept"
-        :disabled="props.disabled"
-        :tip="props.tip"
-        :draggable="draggable"
-        :limit="props.limit"
-        :show-retry-button="false"
-        :show-cancel-button="false"
-        @before-remove="removeFile"
-      >
-        <template v-if="props.fileType === 'drag'" #upload-button>
-          <slot name="customer">
-            <div
-              style="background-color: var(--color-fill-2); border: 1px dashed var(--color-fill-4)"
-              class="rounded text-center p-7 w-full"
-            >
-              <div>
-                <icon-upload class="text-5xl text-gray-400" />
-                <div class="text-red-600 font-bold">
-                  {{ props.title === 'buttonText' ? $t('upload.buttonText') : props.title }}
-                </div>
-                {{ $t('upload.uploadDesc') }}<span style="color: #3370ff">{{ $t('upload.clickUpload') }}</span>
-              </div>
-            </div>
-          </slot>
-        </template>
-      </a-upload>
-      <div v-if="fileList && props.showList" class="chunk-upload-list mt-3">
-        <a-space direction="vertical" fill>
-          <template v-if="props.multiple">
-            <div v-for="item in fileList" :key="item.uid" class="chunk-file-list flex flex-col">
-              <div class="flex justify-between items-center">
-                <div>{{ item.name }}</div>
-                <a-button shape="circle" @click="removeChunkFile(item)">
-                  <template #icon>
-                    <icon-delete />
-                  </template>
-                </a-button>
-              </div>
-              <a-progress animation :percent="item.percent || 0" class="mt-2" />
-            </div>
-          </template>
-          <div v-else class="chunk-file-list flex flex-col">
-            <div class="flex justify-between items-center">
-              <div>{{ fileList.file.name }}</div>
-              <a-button shape="circle" @click="removeChunkFile">
-                <template #icon>
-                  <icon-delete />
-                </template>
-              </a-button>
-            </div>
-            <a-progress animation :percent="fileList.percent || 0" class="mt-2" />
-          </div>
-        </a-space>
-      </div>
-    </div>
-  </div>
-</template>
 
 <style scoped lang="less">
 .upload-skin {

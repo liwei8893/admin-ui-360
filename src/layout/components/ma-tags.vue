@@ -1,207 +1,3 @@
-<script setup>
-import { useRoute, useRouter } from 'vue-router'
-import Sortable from 'sortablejs'
-import { addTag, closeTag, refreshTag } from '@/utils/common'
-import { useAppStore, useTagStore } from '@/store'
-import tool from '@/utils/tool'
-
-const route = useRoute()
-const router = useRouter()
-const appStore = useAppStore()
-const tagStore = useTagStore()
-const tags = ref(null)
-const tagShowPrevNext = ref(false)
-const contextMenuVisible = ref(false)
-const contextMenuItem = ref(null)
-const left = ref(0)
-const top = ref(0)
-const notAddTagList = ['login']
-watch(
-  () => appStore.tag,
-  (r) => {
-    nextTick(() => {
-      tagShowPrevNext.value = tags.value.scrollWidth > tags.value.offsetWidth
-    })
-  },
-  { deep: true },
-)
-watch(
-  () => tagStore.tags,
-  (r) => {
-    nextTick(() => {
-      tagShowPrevNext.value = tags.value.scrollWidth > tags.value.offsetWidth
-    })
-  },
-  { deep: true },
-)
-watch(
-  () => route,
-  (r) => {
-    if (!notAddTagList.includes(r.name)) {
-      addTag({
-        name: r.name,
-        path: r.fullPath,
-        affix: r.meta.affix,
-        title: r.meta.title,
-      })
-    }
-
-    nextTick(() => {
-      if (tags.value && tags.value.scrollWidth > tags.value.clientWidth) {
-        // 确保当前标签在可视范围内
-        tags.value.querySelector('.active').scrollIntoView()
-      }
-    })
-  }, { deep: true },
-)
-
-const closeContextMenu = () => {
-  contextMenuItem.value = null
-  contextMenuVisible.value = false
-}
-
-watch(
-  contextMenuVisible,
-  (value) => {
-    const handler = (e) => {
-      const dom = document.querySelector('.tags-contextmenu')
-      if (dom && !dom.contains(e.target))
-        closeContextMenu()
-    }
-
-    value
-      ? document.body.addEventListener('click', e => handler(e))
-      : document.body.removeEventListener('click', e => handler(e))
-  },
-)
-
-const tagJump = (tag) => {
-  router.push({ path: tag.path, query: tool.getRequestParams(tag.path) })
-}
-
-const openContextMenu = (e, tag) => {
-  contextMenuItem.value = tag
-  contextMenuVisible.value = true
-  left.value = e.clientX + 1
-  top.value = e.clientY + 1
-
-  nextTick(() => {
-    const dom = document.querySelector('.tags-contextmenu')
-    if (document.body.offsetWidth - e.clientX < dom.offsetWidth) {
-      left.value = document.body.offsetWidth - dom.offsetWidth + 1
-      top.value = e.clientY + 1
-    }
-  })
-}
-
-const contextMenuRefreshTag = () => {
-  const tag = contextMenuItem.value
-  contextMenuVisible.value = false
-  if (route.path !== tag.path)
-    router.push({ path: tag.path })
-
-  refreshTag()
-}
-
-const tagToolRefreshTag = () => {
-  refreshTag()
-}
-const tagToolCloseCurrentTag = () => {
-  const list = [...tagStore.tags]
-  list.forEach((tag) => {
-    if (tag.affix || route.path === tag.path)
-      closeTag(tag)
-  })
-}
-const contextMenuCloseTag = () => {
-  if (!contextMenuItem.value.affix) {
-    closeTag(contextMenuItem.value)
-    contextMenuVisible.value = false
-  }
-}
-const tagToolCloseOtherTag = () => {
-  const list = [...tagStore.tags]
-  list.forEach((tag) => {
-    if (tag.affix || route.path === tag.path)
-      return true
-    else
-      closeTag(tag)
-  })
-  contextMenuVisible.value = false
-}
-const contextMenuCloseOtherTag = () => {
-  const currentTag = contextMenuItem.value
-  if (route.path !== currentTag.path)
-    router.push({ path: currentTag.path })
-
-  const list = [...tagStore.tags]
-  list.forEach((tag) => {
-    if (tag.affix || currentTag.path === tag.path)
-      return true
-    else
-      closeTag(tag)
-  })
-  contextMenuVisible.value = false
-}
-
-const scrollHandler = (event) => {
-  const detail = event.wheelDelta || event.detail
-  const moveForwardStep = 1
-  const moveBackStep = -1
-  let step = 0
-  if (detail === 3 || (detail < 0 && detail !== -3))
-    step = moveForwardStep * 50
-  else
-    step = moveBackStep * 50
-
-  tags.value.scrollLeft += step
-}
-const moveSlow = (distance, total, step) => {
-  if (step > 0) {
-    // 往左滚
-    if (distance < total) {
-      distance += step
-      tags.value.scrollLeft = distance
-      window.requestAnimationFrame(() => {
-        moveSlow(distance, total, step)
-      })
-    }
-    else {
-      tags.value.scrollLeft = total
-    }
-  }
-  else {
-    // 往右滚
-    if (distance > total) {
-      distance += step
-      tags.value.scrollLeft = distance
-      window.requestAnimationFrame(() => {
-        moveSlow(distance, total, step)
-      })
-    }
-    else {
-      tags.value.scrollLeft = total
-    }
-  }
-}
-const handleScroll = (offset) => {
-  const distance = tags.value.scrollLeft
-  const total = distance + offset
-  const step = offset / 50
-  moveSlow(distance, total, step)
-}
-onMounted(() => {
-  if (tags.value) {
-    Sortable.create(tags.value, { draggable: 'a', animation: 300 })
-    tags.value.addEventListener('mousewheel', scrollHandler, { passive: true })
-      || tags.value.addEventListener('DOMMouseScroll', scrollHandler, { passive: true })
-    nextTick(() => {
-      tagShowPrevNext.value = tags.value.scrollWidth > tags.value.offsetWidth
-    })
-  }
-})
-</script>
-
 <template>
   <div v-if="appStore.tag" ref="containerDom" class="flex justify-between tags-container">
     <div ref="scrollbarDom" class="menu-tags-wrapper" :class="{ 'tag-pn': tagShowPrevNext }">
@@ -253,7 +49,7 @@ onMounted(() => {
         {{ $t('sys.tags.refresh') }}
       </li>
       <a-divider />
-      <li :class="contextMenuItem.affix ? 'disabled' : ''" @click="contextMenuCloseTag">
+      <li :class="{ disabled: contextMenuItem?.affix }" @click="contextMenuCloseTag">
         <icon-close-circle />
         {{ $t('sys.tags.closeTag') }}
       </li>
@@ -264,6 +60,196 @@ onMounted(() => {
     </ul>
   </div>
 </template>
+
+<script setup lang="ts">
+import { useRoute, useRouter } from 'vue-router'
+import Sortable from 'sortablejs'
+import { addTag, closeTag, refreshTag } from '@/utils/common'
+import { useAppStore, useTagStore } from '@/store'
+import tool from '@/utils/tool'
+import type { TagType } from '@/store/modules/tag'
+
+const route = useRoute()
+const router = useRouter()
+const appStore = useAppStore()
+const tagStore = useTagStore()
+const tags = ref<ElRef>()
+const tagShowPrevNext = ref(false)
+const contextMenuVisible = ref(false)
+const contextMenuItem = ref<TagType | undefined>()
+const left = ref(0)
+const top = ref(0)
+const notAddTagList = ['login']
+watch(
+  () => appStore.tag,
+  () => {
+    nextTick(() => {
+      tagShowPrevNext.value = (tags.value?.scrollWidth ?? 0) > (tags.value?.offsetWidth ?? 0)
+    })
+  },
+  { deep: true },
+)
+watch(
+  () => tagStore.tags,
+  (r) => {
+    nextTick(() => {
+      tagShowPrevNext.value = (tags.value?.scrollWidth ?? 0) > (tags.value?.offsetWidth ?? 0)
+    })
+  },
+  { deep: true },
+)
+watch(
+  () => route,
+  (r) => {
+    if (!notAddTagList.includes(String(r.name))) {
+      addTag({
+        name: r.name,
+        path: r.fullPath,
+        affix: r.meta.affix,
+        title: r.meta.title,
+      })
+    }
+
+    nextTick(() => {
+      if (tags.value && tags.value.scrollWidth > tags.value.clientWidth) {
+        // 确保当前标签在可视范围内
+        tags.value?.querySelector('.active')?.scrollIntoView()
+      }
+    })
+  }, { deep: true },
+)
+
+const closeContextMenu = () => {
+  contextMenuItem.value = undefined
+  contextMenuVisible.value = false
+}
+
+watch(
+  contextMenuVisible,
+  (value) => {
+    const handler = (e) => {
+      const dom = document.querySelector('.tags-contextmenu')
+      if (dom && !dom.contains(e.target))
+        closeContextMenu()
+    }
+
+    value
+      ? document.body.addEventListener('click', e => handler(e))
+      : document.body.removeEventListener('click', e => handler(e))
+  },
+)
+
+const tagJump = (tag) => {
+  router.push({ path: tag.path, query: tool.getRequestParams(tag.path) })
+}
+
+const openContextMenu = (e, tag) => {
+  contextMenuItem.value = tag
+  contextMenuVisible.value = true
+  left.value = e.clientX + 1
+  top.value = e.clientY + 1
+
+  nextTick(() => {
+    const dom = document.querySelector<HTMLElement>('.tags-contextmenu')
+    if (document.body.offsetWidth - e.clientX < (dom?.offsetWidth ?? 0)) {
+      left.value = document.body.offsetWidth - (dom?.offsetWidth ?? 0) + 1
+      top.value = e.clientY + 1
+    }
+  })
+}
+
+const contextMenuRefreshTag = () => {
+  const tag = contextMenuItem.value
+  contextMenuVisible.value = false
+  if (tag && route.path !== tag.path)
+    router.push({ path: tag.path })
+
+  refreshTag()
+}
+
+const tagToolRefreshTag = () => {
+  refreshTag()
+}
+const tagToolCloseCurrentTag = () => {
+  const list = [...tagStore.tags]
+  list.forEach((tag) => {
+    if (tag.affix || route.path === tag.path)
+      closeTag(tag)
+  })
+}
+const contextMenuCloseTag = () => {
+  if (!contextMenuItem.value?.affix) {
+    closeTag(contextMenuItem.value)
+    contextMenuVisible.value = false
+  }
+}
+const tagToolCloseOtherTag = () => {
+  const list = [...tagStore.tags]
+  list.forEach((tag) => {
+    if (tag.affix || route.path === tag.path)
+      return true
+    else
+      closeTag(tag)
+  })
+  contextMenuVisible.value = false
+}
+const contextMenuCloseOtherTag = () => {
+  const currentTag = contextMenuItem.value
+  if (currentTag?.path && route.path !== currentTag?.path)
+    router.push({ path: currentTag.path })
+
+  const list = [...tagStore.tags]
+  list.forEach((tag) => {
+    if (tag.affix || (currentTag?.path && currentTag.path === tag.path))
+      return true
+    else
+      closeTag(tag)
+  })
+  contextMenuVisible.value = false
+}
+
+const scrollHandler = (event) => {
+  const detail = event.wheelDelta || event.detail
+  const moveForwardStep = 1
+  const moveBackStep = -1
+  let step = 0
+  if (detail === 3 || (detail < 0 && detail !== -3))
+    step = moveForwardStep * 50
+  else
+    step = moveBackStep * 50
+
+  tags.value?.scrollLeft && (tags.value.scrollLeft += step)
+}
+const moveSlow = (distance, total, step) => {
+  if ((step > 0 && distance < total) || (step < 0 && distance > total)) {
+    distance += step
+    tags.value?.scrollLeft && (tags.value.scrollLeft = distance)
+    window.requestAnimationFrame(() => {
+      moveSlow(distance, total, step)
+    })
+  }
+  else {
+    tags.value?.scrollLeft && (tags.value.scrollLeft = total)
+  }
+}
+
+const handleScroll = (offset) => {
+  const distance = tags.value?.scrollLeft
+  const total = distance + offset
+  const step = offset / 50
+  moveSlow(distance, total, step)
+}
+onMounted(() => {
+  if (tags.value) {
+    Sortable.create(tags.value, { draggable: 'a', animation: 300 })
+    tags.value.addEventListener('mousewheel', scrollHandler, { passive: true })
+    tags.value.addEventListener('DOMMouseScroll', scrollHandler, { passive: true })
+    nextTick(() => {
+      tagShowPrevNext.value = (tags.value?.scrollWidth ?? 0) > (tags.value?.offsetWidth ?? 0)
+    })
+  }
+})
+</script>
 
 <style scoped lang="less">
   .tag-pn {

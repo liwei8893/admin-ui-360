@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "license": "MIT",
   "scripts": {
-    "dev": "vite serve --mode development --force",
+    "dev": "vite serve --mode development",
     "build": "vite build",
     "preview": "vite preview",
     "check-type": "vue-tsc --noEmit"
@@ -45,6 +45,7 @@
     "@types/node": "^18.11.9",
     "@types/nprogress": "^0.2.0",
     "@types/qs": "^6.9.7",
+    "@types/sortablejs": "^1.15.0",
     "@vitejs/plugin-vue": "^3.2.0",
     "@vitejs/plugin-vue-jsx": "^2.1.1",
     "@vue/shared": "^3.2.45",

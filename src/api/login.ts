@@ -1,54 +1,35 @@
-import { request } from '@/utils/request'
+import { request } from '@/libs/request'
+import type { AdminLoginInfoResult } from '@/types/users'
+
+export interface LoginResultModel {
+  token: string
+}
+
+export interface LoginParams {
+  username: string
+  password: string
+}
+/**
+ * 登录
+ * @param data
+ */
+const login = (data?: LoginParams) => request.post<LoginResultModel>({
+  url: 'system/login',
+  data,
+})
+
+/**
+ * 退出登录
+ */
+const logout = () => request.post({ url: 'system/logout' })
+
+/**
+ * 获取登录用户信息
+ */
+const getInfo = () => request.get<AdminLoginInfoResult>({ url: 'system/getInfo' })
 
 export default {
-
-  /**
-   * 获取验证码
-   * @returns
-   */
-  getCaptch() {
-    return request({
-      url: 'system/captcha',
-      method: 'get',
-    })
-  },
-
-  /**
-   * 用户登录
-   * @param {object} params
-   * @returns
-   */
-  login(params = {}) {
-    return request({
-      url: 'system/login',
-      method: 'post',
-      data: params,
-    })
-  },
-
-  /**
-   * 用户退出
-   * @param {object} params
-   * @returns
-   */
-  logout(params = {}) {
-    return request({
-      url: 'system/logout',
-      method: 'post',
-      data: params,
-    })
-  },
-
-  /**
-   * 获取登录用户信息
-   * @param {object} params
-   * @returns
-   */
-  getInfo(params = {}) {
-    return request({
-      url: 'system/getInfo',
-      method: 'get',
-      data: params,
-    })
-  },
+  login,
+  logout,
+  getInfo,
 }

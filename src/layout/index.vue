@@ -8,7 +8,17 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
-<script setup>
+<template>
+  <a-layout-content class="h-full main-container">
+    <ColumnsLayout v-if="appStore.layout === 'columns'" />
+    <ClassicLayout v-if="appStore.layout === 'classic'" />
+    <BannerLayout v-if="appStore.layout === 'banner'" />
+
+    <MaButtonMenu />
+  </a-layout-content>
+</template>
+
+<script setup lang="ts">
 import BannerLayout from './components/banner/index.vue'
 import ClassicLayout from './components/classic/index.vue'
 
@@ -19,16 +29,6 @@ import { useAppStore, useUserStore } from '@/store'
 const appStore = useAppStore()
 const userStore = useUserStore()
 </script>
-
-<template>
-  <a-layout-content class="h-full main-container">
-    <ColumnsLayout v-if="appStore.layout === 'columns'" />
-    <ClassicLayout v-if="appStore.layout === 'classic'" />
-    <BannerLayout v-if="appStore.layout === 'banner'" />
-
-    <MaButtonMenu />
-  </a-layout-content>
-</template>
 
 <style lang="less" scoped>
 </style>

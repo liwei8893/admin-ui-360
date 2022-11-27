@@ -8,50 +8,6 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
-<script setup>
-import * as arcoIcons from '@arco-design/web-vue/es/icon'
-import * as maIcons from '@/assets/ma-icons'
-
-const props = defineProps({
-  modelValue: { type: String },
-  type: { type: String, default: 'select' },
-  preview: { type: Boolean, default: true },
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-const mineadminIcons = reactive([])
-const arcodesignIcons = reactive([])
-const visible = ref(false)
-const currentIcon = ref()
-
-onMounted(() => (currentIcon.value = props.modelValue))
-
-for (const icon in arcoIcons)
-  arcodesignIcons.push(icon)
-
-arcodesignIcons.pop()
-
-for (const icon in maIcons)
-  mineadminIcons.push(`ma-icon-${icon}`.toLowerCase())
-
-const selectIcon = (icon, className) => {
-  currentIcon.value = icon
-  emit('update:modelValue', currentIcon.value)
-  visible.value = false
-}
-
-const handlerChange = (value) => {
-  selectIcon(value, '')
-}
-</script>
-
-<script>
-export default {
-  name: 'MaIcon',
-}
-</script>
-
 <template>
   <div>
     <a-input-group class="flex">
@@ -112,6 +68,50 @@ export default {
     </a-modal>
   </div>
 </template>
+
+<script setup>
+import * as arcoIcons from '@arco-design/web-vue/es/icon'
+import * as maIcons from '@/assets/ma-icons'
+
+const props = defineProps({
+  modelValue: { type: String },
+  type: { type: String, default: 'select' },
+  preview: { type: Boolean, default: true },
+})
+
+const emit = defineEmits(['update:modelValue'])
+
+const mineadminIcons = reactive([])
+const arcodesignIcons = reactive([])
+const visible = ref(false)
+const currentIcon = ref()
+
+onMounted(() => (currentIcon.value = props.modelValue))
+
+for (const icon in arcoIcons)
+  arcodesignIcons.push(icon)
+
+arcodesignIcons.pop()
+
+for (const icon in maIcons)
+  mineadminIcons.push(`ma-icon-${icon}`.toLowerCase())
+
+const selectIcon = (icon, className) => {
+  currentIcon.value = icon
+  emit('update:modelValue', currentIcon.value)
+  visible.value = false
+}
+
+const handlerChange = (value) => {
+  selectIcon(value, '')
+}
+</script>
+
+<script>
+export default {
+  name: 'MaIcon',
+}
+</script>
 
 <style scoped lang="less">
 .icon-container {

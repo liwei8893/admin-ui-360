@@ -1,3 +1,5 @@
+import type { AppRouteRecordRaw } from '@/router/types'
+
 export interface VipType {
   user_id: number
   id: number
@@ -82,4 +84,46 @@ export interface UserInfoType {
   remark_case: null
   is_student_type: number
   vip_type: VipType
+}
+
+export interface AdminLoginInfoResult {
+  user: AdminInfo
+  roles: string[]
+  routers: AppRouteRecordRaw[]
+  codes: string[]
+  menus: any
+}
+
+export interface AdminInfo {
+  id: number
+  username: string
+  user_type: string
+  nickname: string
+  phone: string
+  email: string
+  avatar?: any
+  signed: string
+  dashboard: string
+  dept_id: number
+  status: number
+  login_ip: string
+  login_time: string
+  created_by: number
+  updated_by: number
+  created_at: string
+  updated_at: string
+  remark?: any
+  backend_setting?: Partial<BackendSetting>
+}
+
+export interface BackendSetting {
+  mode: string
+  tag: boolean
+  menuCollapse: boolean
+  menuWidth: number
+  layout: string
+  skin: string
+  language: string
+  animation: string
+  color: string
 }

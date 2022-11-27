@@ -9,20 +9,20 @@
 -->
 <template>
   <a-modal v-model:visible="visible" :footer="false" draggable width="600px">
-    <template #title>添加配置组</template>
+    <template #title>
+      添加配置组
+    </template>
 
-    <ma-form v-model="form" v-model:columns="columns" @submit="submit"></ma-form>
+    <ma-form v-model="form" v-model:columns="columns" @submit="submit" />
   </a-modal>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
 import config from '@/api/setting/config'
 
+const emit = defineEmits(['success'])
 const form = ref({})
 const visible = ref(false)
-const emit = defineEmits(['success'])
-
 const open = () => {
   visible.value = true
 }
@@ -35,7 +35,8 @@ const submit = async (data, done) => {
       emit('success', true)
       done(false)
       visible.value = false
-    } else {
+    }
+    else {
       emit('success', false)
       done()
     }

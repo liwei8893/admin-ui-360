@@ -1,194 +1,121 @@
-import { request } from '@/utils/request'
+import { request } from '@/libs/request'
+import type { BasicFetchResult, BasicPageParams } from '@/types/request'
+import type { UserInfoType } from '@/types/users'
 
-/**
- * 用户表 API JS
- */
-
-export default {
-  changeMobile(data) {
-    return request({
-      url: 'users/changeMobile',
-      method: 'post',
-      data,
-    })
-  },
-  batchChangePlatform(data) {
-    return request({
-      url: 'users/batchChangePlatform',
-      method: 'post',
-      data,
-    })
-  },
-  /**
-   * 获取用户表分页列表
-   * @returns
-   */
-  getList(params = {}) {
-    return request({
-      url: 'users/list/index',
-      method: 'get',
-      params,
-    })
-  },
-
-  /**
-   * 添加用户表
-   * @returns
-   */
-  save(data = {}) {
-    return request({
-      url: 'users/list/save',
-      method: 'post',
-      data,
-    })
-  },
-
-  /**
-   * 更新用户表数据
-   * @returns
-   */
-  update(id, data = {}) {
-    return request({
-      url: `users/list/update/${id}`,
-      method: 'put',
-      data,
-    })
-  },
-
-  /**
-   * 读取用户表
-   * @returns
-   */
-  read(id) {
-    return request({
-      url: `users/list/read/${id}`,
-      method: 'get',
-    })
-  },
-  readByMobile(mobile) {
-    return request({
-      url: `users/list/readByMobile/${mobile}`,
-      method: 'get',
-    })
-  },
-
-  /**
-   * 将用户表删除，有软删除则移动到回收站
-   * @returns
-   */
-  deletes(data) {
-    return request({
-      url: 'users/list/delete',
-      method: 'delete',
-      data,
-    })
-  },
-
-  /**
-   * 从回收站获取用户表数据列表
-   * @returns
-   */
-  getRecycleList(params = {}) {
-    return request({
-      url: 'users/list/recycle',
-      method: 'get',
-      params,
-    })
-  },
-
-  /**
-   * 恢复用户表数据
-   * @returns
-   */
-  recoverys(data) {
-    return request({
-      url: 'users/list/recovery',
-      method: 'put',
-      data,
-    })
-  },
-
-  /**
-   * 真实删除用户表
-   * @returns
-   */
-  realDeletes(data) {
-    return request({
-      url: 'users/list/realDelete',
-      method: 'delete',
-      data,
-    })
-  },
-
-  /**
-   * 更改用户表数据
-   * @returns
-   */
-  changeStatus(data = {}) {
-    return request({
-      url: 'users/list/changeStatus',
-      method: 'put',
-      data,
-    })
-  },
-
-  /**
-   * 修改用户表数值数据，自增自减
-   * @returns
-   */
-  numberOperation(data = {}) {
-    return request({
-      url: 'users/list/numberOperation',
-      method: 'put',
-      data,
-    })
-  },
-
-  /**
-   * 用户表导入
-   * @returns
-   */
-  importExcel(data = {}) {
-    return request({
-      url: 'users/list/import',
-      method: 'post',
-      data,
-    })
-  },
-
-  /**
-   * 用户表下载模板
-   * @returns
-   */
-  downloadTemplate() {
-    return request({
-      url: 'users/list/downloadTemplate',
-      method: 'post',
-      responseType: 'blob',
-    })
-  },
-
-  /**
-   * 用户表导出
-   * @returns
-   */
-  exportExcel(params = {}) {
-    return request({
-      url: 'users/list/export',
-      method: 'post',
-      responseType: 'blob',
-      params,
-    })
-  },
-
-  /**
-   * 重置密码
-   * @param id
-   * @returns {*}
-   */
-  initUserPassword: id =>
-    request({
-      url: `users/list/initUserPassword/${id}`,
-      method: 'put',
-    }),
+export interface ChangeMobileParams {
+  mobile: string
+  userId: number
 }
+export const changeMobile = (data: ChangeMobileParams) => request.post({
+  url: 'users/changeMobile',
+  data,
+})
+
+export interface BatchChangePlatformParams {
+  platform: string
+  mobiles: string[]
+}
+export const batchChangePlatform = (data: BatchChangePlatformParams) => request.post({
+  url: 'users/batchChangePlatform',
+  data,
+})
+
+export interface GetListBasicParams {
+  withVipType: boolean
+}
+export type GetListParams = BasicPageParams & GetListBasicParams
+export type UserListResult = BasicFetchResult<UserInfoType[]>
+export const getList = (params?: GetListParams) => request.get<UserListResult>({
+  url: 'users/list/index',
+  params,
+})
+
+export const save = (data = {}) => {
+  return request.post({
+    url: 'users/list/save',
+    data,
+  })
+}
+export const update = (id, data = {}) => {
+  return request.put({
+    url: `users/list/update/${id}`,
+    data,
+  })
+}
+
+export const read = (id) => {
+  return request.get({
+    url: `users/list/read/${id}`,
+  })
+}
+export const readByMobile = (mobile) => {
+  return request.get({
+    url: `users/list/readByMobile/${mobile}`,
+  })
+}
+
+export const deletes = (data) => {
+  return request.delete({
+    url: 'users/list/delete',
+    data,
+  })
+}
+
+export const getRecycleList = (params = {}) => {
+  return request.get({
+    url: 'users/list/recycle',
+    params,
+  })
+}
+export const recoverys = (data) => {
+  return request.put({
+    url: 'users/list/recovery',
+    data,
+  })
+}
+export const realDeletes = (data) => {
+  return request.delete({
+    url: 'users/list/realDelete',
+    data,
+  })
+}
+
+export const changeStatus = (data = {}) => {
+  return request.put({
+    url: 'users/list/changeStatus',
+    data,
+  })
+}
+
+export const numberOperation = (data = {}) => {
+  return request.put({
+    url: 'users/list/numberOperation',
+    data,
+  })
+}
+
+export const importExcel = (data = {}) => {
+  return request.post({
+    url: 'users/list/import',
+    data,
+  })
+}
+export const downloadTemplate = () => {
+  return request.post({
+    url: 'users/list/downloadTemplate',
+    responseType: 'blob',
+  }, { isReturnNativeResponse: true })
+}
+
+export const exportExcel = (params = {}) => {
+  return request.post({
+    url: 'users/list/export',
+    method: 'post',
+    responseType: 'blob',
+    params,
+  }, { isReturnNativeResponse: true })
+}
+
+export const initUserPassword = id => request.put({
+  url: `users/list/initUserPassword/${id}`,
+})

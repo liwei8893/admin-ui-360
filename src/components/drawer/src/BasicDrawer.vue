@@ -1,3 +1,18 @@
+<template>
+  <a-drawer v-bind="getBindValues" @ok="handleOk" @cancel="onClose">
+    <template #header>
+      <slot name="header" />
+    </template>
+    <template #title>
+      <slot name="title" />
+    </template>
+    <slot />
+    <template #footer>
+      <slot name="footer" />
+    </template>
+  </a-drawer>
+</template>
+
 <script lang="ts" setup>
 import type { DrawerInstance, DrawerProps } from './typing'
 import { basicProps } from './props'
@@ -79,20 +94,5 @@ function handleOk() {
   emit('ok')
 }
 </script>
-
-<template>
-  <a-drawer v-bind="getBindValues" @ok="handleOk" @cancel="onClose">
-    <template #header>
-      <slot name="header" />
-    </template>
-    <template #title>
-      <slot name="title" />
-    </template>
-    <slot />
-    <template #footer>
-      <slot name="footer" />
-    </template>
-  </a-drawer>
-</template>
 
 <style lang="less"></style>

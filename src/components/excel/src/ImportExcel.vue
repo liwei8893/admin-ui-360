@@ -1,3 +1,18 @@
+<template>
+  <div>
+    <input
+      v-show="false"
+      ref="inputRef"
+      type="file"
+      accept=".xlsx, .xls"
+      @change="handleInputClick"
+    >
+    <div @click="handleUpload">
+      <slot />
+    </div>
+  </div>
+</template>
+
 <script lang="ts" setup>
 import * as XLSX from 'xlsx'
 import type { ExcelData } from '@cps/excel'
@@ -138,21 +153,6 @@ const handleUpload = () => {
 <script lang="ts">
 export default { name: 'ImportExcel' }
 </script>
-
-<template>
-  <div>
-    <input
-      v-show="false"
-      ref="inputRef"
-      type="file"
-      accept=".xlsx, .xls"
-      @change="handleInputClick"
-    >
-    <div @click="handleUpload">
-      <slot />
-    </div>
-  </div>
-</template>
 
 <style scoped>
 

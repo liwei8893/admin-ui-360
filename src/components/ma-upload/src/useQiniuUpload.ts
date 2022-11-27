@@ -1,9 +1,9 @@
 import { upload } from 'qiniu-js'
-import { useApi } from '@/api'
 import type { Config, Extra } from 'qiniu-js/src/upload/base'
 import type { UploadProgress } from 'qiniu-js/esm/upload/base'
 import type { QiniuError, QiniuNetworkError, QiniuRequestError } from 'qiniu-js/esm/errors'
 import type { UploadCompleteData } from 'qiniu-js/esm/api'
+import { useApi } from '@/api'
 
 /**
  * 上传配置信息
@@ -28,9 +28,9 @@ export interface QiniuUploadReturnMethods {
 }
 
 export const useQiniuUpload = async (options: QiniuUploadOptions): Promise<QiniuUploadReturnMethods> => {
-  if (!options.file) {
+  if (!options.file)
     throw new Error('file is null')
-  }
+
   const fileExt = options.file?.name?.split('.')?.pop()?.toLowerCase()
   const fileSize = options.file?.size
   const fileType = options.file?.type

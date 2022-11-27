@@ -6,7 +6,7 @@ const checkAuth = (el, binding) => {
   if (Array.isArray(value)) {
     if (value.length > 0) {
       let isHas = false
-      value.map((item) => {
+      value.forEach((item) => {
         isHas = auth(item)
       })
 

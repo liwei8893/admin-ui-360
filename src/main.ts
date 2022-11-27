@@ -6,9 +6,10 @@ import ArcoVueIcon from '@arco-design/web-vue/es/icon'
 import packageJson from '../package.json'
 import App from './App.vue'
 import router from './router'
-import store from './store'
+import pinia from './store'
 import directives from './directives'
 import i18n from '@/i18n'
+import { initPackages } from '@/libs/init'
 
 // 官方样式
 import '@arco-design/web-vue/dist/arco.css'
@@ -22,26 +23,36 @@ import * as maIcons from '@/assets/ma-icons'
 import tool from '@/utils/tool'
 import * as common from '@/utils/common'
 
-const app = createApp(App)
+const bootstrap = async () => {
+  const app = createApp(App)
 
-app.use(ArcoVue, {})
-app.use(ArcoVueIcon)
-app.use(router)
-app.use(store)
-app.use(i18n)
-app.use(directives)
+  app.use(pinia)
 
-// 注册ma-icon图标
-for (const icon in maIcons)
-  app.component(`MaIcon${icon}`, maIcons[icon])
+  // ! 需要注意调用时机
+  await initPackages()
 
-app.config.globalProperties.$tool = tool
-app.config.globalProperties.$common = common
+  app.use(ArcoVue, {})
+  app.use(ArcoVueIcon)
+  app.use(router)
+  app.use(i18n)
+  app.use(directives)
 
-app.mount('#app')
+  // 注册ma-icon图标
+  for (const icon in maIcons)
+    app.component(`MaIcon${icon}`, maIcons[icon])
 
-tool.capsule('MineAdmin', `v${packageJson.version} Release`)
-tool.capsule('MineAdmin官网', 'https://www.mineadmin.com')
-tool.capsule('MineAdmin文档', 'https://doc.mineadmin.com')
-tool.capsule('MineAdminGitee', 'https://gitee.com/xmo/MineAdmin')
-tool.capsule('MineAdmin-Vue-Gitee', 'https://gitee.com/xmo/MineAdmin-Vue')
+  app.config.globalProperties.$tool = tool
+  app.config.globalProperties.$common = common
+
+  await router.isReady()
+
+  app.mount('#app')
+
+  tool.capsule('MineAdmin', `v${packageJson.version} Release`)
+  tool.capsule('MineAdmin官网', 'https://www.mineadmin.com')
+  tool.capsule('MineAdmin文档', 'https://doc.mineadmin.com')
+  tool.capsule('MineAdminGitee', 'https://gitee.com/xmo/MineAdmin')
+  tool.capsule('MineAdmin-Vue-Gitee', 'https://gitee.com/xmo/MineAdmin-Vue')
+}
+
+bootstrap().then()

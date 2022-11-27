@@ -68,7 +68,7 @@ export const copy = (text) => {
   }
 }
 
-function transitionJsonToString(jsonObj, callback) {
+function transitionJsonToString(jsonObj, callback?: AnyFunction<void>) {
   // 转换后的jsonObj受体对象
   let _jsonObj = ''
   // 判断传入的jsonObj对象是不是字符串，如果是字符串需要先转换为对象，再转换为字符串，这样做是为了保证转换后的字符串为双引号
@@ -80,7 +80,7 @@ function transitionJsonToString(jsonObj, callback) {
       // 转换失败错误信息
       console.error('您传递的json数据格式有误，请核对...')
       console.error(error)
-      callback(error)
+      callback && callback(error)
     }
   }
   else {
@@ -98,7 +98,7 @@ function transitionJsonToString(jsonObj, callback) {
   return _jsonObj
 }
 
-export const formatJson = (jsonObj, callback) => {
+export const formatJson = (jsonObj, callback?: AnyFunction<void>) => {
   // 正则表达式匹配规则变量
   // const reg = null
   // 转换后的字符串变量

@@ -11,50 +11,32 @@
   <div class="flex flex-col w-full h-full">
     <a-input-group class="mb-2 w-full" size="mini">
       <a-input :placeholder="props?.searchPlaceholder" allow-clear @input="changeKeyword" @clear="resetData" />
-      <a-button
-        @click="
-          () => {
-            isExpand ? maTree.expandAll(false) : maTree.expandAll(true)
-            isExpand = !isExpand
-          }
-        "
-        >{{ isExpand ? '折叠' : '展开' }}</a-button
-      >
+      <a-button @click="onChangeExpand">
+        {{ isExpand ? '折叠' : '展开' }}
+      </a-button>
     </a-input-group>
     <a-tree
-      blockNode
+      ref="maTree"
+      v-model:selected-keys="selectedKeys"
+      block-node
       :data="treeData"
       class="h-full w-full"
-      @select="handlerSelect"
       :field-names="props.fieldNames"
-      v-model:selected-keys="selectedKeys"
-      ref="maTree"
       v-bind="$attrs"
+      @select="handlerSelect"
     >
-      <template #icon v-if="props.icon"><component :is="props.icon" /></template>
+      <template v-if="props.icon" #icon>
+        <component :is="props.icon" />
+      </template>
     </a-tree>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'MaTreeSlider',
-}
-</script>
-<script setup>
-import { ref, watch, onMounted } from 'vue'
-
-const treeData = ref([])
-const selectedKeys = ref([])
-const maTree = ref()
-const isExpand = ref(false)
-
-const emit = defineEmits(['click'])
-
+<script setup lang="ts">
 const props = defineProps({
-  modelValue: { type: Array },
+  modelValue: { type: Array, default: () => ([]) },
   searchPlaceholder: { type: String },
-  selectedKeys: { type: Array },
+  selectedKeys: { type: Array, default: () => ([]) },
   fieldNames: {
     type: Object,
     default: () => {
@@ -64,14 +46,26 @@ const props = defineProps({
   icon: { type: String, default: undefined },
 })
 
+const emit = defineEmits(['click'])
+
+const treeData = ref<any[]>()
+const selectedKeys = ref<any[]>([])
+const maTree = ref()
+const isExpand = ref(false)
+
 onMounted(() => (selectedKeys.value = props.selectedKeys))
 
 watch(
   () => props.modelValue,
-  val => {
+  (val) => {
     treeData.value = val
   },
 )
+
+const onChangeExpand = () => {
+  isExpand.value ? maTree.value.expandAll(false) : maTree.value.expandAll(true)
+  isExpand.value = !isExpand
+}
 
 const handlerSelect = (item, data) => {
   selectedKeys.value = [item]
@@ -80,22 +74,23 @@ const handlerSelect = (item, data) => {
 
 const resetData = () => (treeData.value = props.modelValue)
 
-const changeKeyword = keyword => {
+const changeKeyword = (keyword) => {
   if (!keyword || keyword === '') {
-    treeData.value = Object.assign(props.modelValue, [])
+    treeData.value = [...props.modelValue]
     return false
   }
   treeData.value = searchNode(keyword)
 }
 
-const searchNode = keyword => {
-  const loop = data => {
-    let tree = []
-    data.map(item => {
+const searchNode = (keyword) => {
+  const loop = (data) => {
+    const tree: any[] = []
+    data?.map((item) => {
       if (item.children && item.children.length > 0) {
         const temp = loop(item.children)
         tree.push(...temp)
-      } else if (item[props.fieldNames['title']].indexOf(keyword) !== -1) {
+      }
+      else if (item[props.fieldNames.title].includes(keyword)) {
         tree.push(item)
       }
       return tree
@@ -107,6 +102,12 @@ const searchNode = keyword => {
 }
 
 defineExpose({ maTree })
+</script>
+
+<script lang="ts">
+export default {
+  name: 'MaTreeSlider',
+}
 </script>
 
 <style scoped lang="less">

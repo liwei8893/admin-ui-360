@@ -1,3 +1,9 @@
+<template>
+  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
+    <a-table :columns="columns" :data="tableData" />
+  </BasicModal>
+</template>
+
 <script lang="ts" setup>
 import { BasicModal, useModalInner } from '@/components/modal'
 import { isMobile } from '@/utils'
@@ -24,11 +30,5 @@ const handleOk = () => {
 <script lang="ts">
 export default { name: 'BatchResult' }
 </script>
-
-<template>
-  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <a-table :columns="columns" :data="tableData" />
-  </BasicModal>
-</template>
 
 <style scoped></style>

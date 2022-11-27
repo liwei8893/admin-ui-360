@@ -1,4 +1,4 @@
-import user from './users'
+import * as user from './users'
 import courseRecord from './courseRecord'
 
 export const users = {

@@ -7,37 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<script setup>
-import { useRoute, useRouter } from 'vue-router'
-import { useUserStore } from '@/store'
-
-const router = useRouter()
-const route = useRoute()
-
-const loading = ref(false)
-const form = reactive({ username: '', password: '' })
-
-const userStore = useUserStore()
-
-const redirect = route.query.redirect ? route.query.redirect : '/'
-
-const handleSubmit = async ({ values, errors }) => {
-  if (loading.value)
-    return
-
-  loading.value = true
-  if (!errors) {
-    const result = await userStore.login(form)
-    if (!result) {
-      loading.value = false
-      return
-    }
-    await router.push(redirect)
-  }
-  loading.value = false
-}
-</script>
-
 <template>
   <div class="bg-gray-200 login-container">
     <div class="mx-auto flex h-full items-center justify-between login-width">
@@ -103,6 +72,41 @@ const handleSubmit = async ({ values, errors }) => {
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import { useRoute, useRouter } from 'vue-router'
+import { useUserStore } from '@/store'
+
+const router = useRouter()
+const route = useRoute()
+
+const loading = ref(false)
+const form = reactive({ username: '', password: '' })
+
+const userStore = useUserStore()
+
+const redirect = route.query.redirect ? route.query.redirect : '/'
+
+const handleSubmit = async ({ values, errors }) => {
+  if (loading.value)
+    return
+
+  loading.value = true
+  if (!errors) {
+    const result = await userStore.login(form)
+    if (!result) {
+      loading.value = false
+      return
+    }
+    await router.push(redirect as string)
+  }
+  loading.value = false
+}
+</script>
+
+<script lang="ts">
+export default { name: 'Login' }
+</script>
 
 <style scoped lang="less">
 .login-container {

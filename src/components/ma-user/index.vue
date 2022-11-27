@@ -8,12 +8,47 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
-<script setup>
+<template>
+  <div class="ma-content-block">
+    <a-space class="flex">
+      <a-button type="primary" @click="visible = true">
+        <icon-select-all /> 选择用户
+      </a-button>
+      <a-tag size="large" color="blue">
+        已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位用户
+      </a-tag>
+      <a-input-tag
+        v-model="userList"
+        :style="{ width: '320px' }"
+        placeholder="请点击前面按钮选择用户"
+        :max-tag-count="3"
+        disabled
+      />
+    </a-space>
+
+    <a-modal v-model:visible="visible" width="1000px" draggable :on-before-ok="close" unmount-on-close>
+      <template #title>
+        选择用户
+      </template>
+
+      <ma-crud
+        ref="crudRef"
+        v-model:selected-keys="selecteds"
+        :crud="crud"
+        :columns="columns"
+        @selection-change="selectHandler"
+      />
+    </a-modal>
+  </div>
+</template>
+
+<script setup lang="ts">
 import { Message } from '@arco-design/web-vue'
 import { isArray, isEmpty } from 'lodash-es'
 import commonApi from '@/api/common'
+
 const props = defineProps({
-  modelValue: { type: Array },
+  modelValue: { type: Array, default: () => [] },
   isEcho: { type: Boolean, default: false },
   onlyId: { type: Boolean, default: true },
 })
@@ -21,7 +56,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const visible = ref(false)
-const selecteds = ref([])
+const selecteds = ref<any[]>([])
 const userList = ref([])
 
 onMounted(() => {
@@ -101,45 +136,11 @@ const columns = ref([
 ])
 </script>
 
-<script>
+<script lang="ts">
 export default {
   name: 'MaUser',
 }
 </script>
-
-<template>
-  <div class="ma-content-block">
-    <a-space class="flex">
-      <a-button type="primary" @click="visible = true">
-        <icon-select-all /> 选择用户
-      </a-button>
-      <a-tag size="large" color="blue">
-        已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位用户
-      </a-tag>
-      <a-input-tag
-        v-model="userList"
-        :style="{ width: '320px' }"
-        placeholder="请点击前面按钮选择用户"
-        :max-tag-count="3"
-        disabled
-      />
-    </a-space>
-
-    <a-modal v-model:visible="visible" width="1000px" draggable :on-before-ok="close" unmount-on-close>
-      <template #title>
-        选择用户
-      </template>
-
-      <ma-crud
-        ref="crudRef"
-        v-model:selected-keys="selecteds"
-        :crud="crud"
-        :columns="columns"
-        @selection-change="selectHandler"
-      />
-    </a-modal>
-  </div>
-</template>
 
 <style scoped>
 :deep(.arco-tabs-nav-type-capsule .arco-tabs-nav-tab) {

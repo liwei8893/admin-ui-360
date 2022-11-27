@@ -7,8 +7,14 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<template>
+  <div>
+    <a-page-header title="添加配置项" :show-back="false" />
+    <ma-form ref="formRef" v-model="form" :columns="columns" class="mt-7" @submit="submit" />
+  </div>
+</template>
+
 <script setup>
-import { reactive, ref } from 'vue'
 import config from '@/api/setting/config'
 
 const emit = defineEmits(['success'])
@@ -96,13 +102,6 @@ const columns = reactive([
   },
 ])
 </script>
-
-<template>
-  <div>
-    <a-page-header title="添加配置项" :show-back="false" />
-    <ma-form ref="formRef" v-model="form" :columns="columns" class="mt-7" @submit="submit" />
-  </div>
-</template>
 
 <style scoped>
 :deep(.arco-page-header) {

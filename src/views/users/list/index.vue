@@ -45,9 +45,9 @@ import DetailModal from './components/modal/detailModal.vue'
 import SignupModal from './components/modal/signupModal.vue'
 import { dateUtil, isMobile } from '@/utils'
 import { useDictStore } from '@/store'
-import users from '@/api/users/users'
 import { auth } from '@/utils/common'
 import type { UserInfoType } from '@/types/users'
+import { useApi } from '@/api'
 
 // 更换手机号
 const [registerChangeMobileModal, { openModal: openChangeMobileModal }] = useModal()
@@ -87,14 +87,14 @@ const handleSuccess = () => {
 
 // 切换状态
 const switchStatus = async (status, record) => {
-  const res = await users.changeStatus({ id: record.id, status, statusName: 'status' })
+  const res = await useApi.users.user.changeStatus({ id: record.id, status, statusName: 'status' })
   res.success && Message.success(res.message)
 }
 
 // 重置密码
 const initPassword = async (record) => {
   const { id } = record
-  const { success, message } = await users.initUserPassword(id)
+  const { success, message } = await useApi.users.user.initUserPassword(id)
   success && Message.success(message)
 }
 
@@ -110,7 +110,7 @@ const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
   showIndex: false,
   pk: 'id',
-  api: users.getList,
+  api: useApi.users.user.getList,
   isDbClickEdit: false,
   beforeRequest: (params) => {
     params.withVipType = true
@@ -119,12 +119,12 @@ const crud = reactive<BasicCrud>({
   operationWidth: 240,
   add: {
     show: true,
-    api: users.save,
+    api: useApi.users.user.save,
     auth: ['users:list:save'],
   },
   edit: {
     show: true,
-    api: users.update,
+    api: useApi.users.user.update,
     auth: ['users:list:update'],
   },
   import: {
@@ -195,7 +195,6 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     align: 'center',
-    multiple: true,
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
     searchDefaultValue: undefined,
     width: 100,

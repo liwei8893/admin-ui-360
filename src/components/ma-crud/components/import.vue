@@ -7,50 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<script setup>
-import { ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
-import commonApi from '@/api/common'
-import tool from '@/utils/tool'
-
-const props = defineProps({
-  modelValue: Object,
-})
-
-const visible = ref(false)
-
-const open = () => visible.value = true
-const close = () => visible.value = false
-
-const upload = (options) => {
-  Message.info('文件上传导入中...')
-
-  const dataForm = new FormData()
-  dataForm.append('file', options.fileItem.file)
-  commonApi.importExcel(props.modelValue.url, dataForm).then((res) => {
-    res.code == 200 && Message.success(res.message || '导入成功')
-    res.code != 200 && Message.error(res.message || '导入失败')
-    close()
-  })
-}
-
-const sendDownload = () => {
-  Message.info('请求服务器下载文件中...')
-  const url = props.modelValue.templateUrl
-  if (/^(http|https)/g.test(url)) {
-    window.open(url)
-  }
-  else {
-    commonApi.download(url).then((res) => {
-      tool.download(res)
-      Message.success('请求成功，文件开始下载')
-    })
-  }
-}
-
-defineExpose({ open, close })
-</script>
-
 <template>
   <a-modal v-model:visible="visible" :footer="false" draggable @cancel="close">
     <template #title>
@@ -79,3 +35,54 @@ defineExpose({ open, close })
     </div>
   </a-modal>
 </template>
+
+<script setup lang="ts">
+import { Message } from '@arco-design/web-vue'
+import commonApi from '@/api/common'
+import tool from '@/utils/tool'
+
+interface PropsType {
+  modelValue: {
+    url: string
+    templateUrl: string
+  }
+}
+const props = defineProps<PropsType>()
+
+const visible = ref(false)
+
+const open = () => visible.value = true
+const close = () => visible.value = false
+
+const upload = (options) => {
+  Message.info('文件上传导入中...')
+
+  const dataForm = new FormData()
+  dataForm.append('file', options.fileItem.file)
+  commonApi.importExcel(props.modelValue.url, dataForm).then((res) => {
+    res.code === 200 && Message.success(res.message || '导入成功')
+    res.code !== 200 && Message.error(res.message || '导入失败')
+    close()
+  })
+  return {
+    abort: () => {
+    },
+  }
+}
+
+const sendDownload = () => {
+  Message.info('请求服务器下载文件中...')
+  const url = props.modelValue.templateUrl
+  if (/^(http|https)/g.test(url)) {
+    window.open(url)
+  }
+  else {
+    commonApi.download(url).then((res) => {
+      tool.download(res)
+      Message.success('请求成功，文件开始下载')
+    })
+  }
+}
+
+defineExpose({ open, close })
+</script>

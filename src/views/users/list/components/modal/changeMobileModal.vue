@@ -1,6 +1,6 @@
 <template>
-  <BasicModal v-bind="$attrs" @register="registerModal" title="更换手机号" @ok="handleOk">
-    <a-form :model="form" ref="formRef">
+  <BasicModal v-bind="$attrs" title="更换手机号" @register="registerModal" @ok="handleOk">
+    <a-form ref="formRef" :model="form">
       <div class="flex mb-[20px]">
         <span class="ml-[47px]">学生姓名</span>
         <span class="ml-[26px]">{{ userInfo?.user_name }}</span>
@@ -16,24 +16,18 @@
   </BasicModal>
 </template>
 
-<script lang="ts">
-export default {
-  name: 'ChangeMobileModal',
-}
-</script>
-
 <script lang="ts" setup>
+import { Message } from '@arco-design/web-vue'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { isMobile } from '@/utils'
-import { ref, shallowRef } from 'vue'
 import { useApi } from '@/api'
-import { Message } from '@arco-design/web-vue'
+import type { ChangeMobileParams } from '@/api/users/users'
+const emit = defineEmits(['success', 'register'])
 
-const form = ref({ mobile: '', userId: undefined })
+const form = ref<ChangeMobileParams>({ mobile: '', userId: 0 })
 const userInfo = ref()
 
-const emit = defineEmits(['success', 'register'])
-const [registerModal, { setModalProps, closeModal }] = useModalInner(async data => {
+const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
   setModalProps({ width: isMobile ? '100%' : '600px' })
   userInfo.value = data.userInfo
   form.value.userId = data.userInfo.id
@@ -42,9 +36,9 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async data 
 const formRef = shallowRef()
 const handleOk = async () => {
   const err = await formRef.value.validate()
-  if (err) {
+  if (err)
     return
-  }
+
   if (form.value.mobile.trim() === userInfo.value.mobile) {
     Message.error('新手机号不能和老手机号一样,请检查!')
     return
@@ -53,6 +47,12 @@ const handleOk = async () => {
   Message.success(message)
   closeModal()
   emit('success', data)
+}
+</script>
+
+<script lang="ts">
+export default {
+  name: 'ChangeMobileModal',
 }
 </script>
 

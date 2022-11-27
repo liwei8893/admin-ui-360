@@ -11,10 +11,16 @@
 <template>
   <div class="page max-7xl mx-auto text-center">
     <div class="bg mx-auto">
-      <img src="@/assets/404.svg" />
-      <div class="mt-2">{{ $t('sys.notFoundPage') }}</div>
+      <img src="@/assets/404.svg" alt="">
+      <div class="mt-2">
+        {{ $t('sys.notFoundPage') }}
+      </div>
     </div>
-    <div class="mt-5"><a-button type="primary" @click="$router.push({ name: 'dashboard' })">{{ $t('sys.goHome') }}</a-button></div>
+    <div class="mt-5">
+      <a-button type="primary" @click="$router.push({ name: 'dashboard' })">
+        {{ $t('sys.goHome') }}
+      </a-button>
+    </div>
   </div>
 </template>
 

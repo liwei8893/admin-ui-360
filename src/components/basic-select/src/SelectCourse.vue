@@ -1,3 +1,12 @@
+<template>
+  <div class="w-full">
+    <BasicSelect v-model:tagData="tagData" @onOpen="openModal" />
+    <BasicModal v-bind="$attrs" @close="closeModal" @ok="handleOk" @register="registerModal">
+      <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
+    </BasicModal>
+  </div>
+</template>
+
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { BasicModal, useModalInner } from '@cps/modal'
@@ -75,14 +84,5 @@ const handleOk = async () => {
 <script lang="tsx">
 export default { name: 'SelectCourse' }
 </script>
-
-<template>
-  <div class="w-full">
-    <BasicSelect v-model:tagData="tagData" @onOpen="openModal" />
-    <BasicModal v-bind="$attrs" @close="closeModal" @ok="handleOk" @register="registerModal">
-      <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
-    </BasicModal>
-  </div>
-</template>
 
 <style scoped></style>

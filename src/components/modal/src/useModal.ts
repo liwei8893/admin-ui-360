@@ -1,5 +1,5 @@
 import { computed, getCurrentInstance, nextTick, reactive, ref, toRaw, unref, watchEffect } from 'vue'
-import type { ModalInstance, UseModalReturnType, ReturnMethods, ModalProps, UseModalInnerReturnType } from '@cps/modal'
+import type { ModalInstance, ModalProps, ReturnMethods, UseModalInnerReturnType, UseModalReturnType } from '@cps/modal'
 import { error, isEqual, isFunction, tryOnUnmounted } from '@/utils'
 
 const dataTransferRef = reactive<any>({})
@@ -7,24 +7,23 @@ const dataTransferRef = reactive<any>({})
 const visibleData = reactive<{ [key: number]: boolean }>({})
 
 export const useModal = (): UseModalReturnType => {
-  if (!getCurrentInstance()) {
+  if (!getCurrentInstance())
     throw new Error('useModal() 只能在 setup() 或功能组件中使用!')
-  }
+
   const modal = ref<ModalInstance | null>(null)
-  // @ts-ignore
   const loaded = ref<Nullable<boolean>>(false)
   const uid = ref<string>('')
 
   const register = (modalInstance: ModalInstance, uuid: string) => {
-    import.meta.env.PROD &&
-      tryOnUnmounted(() => {
+    import.meta.env.PROD
+      && tryOnUnmounted(() => {
         modal.value = null
         loaded.value = null
         dataTransferRef[unref(uid)] = null
       })
-    if (unref(loaded) && import.meta.env.PROD && modalInstance === unref(modal)) {
+    if (unref(loaded) && import.meta.env.PROD && modalInstance === unref(modal))
       return
-    }
+
     uid.value = uuid
     modal.value = modalInstance
     loaded.value = true
@@ -36,9 +35,9 @@ export const useModal = (): UseModalReturnType => {
 
   const getInstance = () => {
     const instance = unref(modal)
-    if (!instance) {
+    if (!instance)
       error('useModal 实例未定义!')
-    }
+
     return instance
   }
   const methods: ReturnMethods = {
@@ -52,11 +51,10 @@ export const useModal = (): UseModalReturnType => {
 
     openModal: <T = any>(visible = true, data?: T, openOnSet = true): void => {
       getInstance()?.setModalProps({
-        visible: visible,
+        visible,
       })
-      if (!data) {
+      if (!data)
         return
-      }
 
       if (openOnSet) {
         dataTransferRef[unref(uid)] = null
@@ -64,9 +62,8 @@ export const useModal = (): UseModalReturnType => {
         return
       }
       const equal = isEqual(toRaw(dataTransferRef[unref(uid)]), toRaw(data))
-      if (!equal) {
+      if (!equal)
         dataTransferRef[unref(uid)] = toRaw(data)
-      }
     },
     closeModal: () => {
       getInstance()?.setModalProps({ visible: false })
@@ -81,9 +78,8 @@ export const useModalInner = (callbackFn?: AnyFunction<any>): UseModalInnerRetur
   const currentInstance = getCurrentInstance()
   const uidRef = ref<string>('')
 
-  if (!getCurrentInstance()) {
+  if (!getCurrentInstance())
     throw new Error('useModalInner() 只能在 setup() 或功能组件中使用!')
-  }
 
   const getInstance = () => {
     const instance = unref(modalInstanceRef)
@@ -95,8 +91,8 @@ export const useModalInner = (callbackFn?: AnyFunction<any>): UseModalInnerRetur
   }
 
   const register = (modalInstance: ModalInstance, uuid: string) => {
-    import.meta.env.PROD &&
-      tryOnUnmounted(() => {
+    import.meta.env.PROD
+      && tryOnUnmounted(() => {
         modalInstanceRef.value = null
       })
 
@@ -107,8 +103,10 @@ export const useModalInner = (callbackFn?: AnyFunction<any>): UseModalInnerRetur
 
   watchEffect(() => {
     const data = dataTransferRef[unref(uidRef)]
-    if (!data) return
-    if (!callbackFn || !isFunction(callbackFn)) return
+    if (!data)
+      return
+    if (!callbackFn || !isFunction(callbackFn))
+      return
     nextTick(() => {
       callbackFn(data)
     })

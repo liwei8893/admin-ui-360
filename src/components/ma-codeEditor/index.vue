@@ -8,28 +8,19 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <div class="editor" ref="dom" :style="'width: 100%; height: ' + props.height + 'px'"></div>
+  <div ref="dom" class="editor" :style="`width: 100%; height: ${props.height}px`" />
 </template>
 
-<script>
-export default {
-  name: 'MaCodeEditor',
-}
-</script>
-<script setup>
-import { onMounted, ref, watch } from 'vue'
+<script setup lang="ts">
+import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import { useAppStore } from '@/store'
 import { formatJson } from '@/utils/common'
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution'
 import 'monaco-editor/esm/vs/basic-languages/php/php.contribution'
 import 'monaco-editor/esm/vs/basic-languages/mysql/mysql.contribution'
 import 'monaco-editor/esm/vs/basic-languages/html/html.contribution'
 import 'monaco-editor/esm/vs/basic-languages/css/css.contribution'
 import 'monaco-editor/esm/vs/editor/contrib/find/browser/findController'
-
-const appStore = useAppStore()
-
 const props = defineProps({
   modelValue: {
     type: [String, Object, Array],
@@ -54,24 +45,29 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue'])
+
+const appStore = useAppStore()
+
 const dom = ref()
 
 let instance
 
 onMounted(() => {
   instance = monaco.editor.create(dom.value, {
-    value: typeof props.modelValue === 'string' ? props.modelValue : formatJson(props.modelValue),
+    value: typeof props.modelValue === 'string'
+      ? props.modelValue
+      : formatJson(props.modelValue),
     tabSize: 2,
     automaticLayout: true,
     scrollBeyondLastLine: false,
     language: props.language,
     theme: appStore.mode === 'light' ? 'vs' : 'vs-dark',
-    autoIndent: true,
+    autoIndent: 'advanced',
     minimap: { enabled: false },
     readOnly: props.readonly,
     folding: true,
     acceptSuggestionOnCommitCharacter: true,
-    acceptSuggestionOnEnter: true,
+    acceptSuggestionOnEnter: 'on',
     contextmenu: true,
   })
 
@@ -85,6 +81,12 @@ if (props.isBind) {
     () => props.modelValue,
     vl => instance.setValue(typeof vl === 'string' ? vl : formatJson(vl)),
   )
+}
+</script>
+
+<script lang="ts">
+export default {
+  name: 'MaCodeEditor',
 }
 </script>
 

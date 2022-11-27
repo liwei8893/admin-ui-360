@@ -1,31 +1,26 @@
 <template>
   <a-modal v-bind="getBindValues" @ok="handleOk" @cancel="onClose">
     <template #title>
-      <slot name="title"></slot>
+      <slot name="title" />
     </template>
-    <slot></slot>
+    <slot />
     <template #footer>
-      <slot name="footer"></slot>
+      <slot name="footer" />
     </template>
   </a-modal>
 </template>
 
-<script lang="ts">
-export default {
-  name: 'BasicModal',
-}
-</script>
-
 <script lang="ts" setup>
-import { computed, getCurrentInstance, nextTick, ref, toRaw, unref, watch } from 'vue'
 import { basicProps } from '@cps/modal/src/props'
 import type { ModalInstance, ModalProps } from '@cps/modal'
 import { deepMerge, isFunction } from '@/utils'
+const props = defineProps(basicProps)
 
-const emit = defineEmits(['visible-change', 'ok', 'close', 'register'])
+const emit = defineEmits(['visibleChange', 'ok', 'close', 'register'])
+
 // 获取组件实例
 const modalInstance: ModalInstance = {
-  setModalProps: setModalProps,
+  setModalProps,
   emitVisible: undefined,
 }
 const instance = getCurrentInstance()
@@ -34,7 +29,6 @@ instance && emit('register', modalInstance, instance.uid)
 // 处理props
 const visibleRef = ref(false)
 const propsRef = ref(null)
-const props = defineProps(basicProps)
 const getMergeProps = computed((): ModalProps => {
   return deepMerge(toRaw(props), unref(propsRef))
 })
@@ -53,16 +47,17 @@ const getBindValues = computed(() => {
 watch(
   () => props.visible,
   (newVal, oldVal) => {
-    if (newVal !== oldVal) visibleRef.value = newVal
+    if (newVal !== oldVal)
+      visibleRef.value = newVal
   },
   { deep: true },
 )
 
 watch(
   () => visibleRef.value,
-  visible => {
+  (visible) => {
     nextTick(() => {
-      emit('visible-change', visible)
+      emit('visibleChange', visible)
       instance && modalInstance.emitVisible?.(visible, instance.uid)
     })
   },
@@ -74,15 +69,14 @@ watch(
 function setModalProps(props: Partial<ModalProps>): void {
   propsRef.value = deepMerge(unref(propsRef) || ({} as any), props)
 
-  if (Reflect.has(props, 'visible')) {
+  if (Reflect.has(props, 'visible'))
     visibleRef.value = !!props.visible
-  }
 }
 // 处理关闭
 const handleOk = () => {
   emit('ok')
 }
-const onClose = async e => {
+const onClose = async (e) => {
   const { closeFunc } = unref(getProps)
   emit('close', e)
   if (closeFunc && isFunction(closeFunc)) {
@@ -91,6 +85,12 @@ const onClose = async e => {
     return
   }
   visibleRef.value = false
+}
+</script>
+
+<script lang="ts">
+export default {
+  name: 'BasicModal',
 }
 </script>
 

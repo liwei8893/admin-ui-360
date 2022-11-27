@@ -1,117 +1,3 @@
-<script setup>
-import { Message } from '@arco-design/web-vue'
-import { get, isFunction } from 'lodash-es'
-import CustomRender from '../js/custom-render'
-import config from '@/config/crud'
-import tool from '@/utils/tool'
-import commonApi from '@/api/common'
-
-const props = defineProps({
-  options: Object,
-  searchRef: Object,
-  formRef: Object,
-  columns: Array,
-  params: Object,
-  isRecovery: Boolean,
-})
-const emit = defineEmits(['refresh', 'showImage', 'showVideo'])
-const storageMode = {
-  1: 'LOCAL',
-  2: 'OSS',
-  3: 'COS',
-  4: 'QINIU',
-}
-
-const imageSee = async (row, record) => {
-  if (row.returnType) {
-    if (!['id', 'hash'].includes(row.returnType)) {
-      Message.info('该图片无法查看')
-      return
-    }
-    Message.info('获取图片中，请稍等...')
-    const res = row.returnType === 'id' ? commonApi.getFileInfoById : commonApi.getFileInfoByHash
-    const result = res?.success ?? false
-    if (!result) {
-      Message.info('图片信息无法获取')
-      return
-    }
-
-    const isImage = res.data.mime_type.includes('image')
-    result
-      && emit('showImage', isImage ? tool.attachUrl(res.data.url, storageMode[res.data.storage_mode]) : 'not-image.png')
-  }
-  else {
-    if (!record[row.dataIndex]) {
-      Message.info('无图片')
-      return
-    }
-    emit('showImage', record[row.dataIndex] ?? 'not-image.png')
-  }
-}
-
-const videoSee = (row, record) => {
-  if (!record[row.dataIndex]) {
-    Message.info('无视频')
-    return
-  }
-  emit('showVideo', record[row.dataIndex])
-}
-
-const getTagColor = (row, record) => {
-  return props.searchRef.dictColors(
-    row.dataIndex,
-    row.dataIndex.includes('.') ? get(record, row.dataIndex) : record[row.dataIndex],
-  )
-}
-
-const getDataIndex = (row, record) => {
-  return props.searchRef.dictTrans(
-    row.dataIndex,
-    row.dataIndex.includes('.') ? get(record, row.dataIndex) : record[row.dataIndex],
-  )
-}
-
-const getIndex = (rowIndex) => {
-  const index = rowIndex + 1
-  if (Number(props.params[config.request.page]) === 1)
-    return index
-  else
-    return (props.params[config.request.page] - 1) * props.params[config.request.pageSize] + index
-}
-
-const editAction = (record) => {
-  isFunction(props.options.beforeOpenEdit) && props.options.beforeOpenEdit(record)
-  props.formRef.edit(record)
-}
-
-const recoveryAction = async (record) => {
-  const response = await props.options.recovery.api({ ids: [record[props.options.pk]] })
-  response.code === 200
-    ? Message.success(response.message || '恢复成功！')
-    : Message.error(response.message || '恢复失败！')
-  emit('refresh')
-}
-
-const deleteAction = async (record) => {
-  if (props.options.beforeDelete && isFunction(props.options.beforeDelete))
-    props.options.beforeDelete(record)
-
-  const api = props.isRecovery ? props.options.delete.realApi : props.options.delete.api
-  const response = await api({ ids: [record[props.options.pk]] })
-  if (props.options.afterDelete && isFunction(props.options.afterDelete))
-    props.options.afterDelete(response, record)
-
-  response.code === 200
-    ? Message.success(response.message || '删除成功！')
-    : Message.error(response.message || '删除失败！')
-  emit('refresh')
-}
-
-const refresh = () => {
-  emit('refresh')
-}
-</script>
-
 <template>
   <template v-for="row in props.columns" :key="row[props.options.pk]">
     <template v-if="!row.hide">
@@ -245,6 +131,120 @@ const refresh = () => {
     </template>
   </template>
 </template>
+
+<script setup>
+import { Message } from '@arco-design/web-vue'
+import { get, isFunction } from 'lodash-es'
+import CustomRender from '../js/custom-render'
+import config from '@/config/crud'
+import tool from '@/utils/tool'
+import commonApi from '@/api/common'
+
+const props = defineProps({
+  options: Object,
+  searchRef: Object,
+  formRef: Object,
+  columns: Array,
+  params: Object,
+  isRecovery: Boolean,
+})
+const emit = defineEmits(['refresh', 'showImage', 'showVideo'])
+const storageMode = {
+  1: 'LOCAL',
+  2: 'OSS',
+  3: 'COS',
+  4: 'QINIU',
+}
+
+const imageSee = async (row, record) => {
+  if (row.returnType) {
+    if (!['id', 'hash'].includes(row.returnType)) {
+      Message.info('该图片无法查看')
+      return
+    }
+    Message.info('获取图片中，请稍等...')
+    const res = row.returnType === 'id' ? commonApi.getFileInfoById : commonApi.getFileInfoByHash
+    const result = res?.success ?? false
+    if (!result) {
+      Message.info('图片信息无法获取')
+      return
+    }
+
+    const isImage = res.data.mime_type.includes('image')
+    result
+      && emit('showImage', isImage ? tool.attachUrl(res.data.url, storageMode[res.data.storage_mode]) : 'not-image.png')
+  }
+  else {
+    if (!record[row.dataIndex]) {
+      Message.info('无图片')
+      return
+    }
+    emit('showImage', record[row.dataIndex] ?? 'not-image.png')
+  }
+}
+
+const videoSee = (row, record) => {
+  if (!record[row.dataIndex]) {
+    Message.info('无视频')
+    return
+  }
+  emit('showVideo', record[row.dataIndex])
+}
+
+const getTagColor = (row, record) => {
+  return props.searchRef.dictColors(
+    row.dataIndex,
+    row.dataIndex.includes('.') ? get(record, row.dataIndex) : record[row.dataIndex],
+  )
+}
+
+const getDataIndex = (row, record) => {
+  return props.searchRef.dictTrans(
+    row.dataIndex,
+    row.dataIndex.includes('.') ? get(record, row.dataIndex) : record[row.dataIndex],
+  )
+}
+
+const getIndex = (rowIndex) => {
+  const index = rowIndex + 1
+  if (Number(props.params[config.request.page]) === 1)
+    return index
+  else
+    return (props.params[config.request.page] - 1) * props.params[config.request.pageSize] + index
+}
+
+const editAction = (record) => {
+  isFunction(props.options.beforeOpenEdit) && props.options.beforeOpenEdit(record)
+  props.formRef.edit(record)
+}
+
+const recoveryAction = async (record) => {
+  const response = await props.options.recovery.api({ ids: [record[props.options.pk]] })
+  response.code === 200
+    ? Message.success(response.message || '恢复成功！')
+    : Message.error(response.message || '恢复失败！')
+  emit('refresh')
+}
+
+const deleteAction = async (record) => {
+  if (props.options.beforeDelete && isFunction(props.options.beforeDelete))
+    props.options.beforeDelete(record)
+
+  const api = props.isRecovery ? props.options.delete.realApi : props.options.delete.api
+  const response = await api({ ids: [record[props.options.pk]] })
+  if (props.options.afterDelete && isFunction(props.options.afterDelete))
+    props.options.afterDelete(response, record)
+
+  response.code === 200
+    ? Message.success(response.message || '删除成功！')
+    : Message.error(response.message || '删除失败！')
+  emit('refresh')
+}
+
+const refresh = () => {
+  emit('refresh')
+}
+</script>
 
 <style scoped>
 :deep(.arco-image-img) {

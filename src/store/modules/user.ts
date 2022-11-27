@@ -1,12 +1,14 @@
 import { defineStore } from 'pinia'
 import type { RouteRecordRaw } from 'vue-router'
 import type { AppRouteRecordRaw } from '@/router/types'
+import type { LoginParams } from '@/api/login'
 import loginApi from '@/api/login'
 import router from '@/router'
 import { homePage } from '@/router/homePageRoutes'
 import webRouter from '@/router/webRouter'
 import { useAppStore, useDictStore } from '@/store'
 import tool from '@/utils/tool'
+import type { AdminLoginInfoResult } from '@/types/users'
 
 // 路由扁平化
 const flatAsyncRoutes = (routes: AppRouteRecordRaw[], breadcrumb: AppRouteRecordRaw[] = []) => {
@@ -77,13 +79,7 @@ const removeButtonMenu = (routers?: AppRouteRecordRaw[]) => {
   return handlerAfterRouters
 }
 
-interface UserStoreType {
-  codes?: any
-  roles?: any
-  routers?: AppRouteRecordRaw[]
-  user?: any
-  menus?: any
-}
+type UserStoreType = Partial<AdminLoginInfoResult>
 
 const useUserStore = defineStore('user', {
   state: (): UserStoreType => ({
@@ -95,9 +91,7 @@ const useUserStore = defineStore('user', {
   }),
 
   getters: {
-    setUserInfo(state) {
-      return { ...state }
-    },
+    getUserInfo: state => state.user,
   },
 
   actions: {
@@ -138,7 +132,7 @@ const useUserStore = defineStore('user', {
         this.setMenu(this.routers)
         this.routers = removeButtonMenu(this.routers)
         this.routers.unshift(homePage)
-        this.setApp().then()
+        this.setApp()
         this.setDict()
         return response
       }
@@ -148,20 +142,14 @@ const useUserStore = defineStore('user', {
       }
     },
 
-    async login(form) {
+    async login(form: LoginParams) {
       try {
-        const res = await loginApi.login(form)
-        if (res.success) {
-          this.setToken(res.data.token)
-          await this.requestUserInfo()
-          return true
-        }
-        else {
-          return false
-        }
+        const { data } = await loginApi.login(form)
+        this.setToken(data.token)
+        await this.requestUserInfo()
+        return true
       }
       catch (e) {
-        console.error(e)
         return false
       }
     },
@@ -173,9 +161,9 @@ const useUserStore = defineStore('user', {
       this.resetUserInfo()
     },
 
-    async setApp() {
+    setApp() {
       const appStore = useAppStore()
-      const setting = this.user.backend_setting
+      const setting = this.user?.backend_setting
       if (setting) {
         appStore.toggleMode(setting.mode)
         appStore.toggleMenu(setting.menuCollapse)

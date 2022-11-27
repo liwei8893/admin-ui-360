@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { isArray } from '@/utils'
 import tool from '@/utils/tool'
 
-interface TagType {
+export interface TagType {
   name: string
   title: string
   path: string

@@ -1,24 +1,21 @@
-import { request } from '@/utils/request'
+import { request } from '@/libs/request'
 
 export interface StaByPlatformParams {
   dateMonth?: string
   platform?: string[]
 }
 
-export const getNewVipSta = (params: StaByPlatformParams) => request({
+export const getNewVipSta = (params: StaByPlatformParams) => request.get({
   url: 'order/sta/getNewVipSta',
-  method: 'get',
   params,
 })
 
-export const getRenewalSta = (params: StaByPlatformParams) => request({
+export const getRenewalSta = (params: StaByPlatformParams) => request.get({
   url: 'order/sta/getRenewalSta',
-  method: 'get',
   params,
 })
 
-export const getRefundSta = (params: StaByPlatformParams) => request({
+export const getRefundSta = (params: StaByPlatformParams) => request.get({
   url: 'order/sta/getRefundSta',
-  method: 'get',
   params,
 })
