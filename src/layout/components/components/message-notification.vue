@@ -1,22 +1,3 @@
-<script setup>
-import { useMessageStore } from '@/store'
-import queueMessage from '@/api/system/queueMessage'
-const messageStore = useMessageStore()
-
-const row = ref({})
-const detailVisible = ref(false)
-
-const viewMessage = async (record) => {
-  row.value = record
-  await queueMessage.updateReadStatus({ ids: [record.id] })
-  messageStore.messageList.forEach((item, idx) => {
-    if (record.id === item.id)
-      messageStore.messageList.splice(idx, 1)
-  })
-  detailVisible.value = true
-}
-</script>
-
 <template>
   <div class="mgs-nfc rounded p-2 shadow-lg">
     <a-tabs default-active-key="message" type="rounded">
@@ -81,8 +62,7 @@ const viewMessage = async (record) => {
   </a-modal>
 </template>
 
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
 import { useMessageStore } from '@/store'
 import queueMessage from '@/api/system/queueMessage'
 const messageStore = useMessageStore()
@@ -93,12 +73,12 @@ const detailVisible = ref(false)
 const viewMessage = async (record) => {
   row.value = record
   await queueMessage.updateReadStatus({ ids: [record.id] })
-  messageStore.messageList.find( (item, idx) => {
-    if (item && record.id == item.id) messageStore.messageList.splice(idx, 1)
+  messageStore.messageList.forEach((item, idx) => {
+    if (item && record.id === item.id)
+      messageStore.messageList.splice(idx, 1)
   })
   detailVisible.value = true
 }
-
 </script>
 
 <style scoped lang="less">

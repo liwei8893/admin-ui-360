@@ -1,5 +1,11 @@
 {
-  "extends": "@antfu",
+  "plugins": [
+    "tailwindcss"
+  ],
+  "extends": [
+    "plugin:tailwindcss/recommended",
+    "@antfu"
+  ],
   "rules": {
     "vue/component-tags-order": [
       "error",
@@ -11,6 +17,7 @@
           "style"
         ]
       }
-    ]
+    ],
+    "tailwindcss/no-custom-classname": "off"
   }
 }

@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <a-layout-content class="flex flex-col lg:h-full relative w-full">
-    <div ref="crudHeaderRef" class="_crud-header flex flex-col mb-2">
+  <a-layout-content class="relative flex w-full flex-col lg:h-full">
+    <div ref="crudHeaderRef" class="_crud-header mb-2 flex flex-col">
       <MaSearch
         ref="maCrudSearch"
         :columns="settingProps.columns"
@@ -28,8 +28,8 @@
       </MaSearch>
     </div>
     <div class="_crud-content">
-      <div ref="crudOperationRef" class="operation-tools lg:flex justify-between mb-3">
-        <a-space class="lg:flex block lg:inline-block">
+      <div ref="crudOperationRef" class="operation-tools mb-3 justify-between lg:flex">
+        <a-space class="block lg:flex">
           <slot name="tableBeforeButtons" />
           <slot name="tableButtons">
             <a-button
@@ -37,7 +37,7 @@
               v-auth="defaultCrud.add.auth || []"
               v-role="defaultCrud.add.role || []"
               type="primary"
-              class="w-full lg:w-auto mt-2 lg:mt-0"
+              class="mt-2 w-full lg:mt-0 lg:w-auto"
               @click="addAction"
             >
               <icon-plus />
@@ -51,7 +51,7 @@
                 v-role="defaultCrud.delete.role || []"
                 type="primary"
                 status="danger"
-                class="w-full lg:w-auto mt-2 lg:mt-0"
+                class="mt-2 w-full lg:mt-0 lg:w-auto"
               >
                 <icon-delete />
                 {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}
@@ -65,7 +65,7 @@
                 v-role="defaultCrud.recovery.role || []"
                 type="primary"
                 status="success"
-                class="w-full lg:w-auto mt-2 lg:mt-0"
+                class="mt-2 w-full lg:mt-0 lg:w-auto"
               >
                 <icon-undo />
                 {{ defaultCrud.recovery.text || '恢复' }}
@@ -76,7 +76,7 @@
               v-if="defaultCrud.import.show"
               v-auth="defaultCrud.import.auth || []"
               v-role="defaultCrud.import.role || []"
-              class="w-full lg:w-auto mt-2 lg:mt-0"
+              class="mt-2 w-full lg:mt-0 lg:w-auto"
               @click="importAction"
             >
               <icon-upload />
@@ -87,7 +87,7 @@
               v-if="defaultCrud.export.show"
               v-auth="defaultCrud.export.auth || []"
               v-role="defaultCrud.export.role || []"
-              class="w-full lg:w-auto mt-2 lg:mt-0"
+              class="mt-2 w-full lg:mt-0 lg:w-auto"
               @click="exportAction"
             >
               <icon-download />
@@ -97,7 +97,7 @@
             <a-button
               v-if="defaultCrud.isExpand"
               type="secondary"
-              class="w-full lg:w-auto mt-2 lg:mt-0"
+              class="mt-2 w-full lg:mt-0 lg:w-auto"
               @click="handlerExpand"
             >
               <icon-expand v-if="!expandState" />
@@ -107,7 +107,7 @@
           </slot>
           <slot name="tableAfterButtons" />
         </a-space>
-        <a-space v-if="defaultCrud.showTools" class="lg:mt-0 mt-2">
+        <a-space v-if="defaultCrud.showTools" class="mt-2 lg:mt-0">
           <slot name="tools" />
           <a-tooltip
             v-if="defaultCrud.recycleApi && isFunction(defaultCrud.recycleApi)"
@@ -174,8 +174,8 @@
                 :is-recovery="isRecovery"
                 :params="requestParams"
                 @refresh="() => refresh()"
-                @showImage="showImage"
-                @showVideo="showVideo"
+                @show-image="showImage"
+                @show-video="showVideo"
               >
                 <template #operationBeforeExtend="{ record, column, rowIndex }">
                   <slot name="operationBeforeExtend" v-bind="{ record, column, rowIndex }" />
@@ -584,28 +584,29 @@ const initRequestParams = () => {
 const requestData = async () => {
   defaultCrud.value = Object.assign(defaultCrud.value, settingProps.crud)
   columns.value = Object.assign(settingProps.columns, {})
-  columns.value.map(item => {
+  columns.value.forEach((item) => {
     !item.width && (item.width = defaultCrud.value.columnWidth)
   })
   if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index') {
     columns.value.unshift({ title: defaultCrud.value.indexLabel, dataIndex: '__index', width: 70, fixed: 'left' })
 
-  if (
-    defaultCrud.value.operationColumn
-      && columns.value.length > 0
-      && columns.value[columns.value.length - 1].dataIndex !== '__operation'
-  ) {
-    columns.value.push({
-      title: defaultCrud.value.operationColumnText,
-      dataIndex: '__operation',
-      width: defaultCrud.value.operationWidth,
-      align: 'center',
-      ...(!isMobile && { fixed: 'right' }),
-    })
+    if (
+      defaultCrud.value.operationColumn
+        && columns.value.length > 0
+        && columns.value[columns.value.length - 1].dataIndex !== '__operation'
+    ) {
+      columns.value.push({
+        title: defaultCrud.value.operationColumnText,
+        dataIndex: '__operation',
+        width: defaultCrud.value.operationWidth,
+        align: 'center',
+        ...(!isMobile && { fixed: 'right' }),
+      })
+    }
+    showSearch.value = !defaultCrud.value.expandSearch
+    initRequestParams()
+    await refresh()
   }
-  showSearch.value = !defaultCrud.value.expandSearch
-  initRequestParams()
-  await refresh()
 }
 
 const requestHandle = async () => {
@@ -652,7 +653,7 @@ const refresh = async () => {
   }
   else {
     currentApi.value
-        = isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
+          = isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
         ? defaultCrud.value.recycleApi
         : defaultCrud.value.api
     await requestHandle()
@@ -815,7 +816,7 @@ const setSelecteds = (key) => {
 const switchDataType = () => {
   isRecovery.value = !isRecovery.value
   currentApi.value
-      = isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
+        = isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
       ? defaultCrud.value.recycleApi
       : defaultCrud.value.api
   requestData()

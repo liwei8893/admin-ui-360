@@ -198,8 +198,8 @@
                   />
 
                   <component
-                    v-else-if="item.formType === 'component'"
                     :is="item.dataIndex"
+                    v-else-if="item.formType === 'component'"
                     :columns="columns"
                     :item="item"
                   />
@@ -457,8 +457,8 @@
                     />
 
                     <component
-                      v-else-if="item.formType === 'component'"
                       :is="item.dataIndex"
+                      v-else-if="item.formType === 'component'"
                       :columns="columns"
                       :item="item"
                     />
@@ -558,8 +558,6 @@
 </template>
 
 <script setup>
-import { ref, nextTick, watch, toRaw, getCurrentInstance, provide } from 'vue'
-import { request } from '@/utils/request'
 import { Message } from '@arco-design/web-vue'
 import { concat, isArray, isFunction } from 'lodash-es'
 import MaUpload from '@cps/ma-upload/index.vue'
@@ -572,18 +570,16 @@ import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
 import { SelectCourse, SelectTable } from '@cps/basic-select/index.ts'
 import { handlerProps } from '../js/common'
+import { request } from '@/utils/request'
 import MaFormGroup from '@/components/ma-form/formGroup.vue'
 import commonApi from '@/api/common'
-import { request } from '@/utils/request'
 
 const props = defineProps({
   modelValue: Array,
   crud: { type: Object },
 })
-const app = getCurrentInstance().appContext.app
-provide('form', toRaw(form))
-
 const emit = defineEmits(['success', 'error'])
+
 const componentName = ref('a-modal')
 const columns = ref([])
 const currentAction = ref('')
@@ -595,6 +591,10 @@ const dataLoading = ref(true)
 const formDictData = ref({})
 const setting = ref({})
 setting.value = props.crud.viewLayoutSetting
+
+const app = getCurrentInstance().appContext.app
+provide('form', toRaw(form))
+
 watch(
   () => props.crud.viewLayoutSetting,
   vl => (setting.value = vl),
@@ -709,11 +709,9 @@ const init = () => {
     columns.value.forEach((item) => {
       if (item.cascaderItem && item.cascaderItem.length > 0)
         cascaders = concat(cascaders, item.cascaderItem)
-      }
 
-      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex]) {
+      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex])
         app.component(item.dataIndex, item.component)
-      }
     })
     columns.value.map(async (item) => {
       if (!formItemShow(item) || ['__index', '__operation'].includes(item.dataIndex))

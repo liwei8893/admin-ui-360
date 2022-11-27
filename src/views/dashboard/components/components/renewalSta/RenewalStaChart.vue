@@ -1,5 +1,5 @@
 <template>
-  <div class="ma-content-block p-3 mt-3">
+  <div class="ma-content-block mt-3">
     <MaChart height="400px" :option="chartOptions" />
   </div>
 </template>

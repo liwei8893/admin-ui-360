@@ -1,8 +1,8 @@
 <template>
-  <div class="ma-content-block p-4">
+  <div class="ma-content-block px-4 pb-4">
     <a-tabs default-active-key="1">
       <a-tab-pane key="1" title="图表">
-        <a-spin :loading="platformLoading" tip="加载中..." class="w-full h-[400px]">
+        <a-spin :loading="platformLoading" tip="加载中..." class="h-[400px] w-full">
           <NewVipStaChart v-if="!platformLoading" :data="chartData" :platform="curPlatformCode" />
         </a-spin>
       </a-tab-pane>
@@ -10,7 +10,7 @@
         <NewVipStaTable :data="platformData" :loading="platformLoading" :platform="curPlatformCode" />
       </a-tab-pane>
       <template #extra>
-        <div class="flex flex-col lg:flex-row justify-between">
+        <div class="flex flex-col justify-between lg:flex-row">
           <a-space :fill="isMobile" :direction="isMobile ? 'vertical' : 'horizontal'">
             <a-tooltip content="天数小于100不统计,100>=1年<=730,731>=2年<=1095,1096>=3年<=1200,以上>=1200,">
               <span class="flex items-center font-bold">会员新增统计表<icon-question-circle /></span>
