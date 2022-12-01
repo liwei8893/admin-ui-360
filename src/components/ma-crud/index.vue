@@ -552,7 +552,7 @@ const showImage = (url) => {
 }
 const [registerVideoPreviewModal, { openModal: openVideoPreviewModal }] = useModal()
 const showVideo = (url) => {
-  openVideoPreviewModal(true, { url })
+  openVideoPreviewModal?.(true, { url })
 }
 
 const getSearchSlot = () => {
@@ -587,26 +587,15 @@ const requestData = async () => {
   columns.value.forEach((item) => {
     !item.width && (item.width = defaultCrud.value.columnWidth)
   })
-  if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index') {
+  if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index')
     columns.value.unshift({ title: defaultCrud.value.indexLabel, dataIndex: '__index', width: 70, fixed: 'left' })
 
-    if (
-      defaultCrud.value.operationColumn
-        && columns.value.length > 0
-        && columns.value[columns.value.length - 1].dataIndex !== '__operation'
-    ) {
-      columns.value.push({
-        title: defaultCrud.value.operationColumnText,
-        dataIndex: '__operation',
-        width: defaultCrud.value.operationWidth,
-        align: 'center',
-        ...(!isMobile && { fixed: 'right' }),
-      })
-    }
-    showSearch.value = !defaultCrud.value.expandSearch
-    initRequestParams()
-    await refresh()
-  }
+  if (defaultCrud.value.operationColumn && columns.value.length > 0 && columns.value[columns.value.length - 1].dataIndex !== '__operation')
+    columns.value.push({ title: defaultCrud.value.operationColumnText, dataIndex: '__operation', width: defaultCrud.value.operationWidth, align: 'right', fixed: 'right' })
+
+  showSearch.value = !defaultCrud.value.expandSearch
+  initRequestParams()
+  await refresh()
 }
 
 const requestHandle = async () => {
@@ -661,18 +650,13 @@ const refresh = async () => {
 }
 
 const searchHandler = (formData) => {
-  if (settingProps.crud.requestParamsLabel && requestParams.value[settingProps.crud.requestParamsLabel]) {
-    requestParams.value[settingProps.crud.requestParamsLabel] = Object.assign(
-      requestParams.value[settingProps.crud.requestParamsLabel],
-      formData,
-    )
-  }
-  else if (settingProps.crud.requestParamsLabel) {
+  if (settingProps.crud.requestParamsLabel && requestParams.value[settingProps.crud.requestParamsLabel])
+    requestParams.value[settingProps.crud.requestParamsLabel] = Object.assign(requestParams.value[settingProps.crud.requestParamsLabel], formData)
+  else if (settingProps.crud.requestParamsLabel)
     requestParams.value[settingProps.crud.requestParamsLabel] = Object.assign({}, formData)
-  }
-  else {
+  else
     requestParams.value = Object.assign(requestParams.value, formData)
-  }
+
   if (settingProps.crud.beforeSearch && isFunction(settingProps.crud.beforeSearch))
     settingProps.crud.beforeSearch(requestParams.value)
 
@@ -911,8 +895,7 @@ export default { name: 'MaCrud' }
 
 <style scoped lang="less">
 .__search-panel {
-  transition: display 1s;
-  overflow: hidden;
+  transition: display 1s; overflow: hidden;
 }
 
 ._crud-footer {
