@@ -5,7 +5,7 @@ import { createCompression } from './compression'
 import { createComponents } from './components'
 import { createAutoImport } from './autoImport'
 
-export default function createVitePlugins(viteEnv, isBuild = false) {
+export default function createVitePlugins(viteEnv: ViteEnv, isBuild = false) {
   const vitePlugins: (PluginOption | PluginOption[])[] = [
     vue({
       reactivityTransform: true,

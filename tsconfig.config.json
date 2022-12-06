@@ -3,7 +3,7 @@
   "include": [
     "vite.config.*",
     "postcss.config.*",
-    "vite",
+    "build",
     "types/**/*"
   ],
   "compilerOptions": {
