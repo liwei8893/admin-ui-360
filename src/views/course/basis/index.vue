@@ -1,11 +1,11 @@
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <MaCrud ref="crudRef" :crud="crud" :columns="columns">
       <template #operationBeforeExtend="{ record }">
         <a-link v-auth="['course:history:index']" type="primary" @click="onBuyRecord(record)">
           购买记录
         </a-link>
-        <a-link v-auth="['course:basis:chapter']" type="primary" @click="onEdit(record)">
+        <a-link v-auth="['course:basis:chapter']" type="primary" @click="onChapter(record)">
           章节管理
         </a-link>
       </template>
@@ -43,7 +43,7 @@ const onUpdateSort = async (record) => {
 const onChangeSignupStatus = async () => {
 }
 
-const onEdit = async (record) => {
+const onChapter = async (record) => {
 }
 
 const handleSuccess = () => {

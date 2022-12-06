@@ -1,6 +1,5 @@
-const colors = require('tailwindcss/colors')
 module.exports = {
-  content: [ './src/**/*.{js,jxs,vue}' ],
+  content: ['./src/**/*.{js,jxs,vue}'],
   darkMode: 'media', // or 'media' or 'class'
   theme: {
     fontFamily: {
@@ -9,19 +8,19 @@ module.exports = {
     },
     extend: {
       spacing: {
-        '128': '32rem',
-        '144': '36rem',
+        128: '32rem',
+        144: '36rem',
       },
       borderRadius: {
         '4xl': '2rem',
-      }
-    }
+      },
+    },
   },
   variants: {
     extend: {
       borderColor: ['focus-visible'],
       opacity: ['disabled'],
-    }
+    },
   },
   plugins: [
   ],

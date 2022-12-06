@@ -8,19 +8,19 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <div class="bg-gray-200 login-container">
-    <div class="mx-auto flex h-full items-center justify-between login-width">
-      <div class="mx-auto hidden w-6/12 rounded-l bg-blue-50 pr-5 pl-5 left-panel md:block">
+  <div class="login-container bg-gray-200">
+    <div class="login-width mx-auto flex h-full items-center justify-between">
+      <div class="left-panel mx-auto hidden w-6/12 rounded-l bg-blue-50 px-5 md:block">
         <div class="logo">
           <img src="/logo.svg" width="45" alt=""><span>HGYKAdmin</span>
         </div>
-        <div class="flex justify-end slogan">
-          <span>---- {{ $t('sys.login.slogan') }}</span>
+        <div class="slogan flex justify-end">
+          <span>黄冈优课优题中后台管理系统</span>
         </div>
       </div>
 
-      <div class="md:w-6/12 w-11/12 md:rounded-r mx-auto pl-5 pr-5 pb-10 bg-white h-[433px]">
-        <h2 class="mt-10 mb-10 pb-0 text-3xl">
+      <div class="mx-auto h-[433px] w-11/12 bg-white px-5 pb-10 md:w-6/12 md:rounded-r">
+        <h2 class="my-10 pb-0 text-3xl">
           {{ $t('sys.login.title') }}
         </h2>
         <a-form :model="form" @submit="handleSubmit">

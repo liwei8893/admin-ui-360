@@ -1,6 +1,6 @@
 <template>
   <div class="ma-content-block px-4 pb-4">
-    <a-tabs default-active-key="1">
+    <a-tabs default-active-key="2">
       <a-tab-pane key="1" title="图表">
         <a-spin :loading="platformLoading" tip="加载中..." class="h-[400px] w-full">
           <NewVipStaChart v-if="!platformLoading" :data="chartData" :platform="curPlatformCode" />
