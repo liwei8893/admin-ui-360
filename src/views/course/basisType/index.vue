@@ -1,16 +1,13 @@
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef"></ma-crud>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
   </div>
 </template>
-<script lang="tsx">
-export default { name: 'course:basisType' }
-</script>
+
 <script setup lang="tsx">
-import { ref, reactive } from 'vue'
-import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
 
 const crudRef = ref()
 
@@ -23,6 +20,7 @@ const crud = reactive<BasicCrud>({
   rowSelection: {
     showCheckedAll: true,
   },
+  expandAllRows: true,
   searchLabelWidth: '75px',
   pk: 'id',
   operationColumn: true,
@@ -80,10 +78,14 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'parent_id',
     formType: 'tree-select',
     dict: { url: 'course/basisType/tree' },
-    editDefaultValue: record => {
-      return record.parent_id == 0 ? undefined : record.parent_id
+    editDefaultValue: (record) => {
+      return +record.parent_id === 0 ? undefined : record.parent_id
     },
     search: false,
   },
 ])
+</script>
+
+<script lang="tsx">
+export default { name: 'course:basisType' }
 </script>

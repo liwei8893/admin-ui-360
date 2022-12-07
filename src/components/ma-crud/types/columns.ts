@@ -34,6 +34,7 @@ export type FormDateType =
   | 'input-number'
   | 'SelectCourse'
   | 'SelectTable'
+  | 'SelectUsers'
 
 /**
  * 列字典
@@ -61,6 +62,8 @@ export interface ColumnDict {
 export interface ComponentProps {
   title?: string
   tagField?: string
+  keyField?: string
+  recordModelField?: string
 }
 
 export interface BasicColumn {

@@ -175,7 +175,7 @@
           </template>
         </a-row>
       </div>
-      <div class="text-center mt-5 w-full">
+      <div class="mt-5 w-full text-center">
         <a-space size="medium">
           <a-button type="primary" html-type="submit">
             <icon-search />

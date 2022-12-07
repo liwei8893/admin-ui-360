@@ -7,6 +7,79 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <div class="h-full w-full p-2 shadow lg:w-2/12">
+      <ma-tree-slider
+        v-model="depts"
+        search-placeholder="搜索部门"
+        :field-names="{ title: 'label', key: 'value' }"
+        :selected-keys="['all']"
+        @click="switchDept"
+      />
+    </div>
+
+    <div class="mt-5 w-full lg:ml-4 lg:mt-0 lg:w-10/12">
+      <!-- CRUD 组件 -->
+      <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+        <!-- 状态列 -->
+        <template #status="{ record }">
+          <a-switch
+            :checked-value="1"
+            unchecked-value="2"
+            :default-checked="record.status === 1"
+            @change="changeStatus($event, record.id)"
+          />
+        </template>
+        <!-- 头像列 -->
+        <template #avatar="{ record }">
+          <a-avatar>
+            <img :src="record.avatar || '/avatar.jpg'" style="object-fit: cover">
+          </a-avatar>
+        </template>
+        <!-- 操作列 -->
+        <template #operationCell="{ record }">
+          <div v-if="record.id === 1">
+            <a-link @click="updateCache(record.id)">
+              <icon-refresh /> 更新缓存
+            </a-link>
+          </div>
+        </template>
+        <!-- 操作列扩展 -->
+        <template #operationAfterExtend="{ record }">
+          <a-dropdown v-if="record.id !== 1 && !isRecovery" trigger="hover" @select="selectOperation($event, record.id)">
+            <a-link><icon-double-right /> 更多</a-link>
+            <template #content>
+              <a-doption v-auth="['system:user:cache']" value="updateCache">
+                更新缓存
+              </a-doption>
+              <a-doption v-auth="['system:user:homePage']" value="setHomePage">
+                设置首页
+              </a-doption>
+              <a-doption v-auth="['system:user:initUserPassword']" value="resetPassword">
+                重置密码
+              </a-doption>
+            </template>
+          </a-dropdown>
+        </template>
+      </ma-crud>
+    </div>
+
+    <a-modal v-model:visible="setHomeVisible" @before-ok="saveHomePage">
+      <template #title>
+        设置用户后台首页
+      </template>
+      <a-form-item label="用户首页">
+        <a-select v-model="homePage" placeholder="请选择用户首页">
+          <a-option v-for="(item, index) in homePageList" :key="index" :value="item.key">
+            {{ item.title }}
+          </a-option>
+        </a-select>
+      </a-form-item>
+    </a-modal>
+  </div>
+</template>
+
 <script setup>
 import { Message, Modal } from '@arco-design/web-vue'
 import dept from '@/api/system/dept'
@@ -233,78 +306,5 @@ const columns = reactive([
 <script>
 export default { name: 'system:user' }
 </script>
-
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <div class="lg:w-2/12 w-full h-full p-2 shadow">
-      <ma-tree-slider
-        v-model="depts"
-        search-placeholder="搜索部门"
-        :field-names="{ title: 'label', key: 'value' }"
-        :selected-keys="['all']"
-        @click="switchDept"
-      />
-    </div>
-
-    <div class="lg:w-10/12 w-full lg:ml-4 mt-5 lg:mt-0">
-      <!-- CRUD 组件 -->
-      <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-        <!-- 状态列 -->
-        <template #status="{ record }">
-          <a-switch
-            :checked-value="1"
-            unchecked-value="2"
-            :default-checked="record.status === 1"
-            @change="changeStatus($event, record.id)"
-          />
-        </template>
-        <!-- 头像列 -->
-        <template #avatar="{ record }">
-          <a-avatar>
-            <img :src="record.avatar || '/avatar.jpg'" style="object-fit: cover">
-          </a-avatar>
-        </template>
-        <!-- 操作列 -->
-        <template #operationCell="{ record }">
-          <div v-if="record.id === 1">
-            <a-link @click="updateCache(record.id)">
-              <icon-refresh /> 更新缓存
-            </a-link>
-          </div>
-        </template>
-        <!-- 操作列扩展 -->
-        <template #operationAfterExtend="{ record }">
-          <a-dropdown v-if="record.id !== 1 && !isRecovery" trigger="hover" @select="selectOperation($event, record.id)">
-            <a-link><icon-double-right /> 更多</a-link>
-            <template #content>
-              <a-doption v-auth="['system:user:cache']" value="updateCache">
-                更新缓存
-              </a-doption>
-              <a-doption v-auth="['system:user:homePage']" value="setHomePage">
-                设置首页
-              </a-doption>
-              <a-doption v-auth="['system:user:initUserPassword']" value="resetPassword">
-                重置密码
-              </a-doption>
-            </template>
-          </a-dropdown>
-        </template>
-      </ma-crud>
-    </div>
-
-    <a-modal v-model:visible="setHomeVisible" @before-ok="saveHomePage">
-      <template #title>
-        设置用户后台首页
-      </template>
-      <a-form-item label="用户首页">
-        <a-select v-model="homePage" placeholder="请选择用户首页">
-          <a-option v-for="(item, index) in homePageList" :key="index" :value="item.key">
-            {{ item.title }}
-          </a-option>
-        </a-select>
-      </a-form-item>
-    </a-modal>
-  </div>
-</template>
 
 <style scoped></style>

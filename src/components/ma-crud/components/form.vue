@@ -568,7 +568,7 @@ import MaIcon from '@cps/ma-icon/index.vue'
 import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
-import { SelectCourse, SelectTable } from '@cps/basic-select/index.ts'
+import { SelectCourse, SelectTable, SelectUsers } from '@cps/basic-select/index.ts'
 import { handlerProps } from '../js/common'
 import { request } from '@/utils/request'
 import MaFormGroup from '@/components/ma-form/formGroup.vue'
@@ -871,6 +871,8 @@ const getComponent = (item) => {
       return SelectCourse
     case 'SelectTable':
       return SelectTable
+    case 'SelectUsers':
+      return SelectUsers
     default:
       return `a-${item.formType}`
   }

@@ -3,6 +3,7 @@ import signupConfig from './signupConfig'
 import basisType from './basisType'
 import courseIndex from '@/api/course/courseIndex'
 import * as history from '@/api/course/history'
+import * as chapter from '@/api/course/chapter'
 
 export const course = {
   basis,
@@ -10,4 +11,5 @@ export const course = {
   basisType,
   courseIndex,
   history,
+  chapter,
 }

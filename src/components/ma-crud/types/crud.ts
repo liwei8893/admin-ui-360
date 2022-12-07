@@ -1,6 +1,8 @@
+import type { TableExpandable, TableRowSelection } from '@arco-design/web-vue'
+
 export interface BasicCrud {
   // 表格接口
-  api?: undefined | any
+  api?: AnyFunction<Promise<any>>
   // 是否自动请求
   autoRequest?: boolean
   // 请求接口之前修改参数
@@ -9,24 +11,8 @@ export interface BasicCrud {
   // 主键名称
   pk?: string
   // 设置选择列
-  rowSelection?:
-  | undefined
-  | {
-    // 选择值的标识，默认id
-    key?: string
-    // 选择列是否显示全选
-    showCheckedAll?: boolean
-    // 行选择器类型
-    type?: 'checkbox' | 'radio'
-    // 选择器列标题
-    title?: string | '#'
-    // 列宽度
-    width?: number | 60
-    // 是否固定
-    fixed?: boolean | false
-    // 是否仅展示当前页的keys
-    onlyCurrent?: boolean | true
-  }
+  rowSelection?: TableRowSelection
+  expandable?: TableExpandable
   // 搜索label宽度
   searchLabelWidth?: string | 'auto'
   // 搜索label对齐方式

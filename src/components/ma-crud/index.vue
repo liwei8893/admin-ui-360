@@ -147,6 +147,7 @@
             :stripe="defaultCrud.stripe"
             :bordered="defaultCrud.bordered"
             :row-selection="defaultCrud.rowSelection || undefined"
+            :expandable="defaultCrud?.expandable"
             :row-key="(defaultCrud.rowSelection && defaultCrud.rowSelection.key) || 'id'"
             :scroll="defaultCrud.scroll"
             :column-resizable="defaultCrud.resizable"
@@ -887,10 +888,6 @@ defineExpose({
   maCrudImport,
   maCrudSetting,
 })
-</script>
-
-<script>
-export default { name: 'MaCrud' }
 </script>
 
 <style scoped lang="less">

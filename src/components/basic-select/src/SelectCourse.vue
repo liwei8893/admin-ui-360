@@ -1,6 +1,6 @@
 <template>
   <div class="w-full">
-    <BasicSelect v-model:tagData="tagData" @onOpen="openModal" />
+    <BasicSelect v-model:tagData="tagData" @on-open="openModal" />
     <BasicModal v-bind="$attrs" @close="closeModal" @ok="handleOk" @register="registerModal">
       <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
     </BasicModal>

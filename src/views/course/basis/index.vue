@@ -5,12 +5,13 @@
         <a-link v-auth="['course:history:index']" type="primary" @click="onBuyRecord(record)">
           购买记录
         </a-link>
-        <a-link v-auth="['course:basis:chapter']" type="primary" @click="onChapter(record)">
+        <a-link v-auth="['course:chapter:index']" type="primary" @click="onChapter(record)">
           章节管理
         </a-link>
       </template>
     </MaCrud>
     <BuyRecordModal @register="registerBuyRecordModal" />
+    <ChapterModal @register="registerChapterModal" />
   </div>
 </template>
 
@@ -24,6 +25,7 @@ import tool from '@/utils/tool'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
 import BuyRecordModal from '@/views/course/basis/components/BuyRecordModal.vue'
+import ChapterModal from '@/views/course/basis/components/ChapterModal.vue'
 
 const crudRef = ref()
 
@@ -43,7 +45,11 @@ const onUpdateSort = async (record) => {
 const onChangeSignupStatus = async () => {
 }
 
+const [registerChapterModal, { openModal: openChapterModal }] = useModal()
 const onChapter = async (record) => {
+  openChapterModal(true, {
+    record,
+  })
 }
 
 const handleSuccess = () => {
