@@ -9,7 +9,7 @@
 -->
 
 <template>
-  <div class="w-full p-2 resource-container h-full lg:flex lg:justify-between rounded-sm">
+  <div class="resource-container h-full w-full rounded-sm p-2 lg:flex lg:justify-between">
     <a-modal v-model:visible="openNetworkModal" :ok-text="$t('sys.save')" :on-before-ok="saveNetworkImg" draggable>
       <template #title>
         {{ $t('maResource.saveNetworkImage') }}
@@ -17,7 +17,7 @@
       <a-input v-model="networkImg" class="mb-3" :placeholder="$t('maResource.networkImageNotice')" allow-clear />
       <a-image :src="networkImg" width="100%" style="min-height: 150px" />
     </a-modal>
-    <div class="lg:w-1/5 w-full p-2 shadow">
+    <div class="w-full p-2 shadow lg:w-1/5">
       <ma-tree-slider
         v-model="sliderData"
         :search-placeholder="$t('maResource.searchResource')"
@@ -27,17 +27,17 @@
         @click="handlerClick"
       />
     </div>
-    <div class="w-full lg:ml-3 mt-3 lg:mt-2 flex flex-col">
+    <div class="mt-3 flex w-full flex-col lg:ml-3 lg:mt-2">
       <div class="lg:flex lg:justify-between">
         <div>
           <ma-upload v-model="uploadFile" multiple :show-list="false" chunk :resource="false" />
-          <a-button class="ml-3" @click="openNetworkModal = true">
+          <a-button class="ml-3" @click="() => { openNetworkModal.value = true }">
             <icon-image /> {{ $t('maResource.saveNetworkImage') }}
           </a-button>
         </div>
         <a-input
           v-model="filename"
-          class="input-search lg:mt-0 mt-2"
+          class="input-search mt-2 lg:mt-0"
           :placeholder="$t('maResource.searchFileNotice')"
           @press-enter="searchFile"
         />
@@ -56,7 +56,7 @@
                 !/^(http|https)/g.test(item.url) ? $tool.attachUrl(item.url, getStoreMode(item.storage_mode)) : item.url
               "
             >
-            <div v-else class="text-3xl w-full h-full flex items-center justify-center">
+            <div v-else class="flex h-full w-full items-center justify-center text-3xl">
               {{ `.${item.suffix}` }}
             </div>
             <a-tooltip position="bottom">

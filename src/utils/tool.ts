@@ -1,5 +1,6 @@
 import CryptoJS from 'crypto-js'
 import uploadConfig from '@/config/upload'
+import CityLinkageJson from '@/components/ma-cityLinkage/lib/city.json'
 
 const typeColor = (type = 'default') => {
   let color = ''
@@ -150,6 +151,27 @@ const screen = (element) => {
       element.mozRequestFullScreen()
     else if (element.webkitRequestFullscreen)
       element.webkitRequestFullscreen()
+  }
+}
+
+// 城市代码翻译成名称
+const cityToCode = (province, city = undefined, area = undefined, split = ' / ') => {
+  try {
+    const provinceData = CityLinkageJson.filter(item => province === item.code)[0]
+    if (!city)
+      return provinceData.name
+
+    const cityData = provinceData.children.filter(item => city === item.code)[0]
+
+    if (!area)
+      return [provinceData.name, cityData.name].join(split)
+
+    const areaData = cityData.children.filter(item => area === item.code)[0]
+
+    return [provinceData.name, cityData.name, areaData.name].join(split)
+  }
+  catch (e) {
+    return ''
   }
 }
 
@@ -361,4 +383,5 @@ export default {
   toUnixTime,
   arrSum,
   getRequestParams,
+  cityToCode,
 }

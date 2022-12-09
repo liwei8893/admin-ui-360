@@ -1,3 +1,30 @@
+<template>
+  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
+    <a-table :columns="columns" :data="tableData">
+      <template #columns>
+        <a-table-column
+          v-for="row in columns" :key="row.dataIndex" :title="row.title" :data-index="row.dataIndex"
+          align="center"
+        >
+          <template #cell="{ record, column, rowIndex }">
+            <template v-if="row.customRender">
+              <CustomRender
+                :column="column"
+                :record="record"
+                :custom-render="row.customRender"
+                :row-index="rowIndex"
+              />
+            </template>
+            <template v-else>
+              {{ record[row.dataIndex] }}
+            </template>
+          </template>
+        </a-table-column>
+      </template>
+    </a-table>
+  </BasicModal>
+</template>
+
 <script lang="tsx" setup>
 import { BasicModal, useModalInner } from '@cps/modal'
 import CustomRender from '@cps/ma-crud/js/custom-render'
@@ -58,32 +85,5 @@ const columns = reactive([
 <script lang="tsx">
 export default { name: 'ViewUsersRenewModal' }
 </script>
-
-<template>
-  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <a-table :columns="columns" :data="tableData">
-      <template #columns>
-        <a-table-column
-          v-for="row in columns" :key="row.dataIndex" :title="row.title" :data-index="row.dataIndex"
-          align="center"
-        >
-          <template #cell="{ record, column, rowIndex }">
-            <template v-if="row.customRender">
-              <CustomRender
-                :column="column"
-                :record="record"
-                :custom-render="row.customRender"
-                :row-index="rowIndex"
-              />
-            </template>
-            <template v-else>
-              {{ record[row.dataIndex] }}
-            </template>
-          </template>
-        </a-table-column>
-      </template>
-    </a-table>
-  </BasicModal>
-</template>
 
 <style scoped></style>

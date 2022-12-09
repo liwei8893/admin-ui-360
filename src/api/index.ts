@@ -4,6 +4,7 @@ import { course } from './course'
 import { question } from './question'
 import { score } from './score'
 import common from './common'
+import { system } from '@/api/system'
 
 export const useApi = {
   users,
@@ -12,4 +13,5 @@ export const useApi = {
   question,
   common,
   score,
+  system,
 }

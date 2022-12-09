@@ -183,8 +183,8 @@
                   />
 
                   <component
-                    v-else-if="item.formType === 'component'"
                     :is="item.dataIndex"
+                    v-else-if="item.formType === 'component'"
                     :columns="columns"
                     :item="item"
                   />
@@ -421,8 +421,8 @@
                     />
 
                     <component
-                      v-else-if="item.formType === 'component'"
                       :is="item.dataIndex"
+                      v-else-if="item.formType === 'component'"
                       :columns="columns"
                       :item="item"
                     />
@@ -431,6 +431,7 @@
                       :is="getComponent(item)"
                       v-else
                       v-model="form[item.dataIndex]"
+                      :component="item.component"
                       :placeholder="item.placeholder || `请输入${item.title}`"
                       :disabled="item.disabled"
                       :readonly="item.readonly"
@@ -499,7 +500,7 @@
             </template>
           </a-row>
         </div>
-        <div v-if="props.options?.showButtons ?? true" class="text-center mt-5">
+        <div v-if="props.options?.showButtons ?? true" class="mt-5 text-center">
           <a-space size="large">
             <a-button html-type="submit" type="primary">
               <icon-check /> {{ props.options.submitText || '提交' }}
@@ -527,7 +528,7 @@ import MaIcon from '@cps/ma-icon/index.vue'
 import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
-import { SelectCourse } from '@cps/basic-select/index.ts'
+import { SelectCourse, SelectResource, SelectTag } from '@cps/basic-select/index.ts'
 import MaFormGroup from './formGroup.vue'
 import commonApi from '@/api/common'
 import { request } from '@/utils/request'
@@ -546,7 +547,6 @@ const props = defineProps({
     },
   },
 })
-
 
 const emit = defineEmits(['submit', 'update:modelValue'])
 const app = getCurrentInstance().appContext.app
@@ -620,11 +620,9 @@ const init = () => {
     columns.value.forEach((item) => {
       if (item.cascaderItem && item.cascaderItem.length > 0)
         cascaders = concat(cascaders, item.cascaderItem)
-      }
 
-      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex]) {
+      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex])
         app.component(item.dataIndex, item.component)
-      }
     })
 
     columns.value.map(async (item) => {
@@ -768,6 +766,10 @@ const getComponent = (item) => {
       return MaResourceButton
     case 'SelectCourse':
       return SelectCourse
+    case 'SelectTag':
+      return SelectTag
+    case 'SelectResource':
+      return SelectResource
     default:
       return `a-${item.formType}`
   }

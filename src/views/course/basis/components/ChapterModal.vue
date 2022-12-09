@@ -1,9 +1,45 @@
 <template>
   <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
     <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #tableButtons>
+        <a-button
+          v-auth="['course:chapter:save']"
+          type="primary"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
+          @click="openAdd"
+        >
+          <icon-plus />
+          新增章
+        </a-button>
+      </template>
       <!-- 操作列 -->
       <template #operationCell="{ record }">
-        <div v-if="record.parent_id === 0" />
+        <a-link
+          v-if="record.parent_id === 0"
+          v-auth="['course:chapter:save']"
+          @click="addAction(record)"
+        >
+          <icon-plus /> 新增
+        </a-link>
+        <a-link
+          v-auth="['course:chapter:update']"
+          type="primary"
+          @click="editAction(record)"
+        >
+          <icon-edit /> 编辑
+        </a-link>
+        <a-popconfirm
+          content="确定要删除该数据吗?"
+          position="bottom"
+          @ok="deleteAction(record)"
+        >
+          <a-link
+            v-auth="['course:chapter:delete']"
+            type="primary"
+          >
+            <icon-delete />删除
+          </a-link>
+        </a-popconfirm>
       </template>
     </MaCrud>
     <VideoPreview @register="registerVideoPreviewModal" />
@@ -16,33 +52,52 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import BasicModal from '@cps/modal/src/BasicModal.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 import VideoPreview from '@cps/basic/src/VideoPreview.vue'
+import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 
+const dictStore = useDictStore()
 const [registerVideoPreviewModal, { openModal: openVideoPreviewModal }] = useModal()
 const crudRef = shallowRef<InstanceType<typeof MaCrud>>()
 const { course } = useApi
+const courseBasisId = ref<number>()
+
+const handleAddEditData = (form) => {
+  form.course_period ??= {}
+  form?.teacher_id?.[0] && (form.course_period.teacher_id = form.teacher_id[0])
+  form?.qiniu_url && (form.course_period.qiniu_url = form.qiniu_url)
+  if (form.subject_id) {
+    form.course_period.subject_id = form.subject_id
+    form.course_period.subject_name = dictStore.subjectDict.find(item => item.key === form.subject_id)?.title
+  }
+}
+
 const crud = reactive<BasicCrud>({
   rowSelection: {
     showCheckedAll: true,
   },
+  showIndex: false,
+  isExpand: true,
   expandAllRows: true,
   searchLabelWidth: '75px',
   pk: 'id',
   operationColumn: true,
-  operationWidth: 160,
-  viewLayoutSetting: {
-    layout: 'auto',
-    cols: 1,
-    viewType: 'modal',
-    width: 600,
-  },
+  operationWidth: 200,
   autoRequest: false,
   api: course.chapter.getList,
+  beforeAdd: (form) => {
+    form.parent_id ??= 0
+    form.course_basis_id = courseBasisId.value
+    handleAddEditData(form)
+  },
   add: {
     show: true,
+    text: '新增章',
     api: course.chapter.save,
     auth: ['course:chapter:save'],
+  },
+  beforeEdit: (form) => {
+    handleAddEditData(form)
   },
   edit: {
     show: true,
@@ -55,21 +110,30 @@ const crud = reactive<BasicCrud>({
     auth: ['course:chapter:delete'],
   },
 })
-const dictStore = useDictStore()
 const columns = reactive<BasicColumn[]>([
+  {
+    title: '上级ID',
+    dataIndex: 'parent_id',
+    hide: true,
+    formType: 'input-number',
+    addDefaultValue: 0,
+    disabled: true,
+    rules: { required: true },
+  },
   {
     title: '章节名称',
     dataIndex: 'title',
     formType: 'input',
     width: 220,
     search: true,
+    rules: { required: true },
   },
   {
     title: '主讲老师',
     dataIndex: 'teacher_id',
     formType: 'SelectUsers',
     editDefaultValue: (record) => {
-      return [record?.course_period?.teacher_id]
+      return record?.course_period?.teacher_id ? [record?.course_period?.teacher_id] : []
     },
     customRender: ({ record }) => {
       const { course_period } = record
@@ -77,24 +141,32 @@ const columns = reactive<BasicColumn[]>([
     },
     width: 180,
     search: true,
+    addDisplay: false,
   },
   {
     title: '科目',
     dataIndex: 'subject_id',
     formType: 'select',
     dict: { data: dictStore.getSubjectDict, translation: true, props: { label: 'title', value: 'key' } },
+    editDefaultValue: (record) => {
+      return record?.course_period?.subject_id
+    },
     customRender: ({ record }) => {
       const { course_period } = record
       return <span>{course_period?.subject_name}</span>
     },
     width: 100,
     search: true,
+    addDisplay: false,
   },
   {
     title: '视频地址',
     dataIndex: 'qiniu_url',
-    formType: 'upload',
-    type: 'video',
+    formType: 'SelectResource',
+    component: { props: { title: '选择资源', mimeType: 'video' } },
+    editDefaultValue: (record) => {
+      return record?.course_period?.qiniu_url
+    },
     customRender: ({ record }) => {
       const { course_period } = record
       return <a-link onClick={() => {
@@ -103,32 +175,93 @@ const columns = reactive<BasicColumn[]>([
     },
     width: 180,
     search: false,
+    addDisplay: false,
+  },
+  {
+    title: '标签',
+    dataIndex: 'tag',
+    formType: 'SelectTag',
+    editDefaultValue: (record) => {
+      return record?.course_period?.tags?.map(item => item.id)
+    },
+    customRender: ({ record }) => {
+      const { course_period } = record
+      const tagNames = course_period?.tags?.map(item => item.name)
+      return <a-input-tag max-tag-count={3} readonly v-model={tagNames} />
+    },
+    search: true,
+    width: 180,
+    addDisplay: false,
   },
   {
     title: '练一练题目',
     dataIndex: 'title',
     formType: 'input',
-    search: true,
+    search: false,
     width: 180,
+    addDisplay: false,
   },
   {
     title: '测一测题目',
     dataIndex: 'title',
     formType: 'input',
-    search: true,
+    search: false,
     width: 180,
+    addDisplay: false,
   },
   {
     title: '排序',
     dataIndex: 'serial_num',
     formType: 'input-number',
     width: 180,
+    addDisplay: false,
   },
 ])
 
+const handleAddDisplay = (state) => {
+  columns.forEach((item) => {
+    item.addDisplay = state
+  })
+}
+const handleEditDisplay = (state) => {
+  columns.forEach((item) => {
+    item.editDisplay = state
+  })
+}
+// 新增章
+const openAdd = () => {
+  handleAddDisplay(false)
+  columns[0].addDisplay = true
+  columns[1].addDisplay = true
+  columns[0].addDefaultValue = 0
+
+  crudRef.value.maCrudForm.add()
+}
+
+const addAction = (record) => {
+  handleAddDisplay(true)
+  columns[0].addDefaultValue = record.id
+
+  crudRef.value.maCrudForm.add()
+}
+
+const editAction = (record) => {
+  handleEditDisplay(record.parent_id !== 0)
+  columns[0].editDisplay = true
+  columns[1].editDisplay = true
+  columns[1].editDefaultValue = record.title
+
+  crudRef.value.maCrudForm.edit(record)
+}
+const deleteAction = async (record) => {
+  const { message } = await crud?.delete?.api({ ids: [record.id] })
+  Message.success(message || '删除成功！')
+  crudRef.value.refresh()
+}
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
   const { record } = data
   setModalProps({ fullscreen: true, title: `${record.title}-章节管理` ?? '章节管理' })
+  courseBasisId.value = record.id
   crud.requestParams = {
     course_basis_id: record.id,
     withCoursePeriod: true,

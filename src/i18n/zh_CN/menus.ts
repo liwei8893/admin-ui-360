@@ -67,4 +67,5 @@ export default {
   'score:shop': '积分商店',
 
   'system': '系统管理',
+  'tags': '标签管理',
 }

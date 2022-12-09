@@ -1,5 +1,5 @@
 <template>
-  <div class="lg:flex justify-between px-4 min-h-full">
+  <div class="min-h-full justify-between px-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
   </div>

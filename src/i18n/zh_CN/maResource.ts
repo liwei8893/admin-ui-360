@@ -4,5 +4,5 @@ export default {
   searchResource: '搜索资源类型',
   saveNetworkImage: '保存网络图片',
   networkImageNotice: '请粘贴网络图片地址',
-  ok: '确定'
+  ok: '确定',
 }

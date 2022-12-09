@@ -149,14 +149,12 @@ const props = defineProps({
   isRecovery: Boolean,
 })
 const emit = defineEmits(['refresh', 'showImage', 'showVideo'])
-watch(() => props.columns, (row) => {
-  console.log(row)
-})
+
 const storageMode = {
   1: 'LOCAL',
   2: 'OSS',
-  3: 'COS',
-  4: 'QINIU',
+  3: 'QINIU',
+  4: 'COS',
 }
 
 const imageSee = async (row, record) => {

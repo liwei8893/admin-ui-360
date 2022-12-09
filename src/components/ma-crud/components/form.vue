@@ -223,6 +223,7 @@
                     :is="getComponent(item)"
                     v-else
                     v-model="form[item.dataIndex]"
+                    :component="item.component"
                     :placeholder="item.placeholder || `请输入${item.title}`"
                     :disabled="formItemDisabled(item) || item.disabled"
                     :readonly="formItemReadonly(item) || item.readonly"
@@ -568,7 +569,7 @@ import MaIcon from '@cps/ma-icon/index.vue'
 import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
-import { SelectCourse, SelectTable, SelectUsers } from '@cps/basic-select/index.ts'
+import { SelectCourse, SelectResource, SelectTable, SelectTag, SelectUsers } from '@cps/basic-select/index.ts'
 import { handlerProps } from '../js/common'
 import { request } from '@/utils/request'
 import MaFormGroup from '@/components/ma-form/formGroup.vue'
@@ -873,6 +874,10 @@ const getComponent = (item) => {
       return SelectTable
     case 'SelectUsers':
       return SelectUsers
+    case 'SelectTag':
+      return SelectTag
+    case 'SelectResource':
+      return SelectResource
     default:
       return `a-${item.formType}`
   }

@@ -1,12 +1,12 @@
 <template>
-  <div class="lg:flex justify-between px-4 min-h-full">
+  <div class="min-h-full justify-between px-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" v-model:selected-keys="selecteds" :crud="crud" :columns="columns">
       <template #tableButtons>
         <a-button
           v-auth="['order:changeEndDate']"
           type="outline"
-          class="w-full lg:w-auto mt-2 lg:mt-0"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
           @click="changeEndDate"
         >
           更改有效期

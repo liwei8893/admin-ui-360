@@ -253,6 +253,7 @@ import checkAuth from '@/directives/auth/auth'
 import { isArray, isMobile } from '@/utils'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
+import { useTimeoutFn } from '@/libs/use'
 
 const settingProps = defineProps({
   // 表格数据
@@ -582,9 +583,10 @@ const initRequestParams = () => {
     requestParams.value = Object.assign(requestParams.value, settingProps.crud.requestParams, searchDefaultValue)
 }
 
+defaultCrud.value = { ...defaultCrud.value, ...settingProps.crud }
+columns.value = [...settingProps.columns]
+showSearch.value = !defaultCrud.value.expandSearch
 const requestData = async () => {
-  defaultCrud.value = Object.assign(defaultCrud.value, settingProps.crud)
-  columns.value = Object.assign(settingProps.columns, {})
   columns.value.forEach((item) => {
     !item.width && (item.width = defaultCrud.value.columnWidth)
   })
@@ -592,9 +594,8 @@ const requestData = async () => {
     columns.value.unshift({ title: defaultCrud.value.indexLabel, dataIndex: '__index', width: 70, fixed: 'left' })
 
   if (defaultCrud.value.operationColumn && columns.value.length > 0 && columns.value[columns.value.length - 1].dataIndex !== '__operation')
-    columns.value.push({ title: defaultCrud.value.operationColumnText, dataIndex: '__operation', width: defaultCrud.value.operationWidth, align: 'right', fixed: 'right' })
+    columns.value.push({ title: defaultCrud.value.operationColumnText, dataIndex: '__operation', width: defaultCrud.value.operationWidth, align: 'center', fixed: 'right' })
 
-  showSearch.value = !defaultCrud.value.expandSearch
   initRequestParams()
   await refresh()
 }
@@ -622,6 +623,13 @@ const requestHandle = async () => {
   }
 
   isFunction(settingProps.crud.afterRequest) && settingProps.crud.afterRequest(tableData.value)
+  // 修复全部展开不生效
+  if (defaultCrud.value.expandAllRows) {
+    useTimeoutFn(() => {
+      expandState.value = false
+      handlerExpand()
+    }, 16)
+  }
 
   loading.value = false
 }

@@ -35,6 +35,7 @@ export type FormDateType =
   | 'SelectCourse'
   | 'SelectTable'
   | 'SelectUsers'
+  | 'SelectTag' | 'SelectResource'
 
 /**
  * 列字典
@@ -64,6 +65,7 @@ export interface ComponentProps {
   tagField?: string
   keyField?: string
   recordModelField?: string
+  mimeType?: 'image' | 'text' | 'audio' | 'video' | 'application'
 }
 
 export interface BasicColumn {
