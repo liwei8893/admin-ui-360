@@ -22,7 +22,7 @@
           <a-button type="primary" @click="searchFile">
             搜索
           </a-button>
-          <ma-upload v-model="uploadFile" multiple :show-list="false" chunk :resource="false" />
+          <QiniuUpload v-model="uploadFile" type="file" @done="getAttachmentList()" />
         </a-space>
       </div>
       <a-spin :loading="resourceLoading" tip="数据加载中..." class="h-full">
@@ -71,6 +71,7 @@
 </template>
 
 <script lang="ts" setup>
+import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
 import commonApi from '@/api/common'
 import attachmentApi from '@/api/system/attachment'
 import tool from '@/utils/tool'

@@ -11,6 +11,7 @@
 import { BasicModal, useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useVModel } from '@vueuse/core'
+import { forEach } from 'lodash-es'
 import BasicSelect from './BasicSelect.vue'
 import { isEmpty, isMobile } from '@/utils'
 
@@ -36,6 +37,9 @@ const BasisCrud: BasicCrud = {
   beforeRequest: (params) => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
+    Object.keys(getComponentProps.value ?? {})?.forEach((item) => {
+      params[item] = getComponentProps.value?.[item]
+    })
   },
   isDbClickEdit: false,
 }
@@ -55,8 +59,12 @@ const initRecord = async () => {
   if (!crud.api)
     return
   const recordModelField = getComponentProps.value?.recordModelField ?? 'id'
-  const { data } = await crud.api({ [recordModelField]: modelValue.value })
-  tagData.value = data.items.map(item => item[getComponentProps.value?.tagField ?? 'title'])
+  const { data } = await crud.api({ [recordModelField]: modelValue.value, ...unref(getComponentProps) })
+  if (data.items)
+    tagData.value = data.items.map(item => item[getComponentProps.value?.tagField ?? 'title'])
+  else
+    tagData.value = data.map(item => item[getComponentProps.value?.tagField ?? 'title'])
+
   selected.value = modelValue.value
 }
 

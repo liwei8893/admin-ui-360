@@ -195,19 +195,41 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '练一练题目',
-    dataIndex: 'title',
-    formType: 'input',
+    dataIndex: 'qurstion_str',
+    formType: 'SelectCourseQuestion',
+    editDefaultValue: (record) => {
+      const questionStr = record?.course_period?.qurstion_str
+      return questionStr ? questionStr.split(',') : []
+    },
+    component: {
+      props: {
+        course_basis_id: courseBasisId,
+        channel: 1,
+      },
+    },
     search: false,
     width: 180,
     addDisplay: false,
+    hide: true,
   },
   {
     title: '测一测题目',
-    dataIndex: 'title',
-    formType: 'input',
+    dataIndex: 'question_period',
+    formType: 'SelectCourseQuestion',
+    editDefaultValue: (record) => {
+      const questionArr = record?.course_period?.question_period?.map(item => item.id)
+      return questionArr ?? []
+    },
+    component: {
+      props: {
+        course_basis_id: courseBasisId,
+        channel: 2,
+      },
+    },
     search: false,
     width: 180,
     addDisplay: false,
+    hide: true,
   },
   {
     title: '排序',
@@ -218,19 +240,16 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 
-const handleAddDisplay = (state) => {
+const handleDisplay = (state) => {
   columns.forEach((item) => {
+    item.editDisplay = state
     item.addDisplay = state
   })
 }
-const handleEditDisplay = (state) => {
-  columns.forEach((item) => {
-    item.editDisplay = state
-  })
-}
+
 // 新增章
 const openAdd = () => {
-  handleAddDisplay(false)
+  handleDisplay(false)
   columns[0].addDisplay = true
   columns[1].addDisplay = true
   columns[0].addDefaultValue = 0
@@ -239,14 +258,14 @@ const openAdd = () => {
 }
 
 const addAction = (record) => {
-  handleAddDisplay(true)
+  handleDisplay(true)
   columns[0].addDefaultValue = record.id
 
   crudRef.value.maCrudForm.add()
 }
 
 const editAction = (record) => {
-  handleEditDisplay(record.parent_id !== 0)
+  handleDisplay(record.parent_id !== 0)
   columns[0].editDisplay = true
   columns[1].editDisplay = true
   columns[1].editDefaultValue = record.title
@@ -267,6 +286,8 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
     withCoursePeriod: true,
     page: 1,
     pageSize: 10,
+    orderBy: ['serial_num', 'id'],
+    orderType: ['asc', 'asc'],
   }
   crudRef.value.requestData()
 })

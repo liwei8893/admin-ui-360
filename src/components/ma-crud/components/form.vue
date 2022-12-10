@@ -569,7 +569,15 @@ import MaIcon from '@cps/ma-icon/index.vue'
 import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
-import { SelectCourse, SelectResource, SelectTable, SelectTag, SelectUsers } from '@cps/basic-select/index.ts'
+import {
+  SelectCourse,
+  SelectCourseQuestion,
+  SelectResource,
+  SelectTable,
+  SelectTag,
+  SelectUsers,
+} from '@cps/basic-select/index.ts'
+import { QiniuUpload } from '@cps/qiniu-upload'
 import { handlerProps } from '../js/common'
 import { request } from '@/utils/request'
 import MaFormGroup from '@/components/ma-form/formGroup.vue'
@@ -878,6 +886,10 @@ const getComponent = (item) => {
       return SelectTag
     case 'SelectResource':
       return SelectResource
+    case 'SelectCourseQuestion':
+      return SelectCourseQuestion
+    case 'QiniuUpload':
+      return QiniuUpload
     default:
       return `a-${item.formType}`
   }

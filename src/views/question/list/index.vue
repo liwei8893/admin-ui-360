@@ -1,0 +1,263 @@
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
+
+<script setup lang="tsx">
+import { Message } from '@arco-design/web-vue'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import { auth } from '@/utils/common'
+
+const { question } = useApi
+const dictStore = useDictStore()
+const crudRef = ref<InstanceType<typeof MaCrud>>()
+
+const switchStatus = async (statusValue, id, statusName) => {
+  const { success, message } = await question.list.changeStatus({ id, statusName, statusValue })
+  success && Message.success(message)
+}
+const onUpdateSort = async (record) => {
+  const res = await question.list.update(record.id, { sort: record.sort })
+  res.success && Message.success(res.message)
+}
+
+const crud = reactive<BasicCrud>({
+  rowSelection: {
+    showCheckedAll: true,
+  },
+  searchLabelWidth: '75px',
+  pk: 'id',
+  operationColumn: true,
+  operationWidth: 160,
+  viewLayoutSetting: {
+    layout: 'auto',
+    cols: 1,
+    viewType: 'modal',
+    width: 600,
+  },
+  beforeRequest: (params) => {
+    params.orderBy = ['sort', 'id']
+    params.orderType = ['desc', 'desc']
+  },
+  api: question.list.getList,
+  add: {
+    show: true,
+    api: question.list.save,
+    auth: ['question:list:save'],
+  },
+  edit: {
+    show: true,
+    api: question.list.update,
+    auth: ['question:list:update'],
+  },
+  delete: {
+    show: true,
+    api: question.list.deletes,
+    auth: ['question:list:delete'],
+  },
+})
+const isUpdateAuth = auth('question:list:update')
+const columns = reactive<BasicColumn[]>([
+  {
+    title: '试题ID',
+    dataIndex: 'id',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '标题',
+    dataIndex: 'ques_title',
+    formType: 'input',
+    search: true,
+    width: 180,
+  },
+  {
+    title: '排序',
+    dataIndex: 'sort',
+    formType: 'input-number',
+    search: false,
+    editDisplay: false,
+    width: 125,
+    customRender: ({ record }) => {
+      return (
+          <A-Input-Number
+              mode="button"
+              size="mini"
+              disabled={!isUpdateAuth}
+              v-model={record.sort}
+              onBlur={() => {
+                onUpdateSort(record)
+              }}
+          />
+      )
+    },
+  },
+  {
+    title: '文本题干',
+    dataIndex: 'ques_stem_text',
+    formType: 'input',
+    search: true,
+    width: 180,
+  },
+  {
+    title: '试题类型',
+    dataIndex: 'ques_type',
+    formType: 'select',
+    search: true,
+    dict: {
+      name: 'questionType',
+      props: {
+        label: 'title',
+        value: 'key',
+      },
+      translation: true,
+    },
+  },
+  {
+    title: '知识点ID',
+    dataIndex: 'knows_id',
+    formType: 'input',
+    search: true,
+  },
+  {
+    title: '分类ID',
+    dataIndex: 'classify_id',
+    formType: 'select',
+    search: true,
+    dict: {
+      name: 'questionSubject',
+      props: {
+        label: 'title',
+        value: 'key',
+      },
+      translation: true,
+    },
+  },
+  {
+    title: '父级ID',
+    dataIndex: 'parent_id',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '试题来源',
+    dataIndex: 'channel',
+    formType: 'select',
+    search: true,
+    dict: {
+      data: [
+        { title: '每日一题', key: 1 },
+        { title: '测一测', key: 2 },
+      ],
+      translation: true,
+      props: { label: 'title', value: 'key' },
+    },
+  },
+  {
+    title: '试题题干',
+    dataIndex: 'ques_stem',
+    formType: 'input',
+    search: false,
+    hide: true,
+  },
+  {
+    title: '选项/问题参考答案/填空题：参考答案',
+    dataIndex: 'ques_option',
+    formType: 'input',
+    search: false,
+    hide: true,
+  },
+  {
+    title: '正确答案/填空题：答案验证规则1完全一致2仅顺序一致3仅供参考4未设置',
+    dataIndex: 'right_answer',
+    formType: 'input',
+    search: false,
+    hide: true,
+  },
+  {
+    title: '试题解析',
+    dataIndex: 'ques_analysis',
+    formType: 'input',
+    search: false,
+    hide: true,
+  },
+  {
+    title: '试题难度',
+    dataIndex: 'ques_difficulty',
+    formType: 'select',
+    search: true,
+    dict: {
+      data: [
+        { title: '易', key: 1 },
+        { title: '中', key: 2 },
+        { title: '难', key: 3 },
+      ],
+      translation: true,
+      props: { label: 'title', value: 'key' },
+    },
+  },
+  {
+    title: '删除时间',
+    dataIndex: 'deleted_at',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '创建人',
+    dataIndex: 'created_id',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '创建时间',
+    dataIndex: 'created_at',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: false,
+    width: 180,
+  },
+  {
+    title: '修改人',
+    dataIndex: 'updated_id',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '修改时间',
+    dataIndex: 'updated_at',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: false,
+    width: 180,
+  },
+  {
+    title: '知识点文本',
+    dataIndex: 'knows_text',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+])
+</script>
+
+<script lang="tsx">
+export default { name: 'question:' }
+</script>

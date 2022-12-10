@@ -35,7 +35,7 @@ export type FormDateType =
   | 'SelectCourse'
   | 'SelectTable'
   | 'SelectUsers'
-  | 'SelectTag' | 'SelectResource'
+  | 'SelectTag' | 'SelectResource' | 'SelectCourseQuestion' | 'QiniuUpload'
 
 /**
  * 列字典
@@ -66,6 +66,7 @@ export interface ComponentProps {
   keyField?: string
   recordModelField?: string
   mimeType?: 'image' | 'text' | 'audio' | 'video' | 'application'
+  [key: string]: any
 }
 
 export interface BasicColumn {

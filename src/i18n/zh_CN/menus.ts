@@ -68,4 +68,6 @@ export default {
 
   'system': '系统管理',
   'tags': '标签管理',
+  'question': '题库管理',
+  'question:list': '题库管理',
 }
