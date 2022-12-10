@@ -1,9 +1,9 @@
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4 min-h-full">
+  <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :columns="columns" :crud="crud">
       <template #tableAfterButtons>
-        <a-button v-auth="['users:batchChangePlatform']" @click="onChangePlatform">
+        <a-button v-auth="['users:batchChangePlatform']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangePlatform">
           更换平台
         </a-button>
       </template>

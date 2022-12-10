@@ -220,7 +220,7 @@
         show-page-size
         :page-size-options="pageSizeOption"
         :page-size="requestParams[config.request.pageSize]"
-        style="display: inline-flex"
+        style="display: inline-flex;flex-wrap: wrap"
         @page-size-change="pageSizeChangeHandler"
         @change="pageChangeHandler"
       />
@@ -594,7 +594,7 @@ const requestData = async () => {
     columns.value.unshift({ title: defaultCrud.value.indexLabel, dataIndex: '__index', width: 70, fixed: 'left' })
 
   if (defaultCrud.value.operationColumn && columns.value.length > 0 && columns.value[columns.value.length - 1].dataIndex !== '__operation')
-    columns.value.push({ title: defaultCrud.value.operationColumnText, dataIndex: '__operation', width: defaultCrud.value.operationWidth, align: 'center', fixed: 'right' })
+    columns.value.push({ title: defaultCrud.value.operationColumnText, dataIndex: '__operation', width: defaultCrud.value.operationWidth, align: 'center', fixed: isMobile ? '' : 'right' })
 
   initRequestParams()
   await refresh()
