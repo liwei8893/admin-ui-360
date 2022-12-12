@@ -215,9 +215,10 @@
       <a-pagination
         v-model:current="requestParams[config.request.page]"
         :total="total"
-        show-total
+        :show-total="!isMobile"
         show-jumper
         show-page-size
+        :simple="isMobile"
         :page-size-options="pageSizeOption"
         :page-size="requestParams[config.request.pageSize]"
         style="display: inline-flex;flex-wrap: wrap"

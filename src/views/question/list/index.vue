@@ -1,7 +1,20 @@
 <template>
   <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #tableBeforeButtons>
+        <a-button
+          v-auth="['question:list:save']"
+          type="primary"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
+          @click="openAdd"
+        >
+          <icon-plus />
+          新增
+        </a-button>
+      </template>
+    </MaCrud>
+    <QuestionAddModal @register="registerAddModal" @success="onAddSuccess" />
   </div>
 </template>
 
@@ -9,21 +22,27 @@
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal } from '@cps/modal'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
+import QuestionAddModal from '@/views/question/list/QuestionAddModal.vue'
 
 const { question } = useApi
 const dictStore = useDictStore()
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
-const switchStatus = async (statusValue, id, statusName) => {
-  const { success, message } = await question.list.changeStatus({ id, statusName, statusValue })
-  success && Message.success(message)
-}
 const onUpdateSort = async (record) => {
   const res = await question.list.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
+}
+
+const [registerAddModal, { openModal: openAddModal }] = useModal()
+const openAdd = () => {
+  openAddModal(true)
+}
+const onAddSuccess = () => {
+  crudRef.value.refresh()
 }
 
 const crud = reactive<BasicCrud>({
@@ -46,12 +65,12 @@ const crud = reactive<BasicCrud>({
   },
   api: question.list.getList,
   add: {
-    show: true,
+    show: false,
     api: question.list.save,
     auth: ['question:list:save'],
   },
   edit: {
-    show: true,
+    show: false,
     api: question.list.update,
     auth: ['question:list:update'],
   },
@@ -112,7 +131,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     dict: {
-      name: 'questionType',
+      data: dictStore.getQuestionTypeDict,
       props: {
         label: 'title',
         value: 'key',
@@ -121,10 +140,19 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
-    title: '知识点ID',
+    title: '所属题库',
     dataIndex: 'knows_id',
-    formType: 'input',
+    formType: 'select',
     search: true,
+    dict: {
+      data: dictStore.getKnowDict,
+      props: {
+        label: 'title',
+        value: 'key',
+      },
+      translation: true,
+    },
+    width: 220,
   },
   {
     title: '分类ID',
@@ -132,7 +160,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     dict: {
-      name: 'questionSubject',
+      data: dictStore.getQuestionSubjectDict,
       props: {
         label: 'title',
         value: 'key',
@@ -259,5 +287,5 @@ const columns = reactive<BasicColumn[]>([
 </script>
 
 <script lang="tsx">
-export default { name: 'question:' }
+export default { name: 'Question' }
 </script>

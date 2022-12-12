@@ -15,21 +15,22 @@
       <template #title>
         资源选择器
       </template>
-      <ma-resource v-if="resourceAuth" ref="resource" v-model="list" multiple />
+      <Resource v-if="resourceAuth && resourceVisible" ref="resource" v-model="resourceFile" multiple />
     </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
+import Resource from '@cps/basic-select/src/components/Resource.vue'
 import Editor from '@tinymce/tinymce-vue'
 import tinymce from 'tinymce/tinymce'
+import type { EditorOptions } from 'tinymce'
+import { initPlugins, initToolbar } from './hooks'
 import { auth } from '@/utils/common'
 import { useAppStore } from '@/store'
-
 import 'tinymce/icons/default'
 import 'tinymce/models/dom'
 import 'tinymce/themes/silver'
-
 import 'tinymce/plugins/advlist' // 高级列表
 import 'tinymce/plugins/anchor' // 锚点
 import 'tinymce/plugins/autolink' // 自动链接
@@ -41,7 +42,7 @@ import 'tinymce/plugins/directionality' // 文字方向
 import 'tinymce/plugins/emoticons' // 表情
 import 'tinymce/plugins/fullscreen' // 全屏
 import 'tinymce/plugins/help' // 帮助
-import 'tinymce/plugins/image' // 插入编辑图片
+import 'tinymce/plugins/image'// 插入编辑图片
 import 'tinymce/plugins/importcss' // 引入css
 import 'tinymce/plugins/insertdatetime' // 插入日期时间
 import 'tinymce/plugins/link' // 超链接
@@ -58,25 +59,17 @@ import 'tinymce/plugins/template' // 内容模板
 import 'tinymce/plugins/visualblocks' // 显示元素范围
 import 'tinymce/plugins/visualchars' // 显示不可见字符
 import 'tinymce/plugins/wordcount'
-
-const props = defineProps({
-  modelValue: { type: String },
-  height: { type: Number, default: 400 },
-  id: { type: String, default: () => `tinymce${new Date().getTime().toString()}` },
-  plugins: {
-    type: [String, Array],
-    default:
-      'preview searchreplace autolink directionality visualblocks visualchars fullscreen link media template code codesample table charmap nonbreaking insertdatetime advlist lists wordcount autosave',
-  },
-  toolbar: {
-    type: [String, Array],
-    default: 'code undo redo restoredraft | paste pastetext | forecolor backcolor bold italic underline strikethrough link codesample | fullscreen preview | alignleft aligncenter alignright alignjustify outdent indent formatpainter |styleselect formatselect fontselect fontsizeselect | bullist numlist | blockquote subscript superscript removeformat | table media charmap pagebreak insertdatetime | resource',
-  },
+const props = withDefaults(defineProps<{
+  modelValue: string
+  height?: number
+  id?: string
+}>(), {
+  height: 400,
+  id: `tinymce${new Date().getTime().toString()}`,
 })
-
-const emit = defineEmits(['update:modelValue'])
-
-// 字数统计
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string): void
+}>()
 
 const appStore = useAppStore()
 
@@ -89,22 +82,22 @@ const content = computed({
   },
 })
 
-const list = ref<any[]>([])
+const resourceFile = ref('')
 const resource = ref()
 const resourceAuth = ref(false)
 const resourceVisible = ref(false)
 
-const initConfig = reactive({
-  menubar: false, // 菜单栏显隐
-  language_url: '/tinymce/i18n/zh_CN.js',
-  language: 'zh_CN',
-  skin_url: appStore.mode === 'light' ? '/tinymce/skins/ui/tinymce-5' : '/tinymce/skins/ui/tinymce-5-dark',
+const initConfig = reactive<Partial<EditorOptions>>({
+  branding: false, // 菜单栏显隐
+  content_css: ['/tinymce/skins/content/default/content.css'],
+  contextmenu: ['copy paste'],
+  external_plugins: { 'kityformula-editor': '/tinymce/plugins/kityformula-editor/plugin.js' },
   height: props.height,
-  toolbar_mode: 'wrap',
-  plugins: props.plugins,
-  toolbar: props.toolbar,
-  branding: false,
-  content_css: '/tinymce/skins/content/default/content.css',
+  language: 'zh_CN',
+  language_url: '/tinymce/i18n/zh_CN.js',
+  menubar: false,
+  plugins: [...initPlugins],
+  font_size_formats: '12px 14px 16px 18px 20px 24px 26px 28px 30px 32px 34px 36px 38px',
   setup: (editor) => {
     editor.on('init', () => {
       editor.getBody().style.fontSize = '14px'
@@ -117,26 +110,32 @@ const initConfig = reactive({
       })
     }
   },
+  skin_url: appStore.mode === 'light' ? '/tinymce/skins/ui/tinymce-5' : '/tinymce/skins/ui/tinymce-5-dark',
+  toolbar: [...initToolbar],
+  toolbar_mode: 'wrap',
 })
 
 watch(
-  () => list.value,
-  (imgs) => {
+  () => resourceFile.value,
+  (file) => {
+    if (!file)
+      return
     let tmp = ''
-    imgs.forEach((img) => {
-      if (
-        img.includes('.jpg')
-        || img.includes('.png')
-        || img.includes('.bmp')
-        || img.includes('.jpeg')
-        || img.includes('.svg')
-        || img.includes('.gif')
-      )
-        tmp += `<img src=${img} width="100%" />`
-    })
+    if (file.includes('.jpg')
+        || file.includes('.png')
+        || file.includes('.bmp')
+        || file.includes('.jpeg')
+        || file.includes('.svg')
+        || file.includes('.gif')
+    )
+      tmp = `<img src=${file}  alt=""/>`
+
+    if (file.includes('.mp4'))
+      tmp = `<video src=${file} controls /> `
+
     content.value = content.value ? content.value + tmp : tmp
-    resource.value.clearSelecteds()
     resourceVisible.value = false
+    resourceFile.value = ''
   },
 )
 </script>

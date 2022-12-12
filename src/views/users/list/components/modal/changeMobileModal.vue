@@ -1,11 +1,11 @@
 <template>
-  <BasicModal v-bind="$attrs" title="更换手机号" @register="registerModal" @ok="handleOk">
+  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
     <a-form ref="formRef" :model="form">
-      <div class="flex mb-[20px]">
+      <div class="mb-[20px] flex">
         <span class="ml-[47px]">学生姓名</span>
         <span class="ml-[26px]">{{ userInfo?.user_name }}</span>
       </div>
-      <div class="flex mb-[20px]">
+      <div class="mb-[20px] flex">
         <span class="ml-[33px]">当前手机号</span>
         <span class="ml-[26px]">{{ userInfo?.mobile }}</span>
       </div>
@@ -28,7 +28,7 @@ const form = ref<ChangeMobileParams>({ mobile: '', userId: 0 })
 const userInfo = ref()
 
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
-  setModalProps({ width: isMobile ? '100%' : '600px' })
+  setModalProps({ width: isMobile ? '100%' : '600px', title: '更换手机号' })
   userInfo.value = data.userInfo
   form.value.userId = data.userInfo.id
 })

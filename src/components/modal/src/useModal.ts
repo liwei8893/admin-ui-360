@@ -15,12 +15,11 @@ export const useModal = (): UseModalReturnType => {
   const uid = ref<string>('')
 
   const register = (modalInstance: ModalInstance, uuid: string) => {
-    import.meta.env.PROD
-      && tryOnUnmounted(() => {
-        modal.value = null
-        loaded.value = null
-        dataTransferRef[unref(uid)] = null
-      })
+    import.meta.env.PROD && tryOnUnmounted(() => {
+      modal.value = null
+      loaded.value = null
+      dataTransferRef[unref(uid)] = null
+    })
     if (unref(loaded) && import.meta.env.PROD && modalInstance === unref(modal))
       return
 
@@ -91,10 +90,9 @@ export const useModalInner = (callbackFn?: AnyFunction<any>): UseModalInnerRetur
   }
 
   const register = (modalInstance: ModalInstance, uuid: string) => {
-    import.meta.env.PROD
-      && tryOnUnmounted(() => {
-        modalInstanceRef.value = null
-      })
+    import.meta.env.PROD && tryOnUnmounted(() => {
+      modalInstanceRef.value = null
+    })
 
     uidRef.value = uuid
     modalInstanceRef.value = modalInstance

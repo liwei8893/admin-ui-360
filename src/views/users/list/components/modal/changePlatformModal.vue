@@ -27,8 +27,9 @@ const form = ref({ platform: '', mobiles: '' })
 
 const dictStore = useDictStore()
 
-const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
-  setModalProps({ width: isMobile ? '100%' : '80%' })
+const [registerModal, { setModalProps, closeModal }] = useModalInner()
+onMounted(() => {
+  setModalProps({ width: isMobile ? undefined : '600px', fullscreen: isMobile })
 })
 
 const formRef = shallowRef()

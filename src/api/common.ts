@@ -248,6 +248,14 @@ export default {
     })
   },
 
+  // 查询题库下拉
+  getKnowSelect: () => {
+    return request({
+      url: 'question/knows/getDictData',
+      method: 'get',
+    })
+  },
+
   downloadById(id) {
     return request({
       url: `system/downloadById?id=${id}`,

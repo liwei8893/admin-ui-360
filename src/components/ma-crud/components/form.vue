@@ -15,8 +15,8 @@
     ok-text="保存"
     cancel-text="关闭"
     draggable
-    :width="setting.width"
-    :fullscreen="setting.isFull || false"
+    :width="isMobile ? undefined : setting.width"
+    :fullscreen="isMobile ? true : (setting.isFull || false)"
     unmount-on-close
     @cancel="close"
   >
@@ -582,6 +582,7 @@ import { handlerProps } from '../js/common'
 import { request } from '@/utils/request'
 import MaFormGroup from '@/components/ma-form/formGroup.vue'
 import commonApi from '@/api/common'
+import { isMobile } from '@/utils'
 
 const props = defineProps({
   modelValue: Array,

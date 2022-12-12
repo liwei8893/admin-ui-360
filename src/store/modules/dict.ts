@@ -1,13 +1,15 @@
 import { defineStore } from 'pinia'
 import commonApi from '@/api/common'
 
-interface DictModel {
+export interface DictModel {
   id: number
   title: string
   key: string
 }
 
 interface DictState {
+  [key: string]: DictModel[]
+  knowDict: DictModel[]
   platformDict: DictModel[]
   gradeDict: DictModel[]
   subjectDict: DictModel[]
@@ -24,6 +26,7 @@ export const useDictStore = defineStore({
   id: 'app-dict',
   persist: true,
   state: (): DictState => ({
+    knowDict: [],
     platformDict: [],
     gradeDict: [],
     subjectDict: [],
@@ -35,9 +38,13 @@ export const useDictStore = defineStore({
     courseSignupDict: [],
     courseStatusDict: [],
     courseBasisTypeDict: [],
+    questionType: [],
+    questionSubject: [],
+    attachmentType: [],
   }),
   getters: {
     getPlatformDict: (state): DictModel[] => state.platformDict,
+    getKnowDict: (state): DictModel[] => state.knowDict,
     getGradeDict: (state): DictModel[] => state.gradeDict,
     getSubjectDict: (state): DictModel[] => state.subjectDict,
     getVipTypeDict: (state): DictModel[] => state.vipTypeDict,
@@ -48,11 +55,18 @@ export const useDictStore = defineStore({
     getCourseSignupDict: (state): DictModel[] => state.courseSignupDict,
     getCourseStatusDict: (state): DictModel[] => state.courseStatusDict,
     getCourseBasisTypeDict: (state): DictModel[] => state.courseBasisTypeDict,
+    getQuestionTypeDict: (state): DictModel[] => state.questionType,
+    getQuestionSubjectDict: (state): DictModel[] => state.questionSubject,
+    getAttachmentTypeDict: (state): DictModel[] => state.attachmentType,
   },
   actions: {
     async setPlatformDict() {
       const { data } = await commonApi.getPlatformSelect()
       this.platformDict = data
+    },
+    async setKnowDict() {
+      const { data } = await commonApi.getKnowSelect()
+      this.knowDict = data
     },
     async setAll() {
       const { data } = await commonApi.getDicts([
@@ -66,6 +80,9 @@ export const useDictStore = defineStore({
         'courseSignup',
         'courseStatus',
         'courseBasisType',
+        'questionType',
+        'questionSubject',
+        'attachment_type',
       ])
       this.gradeDict = data.grade
       this.subjectDict = data.subject
@@ -77,10 +94,14 @@ export const useDictStore = defineStore({
       this.courseSignupDict = data.courseSignup
       this.courseStatusDict = data.courseStatus
       this.courseBasisTypeDict = data.courseBasisType
+      this.questionType = data.questionType
+      this.questionSubject = data.questionSubject
+      this.attachmentType = data.attachment_type
     },
     setAllDict() {
       this.setAll().then()
       this.setPlatformDict().then()
+      this.setKnowDict().then()
     },
   },
 })

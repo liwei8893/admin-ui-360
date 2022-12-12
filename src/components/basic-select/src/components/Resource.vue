@@ -72,6 +72,8 @@
 
 <script lang="ts" setup>
 import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
+import type { DictModel } from '@/store/modules/dict'
+import { useDictStore } from '@/store'
 import commonApi from '@/api/common'
 import attachmentApi from '@/api/system/attachment'
 import tool from '@/utils/tool'
@@ -85,7 +87,7 @@ const emit = defineEmits<{
   (e: 'update:modelValue', returnType: string): void
 }>()
 
-const sliderData = ref([])
+const sliderData = ref<DictModel[]>([])
 const uploadFile = ref()
 const attachmentList = ref([])
 const pageInfo = ref({
@@ -98,11 +100,9 @@ const filename = ref()
 const selected = ref('')
 const rl = ref()
 const activeFileId = ref<number>()
-
+const dictStore = useDictStore()
 onMounted(async () => {
-  const treeData = await commonApi.getDict('attachment_type')
-  treeData.data.unshift({ title: '所有', key: 'all' })
-  sliderData.value = treeData.data
+  sliderData.value = [{ title: '所有', key: 'all', id: 0 }, ...dictStore.getAttachmentTypeDict]
   await getAttachmentList({ ...unref(mimeType) && { mime_type: unref(mimeType) } })
 })
 
@@ -149,12 +149,6 @@ const selectFile = (item, index) => {
 const changePage = async (page) => {
   await getAttachmentList({ page })
 }
-
-watch(
-  () => uploadFile,
-  async () => await getAttachmentList(),
-  { deep: true },
-)
 </script>
 
 <script lang="ts">
