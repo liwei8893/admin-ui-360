@@ -1,4 +1,3 @@
-import { SelectCourse } from '@cps/basic-select'
 import MaCrud from './ma-crud/index.vue'
 import MaForm from './ma-form/index.vue'
 import MaChart from './ma-chart/index.vue'
@@ -28,6 +27,5 @@ export default {
     Vue.component('MaCodeEditor', MaCodeEditor)
     Vue.component('MaUserInfo', MaUserInfo)
     Vue.component('MaCityLinkage', MaCityLinkage)
-    Vue.component('SelectCourse', SelectCourse)
   },
 }

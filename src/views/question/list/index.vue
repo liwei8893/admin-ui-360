@@ -13,8 +13,17 @@
           新增
         </a-button>
       </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link
+          v-auth="['question:list:update']"
+          type="primary"
+          @click="editAction(record)"
+        >
+          <icon-edit /> 编辑
+        </a-link>
+      </template>
     </MaCrud>
-    <QuestionAddModal @register="registerAddModal" @success="onAddSuccess" />
+    <QuestionModal @register="registerModal" @success="onModalSuccess" />
   </div>
 </template>
 
@@ -26,7 +35,7 @@ import { useModal } from '@cps/modal'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
-import QuestionAddModal from '@/views/question/list/QuestionAddModal.vue'
+import QuestionModal from '@/views/question/list/QuestionModal.vue'
 
 const { question } = useApi
 const dictStore = useDictStore()
@@ -37,11 +46,14 @@ const onUpdateSort = async (record) => {
   res.success && Message.success(res.message)
 }
 
-const [registerAddModal, { openModal: openAddModal }] = useModal()
+const [registerModal, { openModal }] = useModal()
 const openAdd = () => {
-  openAddModal(true)
+  openModal(true, {})
 }
-const onAddSuccess = () => {
+const editAction = (record) => {
+  openModal(true, { record })
+}
+const onModalSuccess = () => {
   crudRef.value.refresh()
 }
 
@@ -62,6 +74,7 @@ const crud = reactive<BasicCrud>({
   beforeRequest: (params) => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
+    params.withTags = true
   },
   api: question.list.getList,
   add: {
