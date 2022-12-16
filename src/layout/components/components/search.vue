@@ -8,6 +8,4 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
-<template>
-  
-</template>
+<template />

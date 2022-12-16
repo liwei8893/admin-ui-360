@@ -12,13 +12,13 @@
     <template #title>
       {{ $t(`menus.${menuInfo.name}`).indexOf('.') > 0 ? menuInfo.meta.title : $t(`menus.${menuInfo.name}`) }}
     </template>
-    <template #icon v-if="menuInfo.meta.icon">
+    <template v-if="menuInfo.meta.icon" #icon>
       <component :is="menuInfo.meta.icon" :class="menuInfo.meta.icon.indexOf('ma') > 0 ? 'icon' : ''" />
     </template>
     <template v-for="item in menuInfo.children" :key="item.id">
-      <template v-if="!item.children|| item.children.length === 0">
+      <template v-if="!item.children || item.children.length === 0">
         <a-menu-item :key="item.name" @click="routerPush(item)">
-          <template #icon v-if="item.meta.icon">
+          <template v-if="item.meta.icon" #icon>
             <component :is="item.meta.icon" :class="menuInfo.meta.icon.indexOf('ma') > 0 ? 'icon' : ''" />
           </template>
           {{ $t(`menus.${item.name}`).indexOf('.') > 0 ? item.meta.title : $t(`menus.${item.name}`) }}
@@ -32,24 +32,26 @@
 </template>
 
 <script setup name="SubMenu">
-  import { useRouter, useRoute } from 'vue-router'
-  import { useTagStore } from '@/store'
-  defineProps({ menuInfo: Object })
-  const emits = defineEmits(['go'])
-  const router = useRouter()
-  const tagStore = useTagStore()
-  const routerPush = (menu) => {
-    if (menu.meta && menu.meta.type === 'L') {
-      window.open(menu.path)
-    } else {
-      router.push(menu.path)
-      tagStore.addTag({ name: menu.name, title: menu.meta.title, path: menu.path })
-    }
+import { useRoute, useRouter } from 'vue-router'
+import { useTagStore } from '@/store'
+defineProps({ menuInfo: Object })
+const emits = defineEmits(['go'])
+const router = useRouter()
+const tagStore = useTagStore()
+const routerPush = (menu) => {
+  if (menu.meta && menu.meta.type === 'L') {
+    window.open(menu.path)
   }
+  else {
+    router.push(menu.path)
+    tagStore.addTag({ name: menu.name, title: menu.meta.title, path: menu.path })
+  }
+}
 </script>
+
 <style scoped>
 .arco-trigger-menu-icon .icon {
-width: 1em; height: 1em; 
+width: 1em; height: 1em;
 }
 [mine-skin="mine"] .arco-menu-selected .icon {
 fill: rgb(var(--primary-6));

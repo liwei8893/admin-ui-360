@@ -7,23 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<script setup>
-import { useAppStore } from '@/store'
-import skins from '@/config/skins'
-
-const visible = ref(false)
-const appStore = useAppStore()
-
-const open = () => visible.value = true
-const close = () => visible.value = false
-
-const useSkin = name => appStore.useSkin(name)
-
-const skinList = reactive(skins)
-
-defineExpose({ open })
-</script>
-
 <template>
   <a-modal v-model:visible="visible" width="600px" :footer="false" @cancel="close">
     <template #title>
@@ -36,7 +19,7 @@ defineExpose({ open })
         :class="index === 0 ? '' : 'mt-3'"
         :body-style="{ width: '100%', display: 'flex', justifyContent: 'space-between', padding: '10px' }"
       >
-        <a-row class="w-full flex items-center">
+        <a-row class="flex w-full items-center">
           <a-col :span="3" class="flex flex-col text-center">
             <div class="leading-6">
               {{ $t(`skin.${item.name}`) }}
@@ -45,7 +28,7 @@ defineExpose({ open })
           <a-col :span="6" class="flex flex-col text-center">
             <a-image :src="item.thumb" class="rounded border" />
           </a-col>
-          <a-col :span="12" class="flex items-center pl-3 pr-3">
+          <a-col :span="12" class="flex items-center px-3">
             {{ $t(`skin.${item.name}Desc`) }}
           </a-col>
           <a-col :span="3" class="flex items-center justify-end">
@@ -62,6 +45,23 @@ defineExpose({ open })
     </div>
   </a-modal>
 </template>
+
+<script setup>
+import { useAppStore } from '@/store'
+import skins from '@/config/skins'
+
+const visible = ref(false)
+const appStore = useAppStore()
+
+const open = () => visible.value = true
+const close = () => visible.value = false
+
+const useSkin = name => appStore.useSkin(name)
+
+const skinList = reactive(skins)
+
+defineExpose({ open })
+</script>
 
 <style scoped lang="less">
 </style>

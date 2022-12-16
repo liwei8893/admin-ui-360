@@ -7,6 +7,19 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<template>
+  <a-layout-content class="layout flex justify-between">
+    <div id="layout-columns-left-panel" class="layout-columns-left-panel hidden justify-between lg:flex">
+      <MaColumnsMenu />
+    </div>
+
+    <div :style="`width: calc(100% - ${containerWidth}px)`" class="layout-columns-right-panel flex flex-col">
+      <MaColumnsHeader />
+      <MaWorkerArea />
+    </div>
+  </a-layout-content>
+</template>
+
 <script setup>
 import ResizeObserver from 'resize-observer-polyfill'
 
@@ -31,16 +44,3 @@ onMounted(() => {
   robserver.observe(dom)
 })
 </script>
-
-<template>
-  <a-layout-content class="layout flex justify-between">
-    <div id="layout-columns-left-panel" class="layout-columns-left-panel hidden lg:flex justify-between">
-      <MaColumnsMenu />
-    </div>
-
-    <div :style="`width: calc(100% - ${containerWidth}px)`" class="layout-columns-right-panel flex flex-col">
-      <MaColumnsHeader />
-      <MaWorkerArea />
-    </div>
-  </a-layout-content>
-</template>

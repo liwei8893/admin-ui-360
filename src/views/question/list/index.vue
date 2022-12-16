@@ -37,6 +37,10 @@ import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
 import QuestionModal from '@/views/question/list/QuestionModal.vue'
 
+defineOptions({
+  name: 'question:list',
+})
+
 const { question } = useApi
 const dictStore = useDictStore()
 const crudRef = ref<InstanceType<typeof MaCrud>>()
@@ -72,8 +76,8 @@ const crud = reactive<BasicCrud>({
     width: 600,
   },
   beforeRequest: (params) => {
-    params.orderBy = ['sort', 'id']
-    params.orderType = ['desc', 'desc']
+    params.orderBy = ['id']
+    params.orderType = ['desc']
     params.withTags = true
   },
   api: question.list.getList,
@@ -297,8 +301,4 @@ const columns = reactive<BasicColumn[]>([
     hide: true,
   },
 ])
-</script>
-
-<script lang="tsx">
-export default { name: 'Question' }
 </script>

@@ -1,3 +1,22 @@
+<template>
+  <a-menu
+    v-model:open-keys="openKeys"
+    v-model:selected-keys="actives"
+    class="ma-menu"
+    :style="{ width: `${appStore.menuWidth}px`, height: props.height }"
+    breakpoint="md"
+    :accordion="true"
+    :collapsed-width="45"
+    show-collapse-button
+    :collapsed="appStore.menuCollapse"
+    :popup-max-height="360"
+    auto-scroll-into-view
+    @collapse="onCollapse"
+  >
+    <ChildrenMenu v-model="menus" />
+  </a-menu>
+</template>
+
 <script setup>
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -61,25 +80,6 @@ const onCollapse = (val) => {
 
 defineExpose({ loadChildMenu, title, actives, menus, openKeys, findTopMenuName })
 </script>
-
-<template>
-  <a-menu
-    v-model:open-keys="openKeys"
-    v-model:selected-keys="actives"
-    class="ma-menu"
-    :style="{ width: `${appStore.menuWidth}px`, height: props.height }"
-    breakpoint="md"
-    :accordion="true"
-    :collapsed-width="45"
-    show-collapse-button
-    :collapsed="appStore.menuCollapse"
-    :popup-max-height="360"
-    auto-scroll-into-view
-    @collapse="onCollapse"
-  >
-    <ChildrenMenu v-model="menus" />
-  </a-menu>
-</template>
 
 <style scoped>
 :deep(.arco-menu-vertical .arco-menu-inner) {

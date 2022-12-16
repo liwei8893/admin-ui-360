@@ -5,13 +5,27 @@
     "noImplicitAny": false,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "#/*": ["types/*"],
-      "@cps/*": ["src/components/*"],
-      "vue-i18n": ["vue-i18n/dist/vue-i18n.cjs.js"]
+      "@/*": [
+        "src/*"
+      ],
+      "#/*": [
+        "types/*"
+      ],
+      "@cps/*": [
+        "src/components/*"
+      ],
+      "vue-i18n": [
+        "vue-i18n/dist/vue-i18n.cjs.js"
+      ]
     },
-    "lib": ["dom", "esnext"],
-    "types": ["vite/client"]
+    "lib": [
+      "dom",
+      "esnext"
+    ],
+    "types": [
+      "vite/client",
+      "unplugin-vue-define-options/macros-global"
+    ]
   },
   "include": [
     "src/**/*.vue",

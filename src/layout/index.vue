@@ -9,7 +9,7 @@
 -->
 
 <template>
-  <a-layout-content class="h-full main-container">
+  <a-layout-content class="main-container h-full">
     <ColumnsLayout v-if="appStore.layout === 'columns'" />
     <ClassicLayout v-if="appStore.layout === 'classic'" />
     <BannerLayout v-if="appStore.layout === 'banner'" />

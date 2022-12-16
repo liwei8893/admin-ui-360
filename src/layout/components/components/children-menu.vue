@@ -8,28 +8,6 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
-<script setup>
-import { useRouter } from 'vue-router'
-import { useTagStore } from '@/store'
-
-defineProps({ modelValue: Array })
-
-const emits = defineEmits(['go'])
-
-const router = useRouter()
-const tagStore = useTagStore()
-
-const routerPush = (menu) => {
-  if (menu.meta && menu.meta.type === 'L') {
-    window.open(menu.path)
-  }
-  else {
-    router.push(menu.path)
-    tagStore.addTag({ name: menu.name, title: menu.meta.title, path: menu.path })
-  }
-}
-</script>
-
 <template>
   <a-layout-content class="sys-menus">
     <template v-for="menu in modelValue" :key="menu.id">
@@ -61,6 +39,28 @@ const routerPush = (menu) => {
     </template>
   </a-layout-content>
 </template>
+
+<script setup>
+import { useRouter } from 'vue-router'
+import { useTagStore } from '@/store'
+
+defineProps({ modelValue: Array })
+
+const emits = defineEmits(['go'])
+
+const router = useRouter()
+const tagStore = useTagStore()
+
+const routerPush = (menu) => {
+  if (menu.meta && menu.meta.type === 'L') {
+    window.open(menu.path)
+  }
+  else {
+    router.push(menu.path)
+    tagStore.addTag({ name: menu.name, title: menu.meta.title, path: menu.path })
+  }
+}
+</script>
 
 <style>
 .sys-menus .icon {

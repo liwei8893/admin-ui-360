@@ -1,3 +1,91 @@
+<template>
+  <div class="mr-2 flex w-full justify-end lg:w-auto lg:justify-between">
+    <a-space class="mr-0 lg:mr-5" size="medium">
+      <!-- <a-tooltip :content="$t('sys.search')">
+        <a-button :shape="'circle'" class="hidden lg:inline">
+          <template #icon>
+            <icon-search />
+          </template>
+        </a-button>
+      </a-tooltip> -->
+
+      <!-- <a-tooltip content="锁屏">
+        <a-button :shape="'circle'" class="hidden lg:inline">
+          <template #icon>
+            <icon-lock />
+          </template>
+        </a-button>
+      </a-tooltip> -->
+
+      <a-tooltip :content="isFullScreen ? $t('sys.closeFullScreen') : $t('sys.fullScreen')">
+        <a-button shape="circle" class="hidden lg:inline" @click="screen">
+          <template #icon>
+            <icon-fullscreen-exit v-if="isFullScreen" />
+            <icon-fullscreen v-else />
+          </template>
+        </a-button>
+      </a-tooltip>
+
+      <a-trigger trigger="click">
+        <a-button shape="circle">
+          <template #icon>
+            <a-badge
+              v-if="messageStore.messageList.length > 0"
+              :count="5"
+              dot
+              :dot-style="{ width: '5px', height: '5px' }"
+            >
+              <icon-notification />
+            </a-badge>
+            <icon-notification v-else />
+          </template>
+        </a-button>
+
+        <template #content>
+          <MessageNotification />
+        </template>
+      </a-trigger>
+
+      <a-tooltip :content="$t('sys.pageSetting')">
+        <a-button shape="circle" class="hidden lg:inline" @click="setting.open()">
+          <template #icon>
+            <icon-settings />
+          </template>
+        </a-button>
+      </a-tooltip>
+    </a-space>
+    <a-dropdown trigger="hover" @select="handleSelect">
+      <a-avatar class="avatar bg-blue-500 text-3xl" style="top: -1px;">
+        <img
+          :src="(userStore.user && userStore.user.avatar) ? userStore.user.avatar : '/avatar.jpg'"
+        >
+      </a-avatar>
+
+      <template #content>
+        <a-doption value="userCenter">
+          <icon-user /> {{ $t('sys.userCenter') }}
+        </a-doption>
+        <a-doption value="clearCache">
+          <icon-delete /> {{ $t('sys.clearCache') }}
+        </a-doption>
+        <a-divider style="margin: 5px 0" />
+        <a-doption value="logout">
+          <icon-poweroff /> {{ $t('sys.logout') }}
+        </a-doption>
+      </template>
+    </a-dropdown>
+
+    <a-modal v-model:visible="showLogoutModal" @ok="handleLogout" @cancel="handleLogoutCancel">
+      <template #title>
+        {{ $t('sys.logoutAlert') }}
+      </template>
+      <div>{{ $t('sys.logoutMessage') }}</div>
+    </a-modal>
+
+    <Setting ref="setting" />
+  </div>
+</template>
+
 <script setup>
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -59,94 +147,6 @@ Wsm.ws.on('ev_new_message', (msg, data) => {
   messageStore.messageList = data
 })
 </script>
-
-<template>
-  <div class="mr-2 flex justify-end lg:justify-between w-full lg:w-auto">
-    <a-space class="mr-0 lg:mr-5" size="medium">
-      <!-- <a-tooltip :content="$t('sys.search')">
-        <a-button :shape="'circle'" class="hidden lg:inline">
-          <template #icon>
-            <icon-search />
-          </template>
-        </a-button>
-      </a-tooltip> -->
-
-      <!-- <a-tooltip content="锁屏">
-        <a-button :shape="'circle'" class="hidden lg:inline">
-          <template #icon>
-            <icon-lock />
-          </template>
-        </a-button>
-      </a-tooltip> -->
-
-      <a-tooltip :content="isFullScreen ? $t('sys.closeFullScreen') : $t('sys.fullScreen')">
-        <a-button shape="circle" class="hidden lg:inline" @click="screen">
-          <template #icon>
-            <icon-fullscreen-exit v-if="isFullScreen" />
-            <icon-fullscreen v-else />
-          </template>
-        </a-button>
-      </a-tooltip>
-
-      <a-trigger trigger="click">
-        <a-button shape="circle">
-          <template #icon>
-            <a-badge
-              v-if="messageStore.messageList.length > 0"
-              :count="5"
-              dot
-              :dot-style="{ width: '5px', height: '5px' }"
-            >
-              <icon-notification />
-            </a-badge>
-            <icon-notification v-else />
-          </template>
-        </a-button>
-
-        <template #content>
-          <MessageNotification />
-        </template>
-      </a-trigger>
-
-      <a-tooltip :content="$t('sys.pageSetting')">
-        <a-button shape="circle" class="hidden lg:inline" @click="setting.open()">
-          <template #icon>
-            <icon-settings />
-          </template>
-        </a-button>
-      </a-tooltip>
-    </a-space>
-    <a-dropdown trigger="hover" @select="handleSelect">
-      <a-avatar class="bg-blue-500 text-3xl avatar" style="top: -1px;">
-        <img
-          :src="(userStore.user && userStore.user.avatar) ? userStore.user.avatar : '/avatar.jpg'"
-        >
-      </a-avatar>
-
-      <template #content>
-        <a-doption value="userCenter">
-          <icon-user /> {{ $t('sys.userCenter') }}
-        </a-doption>
-        <a-doption value="clearCache">
-          <icon-delete /> {{ $t('sys.clearCache') }}
-        </a-doption>
-        <a-divider style="margin: 5px 0" />
-        <a-doption value="logout">
-          <icon-poweroff /> {{ $t('sys.logout') }}
-        </a-doption>
-      </template>
-    </a-dropdown>
-
-    <a-modal v-model:visible="showLogoutModal" @ok="handleLogout" @cancel="handleLogoutCancel">
-      <template #title>
-        {{ $t('sys.logoutAlert') }}
-      </template>
-      <div>{{ $t('sys.logoutMessage') }}</div>
-    </a-modal>
-
-    <Setting ref="setting" />
-  </div>
-</template>
 
 <style scoped>
 :deep(.arco-avatar-text) {

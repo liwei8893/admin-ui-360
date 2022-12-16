@@ -7,14 +7,8 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<script setup>
-import MaWorkerArea from '../ma-workerArea.vue'
-import MaClassicSider from './ma-classic-sider.vue'
-import MaClassicHeader from './ma-classic-header.vue'
-</script>
-
 <template>
-  <a-layout class="layout flex justify-between h-full">
+  <a-layout class="layout flex h-full justify-between">
     <MaClassicSider />
 
     <a-layout-content class="flex flex-col">
@@ -23,3 +17,9 @@ import MaClassicHeader from './ma-classic-header.vue'
     </a-layout-content>
   </a-layout>
 </template>
+
+<script setup>
+import MaWorkerArea from '../ma-workerArea.vue'
+import MaClassicSider from './ma-classic-sider.vue'
+import MaClassicHeader from './ma-classic-header.vue'
+</script>

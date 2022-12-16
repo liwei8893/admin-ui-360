@@ -1,5 +1,5 @@
 <template>
-  <div v-if="appStore.tag" ref="containerDom" class="flex justify-between tags-container">
+  <div v-if="appStore.tag" ref="containerDom" class="tags-container flex justify-between">
     <div ref="scrollbarDom" class="menu-tags-wrapper" :class="{ 'tag-pn': tagShowPrevNext }">
       <div ref="tags" class="tags">
         <a
@@ -161,9 +161,9 @@ const openContextMenu = (e, tag) => {
 const contextMenuRefreshTag = () => {
   const tag = contextMenuItem.value
   contextMenuVisible.value = false
-  if (route.fullPath !== tag.fullPath) {
+  if (route.fullPath !== tag.fullPath)
     router.push({ path: tag.path, query: tool.getRequestParams(tag.path) })
-  }
+
   refreshTag()
 }
 
