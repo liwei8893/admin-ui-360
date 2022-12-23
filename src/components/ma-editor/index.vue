@@ -97,7 +97,7 @@ const initConfig = reactive<Partial<EditorOptions>>({
   font_size_formats: '12px 14px 16px 18px 20px 24px 26px 28px 30px 32px 34px 36px 38px',
   height: props.height,
   images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
-    const file = new File([blobInfo.blob()], blobInfo.filename())
+    const file = new File([blobInfo.blob()], blobInfo.filename(), { type: blobInfo.blob().type })
     const next = (response) => {
       const percent = Math.floor(response.total.percent)
       progress(percent)

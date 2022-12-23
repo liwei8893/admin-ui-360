@@ -72,12 +72,12 @@
 
 <script lang="ts" setup>
 import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
-import type { DictModel } from '@/store/modules/dict'
-import { useDictStore } from '@/store'
-import commonApi from '@/api/common'
 import attachmentApi from '@/api/system/attachment'
+import { useDictStore } from '@/store'
+import type { DictModel } from '@/store/modules/dict'
 import tool from '@/utils/tool'
-const { returnType = 'url', modelValue, mimeType } = defineProps<{
+
+const { returnType = 'url', modelValue, ...props } = defineProps<{
   modelValue: string
   returnType?: string
   mimeType?: string
@@ -86,7 +86,7 @@ const { returnType = 'url', modelValue, mimeType } = defineProps<{
 const emit = defineEmits<{
   (e: 'update:modelValue', returnType: string): void
 }>()
-
+const mimeType = ref(props.mimeType)
 const sliderData = ref<DictModel[]>([])
 const uploadFile = ref()
 const attachmentList = ref([])
@@ -103,7 +103,7 @@ const activeFileId = ref<number>()
 const dictStore = useDictStore()
 onMounted(async () => {
   sliderData.value = [{ title: '所有', key: 'all', id: 0 }, ...dictStore.getAttachmentTypeDict]
-  await getAttachmentList({ ...unref(mimeType) && { mime_type: unref(mimeType) } })
+  await getAttachmentList()
 })
 
 watch(() => selected.value, (url) => {
@@ -121,7 +121,7 @@ const getStoreMode = (mode: 1 | 2 | 3 | 4 = 4) => {
 }
 
 const getAttachmentList = async (params = {}) => {
-  const requestParams = { ...{ pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'] }, ...params }
+  const requestParams = { ...{ pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'], mime_type: mimeType.value }, ...params }
   resourceLoading.value = true
   const response = await attachmentApi.getPageList(requestParams)
   pageInfo.value = response?.data?.pageInfo
@@ -130,8 +130,8 @@ const getAttachmentList = async (params = {}) => {
 }
 
 const handlerClick = async (item) => {
-  const type = item[0] === 'all' ? undefined : item[0]
-  await getAttachmentList({ mime_type: type })
+  mimeType.value = item[0] === 'all' ? undefined : item[0]
+  await getAttachmentList()
 }
 
 const searchFile = async () => {
