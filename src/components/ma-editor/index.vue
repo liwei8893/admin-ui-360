@@ -21,7 +21,9 @@
 </template>
 
 <script setup lang="ts">
+import { Message } from '@arco-design/web-vue'
 import Resource from '@cps/basic-select/src/components/Resource.vue'
+import { useQiniuUpload } from '@cps/ma-upload/src/useQiniuUpload'
 import Editor from '@tinymce/tinymce-vue'
 import tinymce from 'tinymce/tinymce'
 import type { EditorOptions } from 'tinymce'
@@ -92,12 +94,27 @@ const initConfig = reactive<Partial<EditorOptions>>({
   content_css: ['/tinymce/skins/content/default/content.css'],
   contextmenu: ['copy paste'],
   external_plugins: { 'kityformula-editor': '/tinymce/plugins/kityformula-editor/plugin.js' },
+  font_size_formats: '12px 14px 16px 18px 20px 24px 26px 28px 30px 32px 34px 36px 38px',
   height: props.height,
+  images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
+    const file = new File([blobInfo.blob()], blobInfo.filename())
+    const next = (response) => {
+      const percent = Math.floor(response.total.percent)
+      progress(percent)
+    }
+    const error = (err) => {
+      Message.error(err)
+      reject(err)
+    }
+    const complete = (res) => {
+      resolve(res.url)
+    }
+    useQiniuUpload({ file, next, complete, error })
+  }),
   language: 'zh_CN',
   language_url: '/tinymce/i18n/zh_CN.js',
   menubar: false,
   plugins: [...initPlugins],
-  font_size_formats: '12px 14px 16px 18px 20px 24px 26px 28px 30px 32px 34px 36px 38px',
   setup: (editor) => {
     editor.on('init', () => {
       editor.getBody().style.fontSize = '14px'
