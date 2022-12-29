@@ -244,12 +244,14 @@ import { isFunction } from 'lodash-es'
 import { Message } from '@arco-design/web-vue'
 import { VideoPreview } from '@cps/basic'
 import { useModal } from '@cps/modal'
+import config from '@/config/crud'
+import { ref, watch, nextTick } from 'vue'
+
 import MaSearch from './components/search.vue'
 import MaForm from './components/form.vue'
 import MaSetting from './components/setting.vue'
 import MaImport from './components/import.vue'
 import MaColumn from './components/column.vue'
-import config from '@/config/crud'
 import checkAuth from '@/directives/auth/auth'
 import { isArray, isMobile } from '@/utils'
 import { request } from '@/utils/request'
@@ -779,10 +781,15 @@ const exportAction = () => {
 const deletesMultipleAction = async () => {
   if (selecteds.value && selecteds.value.length > 0) {
     const api = isRecovery.value ? defaultCrud.value.delete.realApi : defaultCrud.value.delete.api
-    const response = await api({ ids: selecteds.value })
-    response.code === 200
-      ? Message.success(response.message || '删除成功！')
-      : Message.error(response.message || '删除失败！')
+    let data = {}
+    if (defaultCrud.value.beforeDelete && isFunction(defaultCrud.value.beforeDelete)) {
+      data = defaultCrud.value.beforeDelete()
+    }
+    const response = await api(Object.assign( { ids: selecteds.value }, data ))
+    if (defaultCrud.value.afterDelete && isFunction(defaultCrud.value.afterDelete)) {
+      defaultCrud.value.afterDelete(response)
+    }
+    Message.success(response.message || `删除成功！`)
     refresh()
   }
   else {
@@ -793,9 +800,7 @@ const deletesMultipleAction = async () => {
 const recoverysMultipleAction = async () => {
   if (selecteds.value && selecteds.value.length > 0) {
     const response = await defaultCrud.value.recovery.api({ ids: selecteds.value })
-    response.code === 200
-      ? Message.success(response.message || '恢复成功！')
-      : Message.error(response.message || '恢复失败！')
+    Message.success(response.message || `恢复成功！`)
     refresh()
   }
   else {
@@ -870,7 +875,7 @@ if (typeof settingProps.crud.autoRequest == 'undefined' || settingProps.crud.aut
   requestData()
 }
 
-onMounted(() => {
+nextTick(() => {
   document.querySelector('.arco-table-body').className += ' customer-scrollbar'
   toggleSearch()
 })

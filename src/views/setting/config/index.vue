@@ -115,25 +115,37 @@ const getConfigGroupList = async () => {
   })
 }
 
-const getConfigData = async id => {
-  const params = {
-    group_id: id,
-    orderBy: 'sort',
-    orderType: 'desc',
-  }
-  const response = await config.getConfigList(params)
-  let form = {}
-  optionsArray.value[id] = response.data.map(item => {
-    let option = { title: item.name, dataIndex: item.key, formType: item.input_type, dict: {}, labelWidth: '120px' }
-    const allowDictType = ['select', 'radio', 'checkbox']
-    if (allowDictType.includes(item.input_type)) {
-      option.dict = { data: item.config_select_data }
+  const getConfigData = async (id) => {
+    const params = {
+      group_id: id,
+      orderBy: 'sort',
+      orderType: 'desc'
     }
-    form[item.key] = item.value
-    return option
-  })
-  formArray.value[id] = form
-}
+    const response = await config.getConfigList(params)
+    let form = {}
+    optionsArray.value[id] = response.data.map(item => {
+      let option = { title: item.name, dataIndex: item.key, formType: item.input_type, dict: {}, labelWidth: '120px' }
+      const allowDictType = ['select', 'radio', 'checkbox']
+      if (allowDictType.includes(item.input_type)) {
+        option.dict = { data: item.config_select_data }
+      }
+      if (item.input_type === 'switch') {
+        switch( typeof item.value ) {
+          case 'string':
+            option.checkedValue = 'true'
+            option.uncheckedValue = ''
+            break
+          case 'number':
+            option.checkedValue = 1
+            option.uncheckedValue = 0
+            break
+        }
+      }
+      form[item.key] = item.value
+      return option
+    })
+    formArray.value[id] = form
+  }
 
 const manageConfigModal = () => {
   manageConfigRef.value.open(active.value.split('-')[1])

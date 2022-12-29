@@ -31,7 +31,7 @@
           <template v-for="(item, idx) in rows[index]" :key="idx">
             <a-form-item
               v-show="formItemShow"
-              :label="item.title"
+              :label="item.title ?? '未命名'"
               :field="`${props.dataIndex}.${index}.${item.dataIndex}`"
               label-col-flex="auto"
               :label-col-style="{ width: item.labelWidth ? item.labelWidth : props.options.labelWidth || '100px' }"
@@ -125,7 +125,9 @@
                   allow-clear
                   allow-search
                   :field-names="(item.dict && item.dict.props) ? item.dict.props : { key: 'value', title: 'label' }"
-                  :tree-checkable="item.multiple"
+                  :tree-checkable="item.treeCheckable"
+                  :tree-check-strictly="item.treeCheckStrictly"
+                  :max-tag-count="item.maxTagCount ?? 2"
                   :multiple="item.multiple"
                   :data="formDictData[item.dataIndex]"
                   @change="item.change && item.change($event, { data, item, index })"
@@ -351,8 +353,10 @@
                     :readonly="item.readonly"
                     allow-clear
                     allow-search
-                    :field-names="item.dict && item.dict.props ? item.dict.props : { key: 'value', title: 'label' }"
-                    :tree-checkable="item.multiple"
+                    :field-names="(item.dict && item.dict.props) ? item.dict.props : { key: 'value', title: 'label' }"
+                    :tree-checkable="item.treeCheckable"
+                    :tree-check-strictly="item.treeCheckStrictly"
+                    :max-tag-count="item.maxTagCount ?? 2"
                     :multiple="item.multiple"
                     :data="formDictData[item.dataIndex]"
                     @change="item.change && item.change($event, { data, item, index })"
@@ -489,7 +493,7 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue'
-import { concat, isFunction } from 'lodash-es'
+import { concat, isFunction,isArray } from 'lodash-es'
 import { request } from '@/utils/request'
 import commonApi from '@/api/common'
 
@@ -509,7 +513,7 @@ form[props.dataIndex] = []
 
 watch(
   () => props.modelValue,
-  vl => (form.datas = vl),
+  vl => form[props.dataIndex] = vl
 )
 
 watch(
@@ -522,13 +526,12 @@ const done = (status) => {
   loading.value = status
 }
 
-const add = () => {
-  const tmp = {}
-  if (props.addRow && isFunction(props.addRow))
+const add = ( data = {} ) => {
+  let tmp = data.srcElement ? {} : data
+  if (props.addRow && isFunction(props.addRow)) {
     props.addRow()
 
   rows.value.push(props.columns)
-  props.columns.map(item => tmp[item.dataIndex] = undefined)
   form[props.dataIndex].push(tmp)
 }
 
@@ -544,6 +547,10 @@ const flush = () => {
   form[props.dataIndex] = []
   rows.value = []
 }
+
+props.modelValue.map(item => {
+  add(item)
+})
 
 const handlerProps = (allowType, item, tmpArr) => {
   let data = []
@@ -623,8 +630,8 @@ const init = () => {
 const handlerCascader = (val, column) => {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     loading.value = true
-    column.cascaderItem.map(async (name) => {
-      const dict = props.props.columns.filter(col => col.dataIndex === name && col.dict)[0].dict
+    column.cascaderItem.map(async name => {
+      const dict = props.columns.filter(col => col.dataIndex === name && col.dict )[0].dict
       if (dict && dict.url && dict.props) {
         let response
         if (dict && dict.url.indexOf('{{key}}') > 0) {
