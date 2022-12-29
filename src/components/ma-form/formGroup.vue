@@ -493,7 +493,7 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue'
-import { concat, isFunction,isArray } from 'lodash-es'
+import { concat, isArray, isFunction } from 'lodash-es'
 import { request } from '@/utils/request'
 import commonApi from '@/api/common'
 
@@ -513,7 +513,7 @@ form[props.dataIndex] = []
 
 watch(
   () => props.modelValue,
-  vl => form[props.dataIndex] = vl
+  vl => form[props.dataIndex] = vl,
 )
 
 watch(
@@ -526,13 +526,14 @@ const done = (status) => {
   loading.value = status
 }
 
-const add = ( data = {} ) => {
-  let tmp = data.srcElement ? {} : data
+const add = (data = {}) => {
+  const tmp = data.srcElement ? {} : data
   if (props.addRow && isFunction(props.addRow)) {
     props.addRow()
 
-  rows.value.push(props.columns)
-  form[props.dataIndex].push(tmp)
+    rows.value.push(props.columns)
+    form[props.dataIndex].push(tmp)
+  }
 }
 
 const deleteCurrent = (index) => {
@@ -548,7 +549,7 @@ const flush = () => {
   rows.value = []
 }
 
-props.modelValue.map(item => {
+props.modelValue.forEach((item) => {
   add(item)
 })
 
@@ -630,8 +631,8 @@ const init = () => {
 const handlerCascader = (val, column) => {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     loading.value = true
-    column.cascaderItem.map(async name => {
-      const dict = props.columns.filter(col => col.dataIndex === name && col.dict )[0].dict
+    column.cascaderItem.map(async (name) => {
+      const dict = props.columns.filter(col => col.dataIndex === name && col.dict)[0].dict
       if (dict && dict.url && dict.props) {
         let response
         if (dict && dict.url.indexOf('{{key}}') > 0) {
@@ -699,4 +700,3 @@ init()
 
 defineExpose({ flush })
 </script>
-
