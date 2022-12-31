@@ -14,7 +14,7 @@
   >
     <a-layout-header class="nav flex justify-between p-2">
       <div class="flex text-2xl">
-        <img src="/logo.svg" width="54" class="mr-2" /> <span class="mt-1">API Document</span>
+        <img src="/logo.svg" width="54" class="mr-2"> <span class="mt-1">API Document</span>
       </div>
       <a-space>
         <div
@@ -22,8 +22,12 @@
           :key="item.to"
           :class="`menu ${$route.path === item.to ? 'active' : ''}`"
           @click="go(item.to)"
-        >{{ item.name }}</div>
-        <div class="menu" @click="logoutDoc">退出文档</div>
+        >
+          {{ item.name }}
+        </div>
+        <div class="menu" @click="logoutDoc">
+          退出文档
+        </div>
       </a-space>
     </a-layout-header>
 
@@ -35,22 +39,22 @@
       class="footer"
       :style="`background-color: ${appStore.mode == 'light' ? '#fff' : '#242424'}`"
     >
-      MineAdmin v{{ config.version }} release Copyright © 2021-{{dayjs().format('YYYY')}} mineadmin.com All Rights Reserved.
+      MineAdmin v{{ config.version }} release Copyright © 2021-{{ dayjs().format('YYYY') }} mineadmin.com All Rights Reserved.
     </a-layout-footer>
   </a-layout>
 </template>
 
 <script setup>
 import { reactive, ref } from 'vue'
-import { useAppStore, useDocStore } from '@/store'
 import { useRouter } from 'vue-router'
-import config from '@/../package.json'
 import dayjs from 'dayjs'
+import { useAppStore, useDocStore } from '@/store'
+import config from '@/../package.json'
 
 const menuList = reactive([
   { to: '/interfaceList', name: '接口列表' },
   { to: '/interfaceCode', name: '代码释义' },
-  { to: '/signature', name: '签名算法' }
+  { to: '/signature', name: '签名算法' },
 ])
 
 const docStore = useDocStore()
@@ -67,13 +71,10 @@ const logoutDoc = () => {
   docStore.appSecret = undefined
   router.push({ name: 'mineDoc' })
 }
-
 </script>
 
 <style scoped lang="less">
 .bg {
-  background-image: url(auth-bg.svg);
-  background-size: cover;
   height: 100%;
   overflow-y: auto;
 }
@@ -111,7 +112,7 @@ const logoutDoc = () => {
   border-bottom: 2px solid rgb(var(--primary-6));
 }
 
-[arco-theme="dark"] { 
+[arco-theme="dark"] {
   .nav {
     background: rgba(53, 52, 52, 0.8);
     color: #fff;
