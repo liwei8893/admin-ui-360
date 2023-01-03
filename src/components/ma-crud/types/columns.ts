@@ -72,6 +72,8 @@ export interface ComponentProps {
 export interface BasicColumn {
   // sort 排序从大到小
   searchSort?: number
+  // 数字input精度
+  precision?: number
   // 标题
   title: string
   // 字段名称

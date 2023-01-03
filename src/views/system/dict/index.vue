@@ -8,17 +8,21 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
       <!-- 操作前置扩展 -->
-      <template #tableButtons>
-        <a-button v-auth="['system:dict:clearCache']" type="outline" @click="clearCache"> 清除字典缓存</a-button>
+      <template #tableAfterButtons>
+        <a-button v-auth="['system:dict:clearCache']" type="outline" @click="clearCache">
+          清除字典缓存
+        </a-button>
       </template>
       <!-- 字典标识列 -->
       <template #code="{ record }">
-        <a-tooltip content="点击查看字典数据" v-if="!isRecovery">
-          <a-link @click="openDictList(record)">{{ record.code }}</a-link>
+        <a-tooltip v-if="!isRecovery" content="点击查看字典数据">
+          <a-link @click="openDictList(record)">
+            {{ record.code }}
+          </a-link>
         </a-tooltip>
         <span v-else>{{ record.code }}</span>
       </template>
@@ -27,64 +31,66 @@
         <a-switch
           :checked-value="1"
           unchecked-value="2"
+          :default-checked="record.status === 1"
           @change="changeStatus($event, record.id)"
-          :default-checked="record.status == 1"
         />
       </template>
-      <template #operationBeforeExtend="{ record }" v-if="!isRecovery">
-        <a-link @click="openDictList(record)"><icon-list /> 字典数据</a-link>
+      <template v-if="!isRecovery" #operationBeforeExtend="{ record }">
+        <a-link @click="openDictList(record)">
+          <icon-list /> 字典数据
+        </a-link>
       </template>
     </ma-crud>
 
-    <data-list ref="datalist" />
+    <DataList ref="datalist" />
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
-import { dictType, dict } from '@/api/system/dict'
+import { computed, reactive, ref } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import DataList from './dataList.vue'
+import { dict, dictType } from '@/api/system/dict'
 
 const crudRef = ref()
 const datalist = ref()
 
-let isRecovery = computed(() => (crudRef.value ? crudRef.value.isRecovery : false))
+const isRecovery = computed(() => (crudRef.value ? crudRef.value.isRecovery : false))
 
 const changeStatus = async (status, id) => {
   const response = await dictType.changeStatus({ id, status })
-  if (response.success) {
+  if (response.success)
     Message.success(response.message)
-  }
 }
 
-const openDictList = async row => {
+const openDictList = async (row) => {
   datalist.value.open(row)
 }
 
 const clearCache = async () => {
-  console.log('"system:dict:clearCache')
   const res = await dict.clearCache()
   res.success && Message.success(res.message)
 }
-  const crud = reactive({
-    api: dictType.getTypeList,
-    recycleApi: dictType.getRecycleTypeList,
-    showIndex: false,
-    searchLabelWidth: '75px',
-    pageLayout: 'fixed',
-    rowSelection: { showCheckedAll: true },
-    operationColumn: true,
-    operationWidth: 240,
-    add: { show: true, api: dictType.save, auth: ['system:dict:save'] },
-    edit: { show: true, api: dictType.update, auth: ['system:dict:update'] },
-    delete: {
-      show: true,
-      api: dictType.deletes, auth: ['system:dict:delete'],
-      realApi: dictType.realDelete, realAuth: ['system:dict:realDeletes']
-    },
-    recovery: { show: true, api: dictType.recoverys, auth: ['system:dict:recovery']},
-  })
+const crud = reactive({
+  api: dictType.getTypeList,
+  recycleApi: dictType.getRecycleTypeList,
+  showIndex: false,
+  searchLabelWidth: '75px',
+  pageLayout: 'fixed',
+  rowSelection: { showCheckedAll: true },
+  operationColumn: true,
+  operationWidth: 240,
+  add: { show: true, api: dictType.save, auth: ['system:dict:save'] },
+  edit: { show: true, api: dictType.update, auth: ['system:dict:update'] },
+  delete: {
+    show: true,
+    api: dictType.deletes,
+    auth: ['system:dict:delete'],
+    realApi: dictType.realDelete,
+    realAuth: ['system:dict:realDeletes'],
+  },
+  recovery: { show: true, api: dictType.recoverys, auth: ['system:dict:recovery'] },
+})
 
 const columns = reactive([
   { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },

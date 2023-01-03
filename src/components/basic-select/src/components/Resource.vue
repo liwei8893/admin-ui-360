@@ -47,6 +47,7 @@
                 {{ item.origin_name }}
               </div>
               <template #content>
+                <div>源名称：{{ item.origin_name }}</div>
                 <div>存储名称：{{ item.object_name }}</div>
                 <div>存储目录：{{ item.storage_path }}</div>
                 <div>上传时间：{{ item.created_at }}</div>
@@ -121,7 +122,7 @@ const getStoreMode = (mode: 1 | 2 | 3 | 4 = 4) => {
 }
 
 const getAttachmentList = async (params = {}) => {
-  const requestParams = { ...{ pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'], mime_type: mimeType.value }, ...params }
+  const requestParams = { ...{ pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'], mime_type: mimeType.value, ...filename.value && { origin_name: filename.value } }, ...params }
   resourceLoading.value = true
   const response = await attachmentApi.getPageList(requestParams)
   pageInfo.value = response?.data?.pageInfo
@@ -135,7 +136,7 @@ const handlerClick = async (item) => {
 }
 
 const searchFile = async () => {
-  await getAttachmentList({ origin_name: filename.value })
+  await getAttachmentList()
 }
 const getRealUrl = (item) => {
   return !/^(http|https)/g.test(item.url) ? tool.attachUrl(item.url, getStoreMode(item.storage_mode)) : item.url

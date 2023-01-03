@@ -71,4 +71,5 @@ export default {
   'question': '题目管理',
   'question:list': '题目管理',
   'question:knows': '题库管理',
+  'question:denseVolume': '试卷管理',
 }
