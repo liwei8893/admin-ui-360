@@ -11,7 +11,6 @@
 import { BasicModal, useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useVModel } from '@vueuse/core'
-import { forEach } from 'lodash-es'
 import BasicSelect from './BasicSelect.vue'
 import { isEmpty, isMobile } from '@/utils'
 
@@ -59,7 +58,7 @@ const initRecord = async () => {
   if (!crud.api)
     return
   const recordModelField = getComponentProps.value?.recordModelField ?? 'id'
-  const { data } = await crud.api({ [recordModelField]: modelValue.value, ...unref(getComponentProps) })
+  const { data } = await crud.api({ [recordModelField]: modelValue.value })
   if (data.items)
     tagData.value = data.items.map(item => item[getComponentProps.value?.tagField ?? 'title'])
   else
@@ -80,7 +79,7 @@ const handleOk = async () => {
 </script>
 
 <script lang="tsx">
-export default { name: 'SelectCourse' }
+export default { name: 'SelectTable' }
 </script>
 
 <style scoped></style>

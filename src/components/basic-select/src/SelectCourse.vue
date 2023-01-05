@@ -15,7 +15,10 @@ import BasicSelect from './BasicSelect.vue'
 import { isMobile } from '@/utils'
 import { useApi } from '@/api'
 
-const props = defineProps({ modelValue: Array })
+const props = defineProps<{
+  component?: BasicColumn['component']
+  modelValue?: string[] | number[]
+}>()
 const emit = defineEmits(['ok', 'register', 'update:modelValue'])
 const modelValue = useVModel(props, 'modelValue', emit)
 const tagData = ref([])
@@ -37,9 +40,10 @@ const crud = reactive<BasicCrud>({
     params.select = 'id,title,price'
   },
   isDbClickEdit: false,
+  ...unref(props).component?.crud,
 })
 const columns = reactive<BasicColumn[]>([
-  {
+  ...unref(props).component?.columns ?? [{
     title: '标题',
     dataIndex: 'title',
     formType: 'input',
@@ -51,7 +55,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'price',
     search: false,
     width: 110,
-  },
+  }],
 ])
 
 watch(modelValue, () => {

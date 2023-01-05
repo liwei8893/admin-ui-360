@@ -1,3 +1,10 @@
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
+
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { Message } from '@arco-design/web-vue'
@@ -76,7 +83,6 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
   },
-
   {
     title: '商品类型',
     dataIndex: 'shop_type',
@@ -118,6 +124,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'avatar_id',
     formType: 'SelectTable',
     hide: true,
+    editDefaultValue: record => ([record.shop.id]),
     component: {
       crud: {
         api: useApi.score.avatar.getList,
@@ -174,11 +181,13 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '课程ID',
     dataIndex: 'course_id',
-    formType: 'SelectTable',
+    formType: 'SelectCourse',
     hide: true,
+    editDefaultValue: record => ([record.shop.id]),
     component: {
       crud: {
         api: useApi.course.basis.getList,
+        rowSelection: { type: 'radio' },
         beforeRequest: (params) => {
           params.orderBy = ['sort', 'id']
           params.orderType = ['desc', 'desc']
@@ -201,10 +210,6 @@ const columns = reactive<BasicColumn[]>([
           search: true,
         },
       ],
-      props: {
-        title: '选择课程',
-        tagField: 'title',
-      },
     },
   },
   {
@@ -281,10 +286,3 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'score:shop' }
 </script>
-
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>

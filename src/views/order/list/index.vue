@@ -1,5 +1,5 @@
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
   </div>
@@ -7,10 +7,9 @@
 
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { forEach } from 'lodash-es'
 import { useDictStore } from '@/store'
 import { useApi } from '@/api'
-import { dateUtil } from '@/utils'
+import { dateUtil, formatToDateTime } from '@/utils'
 
 const crudRef = ref()
 
@@ -36,6 +35,11 @@ const crud = reactive<BasicCrud>({
       delete params.created_date
       delete params.created_time
     }
+  },
+  afterRequest: (tableData) => {
+    tableData.forEach((item) => {
+      item.created_at = formatToDateTime(item.created_at)
+    })
   },
   export: { show: true, url: 'order/list/export', auth: ['order:list:export'] },
 })

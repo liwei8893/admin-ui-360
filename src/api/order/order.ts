@@ -30,6 +30,20 @@ export default {
     return request({ url: 'order/changeOrderToCourse', method: 'post', data })
   },
   /**
+   * 恢复订单状态为正常
+   * @param data
+   */
+  changeOrderToNormal(data) {
+    return request({ url: 'order/changeOrderToNormal', method: 'post', data })
+  },
+  /**
+   * 暂停订单
+   * @param data
+   */
+  changeOrderToPause(data) {
+    return request({ url: 'order/changeOrderToPause', method: 'post', data })
+  },
+  /**
    * 修改有效期
    * @param data
    * @returns {*}

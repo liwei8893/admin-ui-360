@@ -33,7 +33,7 @@ import ViewUsersRenew from './ViewUsersRenewModal.vue'
 import ChangeStatusModal from './ChangeStatusModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import { dateUtil } from '@/utils'
+import { dateUtil, formatToDateTime } from '@/utils'
 import type { UserInfoType } from '@/types/users'
 
 const props = defineProps<{ userInfo?: UserInfoType }>()
@@ -80,6 +80,12 @@ const crud = reactive<BasicCrud>({
     params.withOrderSubject = true
     params.orderBy = ['id']
     params.orderType = ['desc']
+  },
+  afterRequest: (tableData) => {
+    tableData.forEach((item) => {
+      item.created_at = formatToDateTime(item.created_at)
+      item.status = String(item.status)
+    })
   },
   operationColumn: true,
   operationWidth: 100,

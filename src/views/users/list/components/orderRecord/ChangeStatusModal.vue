@@ -1,39 +1,56 @@
 <template>
   <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <a-form :model="form" auto-label-width ref="formRef">
-      <div class="flex mb-[20px]">
+    <a-form ref="formRef" :model="form" auto-label-width>
+      <div class="mb-[20px] flex">
         <span class="ml-[15px]">学生姓名</span>
         <span class="ml-[20px]">{{ userInfo?.user_name }}</span>
       </div>
-      <div class="flex mb-[20px]">
+      <div class="mb-[20px] flex">
         <span class="ml-[15px]">学生电话</span>
         <span class="ml-[20px]">{{ userInfo?.mobile }}</span>
       </div>
-      <div class="flex mb-[20px]">
+      <div class="mb-[20px] flex">
         <span class="ml-[15px]">课程名称</span>
         <span class="ml-[20px]">{{ courseInfo?.shop_name }}</span>
       </div>
       <a-form-item field="type" label="异动类型">
         <a-radio-group v-model="form.type">
-          <a-radio :value="1">退费</a-radio>
-          <a-radio :value="2">转班</a-radio>
-          <a-radio :value="3">转人</a-radio>
+          <a-radio v-if="courseInfo?.status === '1'" :value="5">
+            暂停
+          </a-radio>
+          <a-radio v-if="courseInfo?.status === '0'" :value="6">
+            取消暂停
+          </a-radio>
+          <a-radio v-if="courseInfo?.status === '1'" :value="1">
+            退费
+          </a-radio>
+          <a-radio v-if="courseInfo?.status === '2'" :value="4">
+            取消退费
+          </a-radio>
+          <!--          <a-radio :value="2"> -->
+          <!--            转班 -->
+          <!--          </a-radio> -->
+          <a-radio :value="3">
+            转人
+          </a-radio>
         </a-radio-group>
       </a-form-item>
       <!--   退费   -->
-      <a-form-item field="money" label="金额" v-show="form.type === 1">
+      <a-form-item v-show="form.type === 1" field="money" label="金额">
         <a-input-number v-model="form.money" placeholder="续费金额" />
       </a-form-item>
-      <a-form-item field="remark" label="备注" v-show="form.type === 1">
+      <a-form-item v-show="form.type === 1" field="remark" label="备注">
         <a-textarea v-model="form.remark" placeholder="备注" />
       </a-form-item>
       <!--   转班   -->
       <!--   转人   -->
-      <a-form-item field="money" label="转入手机号" v-show="form.type === 3">
+      <a-form-item v-show="form.type === 3" field="money" label="转入手机号">
         <a-input v-model="form.transferMobile" placeholder="转入手机号" />
-        <a-button type="primary" @click="onSearchTransferMobile">查询</a-button>
+        <a-button type="primary" @click="onSearchTransferMobile">
+          查询
+        </a-button>
       </a-form-item>
-      <div class="flex mb-[20px]" v-show="form.type === 3">
+      <div v-show="form.type === 3" class="mb-[20px] flex">
         <span>转入学生名</span>
         <span class="ml-[20px]">{{ form.transferUserName }}</span>
       </div>
@@ -41,22 +58,16 @@
   </BasicModal>
 </template>
 
-<script lang="ts">
-export default {
-  name: 'ChangeStatusModal',
-}
-</script>
-
 <script lang="ts" setup>
 import { BasicModal, useModalInner } from '@cps/modal'
-import { reactive, ref } from 'vue'
+import { Message } from '@arco-design/web-vue'
 import { isMobile } from '@/utils'
 import { useApi } from '@/api'
-import { Message } from '@arco-design/web-vue'
+const emit = defineEmits(['ok', 'register'])
 
 const formRef = ref()
 const form = reactive({
-  type: 1,
+  type: 0,
   user_name: '',
   mobile: '',
   shop_name: '',
@@ -75,10 +86,8 @@ const onSearchTransferMobile = async () => {
 
 const userInfo = ref()
 const courseInfo = ref()
-const emit = defineEmits(['ok', 'register'])
-const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async data => {
+const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async (data) => {
   setModalProps({ title: '异动', width: isMobile ? '100%' : '600px' })
-  console.log(data)
   userInfo.value = data.userInfo
   courseInfo.value = data.courseInfo
 
@@ -90,7 +99,12 @@ const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModal
 const handleOk = async () => {
   // 退费
   if (form.type === 1) {
-    const params = { orderId: courseInfo.value.id, userId: userInfo.value.id, money: form.money, remark: form.remark }
+    const params = {
+      orderId: courseInfo.value.id,
+      userId: userInfo.value.id,
+      money: form.money,
+      remark: form.remark,
+    }
     await useApi.orders.order.changeOrderToRefund(params)
     Message.success('退费成功!')
   }
@@ -105,6 +119,21 @@ const handleOk = async () => {
     const params = { oldUserId: userInfo.value.id, newUserId: form.transferUserId, orderId: courseInfo.value.id }
     await useApi.orders.order.changeOrderToUser(params)
     Message.success('转人成功!')
+  }
+  if (form.type === 4) {
+    const params = { orderId: courseInfo.value.id }
+    await useApi.orders.order.changeOrderToNormal(params)
+    Message.success('取消退费成功!')
+  }
+  if (form.type === 5) {
+    const params = { orderId: courseInfo.value.id }
+    await useApi.orders.order.changeOrderToPause(params)
+    Message.success('暂停成功!')
+  }
+  if (form.type === 6) {
+    const params = { orderId: courseInfo.value.id }
+    await useApi.orders.order.changeOrderToNormal(params)
+    Message.success('取消暂停成功,暂停时间已补上请确认!')
   }
   emit('ok')
   closeModal()
