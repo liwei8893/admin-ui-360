@@ -336,7 +336,7 @@ const getRequestParams = (url) => {
   return theRequest
 }
 
-const attachUrl = (path, defaultStorage = 'LOCAL') => {
+const attachUrl = (path, defaultStorage = 'QINIU') => {
   if (/http/g.test(path))
     return path
 

@@ -7,10 +7,126 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <div class="h-full w-full p-2 shadow lg:w-2/12">
+      <ma-tree-slider
+        v-model="sliderData"
+        :search-placeholder="$t('maResource.searchResource')"
+        :field-names="{ title: 'title', key: 'key' }"
+        icon="icon-folder"
+        :selected-keys="['all']"
+        @click="handlerClick"
+      />
+    </div>
+
+    <div class="mt-5 w-full lg:ml-4 lg:mt-0 lg:w-10/12">
+      <!-- CRUD 组件 -->
+      <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+        <template #tableBeforeButtons>
+          <QiniuUpload type="file" @done="() => crudRef.value.refresh()" />
+        </template>
+        <!-- 表格按钮后置扩展 -->
+        <template #tableAfterButtons>
+          <a-input-group v-if="mode === 'window'">
+            <a-button @click="selectAll">
+              <icon-select-all /> 全选
+            </a-button>
+            <a-button @click="flushAll">
+              <icon-eraser /> 清除
+            </a-button>
+          </a-input-group>
+        </template>
+        <!-- 工具按钮扩展 -->
+        <template #tools>
+          <a-tooltip :content="mode === 'list' ? '切换橱窗模式' : '切换列表模式'">
+            <a-button shape="circle" @click="switchMode">
+              <icon-apps v-if="mode === 'list'" /><icon-list v-else />
+            </a-button>
+          </a-tooltip>
+        </template>
+        <!-- 自定义内容 -->
+        <template #content="tableData">
+          <a-checkbox-group v-if="mode === 'window'" v-model="selecteds" @change="handlerChange">
+            <a-image-preview-group infinite>
+              <a-space class="window-list">
+                <template v-for="record in tableData" :key="record.id">
+                  <div class="image-content mb-2">
+                    <a-checkbox :value="record.id" class="checkbox">
+                      <template #checkbox="{ checked }">
+                        <a-tag :checked="checked" color="blue" checkable>
+                          <icon-check /> 选择
+                        </a-tag>
+                      </template>
+                    </a-checkbox>
+                    <a-image
+                      width="190"
+                      height="190"
+                      show-loader
+                      :title="record.object_name"
+                      :description="`大小：${record.size_info}`"
+                      :src="
+                        /image/g.test(record.mime_type)
+                          ? tool.attachUrl(record.url, getStoreMode(record.storage_mode))
+                          : '/not-image.png'
+                      "
+                    >
+                      <template #extra>
+                        <div class="actions">
+                          <a-tooltip content="下载此文件">
+                            <span class="action" @click="download(record)"><icon-download /></span>
+                          </a-tooltip>
+                          <a-tooltip>
+                            <span class="action"><icon-info-circle /></span>
+                            <template #content>
+                              <div>存储名称：{{ record.object_name }}</div>
+                              <div>存储目录：{{ record.storage_path }}</div>
+                              <div>上传时间：{{ record.created_at }}</div>
+                              <div>存储模式：{{ getStoreMode(record.storage_mode) }}</div>
+                            </template>
+                          </a-tooltip>
+                        </div>
+                      </template>
+                    </a-image>
+                  </div>
+                </template>
+              </a-space>
+            </a-image-preview-group>
+          </a-checkbox-group>
+        </template>
+
+        <!-- 预览内容自定义 -->
+        <template #url="{ record }">
+          <a-image
+            v-if="/image/g.test(record.mime_type)"
+            class="list-image"
+            width="40px"
+            height="40px"
+            :src="tool.attachUrl(record.url, getStoreMode(record.storage_mode))"
+          />
+          <a-avatar v-else shape="square" style="top: 0px">
+            {{ record.suffix }}
+          </a-avatar>
+        </template>
+
+        <!-- 操作列前置扩展 -->
+        <template #operationBeforeExtend="{ record }">
+          <a-link @click="copy(record)">
+            <icon-copy /> 复制
+          </a-link>
+          <a-link @click="download(record)">
+            <icon-download /> 下载
+          </a-link>
+        </template>
+      </ma-crud>
+    </div>
+  </div>
+</template>
+
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
 import { useI18n } from 'vue-i18n'
-import { Message, Modal } from '@arco-design/web-vue'
+import { Message, Notification } from '@arco-design/web-vue'
 import attachment from '@/api/system/attachment'
 import commonApi from '@/api/common'
 import tool from '@/utils/tool'
@@ -35,6 +151,21 @@ const handlerClick = async (value) => {
 
 const switchMode = () => {
   mode.value = mode.value === 'list' ? 'window' : 'list'
+}
+
+const copy = (record) => {
+  const url = tool.attachUrl(record.url)
+  if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(url)
+  }
+  else {
+    Notification.info({
+      title: '浏览器无法自动复制,请手动复制!',
+      content: url,
+      closable: true,
+      duration: 0,
+    })
+  }
 }
 
 const download = async (record) => {
@@ -86,6 +217,10 @@ const crud = reactive({
   searchLabelWidth: '75px',
   pageLayout: 'fixed',
   rowSelection: { showCheckedAll: true },
+  beforeRequest: (params) => {
+    params.orderBy = ['id']
+    params.orderType = ['desc']
+  },
   operationColumn: true,
   operationWidth: 200,
   delete: {
@@ -153,116 +288,6 @@ const columns = reactive([
 <script>
 export default { name: 'system:attachment' }
 </script>
-
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <div class="lg:w-2/12 w-full h-full p-2 shadow">
-      <ma-tree-slider
-        v-model="sliderData"
-        :search-placeholder="$t('maResource.searchResource')"
-        :field-names="{ title: 'title', key: 'key' }"
-        icon="icon-folder"
-        :selected-keys="['all']"
-        @click="handlerClick"
-      />
-    </div>
-
-    <div class="lg:w-10/12 w-full lg:ml-4 mt-5 lg:mt-0">
-      <!-- CRUD 组件 -->
-      <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-        <!-- 表格按钮后置扩展 -->
-        <template #tableAfterButtons>
-          <a-input-group v-if="mode === 'window'">
-            <a-button @click="selectAll">
-              <icon-select-all /> 全选
-            </a-button>
-            <a-button @click="flushAll">
-              <icon-eraser /> 清除
-            </a-button>
-          </a-input-group>
-        </template>
-        <!-- 工具按钮扩展 -->
-        <template #tools>
-          <a-tooltip :content="mode === 'list' ? '切换橱窗模式' : '切换列表模式'">
-            <a-button shape="circle" @click="switchMode">
-              <icon-apps v-if="mode === 'list'" /><icon-list v-else />
-            </a-button>
-          </a-tooltip>
-        </template>
-        <!-- 自定义内容 -->
-        <template #content="tableData">
-          <a-checkbox-group v-if="mode === 'window'" v-model="selecteds" @change="handlerChange">
-            <a-image-preview-group infinite>
-              <a-space class="window-list">
-                <template v-for="record in tableData" :key="record.id">
-                  <div class="mb-2 image-content">
-                    <a-checkbox :value="record.id" class="checkbox">
-                      <template #checkbox="{ checked }">
-                        <a-tag :checked="checked" color="blue" checkable>
-                          <icon-check /> 选择
-                        </a-tag>
-                      </template>
-                    </a-checkbox>
-                    <a-image
-                      width="190"
-                      height="190"
-                      show-loader
-                      :title="record.object_name"
-                      :description="`大小：${record.size_info}`"
-                      :src="
-                        /image/g.test(record.mime_type)
-                          ? tool.attachUrl(record.url, getStoreMode(record.storage_mode))
-                          : '/not-image.png'
-                      "
-                    >
-                      <template #extra>
-                        <div class="actions">
-                          <a-tooltip content="下载此文件">
-                            <span class="action" @click="download(record)"><icon-download /></span>
-                          </a-tooltip>
-                          <a-tooltip>
-                            <span class="action"><icon-info-circle /></span>
-                            <template #content>
-                              <div>存储名称：{{ record.object_name }}</div>
-                              <div>存储目录：{{ record.storage_path }}</div>
-                              <div>上传时间：{{ record.created_at }}</div>
-                              <div>存储模式：{{ getStoreMode(record.storage_mode) }}</div>
-                            </template>
-                          </a-tooltip>
-                        </div>
-                      </template>
-                    </a-image>
-                  </div>
-                </template>
-              </a-space>
-            </a-image-preview-group>
-          </a-checkbox-group>
-        </template>
-
-        <!-- 预览内容自定义 -->
-        <template #url="{ record }">
-          <a-image
-            v-if="/image/g.test(record.mime_type)"
-            class="list-image"
-            width="40px"
-            height="40px"
-            :src="tool.attachUrl(record.url, getStoreMode(record.storage_mode))"
-          />
-          <a-avatar v-else shape="square" style="top: 0px">
-            {{ record.suffix }}
-          </a-avatar>
-        </template>
-
-        <!-- 操作列前置扩展 -->
-        <template #operationBeforeExtend="{ record }">
-          <a-link @click="download(record)">
-            <icon-download /> 下载
-          </a-link>
-        </template>
-      </ma-crud>
-    </div>
-  </div>
-</template>
 
 <style scoped>
 /* :deep(.arco-image) {
