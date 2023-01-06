@@ -24,7 +24,7 @@
       <!-- CRUD 组件 -->
       <ma-crud ref="crudRef" :crud="crud" :columns="columns">
         <template #tableBeforeButtons>
-          <QiniuUpload type="file" @done="() => crudRef.value.refresh()" />
+          <QiniuUpload type="file" @done="uploadDone" />
         </template>
         <!-- 表格按钮后置扩展 -->
         <template #tableAfterButtons>
@@ -151,6 +151,10 @@ const handlerClick = async (value) => {
 
 const switchMode = () => {
   mode.value = mode.value === 'list' ? 'window' : 'list'
+}
+
+const uploadDone = () => {
+  crudRef.value.refresh()
 }
 
 const copy = (record) => {
