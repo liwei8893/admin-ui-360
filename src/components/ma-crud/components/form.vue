@@ -564,7 +564,7 @@
 
 <script setup>
 import { Message } from '@arco-design/web-vue'
-import { concat, isArray, isFunction } from 'lodash-es'
+import { concat, isArray, isFunction,get } from 'lodash-es'
 import MaUpload from '@cps/ma-upload/index.vue'
 import MaResourceButton from '@cps/ma-resource/button.vue'
 import MaUser from '@cps/ma-user/index.vue'
@@ -636,12 +636,6 @@ watch(
   },
   { deep: true },
 )
-const formItemShow = (item) => {
-  if ((currentAction.value === 'add' && typeof item.addDisplay == 'undefined') || item.addDisplay)
-    return true
-
-  return (currentAction.value === 'edit' && typeof item.editDisplay == 'undefined') || item.editDisplay
-}
 
 const submit = async (done) => {
   return crudForm.value.validate().then(async (result) => {
@@ -669,47 +663,54 @@ const submit = async (done) => {
     done(false)
   })
 }
+const open = () => {
+  nextTick(() =>{
+    componentName.value = setting.value.viewType === 'drawer' ? 'a-drawer' : 'a-modal'
+    dataVisible.value = true
+    settingOrdered()
+    init()
+  })
+}
+const close = () => {
+  dataVisible.value = false
+  columns.value = []
+  form.value = {}
+}
+const add = () => {
+  actionTitle.value = '新增'
+  currentAction.value = 'add'
+  open()
+}
+const edit = (data) => {
+  actionTitle.value = '编辑'
+  currentAction.value = 'edit'
+  for (let i in data) form.value[i] = data[i]
+  open()
+}
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
-const handlerCascader = (val, column) => {
-  if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
-    dataLoading.value = true
-    column.cascaderItem.map(async (name) => {
-      const dict = columns.value.filter(col => col.dataIndex === name && col.dict)[0].dict
-      if (currentAction.value === 'add')
-        form.value[name] = undefined
-      if (dict && dict.url && dict.props) {
-        let response
-        if (dict && dict.url.indexOf('{{key}}') > 0) {
-          response = await requestDict(
-            dict.url.replace('{{key}}', val),
-            dict.method || 'GET',
-            dict.params || {},
-            dict.data || {},
-          )
-        }
-        else {
-          const temp = { key: val }
-          const params = Object.assign(dict.params || {}, temp)
-          const data = Object.assign(dict.data || {}, temp)
-          response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
-        }
-        if (response.data && response.code === 200) {
-          formDictData.value[name] = response.data.map((dicItem) => {
-            return {
-              label: dicItem[(dict.props && dict.props.label) || 'code'],
-              value: dicItem[(dict.props && dict.props.value) || 'value'],
-            }
-          })
-        }
-        else {
-          Message.error(`字典联动请求失败：${name}`)
-          console.error(response)
-        }
+
+const settingOrdered = () => {
+  columns.value = Object.assign(props.modelValue)
+  if (props.crud.openViewOrdered) {
+    columns.value.map((item, index) => {
+      if (! columns.value[index].order) {
+        columns.value[index].order = 0
       }
     })
-    dataLoading.value = false
+
+    for ( let i = 0; i < columns.value.length; i++ ) {
+      for( let j = 0; j < columns.value.length; j++ ) {
+        if (columns.value[j].order > columns.value[i].order) {
+          let temp = Object.assign(columns.value[i])
+          columns.value[i] = Object.assign(columns.value[j])
+          columns.value[j] = Object.assign(temp)
+          temp = null
+        }
+      }
+    }
   }
 }
+
 const init = () => {
   dataLoading.value = true
   const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
@@ -724,9 +725,13 @@ const init = () => {
       if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex])
         app.component(item.dataIndex, item.component)
     })
-    columns.value.map(async (item) => {
-      if (!formItemShow(item) || ['__index', '__operation'].includes(item.dataIndex))
-        return
+    columns.value.map(async item => {
+      if (! formItemShow(item) || ['__index', '__operation'].includes(item.dataIndex)) return
+      // 针对带点的数据处理
+      if (item.dataIndex.indexOf('.') > -1) {
+        form.value[item.dataIndex] = get(form.value, item.dataIndex)
+      }
+
       // add 默认值处理
       if (currentAction.value === 'add') {
         form.value[item.dataIndex] = undefined
@@ -801,6 +806,15 @@ const open = () => {
     init()
   })
 }
+const formItemShow = (item) => {
+  if (currentAction.value === 'add' && typeof item.addDisplay == 'undefined' || item.addDisplay) {
+    return true
+  }
+  if (currentAction.value === 'edit' && typeof item.editDisplay == 'undefined' || item.editDisplay) {
+    return true
+  }
+  return false
+}
 const close = () => {
   dataVisible.value = false
   columns.value = []
@@ -840,10 +854,16 @@ const toRules = (rules) => {
   if (!rules)
     return []
 
-  if (Array.isArray(rules))
-    return rules.map(v => ({ ...v }))
+  if (Array.isArray(rules)) {
+    return rules.map(v => ({...v}))
+  }
 
-  return { ...rules }
+  if (!rules.validator && isFunction(rules.validatorFormData)) {
+    rules.validator = (value, cb) => {
+       rules.validatorFormData(value, cb, form.value)
+    }
+  }
+  return {...rules}
 }
 
 const getRules = (item) => {

@@ -257,6 +257,7 @@ import { isArray, isMobile } from '@/utils'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
 import { useTimeoutFn } from '@/libs/use'
+import globalColumn from '@/config/column.js'
 
 const settingProps = defineProps({
   // 表格数据
@@ -364,6 +365,8 @@ const defaultCrud = ref({
   showTools: true,
   // 表头是否吸顶
   stickyHeader: true,
+  // 开启新增编辑组件显示顺序自定义
+  openViewOrdered: false,
   // 页面布局方式，支持 normal（标准）和 fixed（固定）两种
   pageLayout: 'normal',
   // 默认统一设置列宽度
@@ -590,7 +593,11 @@ defaultCrud.value = { ...defaultCrud.value, ...settingProps.crud }
 columns.value = [...settingProps.columns]
 showSearch.value = !defaultCrud.value.expandSearch
 const requestData = async () => {
-  columns.value.forEach((item) => {
+  columns.value.forEach((item,index) => {
+    // 公用模板
+    if (item.common && globalColumn[item.dataIndex]) {
+      columns.value[index] = globalColumn[item.dataIndex]
+    }
     !item.width && (item.width = defaultCrud.value.columnWidth)
   })
   if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index')
@@ -640,9 +647,7 @@ const requestHandle = async () => {
 const refresh = async () => {
   if (settingProps.data) {
     loading.value = true
-    const data = Array.isArray(settingProps.data)
-      ? settingProps.data
-      : config.parseResponseData(await settingProps.data(requestParams.value))
+    const data = isArray(settingProps.data) ? settingProps.data : config.parseResponseData(await settingProps.data(requestParams.value))
     if (data.rows) {
       tableData.value = data.rows
       openPagination.value = true
@@ -687,15 +692,17 @@ const pageChangeHandler = (currentPage) => {
 }
 
 const toggleSearch = () => {
-  const dom = crudHeaderRef.value.style
-  dom.display = showSearch.value ? 'none' : 'block'
-  showSearch.value = !showSearch.value
-  if (openPagination.value)
-    headerHeight.value = crudHeaderRef.value.offsetHeight === 0 ? 24 : crudHeaderRef.value.offsetHeight + 32
-  else
-    headerHeight.value = crudHeaderRef.value.offsetHeight === 0 ? -8 : crudHeaderRef.value.offsetHeight
-
-  defaultCrud.value.pageLayout === 'fixed' && settingFixedPage()
+  const dom = crudHeaderRef.value?.style
+  if (dom) {
+    dom.display = showSearch.value ? 'none' : 'block'
+    showSearch.value = ! showSearch.value
+    if (openPagination.value) {
+      headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? 24 : crudHeaderRef.value.offsetHeight + 32
+    } else {
+      headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? -8 : crudHeaderRef.value.offsetHeight
+    }
+    defaultCrud.value.pageLayout == 'fixed' && settingFixedPage()
+  }
 }
 
 const tableSetting = () => {
@@ -740,7 +747,7 @@ const dbClickOpenEdit = (record) => {
 
     if (isArray(defaultCrud.value.edit.auth)) {
       for (const index in defaultCrud.value.edit.auth) {
-        if (!checkAuth(defaultCrud.value.edit.auth[index])) {
+        if (! checkAuth(defaultCrud.value.edit.auth[index])) {
           Message.error('没有编辑数据的权限')
           return
         }

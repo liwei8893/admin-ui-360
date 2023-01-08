@@ -50,9 +50,9 @@
                   :max-tag-count="item.maxTagCount || 1"
                   :disabled="item.disabled"
                   :readonly="item.readonly"
-                  :options="formDictData[item.dataIndex]"
+                  :options="getDictData(item.dataIndex, index)"
                   :multiple="item.multiple"
-                  @change="handlerCascader($event, item)"
+                  @change="handlerCascader($event, item, index)"
                 />
 
                 <a-checkbox-group
@@ -60,10 +60,10 @@
                   v-model="data[item.dataIndex]"
                   :disabled="item.disabled"
                   :readonly="item.readonly"
-                  @change="handlerCascader($event, item)"
+                  @change="handlerCascader($event, item, index)"
                 >
                   <a-checkbox
-                    v-for="option in formDictData[item.dataIndex]"
+                    v-for="option in getDictData(item.dataIndex, index)"
                     :key="option" :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
                   >
                     {{ option.label }}
@@ -76,10 +76,10 @@
                   :disabled="item.disabled"
                   :readonly="item.readonly"
                   :type="item.type"
-                  @change="handlerCascader($event, item)"
+                  @change="handlerCascader($event, item, index)"
                 >
                   <a-radio
-                    v-for="option in formDictData[item.dataIndex]"
+                    v-for="option in getDictData(item.dataIndex, index)"
                     :key="option" :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
                   >
                     {{ option.label }}
@@ -138,7 +138,7 @@
                 <component
                   :is="getComponent(item)"
                   v-else-if="['date', 'range', 'time'].includes(item.formType)"
-                  v-model="form[item.dataIndex]"
+                  v-model="data[item.dataIndex]"
                   :placeholder="item.formType === 'range'
                     ? ['请选择开始时间', '请选择结束时间']
                     : item.placeholder ? item.placeholder : `请选择${item.title}`
@@ -151,24 +151,24 @@
                   :mode="item.mode"
                   allow-clear
                   style="width: 100%;"
-                  @change="item.change && item.change($event, { form, item, index })"
-                  @click="item.click && item.click($event, { form, item, index })"
-                  @blur="item.blur && item.blur($event, { form, item, index })"
+                  @change="item.change && item.change($event, { data, item, index })"
+                  @click="item.click && item.click($event, { data, item, index })"
+                  @blur="item.blur && item.blur($event, { data, item, index })"
                 />
 
                 <component
                   :is="getComponent(item)"
                   v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
-                  v-model="form[item.dataIndex]"
+                  v-model="data[item.dataIndex]"
                   :placeholder="item.placeholder || `请选择${item.title}`"
                   :format="item.format || ''"
                   :disabled="item.disabled"
                   :readonly="item.readonly"
                   allow-clear
                   style="width: 100%;"
-                  @change="item.change && item.change($event, { form, item, index })"
-                  @click="item.click && item.click($event, { form, item, index })"
-                  @blur="item.blur && item.blur($event, { form, item, index })"
+                  @change="item.change && item.change($event, { data, item, index })"
+                  @click="item.click && item.click($event, { data, item, index })"
+                  @blur="item.blur && item.blur($event, { data, item, index })"
                 />
 
                 <component
@@ -277,9 +277,9 @@
                     :max-tag-count="item.maxTagCount || 1"
                     :disabled="item.disabled"
                     :readonly="item.readonly"
-                    :options="formDictData[item.dataIndex]"
+                    :options="getDictData(item.dataIndex, index)"
                     :multiple="item.multiple"
-                    @change="handlerCascader($event, item)"
+                    @change="handlerCascader($event, item, index)"
                   />
 
                   <a-checkbox-group
@@ -287,15 +287,12 @@
                     v-model="data[item.dataIndex]"
                     :disabled="item.disabled"
                     :readonly="item.readonly"
-                    @change="handlerCascader($event, item)"
+                    @change="handlerCascader($event, item, index)"
                   >
                     <a-checkbox
-                      v-for="option in formDictData[item.dataIndex]"
-                      :key="option"
-                      :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
-                    >
-                      {{ option.label }}
-                    </a-checkbox>
+                      v-for="option in getDictData(item.dataIndex, index)"
+                      :key="option" :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
+                    >{{ option.label }}</a-checkbox>
                   </a-checkbox-group>
 
                   <a-radio-group
@@ -304,15 +301,12 @@
                     :disabled="item.disabled"
                     :readonly="item.readonly"
                     :type="item.type"
-                    @change="handlerCascader($event, item)"
+                    @change="handlerCascader($event, item, index)"
                   >
                     <a-radio
-                      v-for="option in formDictData[item.dataIndex]"
-                      :key="option"
-                      :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
-                    >
-                      {{ option.label }}
-                    </a-radio>
+                      v-for="option in getDictData(item.dataIndex, index)"
+                      :key="option" :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
+                    >{{ option.label }}</a-radio>
                   </a-radio-group>
 
                   <a-transfer
@@ -367,7 +361,7 @@
                   <component
                     :is="getComponent(item)"
                     v-else-if="['date', 'range', 'time'].includes(item.formType)"
-                    v-model="form[item.dataIndex]"
+                    v-model="data[item.dataIndex]"
                     :placeholder="
                       item.formType === 'range'
                         ? ['请选择开始时间', '请选择结束时间']
@@ -382,25 +376,25 @@
                     :type="item.type"
                     :mode="item.mode"
                     allow-clear
-                    style="width: 100%"
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
+                    style="width: 100%;"
+                    @change="item.change && item.change($event, { data, item, index })"
+                    @click="item.click && item.click($event, { data, item, index })"
+                    @blur="item.blur && item.blur($event, { data, item, index })"
                   />
 
                   <component
                     :is="getComponent(item)"
                     v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
-                    v-model="form[item.dataIndex]"
+                    v-model="data[item.dataIndex]"
                     :placeholder="item.placeholder || `请选择${item.title}`"
                     :format="item.format || ''"
                     :disabled="item.disabled"
                     :readonly="item.readonly"
                     allow-clear
-                    style="width: 100%"
-                    @change="item.change && item.change($event, { form, item, index })"
-                    @click="item.click && item.click($event, { form, item, index })"
-                    @blur="item.blur && item.blur($event, { form, item, index })"
+                    style="width: 100%;"
+                    @change="item.change && item.change($event, { data, item, index })"
+                    @click="item.click && item.click($event, { data, item, index })"
+                    @blur="item.blur && item.blur($event, { data, item, index })"
                   />
 
                   <component
@@ -508,6 +502,7 @@ const loading = ref(true)
 const form = reactive({})
 const rows = ref([])
 const formDictData = ref({})
+const cascaderItems = ref([])
 
 form[props.dataIndex] = []
 
@@ -542,6 +537,11 @@ const deleteCurrent = (index) => {
 
   form[props.dataIndex].splice(index, 1)
   rows.value.splice(index, 1)
+  cascaderItems.value.map(name => {
+    if (formDictData.value[name][index]) {
+      formDictData.value[name][index] = undefined
+    }
+  })
 }
 
 const flush = () => {
@@ -587,17 +587,16 @@ const init = () => {
   const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
 
   if (props.columns.length > 0) {
-    let cascaders = []
-    props.columns.forEach((item) => {
-      if (item.cascaderItem && item.cascaderItem.length > 0)
-        cascaders = concat(cascaders, item.cascaderItem)
+    props.columns.map(item => {
+      if (item.cascaderItem && item.cascaderItem.length > 0) {
+        item.cascaderItem.map(name => cascaderItems.value.push(name))
+      }
     })
 
-    props.columns.map(async (item) => {
-      if (!formItemShow(item))
-        return
+    props.columns.map(async item => {
+      if (! formItemShow(item)) return
 
-      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
+      if (allowRequestFormType.includes(item.formType) && item.dict && ! cascaderItems.value.includes(item.dataIndex)) {
         if (item.dict.name) {
           const response = await commonApi.getDict(item.dict.name)
           if (response.data)
@@ -622,18 +621,46 @@ const init = () => {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
           }
         }
+      } else if (allowRequestFormType.includes(item.formType) && item.dict) {
+        formDictData.value[item.dataIndex] = []
       }
     })
   }
   loading.value = false
 }
 
-const handlerCascader = (val, column) => {
+const handlerProps = (allowType, item, tmpArr) => {
+  let data = []
+  let tran = {}
+  if (allowType.includes(item.formType)) {
+    data = tmpArr.map(dicItem => {
+      const label = dicItem[ (item.dict.props && item.dict.props.label) || 'label'  ]
+      let tmp = dicItem[ (item.dict.props && item.dict.props.value) || 'value' ]
+      const value = typeof tmp == 'boolean' ? tmp + '' : tmp
+      tran[value] = label
+      return { label, value }
+    })
+  } else {
+    data = tmpArr
+  }
+  data.tran = tran
+  return data
+}
+
+const getDictData = (name, index) => {
+  if (cascaderItems.value.includes(name)) {
+    return formDictData.value[name][index] ?? undefined
+  } else {
+    return formDictData.value[name]
+  }
+}
+
+const handlerCascader = async (val, column, index) => {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     loading.value = true
-    column.cascaderItem.map(async (name) => {
-      const dict = props.columns.filter(col => col.dataIndex === name && col.dict)[0].dict
-      if (dict && dict.url && dict.props) {
+    column.cascaderItem.map(async name => {
+      const dict = props.columns.filter(col => col.dataIndex === name && col.dict )[0].dict
+      if (dict && dict.url) {
         let response
         if (dict && dict.url.indexOf('{{key}}') > 0) {
           response = await requestDict(
@@ -650,7 +677,7 @@ const handlerCascader = (val, column) => {
           response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
         }
         if (response.data && response.code === 200) {
-          formDictData.value[name] = response.data.map((dicItem) => {
+          formDictData.value[name][index] = response.data.map(dicItem => {
             return {
               label: dicItem[(dict.props && dict.props.label) || 'label'],
               value: dicItem[(dict.props && dict.props.value) || 'value'],

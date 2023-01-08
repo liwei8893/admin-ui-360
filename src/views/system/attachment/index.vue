@@ -153,37 +153,28 @@ const switchMode = () => {
   mode.value = mode.value === 'list' ? 'window' : 'list'
 }
 
-const uploadDone = () => {
-  crudRef.value.refresh()
-}
+  const download = async (record) => {
+    let url = ''
+    let storeMode = getStoreMode(record.storage_mode)
 
-const copy = (record) => {
-  const url = tool.attachUrl(record.url)
-  if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(url)
-  }
-  else {
-    Notification.info({
-      title: '浏览器无法自动复制,请手动复制!',
-      content: url,
-      closable: true,
-      duration: 0,
-    })
-  }
-}
+    if (storeMode !== 'LOCAL') {
+      Message.info('处理中...')
+      const domain = upload.storage[storeMode]
+      url = domain + record.url
+    } else {
+      //文件上传在本地则请求后端下载
+      Message.info('请求服务器下载文件中...')
+      url = 'system/downloadById?id=' + record.id
+    }
 
-const download = async (record) => {
-  Message.info('请求服务器下载文件中...')
-  const url = `system/downloadById?id=${record.id}`
-  const response = await commonApi.download(url, 'get')
-  if (response) {
-    tool.download(response)
-    Message.success('请求成功，文件开始下载')
+    const response = await commonApi.download(url, 'get')
+    if (response) {
+      tool.download(response, (storeMode !== 'LOCAL') ? record.origin_name : '')
+      Message.success('请求成功，文件开始下载')
+    } else {
+      Message.error('文件下载失败')
+    }
   }
-  else {
-    Message.error('文件下载失败')
-  }
-}
 
 const handlerChange = (val) => {
   selecteds.value = val
