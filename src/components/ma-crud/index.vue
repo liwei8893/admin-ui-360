@@ -244,20 +244,19 @@ import { isFunction } from 'lodash-es'
 import { Message } from '@arco-design/web-vue'
 import { VideoPreview } from '@cps/basic'
 import { useModal } from '@cps/modal'
-import config from '@/config/crud'
-import { ref, watch, nextTick } from 'vue'
 
 import MaSearch from './components/search.vue'
 import MaForm from './components/form.vue'
 import MaSetting from './components/setting.vue'
 import MaImport from './components/import.vue'
 import MaColumn from './components/column.vue'
+import config from '@/config/crud'
 import checkAuth from '@/directives/auth/auth'
 import { isArray, isMobile } from '@/utils'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
 import { useTimeoutFn } from '@/libs/use'
-import globalColumn from '@/config/column.js'
+import globalColumn from '@/config/column.ts'
 
 const settingProps = defineProps({
   // 表格数据
@@ -593,11 +592,11 @@ defaultCrud.value = { ...defaultCrud.value, ...settingProps.crud }
 columns.value = [...settingProps.columns]
 showSearch.value = !defaultCrud.value.expandSearch
 const requestData = async () => {
-  columns.value.forEach((item,index) => {
+  columns.value.forEach((item, index) => {
     // 公用模板
-    if (item.common && globalColumn[item.dataIndex]) {
+    if (item.common && globalColumn[item.dataIndex])
       columns.value[index] = globalColumn[item.dataIndex]
-    }
+
     !item.width && (item.width = defaultCrud.value.columnWidth)
   })
   if (defaultCrud.value.showIndex && columns.value.length > 0 && columns.value[0].dataIndex !== '__index')
@@ -695,13 +694,13 @@ const toggleSearch = () => {
   const dom = crudHeaderRef.value?.style
   if (dom) {
     dom.display = showSearch.value ? 'none' : 'block'
-    showSearch.value = ! showSearch.value
-    if (openPagination.value) {
-      headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? 24 : crudHeaderRef.value.offsetHeight + 32
-    } else {
-      headerHeight.value = crudHeaderRef.value.offsetHeight == 0 ? -8 : crudHeaderRef.value.offsetHeight
-    }
-    defaultCrud.value.pageLayout == 'fixed' && settingFixedPage()
+    showSearch.value = !showSearch.value
+    if (openPagination.value)
+      headerHeight.value = crudHeaderRef.value.offsetHeight === 0 ? 24 : crudHeaderRef.value.offsetHeight + 32
+    else
+      headerHeight.value = crudHeaderRef.value.offsetHeight === 0 ? -8 : crudHeaderRef.value.offsetHeight
+
+    defaultCrud.value.pageLayout === 'fixed' && settingFixedPage()
   }
 }
 
@@ -747,7 +746,7 @@ const dbClickOpenEdit = (record) => {
 
     if (isArray(defaultCrud.value.edit.auth)) {
       for (const index in defaultCrud.value.edit.auth) {
-        if (! checkAuth(defaultCrud.value.edit.auth[index])) {
+        if (!checkAuth(defaultCrud.value.edit.auth[index])) {
           Message.error('没有编辑数据的权限')
           return
         }
@@ -789,14 +788,14 @@ const deletesMultipleAction = async () => {
   if (selecteds.value && selecteds.value.length > 0) {
     const api = isRecovery.value ? defaultCrud.value.delete.realApi : defaultCrud.value.delete.api
     let data = {}
-    if (defaultCrud.value.beforeDelete && isFunction(defaultCrud.value.beforeDelete)) {
+    if (defaultCrud.value.beforeDelete && isFunction(defaultCrud.value.beforeDelete))
       data = defaultCrud.value.beforeDelete()
-    }
-    const response = await api(Object.assign( { ids: selecteds.value }, data ))
-    if (defaultCrud.value.afterDelete && isFunction(defaultCrud.value.afterDelete)) {
+
+    const response = await api(Object.assign({ ids: selecteds.value }, data))
+    if (defaultCrud.value.afterDelete && isFunction(defaultCrud.value.afterDelete))
       defaultCrud.value.afterDelete(response)
-    }
-    Message.success(response.message || `删除成功！`)
+
+    Message.success(response.message || '删除成功！')
     refresh()
   }
   else {
@@ -807,7 +806,7 @@ const deletesMultipleAction = async () => {
 const recoverysMultipleAction = async () => {
   if (selecteds.value && selecteds.value.length > 0) {
     const response = await defaultCrud.value.recovery.api({ ids: selecteds.value })
-    Message.success(response.message || `恢复成功！`)
+    Message.success(response.message || '恢复成功！')
     refresh()
   }
   else {

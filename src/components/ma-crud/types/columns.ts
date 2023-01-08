@@ -46,13 +46,13 @@ export interface ColumnDict {
   // 自定义url查询
   url?: string
   // url查询方法,填写url之后生效
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   // url查询params数据,填写url之后生效
-  params?: object;
+  params?: object
   // url查询body数据,填写url之后生效
-  body?: object;
+  body?: object
   // 直接设置字典值
-  data?: { label: string; code: string }[] | Function;
+  data?: any[] | Function
   // 表格列的值是否翻译为字典对应标签
   translation?: boolean
   // 表格key 和 value的props设置
@@ -147,9 +147,9 @@ export interface BasicColumn {
   // 字段编辑时默认值
   editDefaultValue?: any | ((record) => any)
   // select,radio,treeSelect,下拉字典配置
-  dict?: ColumnDict;
+  dict?: ColumnDict
   // 继承公用配置
-  common?: boolean;
+  common?: boolean
   // select 和 tree-select 组件是否开启虚拟列表
   virtualList?: boolean
   // 搜索默认值

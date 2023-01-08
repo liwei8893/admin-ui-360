@@ -564,7 +564,7 @@
 
 <script setup>
 import { Message } from '@arco-design/web-vue'
-import { concat, isArray, isFunction,get } from 'lodash-es'
+import { concat, get, isArray, isFunction } from 'lodash-es'
 import MaUpload from '@cps/ma-upload/index.vue'
 import MaResourceButton from '@cps/ma-resource/button.vue'
 import MaUser from '@cps/ma-user/index.vue'
@@ -654,7 +654,7 @@ const submit = async (done) => {
       response = await props.crud.edit.api(form.value[props.crud.pk], form.value)
       isFunction(props.crud.afterEdit) && props.crud.afterEdit(response, form.value)
     }
-    if ( response.success ) {
+    if (response.success) {
       Message.success(response.message || `${actionTitle.value}成功！`)
       emit('success', response)
       done(true)
@@ -664,7 +664,7 @@ const submit = async (done) => {
   })
 }
 const open = () => {
-  nextTick(() =>{
+  nextTick(() => {
     componentName.value = setting.value.viewType === 'drawer' ? 'a-drawer' : 'a-modal'
     dataVisible.value = true
     settingOrdered()
@@ -684,7 +684,7 @@ const add = () => {
 const edit = (data) => {
   actionTitle.value = '编辑'
   currentAction.value = 'edit'
-  for (let i in data) form.value[i] = data[i]
+  for (const i in data) form.value[i] = data[i]
   open()
 }
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
@@ -692,14 +692,13 @@ const requestDict = (url, method, params, data, timeout = 10 * 1000) => request(
 const settingOrdered = () => {
   columns.value = Object.assign(props.modelValue)
   if (props.crud.openViewOrdered) {
-    columns.value.map((item, index) => {
-      if (! columns.value[index].order) {
+    columns.value.forEach((item, index) => {
+      if (!columns.value[index].order)
         columns.value[index].order = 0
-      }
     })
 
-    for ( let i = 0; i < columns.value.length; i++ ) {
-      for( let j = 0; j < columns.value.length; j++ ) {
+    for (let i = 0; i < columns.value.length; i++) {
+      for (let j = 0; j < columns.value.length; j++) {
         if (columns.value[j].order > columns.value[i].order) {
           let temp = Object.assign(columns.value[i])
           columns.value[i] = Object.assign(columns.value[j])
@@ -725,12 +724,12 @@ const init = () => {
       if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex])
         app.component(item.dataIndex, item.component)
     })
-    columns.value.map(async item => {
-      if (! formItemShow(item) || ['__index', '__operation'].includes(item.dataIndex)) return
+    columns.value.map(async (item) => {
+      if (!formItemShow(item) || ['__index', '__operation'].includes(item.dataIndex))
+        return
       // 针对带点的数据处理
-      if (item.dataIndex.indexOf('.') > -1) {
+      if (item.dataIndex.includes('.'))
         form.value[item.dataIndex] = get(form.value, item.dataIndex)
-      }
 
       // add 默认值处理
       if (currentAction.value === 'add') {
@@ -798,39 +797,17 @@ const init = () => {
   }
   dataLoading.value = false
 }
-const open = () => {
-  nextTick(() => {
-    componentName.value = setting.value.viewType === 'drawer' ? 'a-drawer' : 'a-modal'
-    dataVisible.value = true
-    columns.value = props.modelValue
-    init()
-  })
-}
+
 const formItemShow = (item) => {
-  if (currentAction.value === 'add' && typeof item.addDisplay == 'undefined' || item.addDisplay) {
+  if (currentAction.value === 'add' && (typeof item.addDisplay == 'undefined' || item.addDisplay))
     return true
-  }
-  if (currentAction.value === 'edit' && typeof item.editDisplay == 'undefined' || item.editDisplay) {
+
+  if (currentAction.value === 'edit' && (typeof item.editDisplay == 'undefined' || item.editDisplay))
     return true
-  }
+
   return false
 }
-const close = () => {
-  dataVisible.value = false
-  columns.value = []
-  form.value = {}
-}
-const add = () => {
-  actionTitle.value = '新增'
-  currentAction.value = 'add'
-  open()
-}
-const edit = (data) => {
-  actionTitle.value = '编辑'
-  currentAction.value = 'edit'
-  for (const i in data) form.value[i] = data[i]
-  open()
-}
+
 const formItemDisabled = (item) => {
   if (currentAction.value === 'add' && item.addDisabled)
     return true
@@ -854,16 +831,15 @@ const toRules = (rules) => {
   if (!rules)
     return []
 
-  if (Array.isArray(rules)) {
-    return rules.map(v => ({...v}))
-  }
+  if (Array.isArray(rules))
+    return rules.map(v => ({ ...v }))
 
   if (!rules.validator && isFunction(rules.validatorFormData)) {
     rules.validator = (value, cb) => {
-       rules.validatorFormData(value, cb, form.value)
+      rules.validatorFormData(value, cb, form.value)
     }
   }
-  return {...rules}
+  return { ...rules }
 }
 
 const getRules = (item) => {

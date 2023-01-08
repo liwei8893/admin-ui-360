@@ -1,11 +1,13 @@
+import { get } from 'lodash-es'
+
 export const handlerProps = (allowType, item, tmpArr) => {
   let data = []
   const tran = {}
   const colors = {}
   if (allowType.includes(item.formType)) {
     data = tmpArr.map((dicItem) => {
-      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
-      const tmp = dicItem[(item.dict.props && item.dict.props.value) || 'code']
+      const label = get(dicItem, (item.dict.props && item.dict.props.label) || 'label')
+      const tmp = get(dicItem, (item.dict.props && item.dict.props.value) || 'value')
       const value = typeof tmp == 'boolean' ? `${tmp}` : tmp
       colors[value] = item.dict.tagColors && (item.dict.tagColors[value] || undefined)
       tran[value] = label

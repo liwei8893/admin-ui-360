@@ -789,4 +789,3 @@ export default {
   name: 'MaForm',
 }
 </script>
-

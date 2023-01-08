@@ -48,10 +48,7 @@ const columns = reactive<BasicColumn[]>([
   {
     title: 'ID',
     dataIndex: 'id',
-    formType: 'input',
-    addDisplay: false,
-    editDisplay: false,
-    search: false,
+    common: true,
   },
   {
     title: '分类名称',
