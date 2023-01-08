@@ -43,7 +43,7 @@ import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
 import SignupModal from './components/modal/signupModal.vue'
-import { dateUtil, isMobile } from '@/utils'
+import { dateUtil, formatToDateTime, isMobile } from '@/utils'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
 import type { UserInfoType } from '@/types/users'
@@ -114,6 +114,15 @@ const crud = reactive<BasicCrud>({
   isDbClickEdit: false,
   beforeRequest: (params) => {
     params.withVipType = true
+  },
+  afterRequest: (tableData) => {
+    tableData.forEach((item) => {
+      item.created_at = formatToDateTime(item.created_at)
+      item.updated_at = formatToDateTime(item.updated_at)
+      item.user_type = String(item.user_type)
+      item.grade_id = String(item.grade_id)
+      item.status = String(item.status)
+    })
   },
   operationColumn: true,
   operationWidth: 240,
