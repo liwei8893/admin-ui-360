@@ -111,7 +111,7 @@
               </a-tag>
               <span v-else>{{ getDataIndex(row, record) }}</span>
             </template>
-            <template v-else-if="row.formType === 'upload'">
+            <template v-else-if="row.formType === 'upload' || row.formType === 'SelectResource'">
               <a-link v-if="row.type === 'video'" @click="videoSee(row, record)">
                 {{ get(record, row.dataIndex) ? '查看视频' : '' }}
               </a-link>
@@ -226,21 +226,21 @@ const editAction = (record) => {
 
 const recoveryAction = async (record) => {
   const response = await props.options.recovery.api({ ids: [record[props.options.pk]] })
-  Message.success(response.message || `恢复成功！`)
+  Message.success(response.message || '恢复成功！')
   emit('refresh')
 }
 
-const deleteAction = async record => {
+const deleteAction = async (record) => {
   let data = {}
-  if (props.options.beforeDelete && isFunction(props.options.beforeDelete)) {
+  if (props.options.beforeDelete && isFunction(props.options.beforeDelete))
     data = props.options.beforeDelete(record)
-  }
+
   const api = props.isRecovery ? props.options.delete.realApi : props.options.delete.api
   const response = await api(Object.assign({ ids: [record[props.options.pk]] }, data))
-  if (props.options.afterDelete && isFunction(props.options.afterDelete)) {
+  if (props.options.afterDelete && isFunction(props.options.afterDelete))
     props.options.afterDelete(response, record)
-  }
-  Message.success(response.message || `删除成功！`)
+
+  Message.success(response.message || '删除成功！')
   emit('refresh')
 }
 

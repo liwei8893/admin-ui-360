@@ -16,7 +16,7 @@
     cancel-text="关闭"
     draggable
     :width="isMobile ? undefined : setting.width"
-    :fullscreen="isMobile ? true : (setting.isFull || false)"
+    :fullscreen="isMobile ? true : (setting.isFull ?? false)"
     unmount-on-close
     @cancel="close"
   >

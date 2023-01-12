@@ -1,0 +1,200 @@
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationCell="{ record }">
+        <a-link @click="onPass(record)">
+          通过
+        </a-link>
+        <a-link status="danger" @click="onReject(record)">
+          拒绝
+        </a-link>
+      </template>
+    </MaCrud>
+    <DetailModal @register="registerModal" />
+  </div>
+</template>
+
+<script setup lang="tsx">
+import { Message } from '@arco-design/web-vue'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal } from '@cps/modal'
+import DetailModal from './components/detailModal.vue'
+import { useApi } from '@/api'
+const { sun } = useApi.course
+const crudRef = ref<InstanceType<typeof MaCrud>>()
+
+const [registerModal, { openModal }] = useModal()
+
+const onPass = async (record) => {
+  const params = { status: 1 }
+  await sun.update(record.id, params)
+  Message.success('操作成功')
+  crudRef.value.refresh()
+}
+const onReject = async (record) => {
+  const params = { status: 0 }
+  await sun.update(record.id, params)
+  Message.success('操作成功')
+  crudRef.value.refresh()
+}
+const crud = reactive<BasicCrud>({
+  rowSelection: false,
+  searchLabelWidth: '75px',
+  pk: 'id',
+  operationColumn: true,
+  operationWidth: 160,
+  viewLayoutSetting: {
+    layout: 'auto',
+    cols: 1,
+    viewType: 'modal',
+    width: 600,
+  },
+  beforeRequest: (params) => {
+    params.withUser = true
+    params.withCoursePeriod = true
+    params.orderBy = ['id']
+    params.orderType = ['desc']
+  },
+  api: sun.getList,
+  afterRequest: (data) => {
+    data.forEach((item) => {})
+  },
+  add: {
+    show: false,
+    api: sun.save,
+    auth: ['course:sun:save'],
+  },
+  edit: {
+    show: false,
+    api: sun.update,
+    auth: ['course:sun:update'],
+  },
+  delete: {
+    show: false,
+    api: sun.deletes,
+    auth: ['course:sun:delete'],
+  },
+})
+
+const columns = reactive<BasicColumn[]>([
+  {
+    title: 'ID',
+    dataIndex: 'id',
+    formType: 'input',
+    search: true,
+    addDisplay: false,
+    editDisplay: false,
+  },
+  {
+    title: '内容',
+    dataIndex: 'html',
+    formType: 'input',
+    search: false,
+    customRender: ({ record }) => {
+      return <a-link onClick={() => openModal(true, record)}>查看详情</a-link>
+    },
+  },
+  {
+    title: '用户名称',
+    dataIndex: 'user.user_name',
+    formType: 'input',
+    search: true,
+    display: false,
+  },
+  {
+    title: '手机号',
+    dataIndex: 'user.mobile',
+    formType: 'input',
+    search: true,
+    display: false,
+    width: 140,
+  },
+  {
+    title: '课程名称',
+    dataIndex: 'course_period.course_basis.title',
+    formType: 'input',
+    search: false,
+    display: false,
+    width: 200,
+  },
+  {
+    title: '章节名称',
+    dataIndex: 'course_period.title',
+    formType: 'input',
+    search: false,
+    display: false,
+    width: 200,
+  },
+  {
+    title: '状态',
+    dataIndex: 'status',
+    formType: 'select',
+    search: true,
+    multiple: false,
+    searchDefaultValue: '2',
+    dict: {
+      data: [
+        {
+          label: '待审核',
+          value: '2',
+        },
+        {
+          label: '通过',
+          value: '1',
+        },
+        {
+          label: '不通过',
+          value: '0',
+        },
+      ],
+      translation: true,
+    },
+  },
+  {
+    title: '',
+    dataIndex: 'created_by',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '',
+    dataIndex: 'updated_by',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '',
+    dataIndex: 'created_at',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '',
+    dataIndex: 'updated_at',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '',
+    dataIndex: 'deleted_at',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+])
+</script>
+
+<script lang="tsx">
+export default { name: 'course:sun' }
+</script>

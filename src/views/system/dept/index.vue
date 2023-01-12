@@ -8,17 +8,17 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
       <!-- 排序列 -->
       <template #sort="{ record }">
         <a-input-number
           :default-value="record.sort"
           mode="button"
-          @change="changeSort($event, record.id)"
           :min="0"
           :max="1000"
+          @change="changeSort($event, record.id)"
         />
       </template>
       <!-- 状态列 -->
@@ -26,67 +26,68 @@
         <a-switch
           :checked-value="1"
           unchecked-value="2"
-          @change="changeStatus($event, record.id)"
           :default-checked="record.status == 1"
+          @change="changeStatus($event, record.id)"
         />
       </template>
 
       <template #operationBeforeExtend="{ record }">
-        <a-link @click="openLeaderModal(record)"><icon-user /> 领导列表</a-link>
+        <a-link @click="openLeaderModal(record)">
+          <icon-user /> 领导列表
+        </a-link>
       </template>
     </ma-crud>
 
-    <leader-list ref="leaderRef" />
-
+    <LeaderList ref="leaderRef" />
   </div>
 </template>
 
 <script setup>
-  import { ref, reactive, onMounted } from 'vue'
-  import dept from '@/api/system/dept'
-  import { Message } from '@arco-design/web-vue'
-  import LeaderList from './leader.vue'
+import { onMounted, reactive, ref } from 'vue'
+import { Message } from '@arco-design/web-vue'
+import LeaderList from './leader.vue'
+import dept from '@/api/system/dept'
 
-  const crudRef = ref()
-  const leaderRef = ref()
+const crudRef = ref()
+const leaderRef = ref()
 
 const changeStatus = async (status, id) => {
   const response = await dept.changeStatus({ id, status })
-  if (response.success) {
+  if (response.success)
     Message.success(response.message)
-  }
 }
 
-  const changeSort = async (value, id) => {
-    const response = await dept.numberOperation({ id, numberName: 'sort', numberValue: value })
-    if (response.success) {
-      Message.success(response.message)
-    }
-  }
+const changeSort = async (value, id) => {
+  const response = await dept.numberOperation({ id, numberName: 'sort', numberValue: value })
+  if (response.success)
+    Message.success(response.message)
+}
 
-  const openLeaderModal = (record) => {
-    leaderRef.value.open(record)
-  }
+const openLeaderModal = (record) => {
+  leaderRef.value.open(record)
+}
 
-  const crud = reactive({
-    api: dept.getList,
-    recycleApi: dept.getRecycleList,
-    showIndex: false,
-    searchLabelWidth: '75px',
-    pageLayout: 'fixed',
-    rowSelection: { showCheckedAll: true },
-    operationColumn: true,
-    operationWidth: 220,
-    add: { show: true, api: dept.save, auth: ['system:dept:save'] },
-    edit: { show: true, api: dept.update, auth: ['system:dept:update'] },
-    delete: {
-      show: true,
-      api: dept.deletes, auth: ['system:dept:delete'],
-      realApi: dept.realDeletes, realAuth: ['system:dept:realDeletes']
-    },
-    recovery: { show: true, api: dept.recoverys, auth: ['system:dept:recovery']},
-    isExpand: true,
-  })
+const crud = reactive({
+  api: dept.getList,
+  recycleApi: dept.getRecycleList,
+  showIndex: false,
+  searchLabelWidth: '75px',
+  pageLayout: 'fixed',
+  rowSelection: { showCheckedAll: true },
+  operationColumn: true,
+  operationWidth: 220,
+  add: { show: true, api: dept.save, auth: ['system:dept:save'] },
+  edit: { show: true, api: dept.update, auth: ['system:dept:update'] },
+  delete: {
+    show: true,
+    api: dept.deletes,
+    auth: ['system:dept:delete'],
+    realApi: dept.realDeletes,
+    realAuth: ['system:dept:realDeletes'],
+  },
+  recovery: { show: true, api: dept.recoverys, auth: ['system:dept:recovery'] },
+  isExpand: true,
+})
 
 const columns = reactive([
   { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
@@ -96,8 +97,8 @@ const columns = reactive([
     hide: true,
     formType: 'tree-select',
     dict: { url: 'system/dept/tree' },
-    editDefaultValue: record => {
-      return record.parent_id == 0 ? undefined : record.parent_id
+    editDefaultValue: (record) => {
+      return record.parent_id === 0 ? undefined : record.parent_id
     },
   },
   {
@@ -107,7 +108,7 @@ const columns = reactive([
     width: 150,
     rules: [{ required: true, message: '部门名称必填' }],
   },
-  { title: '平台编号', dataIndex: 'platform', search: true, width: 120 },
+  { title: '平台编号', dataIndex: 'platform', search: true, width: 120, rules: [{ required: true, message: '平台编号必填' }] },
   { title: '负责人', dataIndex: 'leader', search: true, width: 120 },
   {
     title: '手机',

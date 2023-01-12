@@ -11,7 +11,7 @@ export interface BasicCrud {
   // 主键名称
   pk?: string
   // 设置选择列
-  rowSelection?: TableRowSelection
+  rowSelection?: TableRowSelection | boolean
   expandable?: TableExpandable
   // 搜索label宽度
   searchLabelWidth?: string | 'auto'

@@ -27,9 +27,7 @@
             <component :is="menu.meta.icon" :class="menu.meta.icon.indexOf('ma') > 0 ? 'icon' : ''" />
           </template>
           <template #title>
-            <div @click="routerPush(menu.path)">
-              {{ $t(`menus.${menu.name}`).indexOf('.') > 0 ? menu.meta.title : $t(`menus.${menu.name}`) }}
-            </div>
+            {{ $t(`menus.${menu.name}`).indexOf('.') > 0 ? menu.meta.title : $t(`menus.${menu.name}`) }}
           </template>
           <template v-if="menu.children">
             <children-menu v-model="menu.children" />

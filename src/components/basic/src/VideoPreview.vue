@@ -1,6 +1,6 @@
 <template>
   <BasicModal v-bind="$attrs" title="视频预览" @register="registerModal" @ok="handleOk">
-    <div class="flex w-full justify-center">
+    <div class="flex aspect-video w-full justify-center">
       <video :src="videoSrc" controls />
     </div>
   </BasicModal>

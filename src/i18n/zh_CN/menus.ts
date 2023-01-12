@@ -72,4 +72,13 @@ export default {
   'question:list': '题目管理',
   'question:knows': '题库管理',
   'question:denseVolume': '试卷管理',
+  'operation': '运营管理',
+  'information': '资讯管理',
+  'operation:informationType': '资讯分类',
+  'operation:banner': '轮播管理',
+  'operation:information': '资讯列表',
+  'course:sun': '晒一晒审核',
+  'course:talk': '讲一讲审核',
+  'order:audit:order': '报名审核',
+  'order:audit:renew': '续费审核',
 }
