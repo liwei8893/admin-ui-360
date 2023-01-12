@@ -1,22 +1,69 @@
 <template>
   <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+    <MaCrud ref="crudRef" v-model:selected-keys="selected" :crud="crud" :columns="columns">
+      <template #tableBeforeButtons>
+        <a-button v-role="['noAudit']" type="primary" @click="onShowAudit">
+          审核
+        </a-button>
+      </template>
+    </MaCrud>
+    <a-modal v-model:visible="visible" title="请输入原因" modal-class="w-full md:w-[600px]">
+      <a-textarea v-model="cause" auto-size placeholder="请输入原因" />
+      <template #footer>
+        <a-button @click="onClose">
+          取消
+        </a-button>
+        <a-button type="primary" status="danger" @click="onAudit(9)">
+          拒绝
+        </a-button>
+        <a-button type="primary" @click="onAudit(7)">
+          通过
+        </a-button>
+      </template>
+    </a-modal>
   </div>
 </template>
 
 <script lang="tsx" setup>
+import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
-import { dateUtil, formatToDateTime } from '@/utils'
+import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 const { audit } = useApi.orders
 const crudRef = ref<InstanceType<typeof MaCrud>>()
+
+const selected = ref([])
+const visible = ref(false)
+const cause = ref('')
+const onShowAudit = () => {
+  if (!selected.value.length) {
+    Message.info('请选择需要审核的信息!')
+    return
+  }
+
+  visible.value = true
+}
+const onClose = () => {
+  visible.value = false
+}
+const onAudit = async (state) => {
+  const params = { ids: selected.value, pay_states: state, cause_text: cause.value }
+  await audit.orderAudit(params)
+  crudRef.value.refresh()
+  Message.success('审核成功!')
+  visible.value = false
+}
+
 const crud = reactive<BasicCrud>({
-  rowSelection: false,
+  rowSelection: {
+    type: 'checkbox',
+    showCheckedAll: true,
+  },
   searchLabelWidth: '75px',
   pk: 'id',
-  operationColumn: true,
+  operationColumn: false,
   operationWidth: 160,
   viewLayoutSetting: {
     layout: 'auto',
@@ -31,45 +78,41 @@ const crud = reactive<BasicCrud>({
     data.forEach((item) => {})
   },
 })
-
+const orderPayStates = [{ label: '待审核', value: 8 }, { label: '通过', value: 7 }, { label: '不通过', value: 9 }]
 const columns = reactive<BasicColumn[]>([
   {
     title: 'ID',
     dataIndex: 'id',
     formType: 'input',
-    search: true,
+    search: false,
     addDisplay: false,
     editDisplay: false,
   },
   {
     title: '状态',
-    dataIndex: 'audit_status',
+    dataIndex: 'pay_states',
     formType: 'select',
     search: true,
     multiple: false,
     dict: {
-      data: [
-        {
-          label: '待审核',
-          value: '1',
-        },
-        {
-          label: '通过',
-          value: '0',
-        },
-        {
-          label: '不通过',
-          value: '2',
-        },
-      ],
+      data: orderPayStates,
       translation: true,
+    },
+    customRender: ({ record }) => {
+      const color = { 7: 'green', 8: 'orange', 9: 'red' }
+      const label = orderPayStates.find(item => item.value === record.pay_states)?.label
+      return (
+          <A-Tag color={color[record.pay_states]} bordered>
+            {label}
+          </A-Tag>
+      )
     },
   },
   {
     title: '原因',
     dataIndex: 'cause_text',
     formType: 'input',
-    search: true,
+    search: false,
     display: false,
   },
   {
@@ -99,9 +142,9 @@ const columns = reactive<BasicColumn[]>([
     title: '提交日期',
     dataIndex: 'created_at',
     formType: 'input',
-    search: true,
+    search: false,
     display: false,
-    width: 170,
+    width: 190,
     customRender: ({ record }) => {
       return formatToDateTime(record.created_at)
     },
@@ -110,7 +153,7 @@ const columns = reactive<BasicColumn[]>([
     title: '提交人',
     dataIndex: 'created_name',
     formType: 'input',
-    search: true,
+    search: false,
     display: false,
     width: 140,
   },
@@ -131,28 +174,38 @@ const columns = reactive<BasicColumn[]>([
     width: 200,
   },
   {
-    title: '购买年级',
-    dataIndex: 'created_by',
-    formType: 'input',
-    addDisplay: false,
-    editDisplay: false,
-    hide: true,
-  },
-  {
-    title: '购买科目',
-    dataIndex: 'updated_by',
-    formType: 'input',
-    addDisplay: false,
-    editDisplay: false,
-    hide: true,
-  },
-  {
     title: '付款金额',
     dataIndex: 'actual_price',
     formType: 'input',
     addDisplay: false,
     editDisplay: false,
-    hide: true,
+    hide: false,
+  },
+  {
+    title: '购买年级',
+    dataIndex: 'order_grade',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: false,
+    width: 150,
+    customRender: ({ record }) => {
+      const tagData = record?.order_grade?.map(item => item.title) ?? []
+      return <A-Input-Tag default-value={tagData} style={'width:130px'} max-tag-count={1} readonly />
+    },
+  },
+  {
+    title: '购买科目',
+    dataIndex: 'order_subject',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: false,
+    width: 150,
+    customRender: ({ record }) => {
+      const tagData = record?.order_subject?.map(item => item.title) ?? []
+      return <A-Input-Tag default-value={tagData} style={'width:130px'} max-tag-count={1} readonly />
+    },
   },
 ])
 </script>

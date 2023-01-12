@@ -72,6 +72,19 @@ const columns = reactive([
     },
   },
   {
+    title: '审核状态',
+    dataIndex: 'audit_status',
+    customRender: ({ record }) => {
+      const color = ['orange', 'arcoblue', 'red']
+      const label = ['通过', '待审核', '不通过']
+      return (
+          <A-Tag color={color[record.audit_status]} bordered>
+            {label[record.audit_status]}
+          </A-Tag>
+      )
+    },
+  },
+  {
     title: '操作人',
     dataIndex: 'created_name',
   },

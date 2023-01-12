@@ -67,7 +67,6 @@ const getPlatformData = async (params?: StaByPlatformParams) => {
     }
     return item
   })
-  console.log(chartData)
   platformLoading.value = false
 }
 

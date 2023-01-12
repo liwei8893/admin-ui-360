@@ -797,6 +797,41 @@ const init = () => {
   }
   dataLoading.value = false
 }
+const handlerCascader = (val, column) => {
+  if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
+    dataLoading.value = true
+    column.cascaderItem.map(async (name) => {
+      const dict = columns.value.filter(col => col.dataIndex === name && col.dict)[0].dict
+      if (currentAction.value === 'add')
+        form.value[name] = undefined
+      if (dict && dict.url && dict.props) {
+        let response
+        if (dict && dict.url.indexOf('{{key}}') > 0) {
+          response = await requestDict(dict.url.replace('{{key}}', val), dict.method || 'GET', dict.params || {}, dict.data || {})
+        }
+        else {
+          const temp = { key: val }
+          const params = Object.assign(dict.params || {}, temp)
+          const data = Object.assign(dict.data || {}, temp)
+          response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
+        }
+        if (response.data && response.code === 200) {
+          formDictData.value[name] = response.data.map((dicItem) => {
+            return {
+              label: dicItem[(dict.props && dict.props.label) || 'label'],
+              value: dicItem[(dict.props && dict.props.value) || 'value'],
+            }
+          })
+        }
+        else {
+          Message.error(`字典联动请求失败：${name}`)
+          console.error(response)
+        }
+      }
+    })
+    dataLoading.value = false
+  }
+}
 
 const formItemShow = (item) => {
   if (currentAction.value === 'add' && (typeof item.addDisplay == 'undefined' || item.addDisplay))

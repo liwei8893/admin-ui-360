@@ -1,34 +1,56 @@
 <template>
   <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <a-form :model="form" auto-label-width ref="formRef">
+    <a-form ref="formRef" :model="form" auto-label-width>
       <a-form-item field="type" label="类型">
         <a-radio-group v-model="form.type" @change="handleType">
-          <a-radio :value="1">有效期增加</a-radio>
-          <a-radio :value="2">有效期减少</a-radio>
-          <a-radio :value="3">指定有效期</a-radio>
+          <a-radio :value="1">
+            有效期增加
+          </a-radio>
+          <a-radio :value="2">
+            有效期减少
+          </a-radio>
+          <a-radio :value="3">
+            指定有效期
+          </a-radio>
         </a-radio-group>
       </a-form-item>
-      <a-form-item field="day" label="时长(天)" v-show="showFormItem.includes('day')">
+      <a-form-item v-show="showFormItem.includes('day')" field="day" label="时长(天)">
         <a-radio-group v-model="form.day">
-          <a-radio :value="30" class="w-[70px]">一个月</a-radio>
-          <a-radio :value="60" class="w-[70px]">二个月</a-radio>
-          <a-radio :value="90" class="w-[70px]">三个月</a-radio>
-          <a-radio :value="185" class="w-[70px]">半年</a-radio>
-          <a-radio :value="365" class="w-[70px]">一年</a-radio>
-          <a-radio :value="730" class="w-[70px]">二年</a-radio>
+          <a-radio :value="30" class="w-[70px]">
+            一个月
+          </a-radio>
+          <a-radio :value="60" class="w-[70px]">
+            二个月
+          </a-radio>
+          <a-radio :value="90" class="w-[70px]">
+            三个月
+          </a-radio>
+          <a-radio :value="185" class="w-[70px]">
+            半年
+          </a-radio>
+          <a-radio :value="365" class="w-[70px]">
+            一年
+          </a-radio>
+          <a-radio :value="730" class="w-[70px]">
+            二年
+          </a-radio>
         </a-radio-group>
         <a-input-number v-model="form.day" class="w-[120px]" placeholder="自定义天数" />
       </a-form-item>
-      <a-form-item field="date" label="有效期" v-show="showFormItem.includes('date')">
+      <a-form-item v-show="showFormItem.includes('date')" field="date" label="有效期">
         <a-date-picker v-model="form.date" placeholder="请选择有效期" />
       </a-form-item>
       <a-form-item field="renew" label="是否续费">
         <a-radio-group v-model="form.renew" @change="handleRenew">
-          <a-radio :value="1">续费</a-radio>
-          <a-radio :value="0">修改有效期</a-radio>
+          <a-radio :value="1">
+            续费
+          </a-radio>
+          <a-radio :value="0">
+            修改有效期
+          </a-radio>
         </a-radio-group>
       </a-form-item>
-      <a-form-item field="money" label="金额" v-show="showFormMoney">
+      <a-form-item v-show="showFormMoney" field="money" label="金额">
         <a-input-number v-model="form.money" placeholder="续费金额" />
       </a-form-item>
       <a-form-item field="remark" label="备注">
@@ -38,46 +60,37 @@
   </BasicModal>
 </template>
 
-<script lang="ts">
-export default {
-  name: 'ChangeEndDataModal',
-}
-</script>
-
 <script lang="ts" setup>
 import { BasicModal, useModalInner } from '@cps/modal'
-import { reactive, ref } from 'vue'
 import { isMobile } from '@/utils'
 import { useApi } from '@/api'
+const emit = defineEmits(['ok', 'register'])
 
 const formRef = ref()
 const form = reactive({ type: 1, day: 0, date: '', renew: 1, money: 0, remark: '会员续费' })
 
 const showFormItem = ref(['day'])
-const handleType = type => {
+const handleType = (type) => {
   const enumShowFormItem = [[], ['day'], ['day'], ['date']]
   showFormItem.value = enumShowFormItem[type]
 }
 
 const showFormMoney = ref(true)
-const handleRenew = renew => {
+const handleRenew = (renew) => {
   showFormMoney.value = !!renew
-  if (renew) {
+  if (renew)
     form.remark = '会员续费'
-  } else {
+  else
     form.remark = '修改有效期'
-  }
 }
 
 const ids = ref([])
-const emit = defineEmits(['ok', 'register'])
-const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async data => {
+const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async (data) => {
   setModalProps({ title: '修改有效期', width: isMobile ? '100%' : '600px' })
-  console.log(data)
   ids.value = data.ids
 })
 const handleOk = async () => {
-  //指定有效期时,date必填
+  // 指定有效期时,date必填
   if (form.type === 3 && !form.date) {
     formRef.value.setFields({
       date: {
@@ -114,7 +127,8 @@ const handleOk = async () => {
       emit('ok')
       closeModal()
     }
-  } finally {
+  }
+  finally {
     changeOkLoading(false)
   }
 }
