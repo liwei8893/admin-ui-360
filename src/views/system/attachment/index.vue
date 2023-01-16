@@ -127,6 +127,7 @@
 import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
 import { useI18n } from 'vue-i18n'
 import { Message, Notification } from '@arco-design/web-vue'
+import { downloadByUrl } from '@/utils'
 import attachment from '@/api/system/attachment'
 import commonApi from '@/api/common'
 import tool from '@/utils/tool'
@@ -153,29 +154,40 @@ const switchMode = () => {
   mode.value = mode.value === 'list' ? 'window' : 'list'
 }
 
+const uploadDone = () => {
+  crudRef.value.refresh()
+}
+
+const copy = async (record) => {
+  const url = tool.attachUrl(record.url)
+  if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(url)
+    Message.success('复制成功!')
+  }
+  else {
+    Notification.info({
+      title: '浏览器无法自动复制,请手动复制!',
+      content: url,
+      closable: true,
+      duration: 0,
+    })
+  }
+}
+
 const download = async (record) => {
-  let url = ''
   const storeMode = getStoreMode(record.storage_mode)
-
-  if (storeMode !== 'LOCAL') {
-    Message.info('处理中...')
-    const domain = upload.storage[storeMode]
-    url = domain + record.url
+  if (storeMode !== 'QINIU') {
+    Message.info('该文件不支持下载!')
+    return
   }
-  else {
-    // 文件上传在本地则请求后端下载
-    Message.info('请求服务器下载文件中...')
-    url = `system/downloadById?id=${record.id}`
-  }
-
-  const response = await commonApi.download(url, 'get')
-  if (response) {
-    tool.download(response, (storeMode !== 'LOCAL') ? record.origin_name : '')
-    Message.success('请求成功，文件开始下载')
-  }
-  else {
+  const fileName = record.origin_name.split('.').at(0)
+  const url = tool.attachUrl(record.url)
+  const state = downloadByUrl({ url, fileName })
+  if (!state) {
     Message.error('文件下载失败')
+    return
   }
+  Message.success('文件下载成功!')
 }
 
 const handlerChange = (val) => {
