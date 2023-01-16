@@ -16,7 +16,6 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
 })
 
 const handleOk = async () => {
-  console.log(content.value)
   closeModal()
   emit('success')
 }
