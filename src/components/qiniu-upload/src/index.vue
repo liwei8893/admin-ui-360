@@ -56,6 +56,7 @@
         :disabled="props.disabled"
         :tip="props.tip"
         :draggable="draggable"
+        :multiple="props.multiple"
         :show-retry-button="false"
         :show-cancel-button="false"
         @before-remove="removeFile"
@@ -97,6 +98,7 @@ import { useQiniuUpload } from '@cps/ma-upload/src/useQiniuUpload'
 import { buildUUID } from '@/utils'
 
 const props = defineProps({
+  multiple: { type: Boolean, default: true },
   modelValue: { type: String, default: '' },
   title: { type: String, default: 'buttonText' },
   icon: { type: String, default: 'icon-plus' },
