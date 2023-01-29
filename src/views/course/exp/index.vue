@@ -1,14 +1,11 @@
-<script lang="tsx">
-export default { name: 'course:exp' }
-</script>
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef"> </ma-crud>
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
   </div>
 </template>
+
 <script setup lang="tsx">
-import { ref, reactive } from 'vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 
@@ -115,6 +112,7 @@ const columns = reactive<BasicColumn[]>([
           code: 5,
         },
       ],
+      props: { label: 'label', value: 'code' },
       translation: true,
     },
   },
@@ -185,6 +183,7 @@ const columns = reactive<BasicColumn[]>([
           code: 10,
         },
       ],
+      props: { label: 'label', value: 'code' },
       translation: true,
     },
   },
@@ -236,4 +235,8 @@ const columns = reactive<BasicColumn[]>([
     },
   },
 ])
+</script>
+
+<script lang="tsx">
+export default { name: 'course:exp' }
 </script>
