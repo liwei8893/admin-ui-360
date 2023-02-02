@@ -32,6 +32,7 @@ import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useModal } from '@cps/modal'
+import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
@@ -81,6 +82,14 @@ const crud = reactive<BasicCrud>({
     params.withTags = true
   },
   api: question.list.getList,
+  afterRequest: (data) => {
+    data.forEach((item) => {
+      item.classify_id = String(item.classify_id)
+      item.ques_type = String(item.ques_type)
+      item.created_at = formatToDateTime(item.created_at)
+      item.updated_at = formatToDateTime(item.updated_at)
+    })
+  },
   add: {
     show: false,
     api: question.list.save,

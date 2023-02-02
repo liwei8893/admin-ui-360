@@ -18,30 +18,6 @@ export default {
   },
 
   /**
-   * 添加错题表
-   * @returns
-   */
-  save(data = {}) {
-    return request({
-      url: 'question/history/save',
-      method: 'post',
-      data,
-    })
-  },
-
-  /**
-   * 更新错题表数据
-   * @returns
-   */
-  update(id, data = {}) {
-    return request({
-      url: `question/history/update/${id}`,
-      method: 'put',
-      data,
-    })
-  },
-
-  /**
    * 读取错题表
    * @returns
    */
