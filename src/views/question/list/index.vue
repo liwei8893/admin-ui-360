@@ -86,6 +86,7 @@ const crud = reactive<BasicCrud>({
     data.forEach((item) => {
       item.classify_id = String(item.classify_id)
       item.ques_type = String(item.ques_type)
+      item.knows_id = Number(item.knows_id)
       item.created_at = formatToDateTime(item.created_at)
       item.updated_at = formatToDateTime(item.updated_at)
     })
