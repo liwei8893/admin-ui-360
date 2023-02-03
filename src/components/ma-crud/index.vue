@@ -215,7 +215,7 @@
       <a-pagination
         v-model:current="requestParams[config.request.page]"
         :total="total"
-        :show-total="!isMobile"
+        show-total
         show-jumper
         show-page-size
         :simple="isMobile"
