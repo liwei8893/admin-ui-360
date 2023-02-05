@@ -8,6 +8,8 @@ export interface BasicCrud {
   // 请求接口之前修改参数
   beforeRequest?: (params) => void
   afterRequest?: (tableData) => void
+  // 搜索之前修改参数
+  beforeSearch?: (params: Record<string, any>) => void
   // 主键名称
   pk?: string
   // 设置选择列

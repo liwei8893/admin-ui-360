@@ -1,24 +1,42 @@
 <template>
   <BasicModal v-bind="$attrs" title="购买记录" @register="registerModal" @ok="handleOk">
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+    <ma-crud ref="crudRef" v-model:selected-keys="selected" :crud="crud" :columns="columns">
+      <template #tableAfterButtons>
+        <a-button v-auth="['course:history:batchChangeGrade']" type="primary" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangeGrade">
+          更换购买年级
+        </a-button>
+      </template>
+    </ma-crud>
+    <ChangeGradeModal @register="registerChangeGradeModal" @success="onChangeGradeSuccess" />
   </BasicModal>
 </template>
 
 <script lang="tsx" setup>
-import { useModalInner } from '@cps/modal'
+import { Message } from '@arco-design/web-vue'
+import { useModal, useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import BasicModal from '@cps/modal/src/BasicModal.vue'
+import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 const emit = defineEmits(['success', 'register'])
 
+const selected = ref<number[]>([])
 const crudRef = ref()
 const crud = reactive<BasicCrud>({
+  rowSelection: {
+    showCheckedAll: true,
+    type: 'checkbox',
+  },
   autoRequest: false,
   searchLabelWidth: '75px',
   showIndex: false,
   pk: 'id',
   api: useApi.course.history.getHistoryList,
+  beforeSearch: (params) => {
+    if (params?.users_mobile)
+      params.users_mobile = params.users_mobile.split(' ')
+  },
   beforeRequest: (params) => {
     params.orderBy = ['created_at']
     params.orderType = ['desc']
@@ -128,8 +146,11 @@ const columns = reactive<BasicColumn[]>([
     },
   },
 ])
+
+const courseInfo = ref()
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
   const { record } = data
+  courseInfo.value = record
   setModalProps({ fullscreen: true, title: `${record.title}-购买记录` ?? '购买记录' })
   crud.requestParams = {
     shop_id: record.id,
@@ -141,6 +162,21 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
 
 const handleOk = async () => {
   closeModal()
+}
+// 注册
+const [registerChangeGradeModal, { openModal: openGradeModal }] = useModal()
+const onChangeGrade = () => {
+  if (!selected.value.length) {
+    Message.info('请先选择用户')
+    return
+  }
+  openGradeModal(true, {
+    ids: selected,
+    info: courseInfo,
+  })
+}
+const onChangeGradeSuccess = () => {
+  crudRef.value.refresh()
 }
 </script>
 
