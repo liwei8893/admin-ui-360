@@ -1,5 +1,5 @@
 <template>
-  <BasicModal v-bind="$attrs" title="更换购买年级" @register="registerModal" @ok="handleOk">
+  <BasicModal v-bind="$attrs" title="更换购买年级" :on-before-ok="handleBeforeOk" @register="registerModal" @ok="handleOk">
     <a-form ref="formRef" :model="form">
       <a-form-item field="type" label="变更类型">
         <a-radio-group v-model="form.type">
@@ -55,12 +55,20 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
 })
 
 const formRef = shallowRef()
-const handleOk = async () => {
+const handleBeforeOk = async () => {
   const params = { ids: orderIds.value, courseId: form.value.courseId, grade: form.value.grade, type: form.value.type }
-  await useApi.course.history.batchChangeGrade(params)
-  Message.success('修改成功!')
+  try {
+    await useApi.course.history.batchChangeGrade(params)
+    Message.success('修改成功!')
+    return true
+  }
+  catch (e) {
+  }
+  return false
+}
+const handleOk = async () => {
   closeModal()
-  emit('success', params)
+  emit('success')
 }
 </script>
 
