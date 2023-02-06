@@ -16,11 +16,15 @@
         <a-link v-auth="['order:changeOrder']" type="primary" @click="changeStatus(record)">
           异动
         </a-link>
+        <a-link v-if="record?.shop_id === 950" v-auth="['order:changeOrder']" type="primary" @click="onChangeGrade(record)">
+          修改年级
+        </a-link>
       </template>
     </ma-crud>
     <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
     <ViewUsersRenew @register="registerRenewModal" />
     <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
+    <ChangeGradeModal @register="registerChangeGradeModal" @success="onChangeStatusOk" />
   </div>
 </template>
 
@@ -31,6 +35,7 @@ import { useModal } from '@cps/modal'
 import ChangeEndData from './ChangeEndDataModal.vue'
 import ViewUsersRenew from './ViewUsersRenewModal.vue'
 import ChangeStatusModal from './ChangeStatusModal.vue'
+import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { dateUtil, formatToDateTime } from '@/utils'
@@ -88,7 +93,7 @@ const crud = reactive<BasicCrud>({
     })
   },
   operationColumn: true,
-  operationWidth: 100,
+  operationWidth: 140,
   operationColumnText: '操作',
   isDbClickEdit: false,
 })
@@ -211,6 +216,15 @@ const columns = reactive<BasicColumn[]>([
     editDisplay: false,
   },
 ])
+// 修改年级注册
+const [registerChangeGradeModal, { openModal: openGradeModal }] = useModal()
+const onChangeGrade = (record) => {
+  const courseInfo = { title: record.shop_name, id: record.shop_id }
+  openGradeModal(true, {
+    ids: [record.id],
+    info: courseInfo,
+  })
+}
 </script>
 
 <script lang="tsx">

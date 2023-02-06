@@ -37,7 +37,13 @@ import { useApi } from '@/api'
 
 const emit = defineEmits(['success', 'register'])
 
-const form = ref({ grade: [], courseId: undefined, courseTitle: '', type: 0 })
+interface FormType {
+  grade: number[]
+  courseId?: number
+  courseTitle: string
+  type: 0 | 1 | 2
+}
+const form = ref<FormType>({ grade: [], courseId: undefined, courseTitle: '', type: 0 })
 
 const dictStore = useDictStore()
 const orderIds = ref<number[]>([])
