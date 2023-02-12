@@ -66,7 +66,7 @@ const columns = reactive([
       const color = ['arcoblue', 'red']
       return (
           <A-Tag color={color[record.status]} bordered>
-            {record.status === '1' ? '续费' : '修改有效期'}
+            {record.status === 1 ? '续费' : '修改有效期'}
           </A-Tag>
       )
     },

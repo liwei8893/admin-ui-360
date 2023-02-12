@@ -6,7 +6,7 @@ export const orderList = (params = {}) => request.get({
 })
 
 export const orderAudit = (params: { ids: number[];pay_states: 7 | 9;cause_text?: string }) => request.post({
-  url: 'order/audit/orderAudit',
+  url: 'order/audit/auditOrder',
   params,
 })
 
