@@ -11,13 +11,9 @@
 <template>
   <div class="ma-content-block">
     <a-space class="flex">
-      <a-button type="primary" @click="visible = true">
-        <icon-select-all /> {{ props.text }}
-      </a-button>
-      <a-tag v-if="props.isEcho" size="large" color="blue">
-        已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位
-      </a-tag>
-      <a-input-tag v-if="props.isEcho" v-model="userList" :style="{ width: '320px' }" :placeholder="`请点击前面按钮${props.text}`" :max-tag-count="3" disabled />
+      <a-button type="primary" @click="visible = true"><icon-select-all /> {{ props.text }}</a-button>
+      <a-tag size="large" color="blue" v-if="props.isEcho">已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位</a-tag>
+      <a-input-tag v-model="userList" v-if="props.isEcho" :style="{ width:'320px' }" :placeholder="'请点击前面按钮' + props.text" :max-tag-count="3" disabled/>
     </a-space>
 
     <a-modal v-model:visible="visible" width="1000px" draggable :on-before-ok="close" unmount-on-close>

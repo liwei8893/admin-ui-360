@@ -240,8 +240,8 @@
 </template>
 
 <script setup>
+import config from '@/config/crud'
 import { isFunction } from 'lodash-es'
-import { Message } from '@arco-design/web-vue'
 import { VideoPreview } from '@cps/basic'
 import { useModal } from '@cps/modal'
 
@@ -250,12 +250,12 @@ import MaForm from './components/form.vue'
 import MaSetting from './components/setting.vue'
 import MaImport from './components/import.vue'
 import MaColumn from './components/column.vue'
-import config from '@/config/crud'
 import checkAuth from '@/directives/auth/auth'
-import { isArray, isMobile } from '@/utils'
+import checkRole from '@/directives/role/role'
+import { Message } from '@arco-design/web-vue'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
-import { useTimeoutFn } from '@/libs/use'
+import { isArray, isMobile } from '@/utils'
 import globalColumn from '@/config/column.ts'
 
 const settingProps = defineProps({
@@ -265,7 +265,8 @@ const settingProps = defineProps({
   pagination: { type: Boolean, default: false },
   // 设置每页记录数
   pageSizeOption: { type: Array, default: () => [] },
-
+  // 每页记录数，会覆盖掉 config/crud.js 的全局配置
+  pageSize: undefined,
   // 增删改查设置
   crud: {
     type: Object,
@@ -912,7 +913,7 @@ defineExpose({
 
 <style scoped lang="less">
 .__search-panel {
-  transition: display 1s; overflow: hidden;
+  transition: display 1s; overflow: hidden; width: 100%;
 }
 
 ._crud-footer {
