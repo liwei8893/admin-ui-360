@@ -1,6 +1,20 @@
 {
-  "extends": "@vue/tsconfig/tsconfig.web.json",
   "compilerOptions": {
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "strict": true,
+    "jsx": "preserve",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "lib": [
+      "ESNext",
+      "DOM"
+    ],
+    "skipLibCheck": true,
+    "noEmit": true,
     "allowJs": true,
     "noImplicitAny": false,
     "baseUrl": ".",
@@ -18,10 +32,6 @@
         "vue-i18n/dist/vue-i18n.cjs.js"
       ]
     },
-    "lib": [
-      "dom",
-      "esnext"
-    ],
     "types": [
       "vite/client",
       "unplugin-vue-define-options/macros-global"
@@ -37,7 +47,7 @@
   ],
   "references": [
     {
-      "path": "./tsconfig.config.json"
+      "path": "./tsconfig.node.json"
     }
   ]
 }

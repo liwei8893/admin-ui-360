@@ -32,9 +32,9 @@
                 :validate-status="item.validateStatus"
               >
                 <slot
+                  v-if="item.formType !== 'form-group' && item.formType !== 'form-table'"
                   :name="`form-${item.dataIndex}`"
                   v-bind="{ form, item }"
-                  v-if="item.formType !== 'form-group' && item.formType !== 'form-table'"
                 >
                   <a-select
                     v-if="item.formType === 'select'"
@@ -242,14 +242,14 @@
                   />
                 </slot>
 
-                <ma-form-table
-                  v-else-if="item.formType == 'form-table'"
+                <MaFormTable
+                  v-else-if="item.formType === 'form-table'"
                   v-model="form[item.dataIndex]"
                   :config="item.formTableConfig ?? {}"
-                  :dataIndex="item.dataIndex"
+                  :data-index="item.dataIndex"
                   :columns="item.childrenForm"
-                  :emptyRow="item.emptyRow ?? 0"
-                  :cascaderKeys="formTableKeys[item.dataIndex] ?? {}"
+                  :empty-row="item.emptyRow ?? 0"
+                  :cascader-keys="formTableKeys[item.dataIndex] ?? {}"
                 >
                   <template #formTableButton>
                     <slot name="formTableButton" />
@@ -264,17 +264,17 @@
                       v-bind="{ record, tableItem, tableIndex }"
                     />
                   </template>
-                </ma-form-table>
+                </MaFormTable>
 
-                <ma-form-group
+                <MaFormGroup
                   v-else
                   v-model="form[item.dataIndex]"
                   :options="item.childrenOptions"
                   :columns="item.childrenForm"
-                  :emptyRow="item.emptyRow ?? 0"
+                  :empty-row="item.emptyRow ?? 0"
                   :config="item.formTableConfig ?? {}"
-                  :cascaderKeys="formTableKeys[item.dataIndex] ?? {}"
-                  :dataIndex="item.dataIndex"
+                  :cascader-keys="formTableKeys[item.dataIndex] ?? {}"
+                  :data-index="item.dataIndex"
                 >
                   <template
                     v-for="(groupItem, groupIndex) in item.childrenForm"
@@ -304,9 +304,9 @@
                   :validate-status="item.validateStatus"
                 >
                   <slot
+                    v-if="item.formType !== 'form-group' && item.formType !== 'form-table'"
                     :name="`form-${item.dataIndex}`"
                     v-bind="{ form, item }"
-                    v-if="item.formType !== 'form-group' && item.formType !== 'form-table'"
                   >
                     <a-select
                       v-if="item.formType === 'select'"
@@ -515,15 +515,15 @@
                     />
                   </slot>
 
-                  <ma-form-table
+                  <MaFormTable
                     v-else-if="item.formType === 'form-table'"
                     v-model="form[item.dataIndex]"
                     :columns="item.childrenForm"
                     :config="item.formTableConfig ?? {}"
-                    :dataIndex="item.dataIndex"
-                    :parentColumns="columns"
-                    :emptyRow="item.emptyRow ?? 0"
-                    :cascaderKeys="formTableKeys[item.dataIndex] ?? {}"
+                    :data-index="item.dataIndex"
+                    :parent-columns="columns"
+                    :empty-row="item.emptyRow ?? 0"
+                    :cascader-keys="formTableKeys[item.dataIndex] ?? {}"
                   >
                     <template #formTableButton>
                       <slot name="formTableButton" />
@@ -538,17 +538,17 @@
                         v-bind="{ record, tableItem, tableIndex }"
                       />
                     </template>
-                  </ma-form-table>
+                  </MaFormTable>
 
-                  <ma-form-group
+                  <MaFormGroup
                     v-else
                     v-model="form[item.dataIndex]"
                     :options="item.childrenOptions"
                     :columns="item.childrenForm"
                     :config="item.formTableConfig ?? {}"
-                    :dataIndex="item.dataIndex"
-                    :emptyRow="item.emptyRow ?? 0"
-                    :cascaderKeys="formTableKeys[item.dataIndex] ?? {}"
+                    :data-index="item.dataIndex"
+                    :empty-row="item.emptyRow ?? 0"
+                    :cascader-keys="formTableKeys[item.dataIndex] ?? {}"
                   >
                     <template
                       v-for="(groupItem, groupIndex) in item.childrenForm"
@@ -599,10 +599,9 @@ import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
 import { SelectCourse, SelectResource, SelectTag } from '@cps/basic-select/index.ts'
 import MaFormGroup from './formGroup.vue'
+import MaFormTable from './formTable.vue'
 import commonApi from '@/api/common'
 import { request } from '@/utils/request'
-import MaFormTable from './formTable.vue'
-
 
 const props = defineProps({
   modelValue: Object,
@@ -707,7 +706,7 @@ const init = () => {
       }
 
       // 针对联动数据加载回显
-      if (item.cascaderItem || item.childrenCascaderItem || item.cascaderFormTable) {
+      if (item.cascaderItem || item.childrenCascaderItem || item.cascaderFormTable)
         handlerCascader(form.value[item.dataIndex], item)
 
       if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
@@ -717,12 +716,7 @@ const init = () => {
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
         }
         else if (item.dict.url) {
-          const response = await requestDict(
-            item.dict.url,
-            item.dict.method || 'GET',
-            item.dict.params || {},
-            item.dict.body || {},
-          )
+          const response = await requestDict(item.dict.url, item.dict.method || 'GET', item.dict.params || {}, item.dict.body || {})
           if (response.data)
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
         }
@@ -760,10 +754,10 @@ const handlerProps = (allowType, item, tmpArr) => {
   let data = []
   const tran = {}
   if (allowType.includes(item.formType)) {
-    data = tmpArr.map(dicItem => {
-      const label = dicItem[ (item.dict.props && item.dict.props.label) || 'label'  ]
-      let tmp = dicItem[ (item.dict.props && item.dict.props.value) || 'value' ]
-      const value = tmp + ''
+    data = tmpArr.map((dicItem) => {
+      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
+      const tmp = dicItem[(item.dict.props && item.dict.props.value) || 'value']
+      const value = `${tmp}`
       tran[value] = label
       return { label, value }
     })
@@ -811,12 +805,14 @@ const handlerCascader = (val, column) => {
       }
     })
     formLoading.value = false
-  } else if (column.cascaderFormTable && isArray(column.cascaderFormTable) && column.cascaderFormTable.length > 0 && val) {
+  }
+  else if (column.cascaderFormTable && isArray(column.cascaderFormTable) && column.cascaderFormTable.length > 0 && val) {
     column.cascaderFormTable.map(name => formTableKeys.value[name] = val)
-  } else if (column.childrenCascaderItem && isArray(column.childrenCascaderItem) && column.childrenCascaderItem.length > 0 && val) {
+  }
+  else if (column.childrenCascaderItem && isArray(column.childrenCascaderItem) && column.childrenCascaderItem.length > 0 && val) {
     formLoading.value = true
-    column.childrenCascaderItem.map(async name => {
-      if (name.indexOf('.') > -1) {
+    column.childrenCascaderItem.map(async (name) => {
+      if (name.includes('.')) {
         const field = name.split('.')
         formTableKeys.value[field[0]] = formTableKeys.value[field[0]] ?? {}
         formTableKeys.value[field[0]][field[1]] = val

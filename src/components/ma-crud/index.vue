@@ -240,19 +240,18 @@
 </template>
 
 <script setup>
-import config from '@/config/crud'
 import { isFunction } from 'lodash-es'
 import { VideoPreview } from '@cps/basic'
 import { useModal } from '@cps/modal'
 
+import { Message } from '@arco-design/web-vue'
 import MaSearch from './components/search.vue'
 import MaForm from './components/form.vue'
 import MaSetting from './components/setting.vue'
 import MaImport from './components/import.vue'
 import MaColumn from './components/column.vue'
 import checkAuth from '@/directives/auth/auth'
-import checkRole from '@/directives/role/role'
-import { Message } from '@arco-design/web-vue'
+import config from '@/config/crud'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
 import { isArray, isMobile } from '@/utils'
@@ -265,7 +264,7 @@ const settingProps = defineProps({
   pagination: { type: Boolean, default: false },
   // 设置每页记录数
   pageSizeOption: { type: Array, default: () => [] },
-  // 每页记录数，会覆盖掉 config/crud.js 的全局配置
+  // 每页记录数，会覆盖掉 config/crud.ts 的全局配置
   pageSize: undefined,
   // 增删改查设置
   crud: {

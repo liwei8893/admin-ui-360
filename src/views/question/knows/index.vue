@@ -134,19 +134,19 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: '春季',
-          code: '1',
+          value: '1',
         },
         {
           label: '暑期',
-          code: '2',
+          value: '2',
         },
         {
           label: '秋季',
-          code: '3',
+          value: '3',
         },
         {
           label: '寒假',
-          code: '4',
+          value: '4',
         },
       ],
       translation: true,
@@ -220,6 +220,14 @@ const columns = reactive<BasicColumn[]>([
       },
       translation: true,
     },
+  },
+  {
+    title: '封面',
+    dataIndex: 'img',
+    formType: 'QiniuUpload',
+    accept: '.jpg,.jpeg,.png',
+    search: false,
+    hide: true,
   },
   {
     title: '关联课程',

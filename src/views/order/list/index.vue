@@ -27,6 +27,7 @@ const crud = reactive<BasicCrud>({
     params.noDeleteOrder = true
     params.orderBy = ['created_at']
     params.orderType = ['desc']
+    params.created_at_time = []
     if (params.created_date?.length === 2) {
       const tmpTime: string[] = []
       tmpTime.push(`${params.created_date[0]} ${params?.created_time?.[0] ?? '00:00:00'}`)
@@ -38,6 +39,9 @@ const crud = reactive<BasicCrud>({
   },
   afterRequest: (tableData) => {
     tableData.forEach((item) => {
+      // item.pay_states = String(item.pay_states)
+      // item.pay_type = String(item.pay_type)
+      // item.tag_type = String(item.tag_type)
       item.created_at = formatToDateTime(item.created_at)
     })
   },
@@ -82,6 +86,19 @@ const columns = reactive<BasicColumn[]>([
     searchSort: 99,
     customRender: ({ record }) => {
       return <span>{record?.users?.mobile ?? ''}</span>
+    },
+  },
+  {
+    title: '用户年级',
+    dataIndex: 'users_grade_id',
+    formType: 'select',
+    width: 100,
+    search: false,
+    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    customRender: ({ record }) => {
+      const gradeMap = dictStore.getGradeDict
+      const gradeName = gradeMap.find(item => item.key === String(record?.users?.grade_id))?.title ?? ''
+      return <span>{gradeName}</span>
     },
   },
   {
@@ -196,11 +213,11 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: '微信',
-          code: '1',
+          value: '1',
         },
         {
           label: '管理员赠送',
-          code: '6',
+          value: '6',
         },
       ],
       translation: true,
@@ -216,15 +233,15 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: 'PC',
-          code: '1',
+          value: '1',
         },
         {
           label: 'H5',
-          code: '4',
+          value: '4',
         },
         {
           label: '微信内置H5',
-          code: '6',
+          value: '6',
         },
       ],
       translation: true,
@@ -240,15 +257,15 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: '正常',
-          code: '1',
+          value: '1',
         },
         {
           label: '暂停',
-          code: '0',
+          value: '0',
         },
         {
           label: '退费',
-          code: '2',
+          value: '2',
         },
       ],
       translation: true,

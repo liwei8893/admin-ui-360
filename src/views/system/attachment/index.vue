@@ -104,7 +104,7 @@
             height="40px"
             :src="tool.attachUrl(record.url, getStoreMode(record.storage_mode))"
           />
-          <a-avatar v-else shape="square" style="top: 0px">
+          <a-avatar v-else shape="square" style="top: 0">
             {{ record.suffix }}
           </a-avatar>
         </template>
@@ -124,12 +124,12 @@
 </template>
 
 <script setup>
+import { Message, Notification } from '@arco-design/web-vue'
 import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
 import { useI18n } from 'vue-i18n'
-import { Message, Notification } from '@arco-design/web-vue'
-import { downloadByUrl } from '@/utils'
-import attachment from '@/api/system/attachment'
 import commonApi from '@/api/common'
+import attachment from '@/api/system/attachment'
+import { downloadByUrl } from '@/utils'
 import tool from '@/utils/tool'
 
 const { t } = useI18n()
@@ -145,8 +145,7 @@ onMounted(async () => {
 })
 
 const handlerClick = async (value) => {
-  const type = value[0] === 'all' ? undefined : value[0]
-  crudRef.value.requestParams.mime_type = type
+  crudRef.value.requestParams.mime_type = value[0] === 'all' ? undefined : value[0]
   crudRef.value.refresh()
 }
 

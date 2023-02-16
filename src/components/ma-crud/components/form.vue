@@ -31,13 +31,13 @@
         @submit="submit"
       >
         <div class="w-full">
-          <template v-if="(! setting.layout || setting.layout === 'auto')">
-            <div :class="`grid grid-cols-1 lg:grid-cols-${ (! setting.layout || setting.layout === 'auto') ? ( setting.cols || 1 ) : 1}`">
+          <template v-if="(!setting.layout || setting.layout === 'auto')">
+            <div :class="`grid grid-cols-1 lg:grid-cols-${(!setting.layout || setting.layout === 'auto') ? (setting.cols || 1) : 1}`">
               <template v-for="(item, index) in columns" :key="index">
                 <a-form-item
                   v-if="
-                    formItemShow(item) &&
-                    ! ['__index', '__operation'].includes(item.dataIndex)
+                    formItemShow(item)
+                      && !['__index', '__operation'].includes(item.dataIndex)
                   "
                   v-show="(typeof item.display == 'undefined' || item.display === true)"
                   :label="item.title"
@@ -75,7 +75,9 @@
                       <a-checkbox
                         v-for="option in formDictData[item.dataIndex]"
                         :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                      >{{ option.label }}</a-checkbox>
+                      >
+                        {{ option.label }}
+                      </a-checkbox>
                     </a-checkbox-group>
 
                     <a-radio-group
@@ -89,13 +91,15 @@
                       <a-radio
                         v-for="option in formDictData[item.dataIndex]"
                         :key="option" :value="Number.isInteger(form[item.dataIndex]) ? parseInt(option.value) : option.value"
-                      >{{ option.label }}</a-radio>
+                      >
+                        {{ option.label }}
+                      </a-radio>
                     </a-radio-group>
 
                     <a-transfer
                       v-else-if="item.formType === 'transfer'"
-                      :title="['源数据', '目标数据']"
                       v-model="form[item.dataIndex]"
+                      :title="['源数据', '目标数据']"
                       :show-search="item.showSearch"
                       :disabled="formItemDisabled(item) || item.disabled"
                       :readonly="formItemReadonly(item) || item.readonly"
@@ -124,7 +128,7 @@
                     <a-tree-select
                       v-else-if="item.formType === 'treeSelect' || item.formType === 'tree-select'"
                       v-model="form[item.dataIndex]"
-                      :treeProps="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
+                      :tree-props="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
                       :placeholder="item.placeholder || `请选择${item.title}，可通过 key 搜索`"
                       :disabled="formItemDisabled(item) || item.disabled"
                       :readonly="formItemReadonly(item) || item.readonly"
@@ -142,8 +146,8 @@
                     />
 
                     <component
-                      v-else-if="['date', 'range', 'time'].includes(item.formType)"
                       :is="getComponent(item)"
+                      v-else-if="['date', 'range', 'time'].includes(item.formType)"
                       v-model="form[item.dataIndex]"
                       :placeholder="item.formType === 'range'
                         ? ['请选择开始时间', '请选择结束时间']
@@ -163,8 +167,8 @@
                     />
 
                     <component
-                      v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
                       :is="getComponent(item)"
+                      v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
                       v-model="form[item.dataIndex]"
                       :placeholder="item.placeholder || `请选择${item.title}`"
                       :format="item.format || ''"
@@ -178,8 +182,8 @@
                     />
 
                     <component
-                      v-else-if="item.formType === 'mention'"
                       :is="getComponent(item)"
+                      v-else-if="item.formType === 'mention'"
                       v-model="form[item.dataIndex]"
                       :placeholder="item.placeholder || `请输入${item.title}`"
                       :disabled="formItemDisabled(item) || item.disabled"
@@ -194,8 +198,8 @@
                     />
 
                     <component
-                      v-else-if="item.formType === 'component'"
                       :is="item.dataIndex"
+                      v-else-if="item.formType === 'component'"
                       :columns="columns"
                       :item="item"
                     />
@@ -209,15 +213,15 @@
                       @click="item.click && item.click($event, { form, item, currentAction, index })"
                       @blur="item.blur && item.blur($event, { form, item, currentAction, index })"
                     >
-                      <template #icon v-if="item.icon" >
+                      <template v-if="item.icon" #icon>
                         <component :is="item.icon" />
                       </template>
-                      {{ item.text || ''}}
+                      {{ item.text || '' }}
                     </a-button>
 
                     <component
-                      v-else
                       :is="getComponent(item)"
+                      v-else
                       v-model="form[item.dataIndex]"
                       :placeholder="item.placeholder || `请输入${item.title}`"
                       :disabled="formItemDisabled(item) || item.disabled"
@@ -233,7 +237,7 @@
                       :allow-half="item.half"
                       :type="item.type"
                       :autocomplete="
-                        (item.formType === 'input-password' || item.type == 'password') ? 'off' : item.autocomplete
+                        (item.formType === 'input-password' || item.type === 'password') ? 'off' : item.autocomplete
                       "
                       :limit="item.limit || 0"
                       :accept="item.accept || '*'"
@@ -252,24 +256,24 @@
                       :mode="item.mode"
                       :height="item.height || undefined"
                       :language="item.language || 'javascript'"
-                      :isBind="item.language || false"
+                      :is-bind="item.language || false"
                       allow-clear
+                      :style="item.style"
                       @change="item.change && item.change($event, { form, item, currentAction, index })"
                       @click="item.click && item.click($event, { form, item, currentAction, index })"
                       @blur="item.blur && item.blur($event, { form, item, currentAction, index })"
-                      :style="item.style"
                     />
                   </template>
 
-                  <ma-form-table
+                  <MaFormTable
                     v-else-if="item.formType === 'form-table'"
                     v-model="form[item.dataIndex]"
                     :columns="item.childrenForm"
                     :config="item.formTableConfig ?? {}"
-                    :dataIndex="item.dataIndex"
-                    :parentColumns="columns"
-                    :emptyRow="item.emptyRow ?? 0"
-                    :cascaderKeys="formTableKeys[item.dataIndex] ?? {}"
+                    :data-index="item.dataIndex"
+                    :parent-columns="columns"
+                    :empty-row="item.emptyRow ?? 0"
+                    :cascader-keys="formTableKeys[item.dataIndex] ?? {}"
                   >
                     <template #formTableButton>
                       <slot name="formTableButton" />
@@ -284,17 +288,17 @@
                         v-bind="{ record, tableItem, tableIndex }"
                       />
                     </template>
-                  </ma-form-table>
+                  </MaFormTable>
 
-                  <ma-form-group
+                  <MaFormGroup
                     v-else
                     v-model="form[item.dataIndex]"
                     :options="item.childrenOptions"
                     :columns="item.childrenForm"
                     :config="item.formTableConfig ?? {}"
-                    :dataIndex="item.dataIndex"
-                    :emptyRow="item.emptyRow ?? 0"
-                    :cascaderKeys="formTableKeys[item.dataIndex] ?? {}"
+                    :data-index="item.dataIndex"
+                    :empty-row="item.emptyRow ?? 0"
+                    :cascader-keys="formTableKeys[item.dataIndex] ?? {}"
                   >
                     <template
                       v-for="(groupItem, groupIndex) in item.childrenForm"
@@ -306,9 +310,11 @@
                         v-bind="{ data, groupItem, groupIndex }"
                       />
                     </template>
-                  </ma-form-group>
+                  </MaFormGroup>
 
-                  <template #extra v-if="item.formExtra">{{ item.formExtra }}</template>
+                  <template v-if="item.formExtra" #extra>
+                    {{ item.formExtra }}
+                  </template>
                 </a-form-item>
               </template>
             </div>
@@ -551,15 +557,15 @@
                     />
                   </template>
 
-                  <ma-form-table
+                  <MaFormTable
                     v-else-if="item.formType === 'form-table'"
                     v-model="form[item.dataIndex]"
                     :columns="item.childrenForm"
                     :config="item.formTableConfig ?? {}"
-                    :dataIndex="item.dataIndex"
-                    :parentColumns="columns"
-                    :emptyRow="item.emptyRow ?? 0"
-                    :cascaderKeys="formTableKeys[item.dataIndex] ?? {}"
+                    :data-index="item.dataIndex"
+                    :parent-columns="columns"
+                    :empty-row="item.emptyRow ?? 0"
+                    :cascader-keys="formTableKeys[item.dataIndex] ?? {}"
                   >
                     <template #formTableButton>
                       <slot name="formTableButton" />
@@ -574,7 +580,7 @@
                         v-bind="{ record, tableItem, tableIndex }"
                       />
                     </template>
-                  </ma-form-table>
+                  </MaFormTable>
 
                   <MaFormGroup
                     v-else
@@ -582,9 +588,9 @@
                     :options="item.childrenOptions"
                     :columns="item.childrenForm"
                     :config="item.formTableConfig ?? {}"
-                    :dataIndex="item.dataIndex"
-                    :emptyRow="item.emptyRow ?? 0"
-                    :cascaderKeys="formTableKeys[item.dataIndex] ?? {}"
+                    :data-index="item.dataIndex"
+                    :empty-row="item.emptyRow ?? 0"
+                    :cascader-keys="formTableKeys[item.dataIndex] ?? {}"
                   >
                     <template
                       v-for="(groupItem, groupIndex) in item.childrenForm"
@@ -699,7 +705,8 @@ const submit = async (done) => {
       isFunction(props.crud.beforeAdd) && await props.crud.beforeAdd(form.value)
       response = await props.crud.add.api(form.value)
       isFunction(props.crud.afterAdd) && await props.crud.afterAdd(response, form.value)
-    } else {
+    }
+    else {
       isFunction(props.crud.beforeEdit) && await props.crud.beforeEdit(form.value)
       response = await props.crud.edit.api(form.value[props.crud.pk], form.value)
       isFunction(props.crud.afterEdit) && await props.crud.afterEdit(response, form.value)
@@ -798,13 +805,12 @@ const init = () => {
           form.value[item.dataIndex] = await item.editDefaultValue(form.value)
         else if (typeof item.editDefaultValue != 'undefined')
           form.value[item.dataIndex] = item.editDefaultValue
-
-      // 针对联动数据加载回显
-      if ( item.cascaderItem || item.childrenCascaderItem || item.cascaderFormTable) {
-        handlerCascader(form.value[item.dataIndex], item)
       }
+      // 针对联动数据加载回显
+      if (item.cascaderItem || item.childrenCascaderItem || item.cascaderFormTable)
+        handlerCascader(form.value[item.dataIndex], item)
 
-      if (allowRequestFormType.includes(item.formType) && item.dict && ! cascaders.includes(item.dataIndex)) {
+      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
         if (item.dict.name) {
           const response = await commonApi.getDict(item.dict.name)
           if (response.data)
@@ -882,12 +888,14 @@ const handlerCascader = (val, column) => {
       }
     })
     dataLoading.value = false
-  } else if (column.cascaderFormTable && isArray(column.cascaderFormTable) && column.cascaderFormTable.length > 0 && val) {
+  }
+  else if (column.cascaderFormTable && isArray(column.cascaderFormTable) && column.cascaderFormTable.length > 0 && val) {
     column.cascaderFormTable.map(name => formTableKeys.value[name] = val)
-  } else if (column.childrenCascaderItem && isArray(column.childrenCascaderItem) && column.childrenCascaderItem.length > 0 && val) {
+  }
+  else if (column.childrenCascaderItem && isArray(column.childrenCascaderItem) && column.childrenCascaderItem.length > 0 && val) {
     dataLoading.value = true
-    column.childrenCascaderItem.map(async name => {
-      if (name.indexOf('.') > -1) {
+    column.childrenCascaderItem.map(async (name) => {
+      if (name.includes('.')) {
         const field = name.split('.')
         formTableKeys.value[field[0]] = formTableKeys.value[field[0]] ?? {}
         formTableKeys.value[field[0]][field[1]] = val

@@ -25,7 +25,7 @@
           </a-button>
         </a-space>
         <template v-if="props.options.layout === 'auto'">
-          <div :class="`grid grid-cols-1 lg:grid-cols-${ (props.options.layout === 'auto') ? ( props.options?.cols ?? 1 ) : 1}`">
+          <div :class="`grid grid-cols-1 lg:grid-cols-${(props.options.layout === 'auto') ? (props.options?.cols ?? 1) : 1}`">
             <template v-for="(item, idx) in rows[index]" :key="idx">
               <a-form-item
                 v-show="formItemShow"
@@ -64,7 +64,9 @@
                     <a-checkbox
                       v-for="option in getDictData(item.dataIndex, index)"
                       :key="option" :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
-                    >{{ option.label }}</a-checkbox>
+                    >
+                      {{ option.label }}
+                    </a-checkbox>
                   </a-checkbox-group>
 
                   <a-radio-group
@@ -78,13 +80,15 @@
                     <a-radio
                       v-for="option in getDictData(item.dataIndex, index)"
                       :key="option" :value="Number.isInteger(data[item.dataIndex]) ? parseInt(option.value) : option.value"
-                    >{{ option.label }}</a-radio>
+                    >
+                      {{ option.label }}
+                    </a-radio>
                   </a-radio-group>
 
                   <a-transfer
                     v-else-if="item.formType === 'transfer'"
-                    :title="['源数据', '目标数据']"
                     v-model="data[item.dataIndex]"
+                    :title="['源数据', '目标数据']"
                     :show-search="item.showSearch"
                     :disabled="item.disabled"
                     :readonly="item.readonly"
@@ -113,7 +117,7 @@
                   <a-tree-select
                     v-else-if="item.formType === 'treeSelect' || item.formType === 'tree-select'"
                     v-model="data[item.dataIndex]"
-                    :treeProps="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
+                    :tree-props="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
                     :placeholder="item.placeholder || `请选择${item.title}，可通过 key 搜索`"
                     :disabled="item.disabled"
                     :readonly="item.readonly"
@@ -131,8 +135,8 @@
                   />
 
                   <component
-                    v-else-if="['date', 'range', 'time'].includes(item.formType)"
                     :is="getComponent(item)"
+                    v-else-if="['date', 'range', 'time'].includes(item.formType)"
                     v-model="data[item.dataIndex]"
                     :placeholder="item.formType === 'range'
                       ? ['请选择开始时间', '请选择结束时间']
@@ -152,8 +156,8 @@
                   />
 
                   <component
-                    v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
                     :is="getComponent(item)"
+                    v-else-if="['month', 'year', 'week', 'quarter'].includes(item.formType)"
                     v-model="data[item.dataIndex]"
                     :placeholder="item.placeholder || `请选择${item.title}`"
                     :format="item.format || ''"
@@ -167,8 +171,8 @@
                   />
 
                   <component
-                    v-else-if="item.formType === 'mention'"
                     :is="getComponent(item)"
+                    v-else-if="item.formType === 'mention'"
                     v-model="data[item.dataIndex]"
                     :placeholder="item.placeholder || `请输入${item.title}`"
                     :disabled="item.disabled"
@@ -191,15 +195,15 @@
                     @click="item.click && item.click($event, { data, item, index })"
                     @blur="item.blur && item.blur($event, { data, item, index })"
                   >
-                    <template #icon v-if="item.icon" >
+                    <template v-if="item.icon" #icon>
                       <component :is="item.icon" />
                     </template>
-                    {{ item.text || ''}}
+                    {{ item.text || '' }}
                   </a-button>
 
                   <component
-                    v-else
                     :is="getComponent(item)"
+                    v-else
                     v-model="data[item.dataIndex]"
                     :placeholder="item.placeholder || `请输入${item.title}`"
                     :disabled="item.disabled"
@@ -215,7 +219,7 @@
                     :allow-half="item.half"
                     :type="item.type"
                     :autocomplete="
-                      (item.formType === 'input-password' || item.type == 'password') ? 'off' : item.autocomplete
+                      (item.formType === 'input-password' || item.type === 'password') ? 'off' : item.autocomplete
                     "
                     :limit="item.limit || 0"
                     :accept="item.accept || '*'"
@@ -234,15 +238,17 @@
                     :mode="item.mode"
                     :height="item.height || undefined"
                     :language="item.language || 'javascript'"
-                    :isBind="item.language || false"
+                    :is-bind="item.language || false"
                     allow-clear
+                    :style="item.style"
                     @change="item.change && item.change($event, { data, item, index })"
                     @click="item.click && item.click($event, { data, item, index })"
                     @blur="item.blur && item.blur($event, { data, item, index })"
-                    :style="item.style"
                   />
                 </slot>
-                <template #extra v-if="item.formExtra">{{ item.formExtra }}</template>
+                <template v-if="item.formExtra" #extra>
+                  {{ item.formExtra }}
+                </template>
               </a-form-item>
             </template>
           </div>
@@ -486,7 +492,7 @@
 
 <script setup>
 import { reactive, ref, watch } from 'vue'
-import { concat, isArray, isFunction } from 'lodash-es'
+import { isArray, isFunction } from 'lodash-es'
 import { request } from '@/utils/request'
 import commonApi from '@/api/common'
 
@@ -497,7 +503,7 @@ const props = defineProps({
   config: { type: Object },
   dataIndex: { type: String, default: 'datas' },
   emptyRow: { type: Number, default: 0 },
-  cascaderKeys: { type: [ Object, String, Number, Boolean ], default: {} },
+  cascaderKeys: { type: [Object, String, Number, Boolean], default: () => ({}) },
 })
 const emit = defineEmits(['update:modelValue'])
 const loading = ref(true)
@@ -523,13 +529,13 @@ watch(
 
 watch(
   () => props.cascaderKeys,
-  vl => {
-    if (JSON.stringify(vl) != JSON.stringify(cascaderKeys)) {
+  (vl) => {
+    if (JSON.stringify(vl) !== JSON.stringify(cascaderKeys)) {
       form[props.dataIndex] = []
       cascaderKeys = JSON.parse(JSON.stringify(vl))
       init()
     }
-  }, { deep: true }
+  }, { deep: true },
 )
 
 const done = (status) => {
@@ -602,7 +608,7 @@ const init = async () => {
 
   if (props.columns.length > 0) {
     props.columns.forEach((item) => {
-      if (item.cascaderItem && item.cascaderItem.length > 0)
+      if (item.cascaderItem && item.cascaderItem.length > 0) {
         item.cascaderItem.map(name => cascaderItems.value.push(name))
         form[props.dataIndex].map(async (data, index) => {
           await handlerCascader(data[item.dataIndex], item, index, false)
@@ -610,15 +616,15 @@ const init = async () => {
       }
     })
 
-    if (props.config && props.config.url && JSON.stringify( props.cascaderKeys) != '{}') {
-      let tmp = {}
+    if (props.config && props.config.url && JSON.stringify(props.cascaderKeys) !== '{}') {
+      const tmp = {}
       tmp[props.config.cascaderKeyName] = props.cascaderKeys
       const response = await request({
         url: props.config.url,
         method: props.config.method ?? 'get',
         params: Object.assign(props.config.defaultParams, tmp),
         data: Object.assign(props.config.defaultParams, tmp),
-        timeout: 10 * 1000
+        timeout: 10 * 1000,
       })
 
       form[props.dataIndex] = response.data ?? []
@@ -633,22 +639,21 @@ const init = async () => {
           const response = await commonApi.getDict(item.dict.name)
           if (response.data)
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-          }
-        } else if (item.dict.url) {
+        }
+        else if (item.dict.url) {
           const key = props.cascaderKeys[item.dataIndex]
           const url = item.dict.url
           const tmp = {}
           if (key && !props.config && !props.config.url) {
-            if (item.dict.url.indexOf('{{key}}') > 0) {
+            if (item.dict.url.indexOf('{{key}}') > 0)
               url.replace('{{key}}', key)
-            } else {
-              tmp['key'] = key
-            }
+            else
+              tmp.key = key
           }
           const params = Object.assign(item.dict.params || {}, tmp)
-          const data   = Object.assign(item.dict.data || {}, tmp)
+          const data = Object.assign(item.dict.data || {}, tmp)
           const response = await requestDict(url, item.dict.method || 'GET', params, data)
-          if (response.data) {
+          if (response.data)
             formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
         }
         else if (item.dict.data) {
@@ -666,30 +671,11 @@ const init = async () => {
       }
     })
   }
-  if (props.emptyRow > 0 && form[props.dataIndex].length == 0) {
-    for (let i = 0; i < props.emptyRow; i++) {
+  if (props.emptyRow > 0 && form[props.dataIndex].length === 0) {
+    for (let i = 0; i < props.emptyRow; i++)
       add()
-    }
   }
   loading.value = false
-}
-
-const handlerProps = (allowType, item, tmpArr) => {
-  let data = []
-  let tran = {}
-  if (allowType.includes(item.formType)) {
-    data = tmpArr.map(dicItem => {
-      const label = dicItem[ (item.dict.props && item.dict.props.label) || 'label'  ]
-      let tmp = dicItem[ (item.dict.props && item.dict.props.value) || 'value' ]
-      const value = tmp + ''
-      tran[value] = label
-      return { label, value }
-    })
-  } else {
-    data = tmpArr
-  }
-  data.tran = tran
-  return data
 }
 
 const getDictData = (name, index) => {
@@ -702,9 +688,9 @@ const getDictData = (name, index) => {
 const handlerCascader = async (val, column, index) => {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     loading.value = true
-    column.cascaderItem.map(async name => {
+    column.cascaderItem.map(async (name) => {
       form[props.dataIndex][index][name] = clearData === true ? undefined : form[props.dataIndex][index][name] ?? undefined
-      const dict = props.columns.filter(col => col.dataIndex === name && col.dict )[0].dict
+      const dict = props.columns.filter(col => col.dataIndex === name && col.dict)[0].dict
       if (dict && dict.url) {
         let response
         if (dict && dict.url.indexOf('{{key}}') > 0) {

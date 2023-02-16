@@ -95,11 +95,11 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: '头像',
-          code: 'avatar',
+          value: 'avatar',
         },
         {
           label: '课程',
-          code: 'courseBasis',
+          value: 'courseBasis',
         },
       ],
       translation: true,
@@ -152,11 +152,11 @@ const columns = reactive<BasicColumn[]>([
             data: [
               {
                 label: '头像',
-                code: 1,
+                value: 1,
               },
               {
                 label: '头像框',
-                code: 2,
+                value: 2,
               },
             ],
             translation: true,

@@ -8,17 +8,17 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <a-spin :loading="searchLoading" tip="加载数据中..." v-if="isShowSearch">
+  <a-spin v-if="isShowSearch" :loading="searchLoading" tip="加载数据中...">
     <a-form
+      ref="search"
       :model="searchForm"
       layout="inline"
       :label-align="props.searchLabelAlign"
-      ref="search"
       @submit="handlerSearch"
     >
       <div class="w-full">
-        <template v-if="! props.searchCustomerLayout">
-          <div :class="`grid grid-cols-1 lg:grid-cols-${ props.searchCustomerLayout ? 1 : 4 }`">
+        <template v-if="!props.searchCustomerLayout">
+          <div :class="`grid grid-cols-1 lg:grid-cols-${props.searchCustomerLayout ? 1 : 4}`">
             <template v-for="(item, index) in columns" :key="index">
               <a-form-item
                 :field="item.dataIndex"
@@ -55,7 +55,7 @@
                   <a-tree-select
                     v-else-if="item.formType === 'treeSelect' || item.formType === 'tree-select'"
                     v-model="searchForm[item.dataIndex]"
-                    :treeProps="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
+                    :tree-props="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
                     :placeholder="item.searchPlaceholder || `请选择${item.title}`"
                     :disabled="item.disabled"
                     :readonly="item.readonly"
@@ -68,22 +68,21 @@
                   />
 
                   <component
-                      v-else-if="['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType)"
-                      :is="getComponent({formType: 'range'})"
-                      v-model="searchForm[item.dataIndex]"
-                      :placeholder="['请选择开始时间', '请选择结束时间']"
-                      :time-picker-props="{ defaultValue: ['00:00:00', '23:59:59'] }"
-                      :show-time="item.showTime"
-                      :format="item.format || ''"
-                      :mode="item.mode"
-                      allow-clear
-                      style="width: 100%;"
+                    :is="getComponent({ formType: 'range' })"
+                    v-else-if="['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType)"
+                    v-model="searchForm[item.dataIndex]"
+                    :placeholder="['请选择开始时间', '请选择结束时间']"
+                    :time-picker-props="{ defaultValue: ['00:00:00', '23:59:59'] }"
+                    :show-time="item.showTime"
+                    :format="item.format || ''"
+                    :mode="item.mode"
+                    allow-clear
+                    style="width: 100%;"
                   />
 
-
                   <component
-                    v-else
                     :is="getComponent(item)"
+                    v-else
                     v-model="searchForm[item.dataIndex]"
                     :placeholder="item.searchPlaceholder ? item.searchPlaceholder : `请输入${item.title}`"
                     allow-clear
@@ -131,7 +130,7 @@
                   <a-tree-select
                     v-else-if="item.formType === 'treeSelect' || item.formType === 'tree-select'"
                     v-model="searchForm[item.dataIndex]"
-                    :treeProps="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
+                    :tree-props="{ virtualListProps: item.virtualList ? { height: 240 } : undefined }"
                     :placeholder="item.searchPlaceholder || `请选择${item.title}`"
                     :disabled="item.disabled"
                     :readonly="item.readonly"
@@ -143,24 +142,22 @@
                     :data="formDictData[item.dataIndex]"
                   />
 
-                   <component
-                      v-else-if="['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType)"
-                      :is="getComponent({formType: 'range'})"
-                      v-model="searchForm[item.dataIndex]"
-                      :placeholder="['请选择开始时间', '请选择结束时间']"
-                      :time-picker-props="{ defaultValue: ['00:00:00', '23:59:59'] }"
-                      :show-time="item.showTime"
-                      :format="item.format || ''"
-                      :mode="item.mode"
-                      allow-clear
-                      style="width: 100%;"
+                  <component
+                    :is="getComponent({ formType: 'range' })"
+                    v-else-if="['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType)"
+                    v-model="searchForm[item.dataIndex]"
+                    :placeholder="['请选择开始时间', '请选择结束时间']"
+                    :time-picker-props="{ defaultValue: ['00:00:00', '23:59:59'] }"
+                    :show-time="item.showTime"
+                    :format="item.format || ''"
+                    :mode="item.mode"
+                    allow-clear
+                    style="width: 100%;"
                   />
 
-
-
                   <component
-                    v-else
                     :is="getComponent(item)"
+                    v-else
                     v-model="searchForm[item.dataIndex]"
                     :placeholder="item.searchPlaceholder ? item.searchPlaceholder : `请输入${item.title}`"
                     allow-clear
@@ -171,10 +168,14 @@
           </template>
         </a-row>
       </div>
-      <div class="text-center mt-5 w-full">
+      <div class="mt-5 w-full text-center">
         <a-space size="medium">
-          <a-button type="primary" html-type="submit"><icon-search /> 提交</a-button>
-          <a-button @click="reset"><icon-delete /> 清空</a-button>
+          <a-button type="primary" html-type="submit">
+            <icon-search /> 提交
+          </a-button>
+          <a-button @click="reset">
+            <icon-delete /> 清空
+          </a-button>
           <slot name="searchButtons" />
         </a-space>
       </div>
@@ -183,22 +184,26 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
-import { request } from '@/utils/request'
-import { isFunction, isArray, concat } from 'lodash'
+import { concat, isArray, isFunction } from 'lodash-es'
 import { Message } from '@arco-design/web-vue'
-import commonApi from '@/api/common'
 import { handlerProps } from '../js/common'
+import commonApi from '@/api/common'
+import { request } from '@/utils/request'
 
+const props = defineProps({
+  columns: { type: Array },
+  searchLabelWidth: { type: String, default: () => 'auto' },
+  searchLabelAlign: { type: String, default: () => 'right' },
+  searchCustomerLayout: { type: Boolean },
+})
+const emits = defineEmits(['search'])
 const searchLoading = ref(true)
 const formDictData = ref({})
 const isShowSearch = ref(false)
 const search = ref(null)
 const columns = ref([])
 
-let searchForm = reactive({})
-
-const emits = defineEmits(['search'])
+const searchForm = reactive({})
 
 watch(() => props.columns, () => {
   init()
@@ -207,41 +212,39 @@ watch(() => props.columns, () => {
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
 
 const init = async () => {
-  if (props.columns.length > 0) {
-    columns.value = props.columns.filter( item => item.search === true )
-  }
+  if (props.columns.length > 0)
+    columns.value = props.columns.filter(item => item.search === true)?.sort((a, b) => (b?.searchSort ?? 0) - (a?.searchSort ?? 0))
 
   const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
   const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
   if (props.columns.length > 0) {
-    isShowSearch.value = columns.value.length > 0 ? true : false
+    isShowSearch.value = columns.value.length > 0
     let cascaders = []
-    props.columns.map(item => {
-      if (item.cascaderItem && item.cascaderItem.length > 0) {
+    props.columns.forEach((item) => {
+      if (item.cascaderItem && item.cascaderItem.length > 0)
         cascaders = concat(cascaders, item.cascaderItem)
-      }
     })
-    props.columns.map(async item => {
+    props.columns.map(async (item) => {
       if (item.search || item.dict) {
-        if (item.dataIndex && item.search) {
+        if (item.dataIndex && item.search)
           searchForm[item.dataIndex] = item.searchDefaultValue || undefined
-        }
 
-        if (allowRequestFormType.includes(item.formType) && item.dict && ! cascaders.includes(item.dataIndex)) {
+        if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
           if (item.dict.name) {
             const response = await commonApi.getDict(item.dict.name)
-            if (response.data) {
+            if (response.data)
               formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-            }
-          } else if (item.dict.url) {
+          }
+          else if (item.dict.url) {
             const response = await requestDict(item.dict.url, item.dict.method || 'GET', item.dict.params || {}, item.dict.body || {})
-            if (response.data) {
+            if (response.data)
               formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-            }
-          } else if (item.dict.data) {
+          }
+          else if (item.dict.data) {
             if (isArray(item.dict.data)) {
               formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
-            } else if (isFunction(item.dict.data)) {
+            }
+            else if (isFunction(item.dict.data)) {
               const response = await item.dict.data()
               formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
             }
@@ -253,18 +256,17 @@ const init = async () => {
   searchLoading.value = false
 }
 
-const getComponent = (item => {
-  if (! item.formType) {
-    return `a-input`
-  }
-  if (['input', 'password', 'textarea'].includes(item.formType)) {
+const getComponent = (item) => {
+  if (!item.formType)
     return 'a-input'
-  } else if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType)) {
+
+  if (['input', 'password', 'textarea'].includes(item.formType))
+    return 'a-input'
+  else if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType))
     return `a-${item.formType}-picker`
-  } else {
-    return `a-input`
-  }
-})
+  else
+    return 'a-input'
+}
 
 const handlerSearch = () => {
   emits('search', searchForm)
@@ -279,28 +281,30 @@ const reset = () => {
 const handlerCascader = (val, column) => {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     searchLoading.value = true
-    column.cascaderItem.map(async name => {
-      const dict = columns.value.filter(col => col.dataIndex === name && col.dict )[0].dict
+    column.cascaderItem.map(async (name) => {
+      const dict = columns.value.filter(col => col.dataIndex === name && col.dict)[0].dict
       searchForm[name] = undefined
       if (dict && dict.url && dict.props) {
         let response
         if (dict && dict.url.indexOf('{{key}}') > 0) {
           response = await requestDict(dict.url.replace('{{key}}', val), dict.method || 'GET', dict.params || {}, dict.data || {})
-        } else {
-          let temp = { key: val }
+        }
+        else {
+          const temp = { key: val }
           const params = Object.assign(dict.params || {}, temp)
-          const data   = Object.assign(dict.data || {}, temp)
+          const data = Object.assign(dict.data || {}, temp)
           response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
         }
         if (response.data && response.code === 200) {
-          formDictData.value[name] = response.data.map(dicItem => {
+          formDictData.value[name] = response.data.map((dicItem) => {
             return {
-              'label': dicItem[ (dict.props && dict.props.label) || 'label'  ],
-              'value': dicItem[ (dict.props && dict.props.value) || 'value' ]
-            } 
+              label: dicItem[(dict.props && dict.props.label) || 'label'],
+              value: dicItem[(dict.props && dict.props.value) || 'value'],
+            }
           })
-        } else {
-          Message.error('字典联动请求失败：' + name)
+        }
+        else {
+          Message.error(`字典联动请求失败：${name}`)
           console.error(response)
         }
       }
@@ -309,27 +313,18 @@ const handlerCascader = (val, column) => {
   }
 }
 
-const props = defineProps({
-  columns: { type: Array },
-  searchLabelWidth: { type: String, default: () => 'auto' },
-  searchLabelAlign: { type: String, default: () => 'right' },
-  searchCustomerLayout: { type: Boolean },
-})
-
 const dictTrans = (dataIndex, value) => {
-  if (formDictData.value[dataIndex] && formDictData.value[dataIndex].tran) {
+  if (formDictData.value[dataIndex] && formDictData.value[dataIndex].tran)
     return formDictData.value[dataIndex].tran[value]
-  } else {
+  else
     return value
-  }
 }
 
 const dictColors = (dataIndex, value) => {
-  if (formDictData.value[dataIndex] && formDictData.value[dataIndex].colors) {
+  if (formDictData.value[dataIndex] && formDictData.value[dataIndex].colors)
     return formDictData.value[dataIndex].colors[value]
-  } else {
+  else
     return undefined
-  }
 }
 
 init()

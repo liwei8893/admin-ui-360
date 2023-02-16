@@ -15,6 +15,7 @@ declare module '@vue/runtime-core' {
     Column: typeof import('./src/components/ma-crud/components/column.vue')['default']
     Form: typeof import('./src/components/ma-crud/components/form.vue')['default']
     FormGroup: typeof import('./src/components/ma-form/formGroup.vue')['default']
+    FormTable: typeof import('./src/components/ma-form/formTable.vue')['default']
     Import: typeof import('./src/components/ma-crud/components/import.vue')['default']
     ImportExcel: typeof import('./src/components/excel/src/ImportExcel.vue')['default']
     MaChart: typeof import('./src/components/ma-chart/index.vue')['default']
