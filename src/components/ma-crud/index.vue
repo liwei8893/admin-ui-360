@@ -255,6 +255,7 @@ import config from '@/config/crud'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
 import { isArray, isMobile } from '@/utils'
+import { useTimeoutFn } from '@/libs/use'
 import globalColumn from '@/config/column.ts'
 
 const settingProps = defineProps({
@@ -658,7 +659,7 @@ const refresh = async () => {
   }
   else {
     currentApi.value
-          = isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
+          = (isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi))
         ? defaultCrud.value.recycleApi
         : defaultCrud.value.api
     await requestHandle()
@@ -778,7 +779,7 @@ const exportAction = () => {
       Message.success('请求成功，文件开始下载')
       exportLoading.value = false
     })
-    .catch((e) => {
+    .catch(() => {
       Message.error('请求服务器错误，下载失败')
       exportLoading.value = false
     })
@@ -821,7 +822,7 @@ const setSelecteds = (key) => {
 const switchDataType = () => {
   isRecovery.value = !isRecovery.value
   currentApi.value
-        = isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi)
+        = (isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi))
       ? defaultCrud.value.recycleApi
       : defaultCrud.value.api
   requestData()
