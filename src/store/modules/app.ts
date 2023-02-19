@@ -1,120 +1,58 @@
 import { generate, getRgbStr } from '@arco-design/color'
 import { defineStore } from 'pinia'
-import { isObject } from '@/utils'
-import tool from '@/utils/tool'
 
-interface StateType {
-  mode: string
-  tag: boolean
-  menuCollapse: boolean
-  menuWidth: number
-  layout: string
-  skin: string
-  language: string
-  animation: string
-  color: string
+const storeSetup = () => {
+  const mode = ref<'dark' | 'light'>('light')
+  const tag = ref<boolean>(true)
+  const menuCollapse = ref<boolean>(false)
+  const menuWidth = ref<number>(230)
+  const layout = ref<string>('classic')
+  const skin = ref<string>('mine')
+  const language = ref<string>('zh_CN')
+  const animation = ref<string>('ma-slide-down')
+  const color = ref<string>('#165dff')
+  const fontSize = ref<number>(14)
+  const setFontSize = (size: number) => {
+    fontSize.value = size
+    document.body.style.fontSize = `${size}px`
+  }
+  const toggleMode = (dark: 'dark' | 'light') => {
+    mode.value = dark
+    document.body.setAttribute('arco-theme', dark)
+  }
+  const toggleMenu = (status: boolean) => {
+    menuCollapse.value = status
+  }
+  const toggleTag = (status: boolean) => {
+    tag.value = status
+  }
+  const changeMenuWidth = (width: number) => {
+    menuWidth.value = width
+  }
+  const changeLayout = (mode: string) => {
+    layout.value = mode
+  }
+  const changeLanguage = (lang: string) => {
+    language.value = lang
+  }
+  const changeColor = (colorValue: string) => {
+    if (!/^#[0-9A-Za-z]{6}/.test(colorValue))
+      return
+    color.value = colorValue
+    const list = generate(color.value, { list: true, dark: mode.value === 'dark' })
+    list.forEach((color, index) => {
+      const rgbStr = getRgbStr(color)
+      document.body.style.setProperty(`--primary-${index + 1}`, rgbStr)
+      document.body.style.setProperty(`--arcoblue-${index + 1}`, rgbStr)
+    })
+  }
+  const changeAnimation = (name: string) => {
+    animation.value = name
+  }
+  const useSkin = (name: string) => {
+    skin.value = name
+    document.body.setAttribute('mine-skin', name)
+  }
+  return { mode, tag, menuWidth, menuCollapse, layout, skin, language, animation, color, fontSize, toggleMode, setFontSize, toggleMenu, toggleTag, changeColor, useSkin, changeAnimation, changeLanguage, changeLayout, changeMenuWidth }
 }
-
-let defaultSetting: StateType = {
-  mode: 'light',
-  tag: true,
-  menuCollapse: false,
-  menuWidth: 230,
-  layout: 'classic',
-  skin: 'mine',
-  language: 'zh_CN',
-  animation: 'ma-slide-down',
-  color: '#165dff',
-}
-
-const localSetting = tool.local.get('setting')
-if (!localSetting)
-  tool.local.set('setting', defaultSetting)
-else if (isObject(localSetting))
-  defaultSetting = { ...defaultSetting, ...localSetting as Object }
-
-document.body.setAttribute('arco-theme', defaultSetting.mode)
-document.body.setAttribute('mine-skin', defaultSetting.skin)
-
-const useAppStore = defineStore('app', {
-  state: (): StateType => ({ ...defaultSetting }),
-
-  getters: {
-    appCurrentSetting(state) {
-      return { ...state }
-    },
-  },
-
-  actions: {
-    updateSettings(partial) {
-      this.$patch(partial)
-    },
-
-    toggleMode(dark) {
-      this.mode = dark
-      document.body.setAttribute('arco-theme', this.mode)
-      defaultSetting.mode = this.mode
-      tool.local.set('setting', defaultSetting)
-    },
-
-    toggleMenu(status) {
-      this.menuCollapse = status
-      defaultSetting.menuCollapse = this.menuCollapse
-      tool.local.set('setting', defaultSetting)
-    },
-
-    toggleTag(status) {
-      this.tag = status
-      defaultSetting.tag = this.tag
-      tool.local.set('setting', defaultSetting)
-    },
-
-    changeMenuWidth(width) {
-      this.menuWidth = width
-      defaultSetting.menuWidth = this.menuWidth
-      tool.local.set('setting', defaultSetting)
-    },
-
-    changeLayout(layout) {
-      this.layout = layout
-      defaultSetting.layout = this.layout
-      tool.local.set('setting', defaultSetting)
-    },
-
-    changeLanguage(language) {
-      this.language = language
-      defaultSetting.language = this.language
-      tool.local.set('setting', defaultSetting)
-      window.location.reload()
-    },
-
-    changeColor(color) {
-      if (!/^#[0-9A-Za-z]{6}/.test(color))
-        return
-      this.color = color
-      const list = generate(this.color, { list: true, dark: this.mode === 'dark' })
-      list.forEach((color, index) => {
-        const rgbStr = getRgbStr(color)
-        document.body.style.setProperty(`--primary-${index + 1}`, rgbStr)
-        document.body.style.setProperty(`--arcoblue-${index + 1}`, rgbStr)
-      })
-      defaultSetting.color = this.color
-      tool.local.set('setting', defaultSetting)
-    },
-
-    changeAnimation(name) {
-      this.animation = name
-      defaultSetting.animation = this.animation
-      tool.local.set('setting', defaultSetting)
-    },
-
-    useSkin(name) {
-      this.skin = name
-      defaultSetting.skin = this.skin
-      document.body.setAttribute('mine-skin', this.skin)
-      tool.local.set('setting', defaultSetting)
-    },
-  },
-})
-
-export default useAppStore
+export const useAppStore = defineStore('app', storeSetup, { persist: true })

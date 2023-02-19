@@ -1,7 +1,7 @@
 import { createI18n } from 'vue-i18n'
-import tool from '@/utils/tool'
+import { useAppStoreWithOut } from '@/store'
 
-const setting = tool.local.get('setting')
+const setting = useAppStoreWithOut()
 
 const getLanguage = () => {
   const loadFile = () => {

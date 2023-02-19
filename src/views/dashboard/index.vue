@@ -9,13 +9,13 @@
 -->
 <template>
   <a-layout-content class="flex flex-col">
-    <Statistics v-if="userStore.user && userStore.user.dashboard === 'statistics'" />
-    <WorkPanel v-else-if="userStore.user" />
+    <!--    <Statistics v-if="userStore.user && userStore.user.dashboard === 'statistics'" /> -->
+    <!--        <WorkPanel v-else-if="userStore.user" /> -->
+    <WorkPanel v-if="userStore.user" />
   </a-layout-content>
 </template>
 
 <script setup>
-import Statistics from './components/statistics.vue'
 import WorkPanel from './components/work-panel.vue'
 import { useUserStore } from '@/store'
 

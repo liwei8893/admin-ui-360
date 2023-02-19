@@ -20,4 +20,6 @@ import { useAppStore } from './store'
 
 const appStore = useAppStore()
 const lang = ref(appStore.language === 'zh_CN' ? cn : en)
+document.body.setAttribute('arco-theme', appStore.mode)
+document.body.setAttribute('mine-skin', appStore.skin)
 </script>

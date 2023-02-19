@@ -117,7 +117,7 @@ export interface AdminInfo {
 }
 
 export interface BackendSetting {
-  mode: string
+  mode: 'dark' | 'light'
   tag: boolean
   menuCollapse: boolean
   menuWidth: number
@@ -126,4 +126,5 @@ export interface BackendSetting {
   language: string
   animation: string
   color: string
+  fontSize: number
 }

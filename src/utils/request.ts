@@ -4,6 +4,7 @@ import { get, isEmpty } from 'lodash-es'
 import qs from 'qs'
 import { h } from 'vue'
 import { IconFaceFrownFill } from '@arco-design/web-vue/dist/arco-vue-icon'
+import { useAppStore } from '@/store'
 import tool from '@/utils/tool'
 
 function createService() {
@@ -43,8 +44,7 @@ function createService() {
     (error) => {
       const err = (text) => {
         Message.error({
-          content:
-            error.response && error.response.data && error.response.data.message ? error.response.data.message : text,
+          content: error?.response?.data?.message ?? text,
           icon: () => h(IconFaceFrownFill),
         })
       }
@@ -71,7 +71,7 @@ function createService() {
       else {
         err('请求超时，服务器无响应！')
       }
-      return Promise.reject(error.response && error.response.data ? error.response.data : null)
+      return Promise.reject(error?.response?.data ?? null)
     },
   )
   return service
@@ -91,7 +91,7 @@ function createRequest(service) {
   return function (config) {
     const env = import.meta.env
     const token = tool.local.get(env.VITE_APP_TOKEN_PREFIX)
-    const setting = tool.local.get('setting')
+    const setting = useAppStore()
     const configDefault = {
       headers: {
         'Authorization': `Bearer ${token}`,

@@ -98,6 +98,9 @@
       <a-form-item v-if="form.layout !== 'banner'" :label="$t('sys.menuWidth')" :help="$t('sys.menuWidthHelp')">
         <a-input-number v-model="form.menuWidth" mode="button" @change="handleMenuWidth" />
       </a-form-item>
+      <a-form-item label="字体大小" help="调整字体大小">
+        <a-input-number v-model="form.fontSize" mode="button" @change="handleFontSize" />
+      </a-form-item>
     </a-form>
   </a-drawer>
 
@@ -130,6 +133,7 @@ const form = reactive({
   layout: appStore.layout,
   language: appStore.language,
   animation: appStore.animation,
+  fontSize: appStore.fontSize,
 })
 
 const defaultColorList = reactive([
@@ -141,13 +145,13 @@ const changeColor = (color) => {
   appStore.changeColor(color.hex)
 }
 
-skins.map((item) => {
+skins.forEach((item) => {
   if (item.name === appStore.skin)
     currentSkin.value = t(`skin.${item.name}`)
 })
 
 watch(() => appStore.skin, (v) => {
-  skins.map((item) => {
+  skins.forEach((item) => {
     if (item.name === v)
       currentSkin.value = t(`skin.${item.name}`)
   })
@@ -163,6 +167,10 @@ const handleSettingMode = val => appStore.toggleMode(val ? 'dark' : 'light')
 const handleSettingTag = val => appStore.toggleTag(val)
 const handleMenuCollapse = val => appStore.toggleMenu(val)
 const handleMenuWidth = val => appStore.changeMenuWidth(val)
+const handleFontSize = (val) => {
+  if (val)
+    appStore.setFontSize(val)
+}
 
 watch(() => appStore.menuCollapse, val => form.menuCollapse = val)
 
@@ -177,6 +185,7 @@ const save = async (done) => {
     language: appStore.language,
     animation: appStore.animation,
     color: appStore.color,
+    fontSize: appStore.fontSize,
   }
 
   user.updateInfo({ id: userStore.user.id, backend_setting: data }).then((res) => {

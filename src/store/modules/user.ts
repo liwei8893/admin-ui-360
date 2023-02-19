@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import type { RouteRecordRaw } from 'vue-router'
+import { isObject } from '@/utils'
 import type { AppRouteRecordRaw } from '@/router/types'
 import type { LoginParams } from '@/api/login'
 import loginApi from '@/api/login'
@@ -164,14 +165,15 @@ const useUserStore = defineStore('user', {
     setApp() {
       const appStore = useAppStore()
       const setting = this.user?.backend_setting
-      if (setting) {
-        appStore.toggleMode(setting.mode)
-        appStore.toggleMenu(setting.menuCollapse)
-        appStore.toggleTag(setting.tag)
-        appStore.changeMenuWidth(setting.menuWidth)
-        appStore.changeLayout(setting.layout)
-        appStore.useSkin(setting.skin)
-        appStore.changeColor(setting.color)
+      if (isObject(setting)) {
+        appStore.setFontSize(setting.fontSize ?? appStore.fontSize)
+        appStore.toggleMode(setting.mode ?? appStore.mode)
+        appStore.toggleMenu(setting.menuCollapse ?? appStore.menuCollapse)
+        appStore.toggleTag(setting.tag ?? appStore.tag)
+        appStore.changeMenuWidth(setting.menuWidth ?? appStore.menuWidth)
+        appStore.changeLayout(setting.layout ?? appStore.layout)
+        appStore.useSkin(setting.skin ?? appStore.skin)
+        appStore.changeColor(setting.color ?? appStore.color)
       }
     },
     setDict() {

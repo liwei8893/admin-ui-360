@@ -24,11 +24,20 @@ import ClassicLayout from './components/classic/index.vue'
 
 import ColumnsLayout from './components/columns/index.vue'
 import MaButtonMenu from './components/ma-buttonMenu.vue'
-import { useAppStore, useUserStore } from '@/store'
+import { useAppStore } from '@/store'
 
 const appStore = useAppStore()
-const userStore = useUserStore()
+const fontSize = computed(() => `${appStore.fontSize}px`)
 </script>
 
-<style lang="less" scoped>
+<style>
+.arco-btn-size-medium,
+.arco-menu,
+.arco-tabs-tab-title,
+.arco-form-item-label,
+.arco-table .arco-table-td,
+.arco-link,
+.arco-table .arco-table-th{
+  font-size: v-bind(fontSize);
+}
 </style>
