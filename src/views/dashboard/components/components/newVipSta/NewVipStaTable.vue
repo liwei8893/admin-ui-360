@@ -91,10 +91,4 @@ export default { name: 'NewVipStaTable' }
 </script>
 
 <style scoped>
-:deep(.arco-table .arco-table-th){
-  font-size: 12px;
-}
-:deep(.arco-table .arco-table-td){
-  font-size: 12px;
-}
 </style>
