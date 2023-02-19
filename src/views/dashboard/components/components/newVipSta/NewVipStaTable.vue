@@ -94,4 +94,7 @@ export default { name: 'NewVipStaTable' }
 :deep(.arco-table .arco-table-th){
   font-size: 12px;
 }
+:deep(.arco-table .arco-table-td){
+  font-size: 12px;
+}
 </style>
