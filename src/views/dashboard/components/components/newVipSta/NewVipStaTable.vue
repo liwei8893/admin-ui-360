@@ -1,16 +1,16 @@
 <template>
   <div>
     <a-table
-      :columns="columns" :data="data" :loading="loading" :pagination="false" stripe
-      :bordered="{ cell: true }" :scroll="{ x: '100%', y: '100%' }"
+      :columns="columns" :data="handleData" :loading="loading" :pagination="false" stripe
+      :bordered="{ cell: true }" :scroll="scroll"
     />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { useDictStore } from '@/store'
-import { isMobile } from '@/utils'
 import { StaTimeClassEnum } from '@/enums/staEnum'
+import { useDictStore } from '@/store'
+import { isMobile, isObject } from '@/utils'
 
 const { loading = true, data = [], platform = [] } = defineProps<{
   data: any[]
@@ -19,6 +19,21 @@ const { loading = true, data = [], platform = [] } = defineProps<{
 }>()
 const dictStore = useDictStore()
 const columns = ref()
+const scroll = ref({ maxHeight: isMobile ? `${document.body.offsetHeight - 360}px` : `${document.body.offsetHeight - 200}px` })
+// 变更需求,去掉0
+const handleData = computed(() => {
+  return data.map((item) => {
+    Object.keys(item).forEach((key) => {
+      if (isObject(item[key])) {
+        Object.keys(item[key]).forEach((childKey) => {
+          item[key][childKey] === 0 && (item[key][childKey] = '')
+        })
+      }
+      item[key] === 0 && (item[key] = '')
+    })
+    return item
+  })
+})
 watch(() => platform, () => {
   columns.value = [
     {
@@ -76,5 +91,7 @@ export default { name: 'NewVipStaTable' }
 </script>
 
 <style scoped>
-
+:deep(.arco-table .arco-table-th){
+  font-size: 12px;
+}
 </style>
