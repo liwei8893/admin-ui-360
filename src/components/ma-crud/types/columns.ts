@@ -72,10 +72,19 @@ export interface ComponentProps {
 }
 
 export interface BasicColumn {
+  autocomplete?: string
+  type?: string
+  treeCheckStrictly?: boolean
+  treeCheckable?: boolean
+  labelWidth?: string
+  rounded?: boolean
+  span?: number
   // sort 排序从大到小
   searchSort?: number
   // 数字input精度
   precision?: number
+  min?: number
+  max?: number
   // 标题
   title: string
   // 字段名称

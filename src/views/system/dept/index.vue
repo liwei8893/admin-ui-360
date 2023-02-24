@@ -14,11 +14,11 @@
       <!-- 排序列 -->
       <template #sort="{ record }">
         <a-input-number
-          :default-value="record.sort"
+          :default-value="record?.sort"
           mode="button"
           :min="0"
           :max="1000"
-          @change="changeSort($event, record.id)"
+          @change="changeSort($event, record?.id)"
         />
       </template>
       <!-- 状态列 -->
@@ -26,30 +26,20 @@
         <a-switch
           :checked-value="1"
           unchecked-value="2"
-          :default-checked="record.status == 1"
-          @change="changeStatus($event, record.id)"
+          :default-checked="record?.status === 1"
+          @change="changeStatus($event, record?.id)"
         />
       </template>
-
-      <template #operationBeforeExtend="{ record }">
-        <a-link @click="openLeaderModal(record)">
-          <icon-user /> 领导列表
-        </a-link>
-      </template>
     </ma-crud>
-
-    <LeaderList ref="leaderRef" />
   </div>
 </template>
 
-<script setup>
-import { onMounted, reactive, ref } from 'vue'
+<script setup lang="ts">
 import { Message } from '@arco-design/web-vue'
-import LeaderList from './leader.vue'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import dept from '@/api/system/dept'
 
 const crudRef = ref()
-const leaderRef = ref()
 
 const changeStatus = async (status, id) => {
   const response = await dept.changeStatus({ id, status })
@@ -63,11 +53,7 @@ const changeSort = async (value, id) => {
     Message.success(response.message)
 }
 
-const openLeaderModal = (record) => {
-  leaderRef.value.open(record)
-}
-
-const crud = reactive({
+const crud = reactive<BasicCrud>({
   api: dept.getList,
   recycleApi: dept.getRecycleList,
   showIndex: false,
@@ -75,7 +61,7 @@ const crud = reactive({
   pageLayout: 'fixed',
   rowSelection: { showCheckedAll: true },
   operationColumn: true,
-  operationWidth: 220,
+  operationWidth: 180,
   add: { show: true, api: dept.save, auth: ['system:dept:save'] },
   edit: { show: true, api: dept.update, auth: ['system:dept:update'] },
   delete: {
@@ -89,7 +75,7 @@ const crud = reactive({
   isExpand: true,
 })
 
-const columns = reactive([
+const columns = reactive<BasicColumn[]>([
   { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
   {
     title: '上级部门',
@@ -153,7 +139,7 @@ const columns = reactive([
 ])
 </script>
 
-<script>
+<script lang="ts">
 export default { name: 'system:dept' }
 </script>
 

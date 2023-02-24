@@ -1,6 +1,8 @@
 import type { TableExpandable, TableRowSelection } from '@arco-design/web-vue'
 
 export interface BasicCrud {
+  // 页面布局方式，支持 normal（标准）和 fixed（固定）两种
+  pageLayout: 'fixed' | 'normal'
   // 表格接口
   api?: AnyFunction<Promise<any>>
   // 是否自动请求

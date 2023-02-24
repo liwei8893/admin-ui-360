@@ -80,13 +80,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { Message, Modal } from '@arco-design/web-vue'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import commonApi from '@/api/common'
 import dept from '@/api/system/dept'
 import user from '@/api/system/user'
 
-const depts = ref([])
+const depts = ref<any[]>([])
 const homePageList = ref([])
 const crudRef = ref()
 
@@ -95,7 +96,7 @@ const userid = ref()
 const homePage = ref('')
 
 onMounted(() => {
-  dept.tree().then((res) => {
+  dept.tree().then((res: { data: any[] }) => {
     depts.value = res.data
     depts.value.unshift({ label: '所有部门', value: 'all' })
   })
@@ -158,7 +159,10 @@ const selectOperation = (value, id) => {
   }
 }
 
-const crud = reactive({
+const crud = reactive<BasicCrud>({
+  beforeRequest: (params) => {
+    params.showDept = true
+  },
   api: user.getPageList,
   recycleApi: user.getRecyclePageList,
   showIndex: false,
@@ -183,7 +187,7 @@ const crud = reactive({
   isDbClickEdit: false,
 })
 
-const columns = reactive([
+const columns = reactive<BasicColumn[]>([
   { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
   {
     title: '头像',
@@ -207,7 +211,7 @@ const columns = reactive([
   {
     title: '所属部门',
     dataIndex: 'dept_ids',
-    hide: true,
+    hide: false,
     formType: 'tree-select',
     span: 12,
     multiple: true,
@@ -219,6 +223,9 @@ const columns = reactive([
       const response = await user.read(record.id)
       const ids = response.data.deptList.map(item => item.id)
       return ids
+    },
+    customRender: ({ record }) => {
+      return record?.depts?.map(item => item.name)?.join()
     },
   },
   {
@@ -279,6 +286,7 @@ const columns = reactive([
     search: true,
     span: 12,
     addRules: [{ type: 'email', message: '请输入正确的邮箱' }],
+    hide: true,
   },
   {
     title: '状态',
@@ -310,7 +318,7 @@ const columns = reactive([
 ])
 </script>
 
-<script>
+<script lang="ts">
 export default { name: 'system:user' }
 </script>
 
