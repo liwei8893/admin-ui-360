@@ -223,6 +223,7 @@
                       :is="getComponent(item)"
                       v-else
                       v-model="form[item.dataIndex]"
+                      :component="item.component"
                       :placeholder="item.placeholder || `请输入${item.title}`"
                       :disabled="formItemDisabled(item) || item.disabled"
                       :readonly="formItemReadonly(item) || item.readonly"

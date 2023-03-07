@@ -34,6 +34,10 @@ const crud = reactive<BasicCrud>({
     viewType: 'modal',
     width: 600,
   },
+  beforeRequest: (params) => {
+    params.orderBy = ['id']
+    params.orderType = ['desc']
+  },
   api: tag.getList,
   recycleApi: tag.getRecycleList,
   add: {
