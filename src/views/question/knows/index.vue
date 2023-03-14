@@ -39,6 +39,13 @@ const crud = reactive<BasicCrud>({
     params.orderType = ['desc', 'desc']
   },
   api: question.knows.getList,
+  afterRequest: (tableData) => {
+    tableData.forEach((item) => {
+      item.status = String(item.status)
+      item.grade_id = String(item.grade_id)
+      // item.tag_type = String(item.tag_type)
+    })
+  },
   add: {
     show: true,
     api: question.knows.save,
@@ -95,6 +102,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: true,
     width: 240,
+    rules: [{ required: true, message: '请输入名称' }],
   },
   {
     title: '状态:0:显示 1:隐藏',
@@ -134,19 +142,19 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: '春季',
-          value: '1',
+          value: 1,
         },
         {
           label: '暑期',
-          value: '2',
+          value: 2,
         },
         {
           label: '秋季',
-          value: '3',
+          value: 3,
         },
         {
           label: '寒假',
-          value: '4',
+          value: 4,
         },
       ],
       translation: true,
@@ -158,6 +166,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     searchDefaultValue: '1',
+    addDefaultValue: '1',
     dict: {
       name: 'data_status',
       props: {
@@ -220,6 +229,7 @@ const columns = reactive<BasicColumn[]>([
       },
       translation: true,
     },
+    rules: [{ required: true, message: '请选择年级' }],
   },
   {
     title: '封面',
@@ -227,6 +237,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'QiniuUpload',
     accept: '.jpg,.jpeg,.png',
     search: false,
+    display: false,
     hide: true,
   },
   {
@@ -240,6 +251,7 @@ const columns = reactive<BasicColumn[]>([
     customRender: ({ record }) => {
       return record.shop_id?.length ?? 0
     },
+    rules: [{ required: true, message: '请关联课程' }],
   },
 ])
 </script>

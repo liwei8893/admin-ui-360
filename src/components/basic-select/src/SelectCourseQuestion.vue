@@ -72,7 +72,6 @@ const defaultComponent = {
   ],
 }
 const component = ref<BasicComponentType['component']>(deepMerge(defaultComponent, props.component))
-console.log(component)
 </script>
 
 <script lang="ts">

@@ -12,6 +12,7 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { useVModel } from '@vueuse/core'
 import BasicSelect from './BasicSelect.vue'
+import { useDictStore } from '@/store'
 import { isMobile } from '@/utils'
 import { useApi } from '@/api'
 
@@ -37,11 +38,13 @@ const crud = reactive<BasicCrud>({
   beforeRequest: (params) => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
-    params.select = 'id,title,price'
+    params.select = 'id,title,price,course_title'
+    params.withBasisGrade = true
   },
   isDbClickEdit: false,
   ...unref(props).component?.crud,
 })
+const dictStore = useDictStore()
 const columns = reactive<BasicColumn[]>([
   ...unref(props).component?.columns ?? [{
     title: '标题',
@@ -55,7 +58,31 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'price',
     search: false,
     width: 110,
-  }],
+  },
+  {
+    title: '课程类型',
+    dataIndex: 'course_title',
+    formType: 'select',
+    dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    search: true,
+    width: 100,
+  },
+  {
+    title: '年级',
+    dataIndex: 'grade',
+    formType: 'select',
+    multiple: true,
+    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    search: true,
+    width: 100,
+    editDefaultValue: (record) => {
+      return record.basis_grade?.map(item => item.key)
+    },
+    customRender: ({ record }) => {
+      return <span>{record.basis_grade?.map(item => item.title).join()}</span>
+    },
+  },
+  ],
 ])
 
 watch(modelValue, () => {

@@ -199,7 +199,8 @@ const columns = reactive<BasicColumn[]>([
     formType: 'SelectCourseQuestion',
     editDefaultValue: (record) => {
       const questionStr = record?.course_period?.qurstion_str
-      return questionStr ? questionStr.split(',') : []
+      const arr = questionStr ? questionStr.split(',') : []
+      return arr.map(item => Number(item))
     },
     component: {
       props: {
