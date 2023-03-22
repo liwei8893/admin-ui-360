@@ -23,12 +23,16 @@
         <a-link v-auth="['users:changeMobile']" type="primary" @click="onChangeMobile(record)">
           换号
         </a-link>
+        <a-link v-auth="['users:score:change']" type="primary" @click="onChangeScore(record)">
+          积分
+        </a-link>
       </template>
     </ma-crud>
     <DetailModal @register="registerDrawer" @success="handleSuccess" />
     <SignupModal @register="registerModal" @success="handleSuccess" />
     <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
     <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
+    <ChangeScoreModal @register="registerChangeScoreModal" @success="handleSuccess" />
     <BatchResult @register="registerBatchResultModal" />
   </div>
 </template>
@@ -43,12 +47,17 @@ import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
 import SignupModal from './components/modal/signupModal.vue'
-import { dateUtil, formatToDateTime, isMobile } from '@/utils'
+import ChangeScoreModal from '@/views/users/list/components/modal/changeScoreModal.vue'
+import { formatToDateTime, isMobile } from '@/utils'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
 import type { UserInfoType } from '@/types/users'
 import { useApi } from '@/api'
-
+// 变更积分
+const [registerChangeScoreModal, { openModal: openChangeScoreModal }] = useModal()
+const onChangeScore = (record) => {
+  openChangeScoreModal(true, { userInfo: record })
+}
 // 更换手机号
 const [registerChangeMobileModal, { openModal: openChangeMobileModal }] = useModal()
 const onChangeMobile = (record) => {
@@ -83,6 +92,7 @@ const onChangePlatformSuccess = (data) => {
 
 // modal成功回调
 const handleSuccess = () => {
+  crudRef.value.refresh()
 }
 
 // 切换状态
@@ -125,7 +135,7 @@ const crud = reactive<BasicCrud>({
     })
   },
   operationColumn: true,
-  operationWidth: 240,
+  operationWidth: 280,
   add: {
     show: true,
     api: useApi.users.user.save,
