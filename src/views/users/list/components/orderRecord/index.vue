@@ -215,6 +215,24 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
   },
+  {
+    title: '支付金额',
+    dataIndex: 'actual_price',
+    formType: 'input',
+    width: 110,
+    search: false,
+    addDisplay: false,
+    editDisplay: false,
+  },
+  {
+    title: '报名员工',
+    dataIndex: 'created_name',
+    formType: 'input',
+    width: 110,
+    search: false,
+    addDisplay: false,
+    editDisplay: false,
+  },
 ])
 // 修改年级注册
 const [registerChangeGradeModal, { openModal: openGradeModal }] = useModal()
