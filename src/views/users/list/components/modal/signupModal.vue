@@ -22,6 +22,9 @@
         </a-radio-group>
         <a-input-number v-model="record.day" class="w-[90px]" hide-button placeholder="天数" />
       </template>
+      <template #real_year="{ record }">
+        <a-input-number v-model="record.real_year" class="w-[80px]" hide-button placeholder="年数" />
+      </template>
     </ma-crud>
   </BasicModal>
 </template>
@@ -49,7 +52,8 @@ const crud = reactive<BasicCrud>({
     params.orderType = ['desc', 'desc']
     params.withCourse = true
     params.withGrade = true
-    params.select = 'id,day,price,sort,title,remark'
+    params.select = 'id,day,price,sort,title,remark,real_year'
+    params.pageSize = 20
   },
   isDbClickEdit: false,
 })
@@ -86,6 +90,12 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'day',
     search: false,
     width: 320,
+  },
+  {
+    title: '报名年数',
+    dataIndex: 'real_year',
+    search: false,
+    width: 120,
   },
   {
     title: '购买年级',

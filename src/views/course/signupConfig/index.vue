@@ -1,3 +1,10 @@
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :columns="columns" :crud="crud" />
+  </div>
+</template>
+
 <script lang="tsx" setup>
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
@@ -97,6 +104,13 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
   },
   {
+    title: '报名年数',
+    dataIndex: 'real_year',
+    formType: 'input-number',
+    search: true,
+    width: 120,
+  },
+  {
     title: '排序',
     dataIndex: 'sort',
     formType: 'input-number',
@@ -155,10 +169,3 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'course:signupConfig' }
 </script>
-
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :columns="columns" :crud="crud" />
-  </div>
-</template>

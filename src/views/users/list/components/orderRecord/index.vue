@@ -174,6 +174,13 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
+    title: '报名年数',
+    dataIndex: 'real_year',
+    formType: 'input-number',
+    search: false,
+    width: 120,
+  },
+  {
     title: '购买年级',
     dataIndex: 'remark',
     addDisplay: false,

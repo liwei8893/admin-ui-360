@@ -60,6 +60,10 @@ const columns = reactive([
     dataIndex: 'indate_end',
   },
   {
+    title: '续费年数',
+    dataIndex: 'real_year',
+  },
+  {
     title: '状态',
     dataIndex: 'status',
     customRender: ({ record }) => {

@@ -53,6 +53,9 @@
       <a-form-item v-show="showFormMoney" field="money" label="金额">
         <a-input-number v-model="form.money" placeholder="续费金额" />
       </a-form-item>
+      <a-form-item v-show="showFormMoney" field="real_year" label="实际续费年数">
+        <a-input-number v-model="form.real_year" :min="0" :max="3" placeholder="实际续费年数" />
+      </a-form-item>
       <a-form-item field="remark" label="备注">
         <a-textarea v-model="form.remark" placeholder="备注" />
       </a-form-item>
@@ -67,7 +70,7 @@ import { useApi } from '@/api'
 const emit = defineEmits(['ok', 'register'])
 
 const formRef = ref()
-const form = reactive({ type: 1, day: 0, date: '', renew: 1, money: 0, remark: '会员续费' })
+const form = reactive({ type: 1, day: 0, date: '', renew: 1, money: 0, remark: '会员续费', real_year: 0 })
 
 const showFormItem = ref(['day'])
 const handleType = (type) => {
@@ -111,11 +114,15 @@ const handleOk = async () => {
     return
   }
   // 选择续费,金额必填
-  if (form.renew && !form.money) {
+  if (form.renew && !form.money && !form.real_year) {
     formRef.value.setFields({
       money: {
         status: 'error',
         message: '请输入续费金额!',
+      },
+      real_year: {
+        status: 'error',
+        message: '请输入真实续费年数!',
       },
     })
     return

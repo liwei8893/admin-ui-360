@@ -44,6 +44,13 @@ export default {
     return request({ url: 'order/changeOrderToPause', method: 'post', data })
   },
   /**
+   * 删除订单
+   * @param data
+   */
+  changeOrderToDelete(data) {
+    return request({ url: 'order/changeOrderToDelete', method: 'post', data })
+  },
+  /**
    * 修改有效期
    * @param data
    * @returns {*}

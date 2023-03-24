@@ -33,6 +33,9 @@
           <a-radio :value="3">
             转人
           </a-radio>
+          <a-radio v-auth="['order:delete']" :value="7">
+            删除订单
+          </a-radio>
         </a-radio-group>
       </a-form-item>
       <!--   退费   -->
@@ -134,6 +137,11 @@ const handleOk = async () => {
     const params = { orderId: courseInfo.value.id }
     await useApi.orders.order.changeOrderToNormal(params)
     Message.success('取消暂停成功,暂停时间已补上请确认!')
+  }
+  if (form.type === 7) {
+    const params = { orderId: courseInfo.value.id }
+    await useApi.orders.order.changeOrderToDelete(params)
+    Message.success('订单已删除成功!')
   }
   emit('ok')
   closeModal()
