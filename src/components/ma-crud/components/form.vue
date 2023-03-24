@@ -15,6 +15,7 @@
     ok-text="保存"
     cancel-text="关闭"
     draggable
+    :mask-closable="setting.maskClosable ?? false"
     :width="isMobile ? undefined : setting.width"
     :fullscreen="isMobile ? true : (setting.isFull ?? false)"
     unmount-on-close

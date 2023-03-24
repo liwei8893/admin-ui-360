@@ -140,6 +140,13 @@ const columns = reactive<BasicColumn[]>([
     width: 120,
   },
   {
+    title: '报名年数',
+    dataIndex: 'real_year',
+    formType: 'input-number',
+    search: false,
+    width: 120,
+  },
+  {
     title: '创建时间',
     dataIndex: 'created_at',
     formType: 'range',
