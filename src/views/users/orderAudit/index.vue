@@ -191,7 +191,8 @@ const columns = reactive<BasicColumn[]>([
     width: 150,
     customRender: ({ record }) => {
       const tagData = record?.order_grade?.map(item => item.title) ?? []
-      return <A-Input-Tag default-value={tagData} style={'width:130px'} max-tag-count={1} readonly />
+      // return <A-Input-Tag default-value={tagData} style={'width:130px'} max-tag-count={1} readonly />
+      return tagData.join()
     },
   },
   {
@@ -204,7 +205,8 @@ const columns = reactive<BasicColumn[]>([
     width: 150,
     customRender: ({ record }) => {
       const tagData = record?.order_subject?.map(item => item.title) ?? []
-      return <A-Input-Tag default-value={tagData} style={'width:130px'} max-tag-count={1} readonly />
+      // return <A-Input-Tag default-value={tagData} style={'width:130px'} max-tag-count={1} readonly />
+      return tagData.join()
     },
   },
 ])

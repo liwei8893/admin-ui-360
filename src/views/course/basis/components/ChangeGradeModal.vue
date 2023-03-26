@@ -24,6 +24,13 @@
           </a-option>
         </a-select>
       </a-form-item>
+      <a-form-item label="科目" field="subject">
+        <a-select v-model="form.subject" placeholder="请选择新科目" multiple>
+          <a-option v-for="item in dictStore.getSubjectDict" :key="item.key" :value="item.key">
+            {{ item.title }}
+          </a-option>
+        </a-select>
+      </a-form-item>
     </a-form>
   </BasicModal>
 </template>
@@ -39,11 +46,12 @@ const emit = defineEmits(['success', 'register'])
 
 interface FormType {
   grade: number[]
+  subject: number[]
   courseId?: number
   courseTitle: string
   type: 0 | 1 | 2
 }
-const form = ref<FormType>({ grade: [], courseId: undefined, courseTitle: '', type: 0 })
+const form = ref<FormType>({ grade: [], subject: [], courseId: undefined, courseTitle: '', type: 0 })
 
 const dictStore = useDictStore()
 const orderIds = ref<number[]>([])
@@ -56,7 +64,13 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
 
 const formRef = shallowRef()
 const handleBeforeOk = async () => {
-  const params = { ids: orderIds.value, courseId: form.value.courseId, grade: form.value.grade, type: form.value.type }
+  const params = {
+    ids: orderIds.value,
+    courseId: form.value.courseId,
+    grade: form.value.grade,
+    subject: form.value.subject,
+    type: form.value.type,
+  }
   try {
     await useApi.course.history.batchChangeGrade(params)
     Message.success('修改成功!')
