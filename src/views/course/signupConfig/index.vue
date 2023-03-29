@@ -6,38 +6,12 @@
 </template>
 
 <script lang="tsx" setup>
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { isMobile } from '@/utils'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 
-const numberOperation = (newValue, id, numberName) => {
-  useApi.course.signupConfig
-    .numberOperation({ id, numberName, numberValue: newValue })
-    .then((res) => {
-      res.success && Message.success(res.message)
-    })
-    .catch((e) => {
-      console.error(e)
-    })
-}
-
-const switchStatus = (statusValue, id, statusName) => {
-  useApi.course.signupConfig
-    .changeStatus({ id, statusName, statusValue })
-    .then((res) => {
-      res.success && Message.success(res.message)
-    })
-    .catch((e) => {
-      console.error(e)
-    })
-}
-
-const onUpdateSort = async (record) => {
-  const res = await useApi.course.signupConfig.update(record.id, { sort: record.sort })
-  res.success && Message.success(res.message)
-}
+const crudRef = ref()
 
 const dictStore = useDictStore()
 
@@ -119,18 +93,6 @@ const columns = reactive<BasicColumn[]>([
     search: false,
     width: 130,
     addDefaultValue: 0,
-    customRender: ({ record }) => {
-      return (
-        <A-Input-Number
-          mode="button"
-          size="mini"
-          v-model={record.sort}
-          onBlur={() => {
-            onUpdateSort(record)
-          }}
-        />
-      )
-    },
   },
   {
     title: '关联课程',

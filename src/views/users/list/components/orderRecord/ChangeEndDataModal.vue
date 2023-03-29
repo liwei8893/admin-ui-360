@@ -16,16 +16,16 @@
       </a-form-item>
       <a-form-item v-show="showFormItem.includes('day')" field="day" label="时长(天)">
         <a-radio-group v-model="form.day">
-          <a-radio :value="30" class="w-[70px]">
+          <a-radio :value="31" class="w-[70px]">
             一个月
           </a-radio>
-          <a-radio :value="60" class="w-[70px]">
+          <a-radio :value="62" class="w-[70px]">
             二个月
           </a-radio>
-          <a-radio :value="90" class="w-[70px]">
+          <a-radio :value="92" class="w-[70px]">
             三个月
           </a-radio>
-          <a-radio :value="185" class="w-[70px]">
+          <a-radio :value="183" class="w-[70px]">
             半年
           </a-radio>
           <a-radio :value="365" class="w-[70px]">
@@ -33,6 +33,9 @@
           </a-radio>
           <a-radio :value="730" class="w-[70px]">
             二年
+          </a-radio>
+          <a-radio :value="1095" class="w-[70px]">
+            三年
           </a-radio>
         </a-radio-group>
         <a-input-number v-model="form.day" class="w-[120px]" placeholder="自定义天数" />
