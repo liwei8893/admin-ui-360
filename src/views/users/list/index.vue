@@ -206,6 +206,18 @@ const columns = reactive<BasicColumn[]>([
         required: true,
         message: '手机号必填',
       },
+      {
+        validator: (value, cb) => {
+          return new Promise<void>((resolve) => {
+            useApi.users.user.hasMobile(value).then((res) => {
+              if (res.data.status)
+                cb('手机号已存在')
+
+              resolve()
+            })
+          })
+        },
+      },
     ],
   },
   {

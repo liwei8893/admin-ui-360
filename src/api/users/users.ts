@@ -11,6 +11,10 @@ export const changeMobile = (data: ChangeMobileParams) => request.post({
   data,
 })
 
+export const hasMobile = (mobile: string) => request.get({
+  url: `users/hasMobile/${mobile}`,
+})
+
 export interface BatchChangePlatformParams {
   platform: string
   mobiles: string[]
