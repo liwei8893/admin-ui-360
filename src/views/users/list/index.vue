@@ -206,6 +206,8 @@ const columns = reactive<BasicColumn[]>([
         required: true,
         message: '手机号必填',
       },
+    ],
+    addRules: [
       {
         validator: (value, cb) => {
           return new Promise<void>((resolve) => {
