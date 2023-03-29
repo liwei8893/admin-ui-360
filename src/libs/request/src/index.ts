@@ -8,7 +8,7 @@ import type { AxiosTransform, CreateAxiosOptions } from './axiosTransform'
 
 import { VAxios } from './Axios'
 import { checkStatus } from './checkStatus'
-import { formatRequestDate, joinTimestamp } from './helper'
+import { formatRequestDate, handleRequestData, joinTimestamp } from './helper'
 import { ContentTypeEnum, RequestEnum, ResultEnum } from '@/enums/httpEnum'
 import { clone, deepMerge, isFunction, isString, setObjToUrlParams } from '@/utils'
 
@@ -80,7 +80,6 @@ const transform: AxiosTransform = {
   // 请求之前处理config
   beforeRequestHook: (config, options) => {
     const { apiUrl, joinParamsToUrl, formatDate, joinTime = true } = options
-
     if (apiUrl) {
       const _apuUrl = isString(apiUrl)
         ? apiUrl
@@ -99,6 +98,8 @@ const transform: AxiosTransform = {
           params || {},
           joinTimestamp(joinTime, false),
         )
+        // 去掉空数据
+        config.params = handleRequestData(params)
       }
       else {
         // 兼容restful风格

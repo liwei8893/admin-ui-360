@@ -8,8 +8,9 @@
 <script lang="tsx" setup>
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useDictStore } from '@/store'
+import { isMobile } from '@/utils'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
 
 const numberOperation = (newValue, id, numberName) => {
   useApi.course.signupConfig
@@ -88,6 +89,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     width: 180,
     search: true,
+    fixed: isMobile ? undefined : 'left',
   },
   {
     title: '金额',
@@ -134,13 +136,12 @@ const columns = reactive<BasicColumn[]>([
     title: '关联课程',
     dataIndex: 'course_ids',
     formType: 'SelectCourse',
-    width: 260,
+    width: 180,
     editDefaultValue: (record) => {
       return record?.course_signup?.map(item => item.id) ?? []
     },
     customRender: ({ record }) => {
-      const tagData = record?.course_signup?.map(item => item.title) ?? []
-      return <A-Input-Tag default-value={tagData} style={'width:250px'} max-tag-count={1} readonly />
+      return record?.course_signup?.map(item => item.title)?.join() ?? ''
     },
   },
   {
@@ -154,8 +155,7 @@ const columns = reactive<BasicColumn[]>([
       return record?.grade_signup?.map(item => item.key) ?? []
     },
     customRender: ({ record }) => {
-      const tagData = record?.grade_signup?.map(item => item.title) ?? []
-      return <A-Input-Tag default-value={tagData} style={'width:120px'} max-tag-count={1} readonly />
+      return record?.grade_signup?.map(item => item.title).join() ?? ''
     },
   },
   {

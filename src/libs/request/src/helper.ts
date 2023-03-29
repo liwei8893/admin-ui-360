@@ -45,3 +45,8 @@ export const formatRequestDate = (params: Recordable) => {
       formatRequestDate(params[key])
   }
 }
+
+export const handleRequestData = (params: Recordable) => {
+  params = Object.fromEntries(Object.entries(params).filter(([_, v]) => v))
+  return params
+}
