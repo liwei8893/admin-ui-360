@@ -1,0 +1,10 @@
+import { request } from '@/libs/request'
+
+export const courseRecord = (params = {}) => request.get({
+  url: 'sta/courseRecord',
+  params,
+})
+export const hasCourseRecord = (params = {}) => request.get({
+  url: 'sta/hasCourseRecord',
+  params,
+})

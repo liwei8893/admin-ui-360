@@ -138,7 +138,7 @@ const getData = async () => {
       rate: Math.floor((item.value / sumUser) * 10000) / 100,
     }
   })
-  const { data: deo } = await useFetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json').get().json()
+  const { data: deo } = await useFetch('https://oss.hgyk365.com/china_map.json').get().json()
   echarts.registerMap('china', deo.value)
   isInit.value = true
 }

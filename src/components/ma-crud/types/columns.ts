@@ -72,8 +72,8 @@ export interface ComponentProps {
 }
 
 export interface BasicColumn {
+  searchSpan?: number
   autocomplete?: string
-  type?: string
   treeCheckStrictly?: boolean
   treeCheckable?: boolean
   labelWidth?: string

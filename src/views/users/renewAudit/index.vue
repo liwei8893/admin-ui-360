@@ -190,6 +190,13 @@ const columns = reactive<BasicColumn[]>([
     hide: false,
   },
   {
+    title: '续费年数',
+    dataIndex: 'real_year',
+    formType: 'input-number',
+    search: false,
+    width: 120,
+  },
+  {
     title: '续费金额',
     dataIndex: 'money',
     formType: 'input',

@@ -1,6 +1,8 @@
 import type { TableExpandable, TableRowSelection } from '@arco-design/web-vue'
 
 export interface BasicCrud {
+  // 搜索栏是否自定义布局
+  searchCustomerLayout?: boolean
   // 页面布局方式，支持 normal（标准）和 fixed（固定）两种
   pageLayout?: 'fixed' | 'normal'
   // 表格接口

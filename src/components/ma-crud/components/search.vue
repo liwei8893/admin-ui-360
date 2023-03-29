@@ -18,7 +18,7 @@
     >
       <div class="w-full">
         <template v-if="!props.searchCustomerLayout">
-          <div :class="`grid grid-cols-1 lg:grid-cols-${props.searchCustomerLayout ? 1 : 4}`">
+          <div class="grid grid-cols-1 lg:grid-cols-4">
             <template v-for="(item, index) in columns" :key="index">
               <a-form-item
                 :field="item.dataIndex"
@@ -94,7 +94,7 @@
         </template>
         <a-row v-else>
           <template v-for="(item, index) in columns" :key="index">
-            <a-col :span="props.searchCustomerLayout ? item.searchSpan || 24 : 24">
+            <a-col :span="item.searchSpan ?? 6">
               <a-form-item
                 :field="item.dataIndex"
                 :label="item.title"
