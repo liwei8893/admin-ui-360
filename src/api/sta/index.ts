@@ -8,3 +8,7 @@ export const hasCourseRecord = (params = {}) => request.get({
   url: 'sta/hasCourseRecord',
   params,
 })
+export const orderAdd = (params = {}) => request.get({
+  url: 'sta/orderAdd',
+  params,
+})
