@@ -3,7 +3,7 @@ lockfileVersion: 5.4
 specifiers:
   '@antfu/eslint-config': ^0.37.0
   '@arco-design/color': ^0.4.0
-  '@arco-design/web-vue': ^2.44.4
+  '@arco-design/web-vue': ^2.44.1
   '@arco-themes/vue-mine-admin': ^0.0.11
   '@tinymce/tinymce-vue': ^5.0.1
   '@types/lodash-es': ^4.17.7
@@ -55,8 +55,8 @@ specifiers:
 
 dependencies:
   '@arco-design/color': 0.4.0
-  '@arco-design/web-vue': 2.44.4_vue@3.2.47
-  '@arco-themes/vue-mine-admin': 0.0.11_jqfelmhc57qslbmsfpedp4ewwa
+  '@arco-design/web-vue': 2.44.1_vue@3.2.47
+  '@arco-themes/vue-mine-admin': 0.0.11_rxbzun5e7k6tz4ohy7alqn76ne
   '@tinymce/tinymce-vue': 5.0.1_vue@3.2.47
   '@vueuse/core': 9.13.0_vue@3.2.47
   axios: 1.3.4
@@ -224,8 +224,8 @@ packages:
       color: 3.2.1
     dev: false
 
-  /@arco-design/web-vue/2.44.4_vue@3.2.47:
-    resolution: {integrity: sha512-plyYV/xKX0U6FHJKXvWUyH8JcCLBGvz17cN4l2XN2xklHmkCys1WVtaiWpLTEIq9W0qeWAFU3tMge/1CiqdG8w==}
+  /@arco-design/web-vue/2.44.1_vue@3.2.47:
+    resolution: {integrity: sha512-gkFiBNS8B/0H7zDXLAhvUZ+70jHe4ckF6rSD3j/wIUWnhwUe0NxdDwB7ko0Y5VhxMK3nCH3SaQFKz4koobpxeA==}
     peerDependencies:
       vue: ^3.1.0
     dependencies:
@@ -240,12 +240,12 @@ packages:
       vue: 3.2.47
     dev: false
 
-  /@arco-themes/vue-mine-admin/0.0.11_jqfelmhc57qslbmsfpedp4ewwa:
+  /@arco-themes/vue-mine-admin/0.0.11_rxbzun5e7k6tz4ohy7alqn76ne:
     resolution: {integrity: sha512-m27KS4NuvjY7UphhO9DUMWhye+1YXCTSbLTMSXXxDSLcmAGhBCpZ5UFbhYIwE9m9y2mk3Me6ef7EfYj38qheug==}
     peerDependencies:
       '@arco-design/web-vue': ^2.41.1
     dependencies:
-      '@arco-design/web-vue': 2.44.4_vue@3.2.47
+      '@arco-design/web-vue': 2.44.1_vue@3.2.47
     dev: false
 
   /@babel/code-frame/7.18.6:

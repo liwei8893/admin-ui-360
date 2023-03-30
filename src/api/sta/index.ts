@@ -12,3 +12,7 @@ export const orderAdd = (params = {}) => request.get({
   url: 'sta/orderAdd',
   params,
 })
+export const orderRenew = (params = {}) => request.get({
+  url: 'sta/orderRenew',
+  params,
+})

@@ -78,18 +78,18 @@ const columns = reactive<BasicColumn[]>([
   {
     dataIndex: 'course_end_time',
     title: '截止时间',
-    width: 130,
+    width: 180,
   },
   {
     dataIndex: 'indate',
     title: '时长(天)',
-    width: 130,
+    width: 110,
   },
   {
     dataIndex: 'actual_price',
     formType: 'select',
     title: '付款金额',
-    width: 130,
+    width: 110,
     search: true,
     dict: {
       data: [
@@ -108,6 +108,11 @@ const columns = reactive<BasicColumn[]>([
     customRender: ({ record }) => {
       return record.actual_price
     },
+  },
+  {
+    dataIndex: 'real_year',
+    title: '实际报名年数',
+    width: 120,
   },
   {
     dataIndex: 'remark',
