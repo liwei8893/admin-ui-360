@@ -10,14 +10,14 @@
     <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud">
       <template #day="{ record }">
         <a-radio-group v-model="record.day">
-          <a-radio :value="185" class="w-[40px]">
-            半年
-          </a-radio>
           <a-radio :value="365" class="w-[40px]">
             一年
           </a-radio>
           <a-radio :value="730" class="w-[40px]">
             二年
+          </a-radio>
+          <a-radio :value="1095" class="w-[40px]">
+            三年
           </a-radio>
         </a-radio-group>
         <a-input-number v-model="record.day" class="w-[90px]" hide-button placeholder="天数" />
@@ -35,7 +35,7 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { useDictStore } from '@/store'
-import { cloneDeep } from '@/utils'
+import { cloneDeep, isMobile } from '@/utils'
 
 const emit = defineEmits(['success', 'register'])
 const crudRef = ref()
@@ -65,6 +65,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: true,
     width: 180,
+    fixed: isMobile ? undefined : 'left',
   },
   {
     title: '关联课程',
@@ -102,18 +103,47 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'grade',
     formType: 'select',
     search: false,
-    width: 190,
+    width: 200,
     customRender: ({ record }) => {
       if (!record.grade?.length && record?.grade_signup) {
         record.grade = record.grade_signup.map(item => item.key)
         delete record.grade_signup
       }
-
+      const gradeMap = [['1', '2', '5', '7', '9', '11'], ['14', '13', '12'], ['51']]
+      const headerChange = (value: number[]) => {
+        if (value.includes(1))
+          record.grade = [...record.grade, ...gradeMap[0]]
+        if (!value.includes(1))
+          record.grade = [...record.grade].filter(item => !gradeMap[0].includes(item))
+        if (value.includes(2))
+          record.grade = [...record.grade, ...gradeMap[1]]
+        if (!value.includes(2))
+          record.grade = [...record.grade].filter(item => !gradeMap[1].includes(item))
+        if (value.includes(3))
+          record.grade = [...record.grade, ...gradeMap[2]]
+        if (!value.includes(3))
+          record.grade = [...record.grade].filter(item => !gradeMap[2].includes(item))
+      }
+      const slots = {
+        header: () => {
+          return <div>
+                  <a-checkbox-group onChange={value => headerChange(value)}>
+                      <a-checkbox value={1}>小</a-checkbox>
+                      <a-checkbox value={2}>初</a-checkbox>
+                      <a-checkbox value={3}>高</a-checkbox>
+                  </a-checkbox-group>
+              </div>
+        },
+      }
       return (
-        <A-Select v-model={record.grade} placeholder="请选择年级" multiple max-tag-count={1}>
-          {dictStore.getGradeDict.map(item => (
-            <A-Option value={item.key}>{item.title}</A-Option>
-          ))}
+        <A-Select v-model={record.grade} v-slots={slots} placeholder="请选择年级" multiple max-tag-count={1}>
+            {['小学', '初中', '高中'].map((grade, index) => (
+                <a-optgroup label={grade}>
+                    {dictStore.getGradeDict.filter(f => gradeMap[index].includes(f.key)).map(item => (
+                        <A-Option value={item.key}>{item.title}</A-Option>
+                    ))}
+                </a-optgroup>
+            ))}
         </A-Select>
       )
     },

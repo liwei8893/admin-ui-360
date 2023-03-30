@@ -31,6 +31,9 @@
           <a-radio :value="365" class="w-[70px]">
             一年
           </a-radio>
+          <a-radio :value="548" class="w-[70px]">
+            一年半
+          </a-radio>
           <a-radio :value="730" class="w-[70px]">
             二年
           </a-radio>
