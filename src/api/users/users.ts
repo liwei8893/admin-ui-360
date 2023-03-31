@@ -33,7 +33,10 @@ export const getList = (params?: GetListParams) => request.get<UserListResult>({
   url: 'users/list/index',
   params,
 })
-
+export const getPlatformUserList = (params?: GetListParams) => request.get<UserListResult>({
+  url: 'users/list/platformUser',
+  params,
+})
 export const save = (data = {}) => {
   return request.post({
     url: 'users/list/save',

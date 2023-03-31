@@ -307,8 +307,7 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '备注',
     dataIndex: 'remark',
-    addDisplay: false,
-    editDisplay: false,
+    formType: 'textarea',
     width: 180,
   },
   {

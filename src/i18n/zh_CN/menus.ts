@@ -51,7 +51,7 @@ export default {
   // 用户管理
   'users': '用户管理',
   'users:list': '用户列表',
-
+  'users:list:platformUser': '平台用户',
   'order': '订单管理',
   'order:list': '订单列表',
 
@@ -81,4 +81,12 @@ export default {
   'course:talk': '讲一讲审核',
   'order:audit:order': '报名审核',
   'order:audit:renew': '续费审核',
+
+  // 统计管理
+  'sta': '统计管理',
+  'sta:courseRecord': '听课记录',
+  'sta:hasCourseRecord': '是否听课',
+  'sta:orderAdd': '报名统计',
+  'sta:orderRenew': '续费统计',
+  'sta:orderRefund': '退费统计',
 }
