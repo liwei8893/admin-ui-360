@@ -16,3 +16,7 @@ export const orderRenew = (params = {}) => request.get({
   url: 'sta/orderRenew',
   params,
 })
+export const orderRefund = (params = {}) => request.get({
+  url: 'sta/orderRefund',
+  params,
+})
