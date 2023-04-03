@@ -167,7 +167,7 @@ const columns = reactive<BasicColumn[]>([
 ])
 
 const userInfo = ref()
-const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
+const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async (data) => {
   // setModalProps({ width: isMobile ? '100%' : '80%' })
   setModalProps({ fullscreen: true })
   userInfo.value = { ...data?.record }
@@ -177,18 +177,27 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
 const selected = ref([])
 
 async function handleOk() {
-  const tableData = cloneDeep(crudRef.value.getTableData()).filter(item => selected.value.includes(item.id as never))
-  if (!tableData.length)
-    Message.error('请勾选报名课程')
+  try {
+    changeOkLoading(true)
+    const tableData = cloneDeep(crudRef.value.getTableData()).filter(item => selected.value.includes(item.id as never))
+    if (!tableData.length) {
+      Message.error('请勾选报名课程')
+      return
+    }
 
-  const params = tableData.map((item) => {
-    item.course_signup = item.course_signup.map(signup => signup.id)
-    item.userId = userInfo.value?.id
-    return item
-  })
-  const res = await useApi.orders.signup.adminSave(params)
-  res.success && Message.success(res.message)
-  crudRef.value.tableRef.selectAll(false)
+    const params = tableData.map((item) => {
+      item.course_signup = item.course_signup.map(signup => signup.id)
+      item.userId = userInfo.value?.id
+      return item
+    })
+
+    const res = await useApi.orders.signup.adminSave(params)
+    res.success && Message.success(res.message)
+    crudRef.value.tableRef.selectAll(false)
+  }
+  finally {
+    changeOkLoading(false)
+  }
   closeModal()
   emit('success')
 }

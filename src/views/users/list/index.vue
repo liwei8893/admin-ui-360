@@ -197,7 +197,7 @@ const columns = reactive<BasicColumn[]>([
     customRender: ({ record }) => {
       return <span class="select-all">{record.mobile}</span>
     },
-    rules: [
+    addRules: [
       {
         match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
         message: '请输入正确的手机号码',
@@ -206,11 +206,14 @@ const columns = reactive<BasicColumn[]>([
         required: true,
         message: '手机号必填',
       },
-    ],
-    addRules: [
       {
         validator: (value, cb) => {
           return new Promise<void>((resolve) => {
+            if (!value) {
+              resolve()
+              return
+            }
+
             useApi.users.user.hasMobile(value).then((res) => {
               if (res.data.status)
                 cb('手机号已存在')
