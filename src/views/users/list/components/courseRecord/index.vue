@@ -7,6 +7,7 @@
 
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 import type { UserInfoType } from '@/types/users'
 const props = defineProps<{ userInfo?: UserInfoType }>()
@@ -33,6 +34,12 @@ const crud = reactive<BasicCrud>({
     width: 600,
   },
   api: useApi.users.courseRecord.getList,
+  afterRequest: (tableData) => {
+    tableData.forEach((item) => {
+      item.created_at = formatToDateTime(item.created_at)
+      item.updated_at = formatToDateTime(item.updated_at)
+    })
+  },
   export: {
     show: true,
     url: 'users/userCourseRecord/export',
@@ -44,10 +51,12 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '课程名称',
     dataIndex: 'course_basis.title',
+    width: 100,
   },
   {
     title: '章节名称',
     dataIndex: 'course_period.title',
+    width: 100,
   },
   {
     title: '听课时间',
@@ -55,7 +64,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     addDisplay: false,
     editDisplay: false,
-    width: 120,
+    width: 100,
     customRender: ({ record }) => <span>{`${parseInt(`${record.watch_time / 60}`)}分钟`}</span>,
   },
   {
@@ -64,7 +73,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     addDisplay: false,
     editDisplay: false,
-    width: 120,
+    width: 100,
     customRender: ({ record }) => <span>{`${parseInt(`${record.video_duration / 60}`)}分钟`}</span>,
   },
   {
@@ -73,12 +82,18 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     addDisplay: false,
     editDisplay: false,
-    width: 120,
+    width: 100,
     customRender: ({ record }) => <span>{`${record.timeRate}%`}</span>,
   },
   {
     title: '首次听课时间',
     dataIndex: 'created_at',
+    width: 180,
+  },
+  {
+    title: '最后听课时间',
+    dataIndex: 'updated_at',
+    width: 180,
   },
 ])
 </script>

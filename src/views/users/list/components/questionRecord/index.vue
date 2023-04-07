@@ -1,5 +1,5 @@
 <template>
-  <div class="lg:flex justify-between px-4 min-h-full">
+  <div class="min-h-full justify-between px-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
   </div>
@@ -7,6 +7,7 @@
 
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 import type { UserInfoType } from '@/types/users'
 const props = defineProps<{ userInfo?: UserInfoType }>()
@@ -30,6 +31,12 @@ const crud = reactive<BasicCrud>({
     params.user_id = props.userInfo?.id
     params.orderBy = ['created_at']
     params.orderType = ['desc']
+  },
+  afterRequest: (tableData) => {
+    tableData.forEach((item) => {
+      item.created_at = formatToDateTime(item.created_at)
+      item.updated_at = formatToDateTime(item.updated_at)
+    })
   },
   export: {
     show: true,
@@ -105,6 +112,7 @@ const columns = reactive<BasicColumn[]>([
     editDisplay: false,
     search: true,
     hide: false,
+    width: 180,
   },
 ])
 </script>
