@@ -65,9 +65,14 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
-    dataIndex: 'course_basis.title',
+    dataIndex: 'course_basis_title',
+    formType: 'input',
     title: '课程名称',
     width: 220,
+    search: true,
+    customRender: ({ record }) => {
+      return record.course_basis?.title ?? ''
+    },
   },
   {
     dataIndex: 'course_period.title',
@@ -102,7 +107,6 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'created_at',
     title: '报名时间',
     formType: 'range',
-    searchSpan: 8,
     search: true,
     width: 180,
     customRender: ({ record }) => {

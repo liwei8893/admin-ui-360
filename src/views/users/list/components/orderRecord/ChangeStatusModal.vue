@@ -49,7 +49,7 @@
       <!--   转人   -->
       <a-form-item v-show="form.type === 3" field="money" label="转入手机号">
         <a-input v-model="form.transferMobile" placeholder="转入手机号" />
-        <a-button type="primary" @click="onSearchTransferMobile">
+        <a-button type="primary" @click="onSearchTransferMobile()">
           查询
         </a-button>
       </a-form-item>
@@ -69,7 +69,17 @@ import { useApi } from '@/api'
 const emit = defineEmits(['ok', 'register'])
 
 const formRef = ref()
-const form = reactive({
+const form: {
+  type: number
+  user_name: string
+  mobile: string
+  shop_name: string
+  remark: string
+  money: number
+  transferMobile: string
+  transferUserName: string
+  transferUserId: string
+} = reactive({
   type: 0,
   user_name: '',
   mobile: '',
@@ -100,51 +110,65 @@ const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModal
 })
 
 const handleOk = async () => {
-  // 退费
-  if (form.type === 1) {
-    const params = {
-      orderId: courseInfo.value.id,
-      userId: userInfo.value.id,
-      money: form.money,
-      remark: form.remark,
+  try {
+    changeOkLoading(true)
+    // 退费
+    if (form.type === 1) {
+      const params = {
+        orderId: courseInfo.value.id,
+        userId: userInfo.value.id,
+        money: form.money,
+        remark: form.remark,
+      }
+      await useApi.orders.order.changeOrderToRefund(params)
+      Message.success('退费成功!')
     }
-    await useApi.orders.order.changeOrderToRefund(params)
-    Message.success('退费成功!')
+    // 转班
+    if (form.type === 2) {
+      const params = {
+        oldUserId: userInfo.value.id,
+        newUserId: form.transferUserId,
+        orderId: courseInfo.value.id,
+      }
+      await useApi.orders.order.changeOrderToCourse(params)
+      Message.success('转班成功!')
+    }
+    // 转人
+    if (form.type === 3) {
+      const params = {
+        oldUserId: userInfo.value.id,
+        newUserId: form.transferUserId,
+        orderId: courseInfo.value.id,
+      }
+      await useApi.orders.order.changeOrderToUser(params)
+      Message.success('转人成功!')
+    }
+    if (form.type === 4) {
+      const params = { orderId: courseInfo.value.id }
+      await useApi.orders.order.changeOrderToNormal(params)
+      Message.success('取消退费成功!')
+    }
+    if (form.type === 5) {
+      const params = { orderId: courseInfo.value.id }
+      await useApi.orders.order.changeOrderToPause(params)
+      Message.success('暂停成功!')
+    }
+    if (form.type === 6) {
+      const params = { orderId: courseInfo.value.id }
+      await useApi.orders.order.changeOrderToNormal(params)
+      Message.success('取消暂停成功,暂停时间已补上请确认!')
+    }
+    if (form.type === 7) {
+      const params = { orderId: courseInfo.value.id }
+      await useApi.orders.order.changeOrderToDelete(params)
+      Message.success('订单已删除成功!')
+    }
+    emit('ok')
+    closeModal()
   }
-  // 转班
-  if (form.type === 2) {
-    const params = { oldUserId: userInfo.value.id, newUserId: form.transferUserId, orderId: courseInfo.value.id }
-    await useApi.orders.order.changeOrderToCourse(params)
-    Message.success('转班成功!')
+  finally {
+    changeOkLoading(false)
   }
-  // 转人
-  if (form.type === 3) {
-    const params = { oldUserId: userInfo.value.id, newUserId: form.transferUserId, orderId: courseInfo.value.id }
-    await useApi.orders.order.changeOrderToUser(params)
-    Message.success('转人成功!')
-  }
-  if (form.type === 4) {
-    const params = { orderId: courseInfo.value.id }
-    await useApi.orders.order.changeOrderToNormal(params)
-    Message.success('取消退费成功!')
-  }
-  if (form.type === 5) {
-    const params = { orderId: courseInfo.value.id }
-    await useApi.orders.order.changeOrderToPause(params)
-    Message.success('暂停成功!')
-  }
-  if (form.type === 6) {
-    const params = { orderId: courseInfo.value.id }
-    await useApi.orders.order.changeOrderToNormal(params)
-    Message.success('取消暂停成功,暂停时间已补上请确认!')
-  }
-  if (form.type === 7) {
-    const params = { orderId: courseInfo.value.id }
-    await useApi.orders.order.changeOrderToDelete(params)
-    Message.success('订单已删除成功!')
-  }
-  emit('ok')
-  closeModal()
 }
 </script>
 

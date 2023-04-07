@@ -18,16 +18,17 @@
 
 <script lang="ts" setup>
 import { Message } from '@arco-design/web-vue'
+import type { Ref } from 'vue'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { isMobile } from '@/utils'
 import { useApi } from '@/api'
 import type { ChangeMobileParams } from '@/api/users/users'
 const emit = defineEmits(['success', 'register'])
 
-const form = ref<ChangeMobileParams>({ mobile: '', userId: 0 })
+const form: Ref<ChangeMobileParams> = ref<ChangeMobileParams>({ mobile: '', userId: 0 })
 const userInfo = ref()
 
-const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
+const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async (data) => {
   setModalProps({ width: isMobile ? '100%' : '600px', title: '更换手机号' })
   userInfo.value = data.userInfo
   form.value.userId = data.userInfo.id
@@ -43,10 +44,16 @@ const handleOk = async () => {
     Message.error('新手机号不能和老手机号一样,请检查!')
     return
   }
-  const { data, message } = await useApi.users.user.changeMobile(form.value)
-  Message.success(message)
-  closeModal()
-  emit('success', data)
+  try {
+    changeOkLoading(true)
+    const { data, message } = await useApi.users.user.changeMobile(form.value)
+    Message.success(message)
+    closeModal()
+    emit('success', data)
+  }
+  finally {
+    changeOkLoading(false)
+  }
 }
 </script>
 

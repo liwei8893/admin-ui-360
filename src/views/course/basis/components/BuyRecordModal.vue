@@ -16,6 +16,7 @@ import { Message } from '@arco-design/web-vue'
 import { useModal, useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import BasicModal from '@cps/modal/src/BasicModal.vue'
+import { formatToDateTime } from '@/utils'
 import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
@@ -40,6 +41,11 @@ const crud = reactive<BasicCrud>({
   beforeRequest: (params) => {
     params.orderBy = ['created_at']
     params.orderType = ['desc']
+  },
+  afterRequest: (tableData) => {
+    tableData.forEach((item) => {
+      item.created_at = formatToDateTime(item.created_at)
+    })
   },
   isDbClickEdit: false,
   export: { show: true, url: 'course/history/export', auth: ['course:history:export'] },
@@ -100,7 +106,7 @@ const columns = reactive<BasicColumn[]>([
     title: '到期时间',
     dataIndex: 'course_end_time',
     formType: 'range',
-    search: true,
+    search: false,
     width: 180,
   },
   {

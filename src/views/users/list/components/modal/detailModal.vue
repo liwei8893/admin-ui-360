@@ -4,6 +4,7 @@
       <div class="flex items-center space-x-4">
         <a-avatar><img alt="avatar" :src="userInfo?.avatar"></a-avatar>
         <span>姓名：{{ userInfo?.user_name }}</span>
+        <span>编号：{{ userInfo?.old_platform }}</span>
         <span>手机号：{{ userInfo?.mobile }}</span>
         <span>备注：{{ userInfo?.remark }}</span>
       </div>
@@ -23,6 +24,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { Ref } from 'vue'
 import OrderRecord from '../orderRecord/index.vue'
 import CourseRecord from '../courseRecord/index.vue'
 import QuestionRecord from '../questionRecord/index.vue'
@@ -31,7 +33,7 @@ import { isMobile } from '@/utils'
 import type { UserInfoType } from '@/types/users'
 
 const emit = defineEmits(['success', 'register'])
-const userInfo = ref<UserInfoType>()
+const userInfo: Ref<UserInfoType | undefined> = ref<UserInfoType>()
 const [registerDrawer, { setDrawerProps, closeDrawer, getVisible }] = useDrawerInner(async (data) => {
   setDrawerProps({ width: isMobile ? '100%' : '80%' })
   userInfo.value = { ...data?.record }

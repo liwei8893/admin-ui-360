@@ -44,7 +44,7 @@ const emit = defineEmits(['ok', 'register'])
 const formRef = ref()
 const mobile = ref('')
 const userName = ref('')
-const form = reactive<UserScoreChangeParams>({
+const form: UserScoreChangeParams = reactive<UserScoreChangeParams>({
   type: 1,
   user_id: 0,
   channel: '管理员操作',
@@ -78,11 +78,11 @@ const handleOk = async () => {
     await useApi.users.score.change(params)
     Message.success('退费成功!')
     emit('ok')
+    closeModal()
   }
   finally {
     changeOkLoading(false)
   }
-  closeModal()
 }
 </script>
 

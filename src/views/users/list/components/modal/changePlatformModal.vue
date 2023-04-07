@@ -16,6 +16,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { Ref } from 'vue'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { isMobile } from '@/utils'
 import { useDictStore } from '@/store'
@@ -23,11 +24,14 @@ import { useApi } from '@/api'
 
 const emit = defineEmits(['success', 'register'])
 
-const form = ref({ platform: '', mobiles: '' })
+const form: Ref<{
+  platform: string
+  mobiles: string
+}> = ref({ platform: '', mobiles: '' })
 
 const dictStore = useDictStore()
 
-const [registerModal, { setModalProps, closeModal }] = useModalInner()
+const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner()
 onMounted(() => {
   setModalProps({ width: isMobile ? undefined : '600px', fullscreen: isMobile })
 })
@@ -38,13 +42,22 @@ const handleOk = async () => {
   if (err)
     return
 
-  const mobiles = form.value.mobiles
-    .replace(/\n|\r\n/g, ',')
-    .split(',')
-    .filter(s => s && s.trim())
-  const { data } = await useApi.users.user.batchChangePlatform({ platform: form.value.platform, mobiles })
-  closeModal()
-  emit('success', data)
+  try {
+    changeOkLoading(true)
+    const mobiles = form.value.mobiles
+      .replace(/\n|\r\n/g, ',')
+      .split(',')
+      .filter(s => s && s.trim())
+    const { data } = await useApi.users.user.batchChangePlatform({
+      platform: form.value.platform,
+      mobiles,
+    })
+    closeModal()
+    emit('success', data)
+  }
+  finally {
+    changeOkLoading(false)
+  }
 }
 </script>
 

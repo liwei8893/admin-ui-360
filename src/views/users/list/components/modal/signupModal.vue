@@ -194,12 +194,12 @@ async function handleOk() {
     const res = await useApi.orders.signup.adminSave(params)
     res.success && Message.success(res.message)
     crudRef.value.tableRef.selectAll(false)
+    closeModal()
+    emit('success')
   }
   finally {
     changeOkLoading(false)
   }
-  closeModal()
-  emit('success')
 }
 </script>
 
