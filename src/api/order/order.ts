@@ -50,6 +50,12 @@ export default {
   changeOrderToDelete(data) {
     return request({ url: 'order/changeOrderToDelete', method: 'post', data })
   },
+  editOrder(data) {
+    return request({ url: 'order/editOrder', method: 'post', data })
+  },
+  editRenew(data) {
+    return request({ url: 'order/editRenew', method: 'post', data })
+  },
   /**
    * 修改有效期
    * @param data

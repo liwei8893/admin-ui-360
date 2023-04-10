@@ -2,7 +2,7 @@
   <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
     <a-form ref="formRef" :model="form" auto-label-width>
       <a-form-item field="type" label="类型">
-        <a-radio-group v-model="form.type" @change="handleType">
+        <a-radio-group v-model="form.type" @change="handleType($event)">
           <a-radio :value="1">
             有效期增加
           </a-radio>
@@ -47,7 +47,7 @@
         <a-date-picker v-model="form.date" placeholder="请选择有效期" />
       </a-form-item>
       <a-form-item field="renew" label="是否续费">
-        <a-radio-group v-model="form.renew" @change="handleRenew">
+        <a-radio-group v-model="form.renew" @change="handleRenew($event)">
           <a-radio :value="1">
             续费
           </a-radio>
@@ -76,7 +76,15 @@ import { useApi } from '@/api'
 const emit = defineEmits(['ok', 'register'])
 
 const formRef = ref()
-const form = reactive({ type: 1, day: 0, date: '', renew: 1, money: 0, remark: '会员续费', real_year: 0 })
+const form: {
+  type: number
+  day: number
+  date: string
+  renew: number
+  money: number
+  remark: string
+  real_year: number
+} = reactive({ type: 1, day: 0, date: '', renew: 1, money: 0, remark: '会员续费', real_year: 0 })
 
 const showFormItem = ref(['day'])
 const handleType = (type) => {

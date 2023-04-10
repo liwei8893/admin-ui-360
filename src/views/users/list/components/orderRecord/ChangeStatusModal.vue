@@ -36,6 +36,9 @@
           <a-radio v-auth="['order:delete']" :value="7">
             删除订单
           </a-radio>
+          <a-radio v-auth="['order:editOrder']" :value="8">
+            编辑
+          </a-radio>
         </a-radio-group>
       </a-form-item>
       <!--   退费   -->
@@ -57,6 +60,14 @@
         <span>转入学生名</span>
         <span class="ml-[20px]">{{ form.transferUserName }}</span>
       </div>
+      <div v-show="form.type === 8">
+        <a-form-item label="付款金额">
+          <a-input-number v-model="form.actual_price" />
+        </a-form-item>
+        <a-form-item label="报名年数">
+          <a-input-number v-model="form.real_year" />
+        </a-form-item>
+      </div>
     </a-form>
   </BasicModal>
 </template>
@@ -76,6 +87,8 @@ const form: {
   shop_name: string
   remark: string
   money: number
+  actual_price: number
+  real_year: number
   transferMobile: string
   transferUserName: string
   transferUserId: string
@@ -86,6 +99,8 @@ const form: {
   shop_name: '',
   remark: '退费',
   money: 0,
+  actual_price: 0,
+  real_year: 0,
   transferMobile: '',
   transferUserName: '',
   transferUserId: '',
@@ -107,6 +122,9 @@ const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModal
   form.user_name = data.userInfo.user_name
   form.mobile = data.userInfo.mobile
   form.shop_name = data.courseInfo.shop_name
+
+  form.real_year = data.courseInfo.real_year
+  form.actual_price = +data.courseInfo.actual_price
 })
 
 const handleOk = async () => {
@@ -162,6 +180,11 @@ const handleOk = async () => {
       const params = { orderId: courseInfo.value.id }
       await useApi.orders.order.changeOrderToDelete(params)
       Message.success('订单已删除成功!')
+    }
+    if (form.type === 8) {
+      const params = { orderId: courseInfo.value.id, actual_price: form.actual_price, real_year: form.real_year }
+      await useApi.orders.order.editOrder(params)
+      Message.success('编辑成功!')
     }
     emit('ok')
     closeModal()

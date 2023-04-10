@@ -76,7 +76,7 @@ const handleOk = async () => {
   try {
     changeOkLoading(true)
     await useApi.users.score.change(params)
-    Message.success('退费成功!')
+    Message.success('操作成功!')
     emit('ok')
     closeModal()
   }

@@ -7,7 +7,7 @@
           v-auth="['order:changeEndDate']"
           type="outline"
           class="mt-2 w-full lg:mt-0 lg:w-auto"
-          @click="changeEndDate"
+          @click="changeEndDate()"
         >
           更改有效期
         </a-button>
@@ -22,7 +22,7 @@
       </template>
     </ma-crud>
     <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
-    <ViewUsersRenew @register="registerRenewModal" />
+    <ViewUsersRenew @register="registerRenewModal" @ok="onChangeStatusOk" />
     <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
     <ChangeGradeModal @register="registerChangeGradeModal" @success="onChangeStatusOk" />
   </div>

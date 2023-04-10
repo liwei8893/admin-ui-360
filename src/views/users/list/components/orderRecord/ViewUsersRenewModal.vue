@@ -1,9 +1,9 @@
 <template>
   <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <a-table :columns="columns" :data="tableData">
+    <a-table :columns="columns" :data="tableData" :scrollbar="true" :scroll="{ x: '100%', y: '100%' }">
       <template #columns>
         <a-table-column
-          v-for="row in columns" :key="row.dataIndex" :title="row.title" :data-index="row.dataIndex"
+          v-for="row in columns" :key="row.dataIndex" :width="row.width" :fixed="row.fixed" :title="row.title" :data-index="row.dataIndex"
           align="center"
         >
           <template #cell="{ record, column, rowIndex }">
@@ -14,6 +14,17 @@
                 :custom-render="row.customRender"
                 :row-index="rowIndex"
               />
+            </template>
+            <template v-else-if="row.dataIndex === 'operation'">
+              <a-link v-show="!isEdit" v-auth="['order:editRenew']" @click="edit(record, rowIndex)">
+                编辑
+              </a-link>
+              <a-link v-show="isEdit && (curRowIndex === rowIndex)" @click="cancelEdit()">
+                取消
+              </a-link>
+              <a-link v-show="isEdit && (curRowIndex === rowIndex)" @click="edit(record, rowIndex)">
+                保存
+              </a-link>
             </template>
             <template v-else>
               {{ record[row.dataIndex] }}
@@ -26,46 +37,84 @@
 </template>
 
 <script lang="tsx" setup>
+import { Message } from '@arco-design/web-vue'
+import type { TableColumnData } from '@arco-design/web-vue'
+import type { BasicColumn } from '@cps/ma-crud/types'
 import { BasicModal, useModalInner } from '@cps/modal'
 import CustomRender from '@cps/ma-crud/js/custom-render'
+import type { Ref } from 'vue'
+import { useApi } from '@/api'
 import { isMobile } from '@/utils'
 
 const emit = defineEmits(['ok', 'register'])
 
-const tableData = ref([])
+const tableData: Ref<any[]> = ref([])
+
+const isEdit = ref(false)
+const curRowIndex = ref(0)
+const edit = async (record, rowIndex) => {
+  curRowIndex.value = rowIndex
+  if (isEdit.value) {
+    const params = { id: record.id, money: +record.money, real_year: record.real_year }
+    await useApi.orders.order.editRenew(params)
+    Message.success('编辑成功!')
+    isEdit.value = !isEdit.value
+    emit('ok')
+    return
+  }
+
+  isEdit.value = !isEdit.value
+}
+const cancelEdit = () => {
+  isEdit.value = false
+}
 
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
-  setModalProps({ title: '变更记录', width: isMobile ? '100%' : '1200px' })
+  setModalProps({ title: '变更记录', width: isMobile ? undefined : '1200px', fullscreen: isMobile })
   tableData.value = data.renew
 })
 const handleOk = () => {
   closeModal()
 }
-
-const columns = reactive([
+type CusTableColumnData = TableColumnData & Pick<BasicColumn, 'customRender'>
+const columns: CusTableColumnData[] = reactive([
   {
     title: '创建时间',
     dataIndex: 'created_at',
+    width: 180,
   },
   {
     title: '续费金额',
     dataIndex: 'money',
+    width: 100,
+    customRender: ({ record, rowIndex }) => {
+      const editDom = () => (<a-input v-model={record.money}>{record.money}</a-input>)
+      return (isEdit.value && rowIndex === curRowIndex.value) ? editDom() : record.money
+    },
   },
   {
     title: '续费开始时间',
     dataIndex: 'indate_start',
+    width: 180,
   },
   {
     title: '续费截止时间',
     dataIndex: 'indate_end',
+    width: 180,
   },
   {
     title: '续费年数',
     dataIndex: 'real_year',
+    width: 100,
+    customRender: ({ record, rowIndex }) => {
+      const editDom = () => (<a-input-number v-model={record.real_year}>{record.real_year}</a-input-number>)
+      return (isEdit.value && rowIndex === curRowIndex.value) ? editDom() : record.real_year
+    },
   },
   {
     title: '状态',
     dataIndex: 'status',
+    width: 100,
     customRender: ({ record }) => {
       const color = ['arcoblue', 'red']
       return (
@@ -78,6 +127,7 @@ const columns = reactive([
   {
     title: '审核状态',
     dataIndex: 'audit_status',
+    width: 100,
     customRender: ({ record }) => {
       const color = ['orange', 'arcoblue', 'red']
       const label = ['通过', '待审核', '不通过']
@@ -91,10 +141,18 @@ const columns = reactive([
   {
     title: '操作人',
     dataIndex: 'created_name',
+    width: 130,
   },
   {
     title: '备注',
     dataIndex: 'remark',
+    width: 130,
+  },
+  {
+    title: '操作',
+    dataIndex: 'operation',
+    width: 160,
+    fixed: isMobile ? undefined : 'right',
   },
 ])
 </script>
