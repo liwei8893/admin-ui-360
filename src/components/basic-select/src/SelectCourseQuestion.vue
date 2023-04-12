@@ -4,16 +4,18 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script lang="tsx" setup>
 import type { BasicComponentType } from '@cps/basic-select'
 import type { BasicColumn } from '@cps/ma-crud/types'
 import SelectTable from './SelectTable.vue'
+import { useDictStore } from '@/store'
 import { useApi } from '@/api'
 import { deepMerge } from '@/utils'
 
 const props = defineProps<{
   component?: BasicColumn['component']
 }>()
+const dictStore = useDictStore()
 const defaultComponent = {
   props: {
     tagField: 'ques_stem_text',
@@ -21,7 +23,7 @@ const defaultComponent = {
   },
   crud: {
     rowSelection: {
-      showCheckedAll: false,
+      showCheckedAll: true,
     },
     searchLabelWidth: '75px',
     pk: 'id',
@@ -38,6 +40,21 @@ const defaultComponent = {
       hide: false,
       addDisplay: false,
       editDisplay: false,
+    },
+    {
+      title: '所属题库',
+      dataIndex: 'knows_id',
+      formType: 'select',
+      search: true,
+      dict: {
+        data: dictStore.getKnowDict,
+        props: {
+          label: 'title',
+          value: 'key',
+        },
+        translation: true,
+      },
+      width: 220,
     },
     {
       title: '分类ID',
@@ -74,7 +91,7 @@ const defaultComponent = {
 const component = ref<BasicComponentType['component']>(deepMerge(defaultComponent, props.component))
 </script>
 
-<script lang="ts">
+<script lang="tsx">
 export default { name: 'SelectCourseQuestion' }
 </script>
 
