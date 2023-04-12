@@ -251,8 +251,8 @@ const handleDisplay = (state) => {
 const openAdd = () => {
   handleDisplay(false)
   columns[0].addDisplay = true
+  columns[0].addDefaultValue = 0
   columns[1].addDisplay = true
-
   crudRef.value.maCrudForm.add()
 }
 
