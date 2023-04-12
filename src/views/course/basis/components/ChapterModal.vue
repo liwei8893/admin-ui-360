@@ -118,7 +118,6 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input-number',
     addDefaultValue: 0,
     disabled: true,
-    rules: { required: true },
   },
   {
     title: '章节名称',
@@ -253,7 +252,6 @@ const openAdd = () => {
   handleDisplay(false)
   columns[0].addDisplay = true
   columns[1].addDisplay = true
-  columns[0].addDefaultValue = 0
 
   crudRef.value.maCrudForm.add()
 }
