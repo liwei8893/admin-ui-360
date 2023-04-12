@@ -74,7 +74,7 @@ const columns = reactive<BasicColumn[]>([
     width: 220,
     customRender: ({ record }) => {
       const tagData = record?.course_signup?.map(item => item.title) ?? []
-      return <A-Input-Tag default-value={tagData} style={'width:210px'} max-tag-count={1} readonly />
+      return tagData.join()
     },
   },
   {
