@@ -18,7 +18,7 @@ const props = defineProps<{
 const dictStore = useDictStore()
 const defaultComponent = {
   props: {
-    tagField: 'ques_stem_text',
+    tagField: 'ques_title',
     recordModelField: 'id',
   },
   crud: {
