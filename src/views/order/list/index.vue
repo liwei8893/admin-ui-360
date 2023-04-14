@@ -33,8 +33,6 @@ const crud = reactive<BasicCrud>({
       tmpTime.push(`${params.created_date[0]} ${params?.created_time?.[0] ?? '00:00:00'}`)
       tmpTime.push(`${params.created_date[1]} ${params?.created_time?.[1] ?? '23:59:59'}`)
       params.created_at_time = tmpTime
-      delete params.created_date
-      delete params.created_time
     }
   },
   afterRequest: (tableData) => {

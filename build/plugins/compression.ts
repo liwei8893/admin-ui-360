@@ -10,6 +10,7 @@ export const createCompression = (env: ViteEnv) => {
       compression({
         ext: '.gz',
         deleteOriginFile: false,
+        verbose: false,
       }),
     )
   }
@@ -19,6 +20,7 @@ export const createCompression = (env: ViteEnv) => {
         ext: '.br',
         algorithm: 'brotliCompress',
         deleteOriginFile: false,
+        verbose: false,
       }),
     )
   }
