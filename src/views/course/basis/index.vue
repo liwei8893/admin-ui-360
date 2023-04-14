@@ -123,6 +123,18 @@ const columns = reactive<BasicColumn[]>([
     dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 100,
+    control: (val) => {
+      return { season: { display: val === '30' } }
+    },
+  },
+  {
+    title: '季节',
+    dataIndex: 'season',
+    formType: 'select',
+    dict: { data: dictStore.getSeasonDict, translation: true, props: { label: 'title', value: 'key' } },
+    display: false,
+    search: true,
+    width: 100,
   },
   {
     title: '课程封面',
