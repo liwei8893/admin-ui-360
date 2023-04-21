@@ -6,6 +6,7 @@ import * as history from '@/api/course/history'
 import * as chapter from '@/api/course/chapter'
 import * as sun from '@/api/course/sun'
 import * as talk from '@/api/course/talk'
+import * as courseShop from '@/api/course/courseShop'
 
 export const course = {
   basis,
@@ -16,4 +17,5 @@ export const course = {
   chapter,
   sun,
   talk,
+  courseShop,
 }

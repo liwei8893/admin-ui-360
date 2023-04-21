@@ -61,6 +61,7 @@ export default {
   'course:exp': '体验课程',
   'course:basisType': '课程分类',
   'course:signupConfig': '报名配置',
+  'course:shop': '优品管理',
 
   // 积分
   'score': '积分管理',

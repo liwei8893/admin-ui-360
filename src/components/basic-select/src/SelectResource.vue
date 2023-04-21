@@ -9,7 +9,7 @@
 
 <script lang="ts" setup>
 import { BasicModal, useModalInner } from '@cps/modal'
-import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { BasicColumn } from '@cps/ma-crud/types'
 import { useVModel } from '@vueuse/core'
 import Resource from '@cps/basic-select/src/components/Resource.vue'
 import BasicSelect from './BasicSelect.vue'

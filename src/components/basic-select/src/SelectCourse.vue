@@ -46,42 +46,67 @@ const crud = reactive<BasicCrud>({
 })
 const dictStore = useDictStore()
 const columns = reactive<BasicColumn[]>([
-  ...unref(props).component?.columns ?? [{
-    title: '标题',
-    dataIndex: 'title',
-    formType: 'input',
-    search: true,
-    width: 180,
-  },
-  {
-    title: '价格',
-    dataIndex: 'price',
-    search: false,
-    width: 110,
-  },
-  {
-    title: '课程类型',
-    dataIndex: 'course_title',
-    formType: 'select',
-    dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
-    search: true,
-    width: 100,
-  },
-  {
-    title: '年级',
-    dataIndex: 'grade',
-    formType: 'select',
-    multiple: true,
-    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
-    search: true,
-    width: 100,
-    editDefaultValue: (record) => {
-      return record.basis_grade?.map(item => item.key)
+  ...unref(props).component?.columns ?? [
+    {
+      title: 'ID',
+      dataIndex: 'id',
+      formType: 'input',
+      search: true,
+      width: 90,
     },
-    customRender: ({ record }) => {
-      return <span>{record.basis_grade?.map(item => item.title).join()}</span>
+    {
+      title: '标题',
+      dataIndex: 'title',
+      formType: 'input',
+      search: true,
+      width: 180,
     },
-  },
+    {
+      title: '价格',
+      dataIndex: 'price',
+      search: false,
+      width: 110,
+    },
+    {
+      title: '课程类型',
+      dataIndex: 'course_title',
+      formType: 'select',
+      dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+      search: true,
+      width: 100,
+    },
+    {
+      title: '年级',
+      dataIndex: 'grade',
+      formType: 'select',
+      multiple: true,
+      dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+      search: true,
+      width: 100,
+      editDefaultValue: (record) => {
+        return record.basis_grade?.map(item => item.key)
+      },
+      customRender: ({ record }) => {
+        return <span>{record.basis_grade?.map(item => item.title).join()}</span>
+      },
+    },
+    {
+      title: '单独购买',
+      dataIndex: 'is_give',
+      formType: 'select',
+      search: true,
+      hide: true,
+      width: 100,
+      addDisplay: false,
+      dict: {
+        data: [
+          { title: '是', key: 1 },
+          { title: '否', key: 0 },
+        ],
+        translation: true,
+        props: { label: 'title', value: 'key' },
+      },
+    },
   ],
 ])
 
