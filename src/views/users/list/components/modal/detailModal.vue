@@ -9,7 +9,7 @@
         <span>备注：{{ userInfo?.remark }}</span>
       </div>
     </template>
-    <a-tabs v-if="getVisible" default-active-key="1" type="card-gutter" lazy-load>
+    <a-tabs default-active-key="1" type="card-gutter" lazy-load>
       <a-tab-pane key="1" title="订单记录">
         <OrderRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
@@ -33,7 +33,7 @@ import type { UserInfoType } from '@/types/users'
 
 const emit = defineEmits(['success', 'register'])
 const userInfo: Ref<UserInfoType | undefined> = ref<UserInfoType>()
-const [registerDrawer, { setDrawerProps, closeDrawer, getVisible }] = useDrawerInner(async (data) => {
+const [registerDrawer, { setDrawerProps, closeDrawer }] = useDrawerInner(async (data) => {
   setDrawerProps({ width: isMobile ? '100%' : '80%' })
   userInfo.value = { ...data?.record }
 })
