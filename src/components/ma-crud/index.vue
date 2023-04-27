@@ -540,7 +540,7 @@ watch(
   { deep: true },
 )
 
-const getSlot = (cls = []) => {
+function getSlot(cls = []) {
   const sls = []
   cls.forEach((item) => {
     if (item.children && item.children.length > 0) {
@@ -554,16 +554,16 @@ const getSlot = (cls = []) => {
   return sls
 }
 
-const showImage = (url) => {
+function showImage(url) {
   imgUrl.value = url
   imgVisible.value = true
 }
 const [registerVideoPreviewModal, { openModal: openVideoPreviewModal }] = useModal()
-const showVideo = (url) => {
+function showVideo(url) {
   openVideoPreviewModal?.(true, { url })
 }
 
-const getSearchSlot = () => {
+function getSearchSlot() {
   const sls = []
   settingProps.columns.forEach((item) => {
     if (item.search && item.search === true)
@@ -575,7 +575,7 @@ const getSearchSlot = () => {
 slots.value = getSlot(settingProps.columns)
 searchSlots.value = getSearchSlot(settingProps.columns)
 
-const initRequestParams = () => {
+function initRequestParams() {
   // 修复第一次自动请求不携带搜索默认值
   const searchDefaultValue = {}
   settingProps.columns.forEach((item) => {
@@ -592,7 +592,7 @@ const initRequestParams = () => {
 defaultCrud.value = { ...defaultCrud.value, ...settingProps.crud }
 columns.value = [...settingProps.columns]
 showSearch.value = !defaultCrud.value.expandSearch
-const requestData = async () => {
+async function requestData() {
   columns.value.forEach((item, index) => {
     // 公用模板
     if (item.common && globalColumn[item.dataIndex])
@@ -610,7 +610,7 @@ const requestData = async () => {
   await refresh()
 }
 
-const requestHandle = async () => {
+async function requestHandle() {
   loading.value = true
 
   isFunction(settingProps.crud.beforeRequest) && settingProps.crud.beforeRequest(requestParams.value)
@@ -644,7 +644,7 @@ const requestHandle = async () => {
   loading.value = false
 }
 
-const refresh = async () => {
+async function refresh() {
   if (settingProps.data) {
     loading.value = true
     const data = isArray(settingProps.data) ? settingProps.data : config.parseResponseData(await settingProps.data(requestParams.value))
@@ -666,7 +666,7 @@ const refresh = async () => {
   }
 }
 
-const searchHandler = (formData) => {
+function searchHandler(formData) {
   if (settingProps.crud.requestParamsLabel && requestParams.value[settingProps.crud.requestParamsLabel])
     requestParams.value[settingProps.crud.requestParamsLabel] = Object.assign(requestParams.value[settingProps.crud.requestParamsLabel], formData)
   else if (settingProps.crud.requestParamsLabel)
@@ -680,18 +680,18 @@ const searchHandler = (formData) => {
   pageChangeHandler(1)
 }
 
-const pageSizeChangeHandler = (pageSize) => {
+function pageSizeChangeHandler(pageSize) {
   requestParams.value[config.request.page] = 1
   requestParams.value[config.request.pageSize] = pageSize
   refresh()
 }
 
-const pageChangeHandler = (currentPage) => {
+function pageChangeHandler(currentPage) {
   requestParams.value[config.request.page] = currentPage
   refresh()
 }
 
-const toggleSearch = () => {
+function toggleSearch() {
   const dom = crudHeaderRef.value?.style
   if (dom) {
     dom.display = showSearch.value ? 'none' : 'block'
@@ -705,11 +705,11 @@ const toggleSearch = () => {
   }
 }
 
-const tableSetting = () => {
+function tableSetting() {
   maCrudSetting.value.open()
 }
 
-const requestSuccess = async (response) => {
+async function requestSuccess(response) {
   if (response && response.code && response.code === 200) {
     defaultCrud.value.dataCompleteRefresh && (await refresh())
     if (reloadColumn.value) {
@@ -721,24 +721,24 @@ const requestSuccess = async (response) => {
   }
 }
 
-const getIndex = (rowIndex) => {
+function getIndex(rowIndex) {
   if (requestParams.value[config.request.page] === 1)
     return rowIndex + 1
   else
     return requestParams.value[config.request.page] * requestParams.value[config.request.pageSize] + rowIndex
 }
 
-const addAction = () => {
+function addAction() {
   isFunction(defaultCrud.value.beforeOpenAdd) && defaultCrud.value.beforeOpenAdd()
   maCrudForm.value.add()
 }
 
-const editAction = (record) => {
+function editAction(record) {
   isFunction(defaultCrud.value.beforeOpenEdit) && defaultCrud.value.beforeOpenEdit(record)
   maCrudForm.value.edit(record)
 }
 
-const dbClickOpenEdit = (record) => {
+function dbClickOpenEdit(record) {
   if (defaultCrud.value.isDbClickEdit) {
     if (isRecovery.value) {
       Message.error('回收站数据不可编辑')
@@ -762,7 +762,7 @@ const dbClickOpenEdit = (record) => {
 const importAction = () => maCrudImport.value.open()
 
 const exportLoading = ref(false)
-const exportAction = () => {
+function exportAction() {
   if (total.value > 10000)
     return Message.info('不能导出超过1万条的数据!')
 
@@ -785,7 +785,7 @@ const exportAction = () => {
     })
 }
 
-const deletesMultipleAction = async () => {
+async function deletesMultipleAction() {
   if (selecteds.value && selecteds.value.length > 0) {
     const api = isRecovery.value ? defaultCrud.value.delete.realApi : defaultCrud.value.delete.api
     let data = {}
@@ -804,7 +804,7 @@ const deletesMultipleAction = async () => {
   }
 }
 
-const recoverysMultipleAction = async () => {
+async function recoverysMultipleAction() {
   if (selecteds.value && selecteds.value.length > 0) {
     const response = await defaultCrud.value.recovery.api({ ids: selecteds.value })
     Message.success(response.message || '恢复成功！')
@@ -815,11 +815,11 @@ const recoverysMultipleAction = async () => {
   }
 }
 
-const setSelecteds = (key) => {
+function setSelecteds(key) {
   selecteds.value = key
 }
 
-const switchDataType = () => {
+function switchDataType() {
   isRecovery.value = !isRecovery.value
   currentApi.value
         = (isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi))
@@ -828,12 +828,12 @@ const switchDataType = () => {
   requestData()
 }
 
-const handlerExpand = () => {
+function handlerExpand() {
   expandState.value = !expandState.value
   expandState.value ? tableRef.value.expandAll(true) : tableRef.value.expandAll(false)
 }
 
-const handlerSort = (name, type) => {
+function handlerSort(name, type) {
   const col = columns.value.find(item => name === item.dataIndex)
   if (col.sortable && col.sortable.sorter) {
     if (type) {
@@ -848,11 +848,11 @@ const handlerSort = (name, type) => {
   }
 }
 
-const getTableData = () => {
+function getTableData() {
   return tableData.value
 }
 
-const __summary = ({ data }) => {
+function __summary({ data }) {
   if (defaultCrud.value.showSummary && isArray(defaultCrud.value.summary)) {
     const summary = defaultCrud.value.summary
     const summaryData = {}
@@ -887,7 +887,7 @@ nextTick(() => {
   toggleSearch()
 })
 
-const settingFixedPage = (openPage = false) => {
+function settingFixedPage(openPage = false) {
   const workAreaHeight = document.querySelector('.work-area').offsetHeight
   const tempHeight = headerHeight.value + 120 + (openPage ? 32 : -12)
   const tableHeight = workAreaHeight - tempHeight

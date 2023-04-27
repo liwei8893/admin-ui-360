@@ -53,28 +53,29 @@ import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
 import type { UserInfoType } from '@/types/users'
 import { useApi } from '@/api'
+
 // 变更积分
 const [registerChangeScoreModal, { openModal: openChangeScoreModal }] = useModal()
-const onChangeScore = (record) => {
+function onChangeScore(record) {
   openChangeScoreModal(true, { userInfo: record })
 }
 // 更换手机号
 const [registerChangeMobileModal, { openModal: openChangeMobileModal }] = useModal()
-const onChangeMobile = (record) => {
+function onChangeMobile(record) {
   openChangeMobileModal(true, { userInfo: record })
 }
-const onChangeMobileSuccess = () => {
+function onChangeMobileSuccess() {
   crudRef.value.refresh()
 }
 
 // 更换平台
 const [registerChangePlatformModal, { openModal: openChangePlatformModal }] = useModal()
-const onChangePlatform = () => {
+function onChangePlatform() {
   openChangePlatformModal(true)
 }
 // 更换平台结果
 const [registerBatchResultModal, { openModal: openBatchResultModal }] = useModal()
-const onChangePlatformSuccess = (data) => {
+function onChangePlatformSuccess(data) {
   openBatchResultModal(true, {
     columns: [
       {
@@ -91,18 +92,18 @@ const onChangePlatformSuccess = (data) => {
 }
 
 // modal成功回调
-const handleSuccess = () => {
+function handleSuccess() {
   crudRef.value.refresh()
 }
 
 // 切换状态
-const switchStatus = async (status, record) => {
+async function switchStatus(status, record) {
   const res = await useApi.users.user.changeStatus({ id: record.id, status, statusName: 'status' })
   res.success && Message.success(res.message)
 }
 
 // 重置密码
-const initPassword = async (record) => {
+async function initPassword(record) {
   const { id } = record
   const { success, message } = await useApi.users.user.initUserPassword(id)
   success && Message.success(message)
@@ -110,7 +111,7 @@ const initPassword = async (record) => {
 
 // 注册
 const [registerModal, { openModal }] = useModal()
-const onSignup = (record) => {
+function onSignup(record) {
   openModal(true, { record })
 }
 

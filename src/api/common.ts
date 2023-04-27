@@ -1,4 +1,6 @@
+import type { RequestResult, RequestUploadFileOptions } from '@/libs/request/src/types'
 import { request } from '@/utils/request'
+import { request as http } from '@/libs/request'
 
 export default {
   /**
@@ -197,8 +199,10 @@ export default {
   /**
    * 通用导入Excel
    */
-  importExcel(url, data) {
-    return request({ url, method: 'post', data, timeout: 30 * 1000 })
+  importExcel(url, data: RequestUploadFileOptions) {
+    return http.uploadFile<RequestResult>({
+      url,
+    }, data)
   },
 
   /**
