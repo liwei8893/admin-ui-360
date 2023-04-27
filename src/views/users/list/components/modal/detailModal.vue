@@ -24,7 +24,6 @@
 </template>
 
 <script lang="ts" setup>
-import type { Ref } from 'vue'
 import OrderRecord from '../orderRecord/index.vue'
 import CourseRecord from '../courseRecord/index.vue'
 import QuestionRecord from '../questionRecord/index.vue'
