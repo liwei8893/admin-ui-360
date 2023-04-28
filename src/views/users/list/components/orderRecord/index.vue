@@ -49,7 +49,7 @@ const [registerChangeStatusModal, { openModal: openChangeStatusModal }] = useMod
 const crudRef = ref()
 
 const selecteds = ref([])
-const changeEndDate = () => {
+function changeEndDate() {
   if (!selecteds.value?.length) {
     Message.error('至少选择一条数据')
     return
@@ -57,14 +57,14 @@ const changeEndDate = () => {
   const params = { ids: selecteds.value }
   openModal(true, params)
 }
-const onChangeEndDataOk = () => {
+function onChangeEndDataOk() {
   crudRef.value.refresh()
 }
-const changeStatus = (record) => {
+function changeStatus(record) {
   const params = { userInfo: props.userInfo, courseInfo: record }
   openChangeStatusModal(true, params)
 }
-const onChangeStatusOk = () => {
+function onChangeStatusOk() {
   crudRef.value.refresh()
 }
 
@@ -99,7 +99,7 @@ const crud = reactive<BasicCrud>({
 })
 const dictStore = useDictStore()
 // 切换状态
-const switchStatus = async (status, record) => {
+async function switchStatus(status, record) {
   const res = await useApi.orders.order.changeStatus({ id: record.id, status, statusName: 'status' })
   res.success && Message.success(res.message)
 }
@@ -243,7 +243,7 @@ const columns = reactive<BasicColumn[]>([
 ])
 // 修改年级注册
 const [registerChangeGradeModal, { openModal: openGradeModal }] = useModal()
-const onChangeGrade = (record) => {
+function onChangeGrade(record) {
   const courseInfo = { title: record.shop_name, id: record.shop_id }
   openGradeModal(true, {
     ids: [record.id],
