@@ -6,7 +6,7 @@ const dataTransferRef = reactive<any>({})
 
 const visibleData = reactive<{ [key: number]: boolean }>({})
 
-export const useModal = (): UseModalReturnType => {
+export function useModal(): UseModalReturnType {
   if (!getCurrentInstance())
     throw new Error('useModal() 只能在 setup() 或功能组件中使用!')
 
@@ -15,12 +15,12 @@ export const useModal = (): UseModalReturnType => {
   const uid = ref<string>('')
 
   const register = (modalInstance: ModalInstance, uuid: string) => {
-    import.meta.env.PROD && tryOnUnmounted(() => {
+    tryOnUnmounted(() => {
       modal.value = null
       loaded.value = null
       dataTransferRef[unref(uid)] = null
     })
-    if (unref(loaded) && import.meta.env.PROD && modalInstance === unref(modal))
+    if (unref(loaded) && modalInstance === unref(modal))
       return
 
     uid.value = uuid
@@ -72,7 +72,7 @@ export const useModal = (): UseModalReturnType => {
   return [register, methods]
 }
 
-export const useModalInner = (callbackFn?: AnyFunction<any>): UseModalInnerReturnType => {
+export function useModalInner(callbackFn?: AnyFunction<any>): UseModalInnerReturnType {
   const modalInstanceRef = ref<Nullable<ModalInstance>>(null)
   const currentInstance = getCurrentInstance()
   const uidRef = ref<string>('')
@@ -90,7 +90,7 @@ export const useModalInner = (callbackFn?: AnyFunction<any>): UseModalInnerRetur
   }
 
   const register = (modalInstance: ModalInstance, uuid: string) => {
-    import.meta.env.PROD && tryOnUnmounted(() => {
+    tryOnUnmounted(() => {
       modalInstanceRef.value = null
     })
 

@@ -11,9 +11,7 @@ import { error, isEqual, isFunction, tryOnUnmounted } from '@/utils'
 const dataTransferRef = reactive<any>({})
 
 const visibleData = reactive<{ [key: number]: boolean }>({})
-watch(visibleData, () => {
-  console.log(visibleData)
-})
+
 /**
  * @description: 适用于分离抽屉和外部使用
  */
@@ -26,14 +24,12 @@ export function useDrawer(): UseDrawerReturnType {
   const uid = ref<string>('')
 
   function register(drawerInstance: DrawerInstance, uuid: string) {
-    import.meta.env.PROD
-      && tryOnUnmounted(() => {
-        drawer.value = null
-        loaded.value = null
-        dataTransferRef[unref(uid)] = null
-      })
-    console.log(import.meta.env.PROD)
-    if (unref(loaded) && import.meta.env.PROD && drawerInstance === unref(drawer))
+    tryOnUnmounted(() => {
+      drawer.value = null
+      loaded.value = null
+      dataTransferRef[unref(uid)] = null
+    })
+    if (unref(loaded) && drawerInstance === unref(drawer))
       return
 
     uid.value = uuid
@@ -104,10 +100,9 @@ export function useDrawerInner(callbackFn?: AnyFunction<any>): UseDrawerInnerRet
   }
 
   const register = (modalInstance: DrawerInstance, uuid: string) => {
-    import.meta.env.PROD
-      && tryOnUnmounted(() => {
-        drawerInstanceRef.value = null
-      })
+    tryOnUnmounted(() => {
+      drawerInstanceRef.value = null
+    })
 
     uidRef.value = uuid
     drawerInstanceRef.value = modalInstance
