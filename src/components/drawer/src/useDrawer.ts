@@ -11,7 +11,9 @@ import { error, isEqual, isFunction, tryOnUnmounted } from '@/utils'
 const dataTransferRef = reactive<any>({})
 
 const visibleData = reactive<{ [key: number]: boolean }>({})
-
+watch(visibleData, () => {
+  console.log(visibleData)
+})
 /**
  * @description: 适用于分离抽屉和外部使用
  */
@@ -30,7 +32,7 @@ export function useDrawer(): UseDrawerReturnType {
         loaded.value = null
         dataTransferRef[unref(uid)] = null
       })
-
+    console.log(import.meta.env.PROD)
     if (unref(loaded) && import.meta.env.PROD && drawerInstance === unref(drawer))
       return
 
