@@ -1,17 +1,18 @@
-import { isUndefined, isNull } from 'lodash-es'
+import { isNull, isUndefined } from 'lodash-es'
+
 export { NOOP, isFunction, isString, isArray, isMap } from '@vue/shared'
 
-export { isClient, isWindow } from '@vueuse/core'
+export { isClient } from '@vueuse/core'
 
 export { isNull, isEmpty, isNumber, isBoolean, isEqual, isUndefined, upperFirst } from 'lodash-es'
 
-export const is = (val: unknown, type: string) => {
+export function is(val: unknown, type: string) {
   return toString.call(val) === `[object ${type}]`
 }
 
-export const isUrl = (path: string): boolean => {
-  const reg =
-    /(((^https?:(?:\/\/)?)(?:[-;:&=\+\$,\w]+@)?[A-Za-z0-9.-]+(?::\d+)?|(?:www.|[-;:&=\+\$,\w]+@)[A-Za-z0-9.-]+)((?:\/[\+~%\/.\w-_]*)?\??(?:[-\+=&;%@.\w_]*)#?(?:[\w]*))?)$/
+export function isUrl(path: string): boolean {
+  const reg
+    = /(((^https?:(?:\/\/)?)(?:[-;:&=\+\$,\w]+@)?[A-Za-z0-9.-]+(?::\d+)?|(?:www.|[-;:&=\+\$,\w]+@)[A-Za-z0-9.-]+)((?:\/[\+~%\/.\w-_]*)?\??(?:[-\+=&;%@.\w_]*)#?(?:[\w]*))?)$/
   return reg.test(path)
 }
 
