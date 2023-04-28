@@ -14,7 +14,6 @@ export const initPlugins = [
   'fullscreen',
   'link',
   'media',
-  'template',
   'code',
   'codesample',
   'table',
@@ -23,4 +22,4 @@ export const initPlugins = [
   'image',
 ]
 
-export const initToolbar = ['code undo redo restoredraft | paste pastetext | fontsize styles | forecolor backcolor bold italic underline strikethrough link codesample | fullscreen preview | alignleft aligncenter alignright alignjustify outdent indent formatpainter | bullist numlist | blockquote subscript superscript removeformat | table charmap pagebreak insertdatetime | media image | resource kityformula-editor']
+export const initToolbar = ['code undo redo restoredraft | paste pastetext | fontsize styles | forecolor backcolor bold italic underline strikethrough link codesample | fullscreen preview visualchars | alignleft aligncenter alignright alignjustify outdent indent formatpainter | bullist numlist | blockquote subscript superscript removeformat | table charmap pagebreak insertdatetime | media image | resource kityformula-editor']
