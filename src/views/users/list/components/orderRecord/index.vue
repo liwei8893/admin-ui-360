@@ -69,6 +69,8 @@ function onChangeStatusOk() {
 }
 
 const crud = reactive<BasicCrud>({
+  offsetHeight: 48,
+  pageLayout: 'fixed',
   searchLabelWidth: '75px',
   showIndex: false,
   pk: 'id',

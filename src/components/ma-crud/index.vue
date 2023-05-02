@@ -488,6 +488,8 @@ const defaultCrud = ref({
   indexLabel: '序号',
   // 设置请求数据label
   requestParamsLabel: undefined,
+  // pageLayout =fixed 时,高度偏移量
+  offsetHeight: 0,
   // 表格滚动默认宽高
   scroll: { x: '100%', y: '100%' },
   // 调整列宽
@@ -887,11 +889,13 @@ nextTick(() => {
   toggleSearch()
 })
 
+const tableHeight = ref()
 function settingFixedPage(openPage = false) {
   const workAreaHeight = document.querySelector('.work-area').offsetHeight
-  const tempHeight = headerHeight.value + 120 + (openPage ? 32 : -12)
-  const tableHeight = workAreaHeight - tempHeight
-  crudContentRef.value.style.height = `${tableHeight}px`
+  const tempHeight = headerHeight.value + 120 + (openPage ? 32 : -12) + (defaultCrud.value?.offsetHeight ?? 0)
+  tableHeight.value = `${workAreaHeight - tempHeight}px`
+  defaultCrud.value.scroll.y = tableHeight.value
+  defaultCrud.value.scroll.maxHeight = tableHeight.value
 }
 
 defineExpose({
@@ -911,12 +915,15 @@ defineExpose({
 })
 </script>
 
-<style scoped lang="less">
+<style scoped>
 .__search-panel {
   transition: display 1s; overflow: hidden; width: 100%;
 }
 
 ._crud-footer {
   z-index: 10;
+}
+._crud-content :deep(.arco-table-body){
+height: v-bind(tableHeight);
 }
 </style>

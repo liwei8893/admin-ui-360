@@ -118,6 +118,7 @@ function onSignup(record) {
 const crudRef = ref()
 const dictStore = useDictStore()
 const crud = reactive<BasicCrud>({
+  pageLayout: 'fixed',
   searchLabelWidth: '75px',
   showIndex: false,
   pk: 'id',
