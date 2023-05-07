@@ -7,6 +7,7 @@ import common from './common'
 import * as sta from './sta'
 import { system } from '@/api/system'
 import { operation } from '@/api/operation'
+import { pay } from '@/api/pay'
 
 export const useApi = {
   users,
@@ -18,4 +19,5 @@ export const useApi = {
   system,
   operation,
   sta,
+  pay,
 }

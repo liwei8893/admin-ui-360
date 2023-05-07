@@ -623,13 +623,14 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'update:modelValue'])
 const app = getCurrentInstance().appContext.app
 
-provide('form', form)
 const columns = ref([])
 const form = ref({})
 const formRef = ref(null)
 const formLoading = ref(true)
 const formDictData = ref({})
 const formTableKeys = ref({})
+
+provide('form', form)
 
 columns.value = props.columns
 form.value = props.modelValue
@@ -669,14 +670,14 @@ watch(
   { deep: true },
 )
 
-const submit = (data) => {
+function submit(data) {
   if (!data.errors)
     emit('submit', data.values, done)
   else
     emit('submit', undefined, done)
 }
 
-const reset = () => {
+function reset() {
   formRef.value.resetFields()
 }
 
@@ -684,7 +685,7 @@ const done = status => (formLoading.value = status)
 
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
 
-const init = () => {
+function init() {
   formLoading.value = true
   const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
   const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
@@ -751,7 +752,7 @@ const init = () => {
   formLoading.value = false
 }
 
-const handlerProps = (allowType, item, tmpArr) => {
+function handlerProps(allowType, item, tmpArr) {
   let data = []
   const tran = {}
   if (allowType.includes(item.formType)) {
@@ -770,7 +771,7 @@ const handlerProps = (allowType, item, tmpArr) => {
   return data
 }
 
-const handlerCascader = (val, column) => {
+function handlerCascader(val, column) {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     formLoading.value = true
     column.cascaderItem.map(async (name) => {
@@ -823,7 +824,7 @@ const handlerCascader = (val, column) => {
   }
 }
 
-const getComponent = (item) => {
+function getComponent(item) {
   if (!item.formType)
     return 'a-input'
 

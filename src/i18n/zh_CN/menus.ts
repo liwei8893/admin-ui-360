@@ -82,6 +82,7 @@ export default {
   'course:talk': '讲一讲审核',
   'order:audit:order': '报名审核',
   'order:audit:renew': '续费审核',
+  'order:list:index': '订单列表',
 
   // 统计管理
   'sta': '统计管理',
@@ -90,4 +91,11 @@ export default {
   'sta:orderAdd': '报名统计',
   'sta:orderRenew': '续费统计',
   'sta:orderRefund': '退费统计',
+
+  // 支付配置
+  'pay': '支付管理',
+  'pay:link': '付款链接',
+  'pay:auth': '公众号配置',
+  'pay:config': '商户配置',
+  'pay:img': '图片配置',
 }

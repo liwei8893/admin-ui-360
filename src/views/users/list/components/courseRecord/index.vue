@@ -10,6 +10,7 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 import type { UserInfoType } from '@/types/users'
+
 const props = defineProps<{ userInfo?: UserInfoType }>()
 
 const crudRef = ref()
