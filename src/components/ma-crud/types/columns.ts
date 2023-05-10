@@ -33,6 +33,7 @@ export type FormDateType =
   | 'select-resource'
   | 'input-number'
   | 'SelectCourse'
+  | 'SelectCourseOne'
   | 'SelectTable'
   | 'SelectUsers'
   | 'SelectTag' | 'SelectResource' | 'SelectCourseQuestion' | 'QiniuUpload'

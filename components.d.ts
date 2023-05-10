@@ -40,6 +40,7 @@ declare module '@vue/runtime-core' {
     RouterView: typeof import('vue-router')['RouterView']
     Search: typeof import('./src/components/ma-crud/components/search.vue')['default']
     SelectCourse: typeof import('./src/components/basic-select/src/SelectCourse.vue')['default']
+    SelectCourseOne: typeof import('./src/components/basic-select/src/SelectCourseOne.vue')['default']
     SelectCourseQuestion: typeof import('./src/components/basic-select/src/SelectCourseQuestion.vue')['default']
     SelectResource: typeof import('./src/components/basic-select/src/SelectResource.vue')['default']
     SelectTable: typeof import('./src/components/basic-select/src/SelectTable.vue')['default']

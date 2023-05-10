@@ -27,7 +27,10 @@ const crud = reactive<BasicCrud>({
     viewType: 'modal',
     width: 600,
   },
-  beforeRequest: (params) => {},
+  beforeRequest: (params) => {
+    params.orderBy = ['id']
+    params.orderType = ['desc']
+  },
   api: payConfig.getList,
   afterRequest: (data) => { data.forEach((item) => {}) },
   recycleApi: payConfig.getRecycleList,
@@ -68,33 +71,28 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '备注',
     dataIndex: 'remark',
-    formType: 'textarea',
+    formType: 'input',
     search: true,
     rules: {
       required: true,
       message: '请输入备注',
     },
-    width: 180,
   },
   {
-    title: 'APPID',
-    dataIndex: 'appid',
-    formType: 'input',
-    search: true,
-  },
-  {
-    title: '公众号ID',
+    title: 'APP_APPID',
     dataIndex: 'app_id',
     formType: 'input',
     search: true,
-    rules: {
-      required: true,
-      message: '请输入公众号 APPID',
-    },
   },
   {
-    title: '小程序ID',
-    dataIndex: 'miniapp_id',
+    title: '公众号APPID',
+    dataIndex: 'mp_app_id',
+    formType: 'input',
+    search: true,
+  },
+  {
+    title: '小程序APPID',
+    dataIndex: 'mini_app_id',
     formType: 'input',
     search: true,
   },
@@ -109,39 +107,46 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
-    title: '商户秘钥',
+    title: '商户秘钥v2',
     dataIndex: 'key',
     formType: 'input',
     search: true,
     rules: {
       required: true,
-      message: '请输入商户秘钥',
+      message: '请输入v2商户秘钥',
     },
   },
   {
-    title: '创建时间',
-    dataIndex: 'created_at',
+    title: '商户秘钥v3',
+    dataIndex: 'mch_secret_key',
     formType: 'input',
-    addDisplay: false,
-    editDisplay: false,
-    hide: true,
+    search: true,
+    rules: {
+      required: true,
+      message: '请输入商户秘钥 API v3 密钥',
+    },
   },
   {
-    title: '更新时间',
-    dataIndex: 'updated_at',
+    title: '商户私钥API证书',
+    dataIndex: 'mch_secret_cert',
     formType: 'input',
-    addDisplay: false,
-    editDisplay: false,
-    hide: true,
+    search: true,
+    rules: {
+      required: true,
+      message: '请输入商户私钥API证书 PRIVATE KEY',
+    },
   },
   {
-    title: '删除时间',
-    dataIndex: 'deleted_at',
+    title: '商户公钥证书路径',
+    dataIndex: 'mch_public_cert_path',
     formType: 'input',
-    addDisplay: false,
-    editDisplay: false,
-    hide: true,
+    search: true,
+    rules: {
+      required: true,
+      message: '请输入商户公钥证书路径API证书 CERTIFICATE',
+    },
   },
+
 ])
 </script>
 

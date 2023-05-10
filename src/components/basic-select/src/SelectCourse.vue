@@ -119,19 +119,19 @@ watch(modelValue, () => {
   tagData.value = tableData.map(item => item.title)
 })
 
-const initRecord = async () => {
+async function initRecord() {
   const { data } = await useApi.course.basis.getList({ id: modelValue.value })
   tagData.value = data.items.map(item => item.title)
   selected.value = modelValue.value as never[]
 }
 
 const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner()
-const openModal = () => {
+function openModal() {
   setModalProps({ title: '选择课程', width: isMobile ? '100%' : '1200px', visible: true })
   crudRef.value.requestData()
 }
 
-const handleOk = async () => {
+async function handleOk() {
   modelValue.value = selected.value
   closeModal()
 }

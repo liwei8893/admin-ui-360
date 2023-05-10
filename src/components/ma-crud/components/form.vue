@@ -631,7 +631,7 @@ import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
 import {
-  SelectCourse,
+  SelectCourse, SelectCourseOne,
   SelectCourseQuestion,
   SelectResource,
   SelectTable,
@@ -696,7 +696,7 @@ watch(
   { deep: true },
 )
 
-const submit = async (done) => {
+async function submit(done) {
   return crudForm.value.validate().then(async (result) => {
     if (result) {
       done(false)
@@ -722,7 +722,7 @@ const submit = async (done) => {
     done(false)
   })
 }
-const open = () => {
+function open() {
   nextTick(() => {
     componentName.value = setting.value.viewType === 'drawer' ? 'a-drawer' : 'a-modal'
     dataVisible.value = true
@@ -730,18 +730,18 @@ const open = () => {
     init()
   })
 }
-const close = () => {
+function close() {
   dataVisible.value = false
   columns.value = []
   form.value = {}
   formTableKeys.value = {}
 }
-const add = () => {
+function add() {
   actionTitle.value = '新增'
   currentAction.value = 'add'
   open()
 }
-const edit = (data) => {
+function edit(data) {
   actionTitle.value = '编辑'
   currentAction.value = 'edit'
   for (const i in data) form.value[i] = data[i]
@@ -749,7 +749,7 @@ const edit = (data) => {
 }
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
 
-const settingOrdered = () => {
+function settingOrdered() {
   columns.value = Object.assign(props.modelValue)
   if (props.crud.openViewOrdered) {
     columns.value.forEach((item, index) => {
@@ -770,7 +770,7 @@ const settingOrdered = () => {
   }
 }
 
-const init = () => {
+function init() {
   dataLoading.value = true
   const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
   const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
@@ -857,7 +857,7 @@ const init = () => {
   }
   dataLoading.value = false
 }
-const handlerCascader = (val, column) => {
+function handlerCascader(val, column) {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     dataLoading.value = true
     column.cascaderItem.map(async (name) => {
@@ -907,7 +907,7 @@ const handlerCascader = (val, column) => {
   }
 }
 
-const formItemShow = (item) => {
+function formItemShow(item) {
   if (currentAction.value === 'add' && (typeof item.addDisplay == 'undefined' || item.addDisplay))
     return true
 
@@ -917,7 +917,7 @@ const formItemShow = (item) => {
   return false
 }
 
-const formItemDisabled = (item) => {
+function formItemDisabled(item) {
   if (currentAction.value === 'add' && item.addDisabled)
     return true
 
@@ -926,7 +926,7 @@ const formItemDisabled = (item) => {
 
   return false
 }
-const formItemReadonly = (item) => {
+function formItemReadonly(item) {
   if (currentAction.value === 'add' && item.addReadonly)
     return true
 
@@ -936,7 +936,7 @@ const formItemReadonly = (item) => {
   return false
 }
 
-const toRules = (rules) => {
+function toRules(rules) {
   if (!rules)
     return []
 
@@ -951,7 +951,7 @@ const toRules = (rules) => {
   return { ...rules }
 }
 
-const getRules = (item) => {
+function getRules(item) {
   if (currentAction.value === 'add')
     return toRules(item.addRules ? item.addRules : item.rules || [])
 
@@ -959,7 +959,7 @@ const getRules = (item) => {
     return toRules(item.editRules ? item.editRules : item.rules || [])
 }
 
-const getComponent = (item) => {
+function getComponent(item) {
   if (!item.formType)
     return 'a-input'
 
@@ -985,6 +985,8 @@ const getComponent = (item) => {
       return MaResourceButton
     case 'SelectCourse':
       return SelectCourse
+    case 'SelectCourseOne':
+      return SelectCourseOne
     case 'SelectTable':
       return SelectTable
     case 'SelectUsers':

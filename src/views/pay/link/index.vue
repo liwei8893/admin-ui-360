@@ -132,13 +132,13 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '关联课程',
     dataIndex: 'course_id',
-    formType: 'SelectCourse',
+    formType: 'SelectCourseOne',
     width: 180,
     editDefaultValue: (record) => {
-      return record.pay_course?.map(item => item.id) ?? []
+      return record.course?.id ?? 0
     },
     customRender: ({ record }) => {
-      return record?.pay_course?.map(item => item.title)?.join() ?? ''
+      return record?.course?.title ?? ''
     },
     rules: [{ required: true, message: '请关联课程' }],
   },
@@ -148,6 +148,13 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input-number',
     width: 120,
     rules: [{ required: true, message: '请输入付款金额' }],
+  },
+  {
+    title: '有效期(天)',
+    dataIndex: 'indate',
+    formType: 'input-number',
+    width: 120,
+    rules: [{ required: true, message: '请输入有效期' }],
   },
   {
     title: '关联图片',
