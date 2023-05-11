@@ -9,7 +9,7 @@
         <span>备注：{{ userInfo?.remark }}</span>
       </div>
     </template>
-    <a-tabs v-if="userInfo?.id" default-active-key="1" type="card-gutter" lazy-load>
+    <a-tabs v-if="userInfo?.id" :key="key" default-active-key="1" type="card-gutter" lazy-load>
       <a-tab-pane key="1" title="订单记录">
         <OrderRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
@@ -35,14 +35,13 @@ import type { UserInfoType } from '@/types/users'
 const emit = defineEmits(['success', 'register'])
 const userInfo: Ref<UserInfoType | undefined> = ref<UserInfoType>()
 
-const [registerDrawer, { setDrawerProps, closeDrawer, getVisible }] = useDrawerInner((data) => {
+const key = ref(0)
+const [registerDrawer, { setDrawerProps, closeDrawer }] = useDrawerInner((data) => {
   setDrawerProps({ width: isMobile ? '100%' : '80%' })
   userInfo.value = { ...data?.record }
-  console.log('callbackFn')
+  key.value++
 })
-watch(() => getVisible?.value, (visible) => {
-  console.log(visible)
-})
+
 async function handleSubmit() {
   closeDrawer()
   emit('success')
