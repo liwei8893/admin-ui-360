@@ -38,8 +38,11 @@ const userInfo: Ref<UserInfoType | undefined> = ref<UserInfoType>()
 const [registerDrawer, { setDrawerProps, closeDrawer, getVisible }] = useDrawerInner((data) => {
   setDrawerProps({ width: isMobile ? '100%' : '80%' })
   userInfo.value = { ...data?.record }
+  console.log('callbackFn')
 })
-console.log(getVisible)
+watch(() => getVisible?.value, (visible) => {
+  console.log(visible)
+})
 async function handleSubmit() {
   closeDrawer()
   emit('success')
