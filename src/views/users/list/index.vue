@@ -43,6 +43,7 @@ import BatchResult from '@cps/batch-result/src/BatchResult.vue'
 import { useDrawer } from '@cps/drawer'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useModal } from '@cps/modal'
+import { trim } from 'lodash-es'
 import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
@@ -125,6 +126,8 @@ const crud = reactive<BasicCrud>({
   api: useApi.users.user.getList,
   isDbClickEdit: false,
   beforeRequest: (params) => {
+    if (params.mobile)
+      params.mobile = trim(params.mobile)
     params.withVipType = true
   },
   afterRequest: (tableData) => {
