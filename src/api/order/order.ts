@@ -22,6 +22,14 @@ export default {
     return request({ url: 'order/changeOrderToRefund', method: 'post', data })
   },
   /**
+   * 异动退费
+   * @param data
+   * @returns {*}
+   */
+  batchChangeOrderToRefund(data) {
+    return request({ url: 'order/batchChangeOrderToRefund', method: 'post', data })
+  },
+  /**
    * 异动转班
    * @param data
    * @returns {*}

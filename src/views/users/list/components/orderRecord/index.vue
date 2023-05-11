@@ -11,6 +11,21 @@
         >
           更改有效期
         </a-button>
+        <a-popconfirm
+          content="确定要批量退费吗?"
+          position="bottom"
+          @ok="onBatchChangeOrderToRefund"
+        >
+          <a-button
+            v-auth="['order:changeOrder']"
+            type="outline"
+            status="danger"
+            class="mt-2 w-full lg:mt-0 lg:w-auto"
+            :loading="refundLoading"
+          >
+            批量退费
+          </a-button>
+        </a-popconfirm>
       </template>
       <template #operationBeforeExtend="{ record }">
         <a-link v-auth="['order:changeOrder']" type="primary" @click="changeStatus(record)">
@@ -49,6 +64,24 @@ const [registerChangeStatusModal, { openModal: openChangeStatusModal }] = useMod
 const crudRef = ref()
 
 const selecteds = ref([])
+
+const refundLoading = ref(false)
+async function onBatchChangeOrderToRefund() {
+  if (!selecteds.value?.length) {
+    Message.error('至少选择一条数据')
+    return
+  }
+  refundLoading.value = true
+  try {
+    const params = { ids: selecteds.value }
+    await useApi.orders.order.batchChangeOrderToRefund(params)
+    Message.success('退费成功！')
+    crudRef.value.refresh()
+  }
+  finally {
+    refundLoading.value = false
+  }
+}
 function changeEndDate() {
   if (!selecteds.value?.length) {
     Message.error('至少选择一条数据')
