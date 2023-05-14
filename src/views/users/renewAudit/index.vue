@@ -17,7 +17,7 @@
         <a-button type="primary" status="danger" @click="onAudit(2)">
           拒绝
         </a-button>
-        <a-button type="primary" @click="onAudit(0)">
+        <a-button type="primary" :loading="passLoading" @click="onAudit(0)">
           通过
         </a-button>
       </template>
@@ -31,13 +31,14 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
+
 const { audit } = useApi.orders
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
 const selected = ref([])
 const visible = ref(false)
 const cause = ref('')
-const onShowAudit = () => {
+function onShowAudit() {
   if (!selected.value.length) {
     Message.info('请选择需要审核的信息!')
     return
@@ -45,12 +46,14 @@ const onShowAudit = () => {
 
   visible.value = true
 }
-const onClose = () => {
+function onClose() {
   visible.value = false
 }
-const onAudit = async (state) => {
+const passLoading = ref(false)
+async function onAudit(state) {
+  passLoading.value = true
   const params = { ids: selected.value, audit_status: state, cause_text: cause.value }
-  await audit.auditRenew(params)
+  await audit.auditRenew(params).finally(() => passLoading.value = false)
   crudRef.value.refresh()
   Message.success('审核成功!')
   visible.value = false

@@ -22,7 +22,7 @@
               <a-link v-show="isEdit && (curRowIndex === rowIndex)" @click="cancelEdit()">
                 取消
               </a-link>
-              <a-link v-show="isEdit && (curRowIndex === rowIndex)" @click="edit(record, rowIndex)">
+              <a-link v-show="isEdit && (curRowIndex === rowIndex)" :loading="loading" @click="edit(record, rowIndex)">
                 保存
               </a-link>
             </template>
@@ -52,11 +52,13 @@ const tableData: Ref<any[]> = ref([])
 
 const isEdit = ref(false)
 const curRowIndex = ref(0)
-const edit = async (record, rowIndex) => {
+const loading = ref(false)
+async function edit(record, rowIndex) {
   curRowIndex.value = rowIndex
   if (isEdit.value) {
+    loading.value = true
     const params = { id: record.id, money: +record.money, real_year: record.real_year }
-    await useApi.orders.order.editRenew(params)
+    await useApi.orders.order.editRenew(params).finally(() => loading.value = false)
     Message.success('编辑成功!')
     isEdit.value = !isEdit.value
     emit('ok')
@@ -65,7 +67,7 @@ const edit = async (record, rowIndex) => {
 
   isEdit.value = !isEdit.value
 }
-const cancelEdit = () => {
+function cancelEdit() {
   isEdit.value = false
 }
 
@@ -73,7 +75,7 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
   setModalProps({ title: '变更记录', width: isMobile ? undefined : '1200px', fullscreen: isMobile })
   tableData.value = data.renew
 })
-const handleOk = () => {
+function handleOk() {
   closeModal()
 }
 type CusTableColumnData = TableColumnData & Pick<BasicColumn, 'customRender'>
