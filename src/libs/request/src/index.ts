@@ -169,7 +169,7 @@ const transform: AxiosTransform = {
     context.errorLogFunction?.(error)
     const { response, code, message, config } = error || {}
     const errorMessageMode = config?.requestOptions?.errorMessageMode || 'none'
-    const msg: string = response?.data?.error?.message ?? ''
+    const msg: string = response?.data?.message ?? ''
     const err: string = error?.toString?.() ?? ''
     let errMessage = ''
 
@@ -196,13 +196,12 @@ const transform: AxiosTransform = {
     catch (error) {
       throw new Error(error as unknown as string)
     }
-
     checkStatus(error?.response?.status, msg, errorMessageMode)
     return Promise.reject(error)
   },
 }
 
-const createAxios = (opt?: Partial<CreateAxiosOptions>) => {
+function createAxios(opt?: Partial<CreateAxiosOptions>) {
   return new VAxios(
     deepMerge(
       {

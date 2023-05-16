@@ -6,115 +6,125 @@ export interface ChangeMobileParams {
   mobile: string
   userId: number
 }
-export const changeMobile = (data: ChangeMobileParams) => request.post({
-  url: 'users/changeMobile',
-  data,
-})
+export function changeMobile(data: ChangeMobileParams) {
+  return request.post({
+    url: 'users/changeMobile',
+    data,
+  })
+}
 
-export const hasMobile = (mobile: string) => request.get({
-  url: `users/hasMobile/${mobile}`,
-})
+export function hasMobile(mobile: string) {
+  return request.get({
+    url: `users/hasMobile/${mobile}`,
+  })
+}
 
 export interface BatchChangePlatformParams {
   platform: string
   mobiles: string[]
 }
-export const batchChangePlatform = (data: BatchChangePlatformParams) => request.post({
-  url: 'users/batchChangePlatform',
-  data,
-})
+export function batchChangePlatform(data: BatchChangePlatformParams) {
+  return request.post({
+    url: 'users/batchChangePlatform',
+    data,
+  })
+}
 
 export interface GetListBasicParams {
   withVipType: boolean
 }
 export type GetListParams = BasicPageParams & GetListBasicParams
 export type UserListResult = BasicFetchResult<UserInfoType[]>
-export const getList = (params?: GetListParams) => request.get<UserListResult>({
-  url: 'users/list/index',
-  params,
-})
-export const getPlatformUserList = (params?: GetListParams) => request.get<UserListResult>({
-  url: 'users/list/platformUser',
-  params,
-})
-export const save = (data = {}) => {
+export function getList(params?: GetListParams) {
+  return request.get<UserListResult>({
+    url: 'users/list/index',
+    params,
+  })
+}
+export function getPlatformUserList(params?: GetListParams) {
+  return request.get<UserListResult>({
+    url: 'users/list/platformUser',
+    params,
+  })
+}
+export function save(data = {}) {
   return request.post({
     url: 'users/list/save',
     data,
   })
 }
-export const update = (id, data = {}) => {
+export function update(id, data = {}) {
   return request.put({
     url: `users/list/update/${id}`,
     data,
   })
 }
 
-export const read = (id) => {
+export function read(id) {
   return request.get({
     url: `users/list/read/${id}`,
   })
 }
-export const readByMobile = (mobile) => {
+export function readByMobile(mobile) {
   return request.get({
     url: `users/list/readByMobile/${mobile}`,
   })
 }
 
-export const deletes = (data) => {
+export function deletes(data) {
   return request.delete({
     url: 'users/list/delete',
     data,
   })
 }
 
-export const getRecycleList = (params = {}) => {
+export function getRecycleList(params = {}) {
   return request.get({
     url: 'users/list/recycle',
     params,
   })
 }
-export const recoverys = (data) => {
+export function recoverys(data) {
   return request.put({
     url: 'users/list/recovery',
     data,
   })
 }
-export const realDeletes = (data) => {
+export function realDeletes(data) {
   return request.delete({
     url: 'users/list/realDelete',
     data,
   })
 }
 
-export const changeStatus = (data = {}) => {
+export function changeStatus(data = {}) {
   return request.put({
     url: 'users/list/changeStatus',
     data,
   })
 }
 
-export const numberOperation = (data = {}) => {
+export function numberOperation(data = {}) {
   return request.put({
     url: 'users/list/numberOperation',
     data,
   })
 }
 
-export const importExcel = (data = {}) => {
+export function importExcel(data = {}) {
   return request.post({
     url: 'users/list/import',
     data,
   })
 }
-export const downloadTemplate = () => {
+export function downloadTemplate() {
   return request.post({
     url: 'users/list/downloadTemplate',
     responseType: 'blob',
   }, { isReturnNativeResponse: true })
 }
 
-export const exportExcel = (params = {}) => {
+export function exportExcel(params = {}) {
   return request.post({
     url: 'users/list/export',
     method: 'post',
@@ -123,6 +133,8 @@ export const exportExcel = (params = {}) => {
   }, { isReturnNativeResponse: true })
 }
 
-export const initUserPassword = id => request.put({
-  url: `users/list/initUserPassword/${id}`,
-})
+export function initUserPassword(id) {
+  return request.put({
+    url: `users/list/initUserPassword/${id}`,
+  })
+}

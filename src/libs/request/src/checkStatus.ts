@@ -32,7 +32,7 @@ export function checkStatus(
       errMessage = '未知错误！'
       break
     case 500:
-      errMessage = '服务器内部错误'
+      errMessage = msg || '服务器内部错误'
       break
     case 501:
       errMessage = '未知错误！'
