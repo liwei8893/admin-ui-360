@@ -6,6 +6,9 @@
         <a-button v-auth="['users:batchChangePlatform']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangePlatform">
           更换平台
         </a-button>
+        <a-button v-auth="['users:list:signup']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onBatchSignup">
+          批量报名
+        </a-button>
       </template>
       <template #operationBeforeExtend="{ record }">
         <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
@@ -34,6 +37,7 @@
     <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
     <ChangeScoreModal @register="registerChangeScoreModal" @success="handleSuccess" />
     <BatchResult @register="registerBatchResultModal" />
+    <BatchSignupModal @register="registerBatchSignupModal" />
   </div>
 </template>
 
@@ -48,12 +52,19 @@ import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
 import SignupModal from './components/modal/signupModal.vue'
+import BatchSignupModal from '@/views/users/list/components/modal/BatchSignupModal.vue'
 import ChangeScoreModal from '@/views/users/list/components/modal/changeScoreModal.vue'
 import { formatToDateTime, isMobile } from '@/utils'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
 import type { UserInfoType } from '@/types/users'
 import { useApi } from '@/api'
+
+// 批量报名
+const [registerBatchSignupModal, { openModal: openBatchSignupModal }] = useModal()
+function onBatchSignup() {
+  openBatchSignupModal(true, {})
+}
 
 // 变更积分
 const [registerChangeScoreModal, { openModal: openChangeScoreModal }] = useModal()

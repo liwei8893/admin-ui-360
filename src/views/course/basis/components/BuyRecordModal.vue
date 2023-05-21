@@ -20,6 +20,7 @@ import { formatToDateTime } from '@/utils'
 import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
+
 const emit = defineEmits(['success', 'register'])
 
 const selected = ref<number[]>([])
@@ -166,12 +167,12 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
   crudRef.value.requestData()
 })
 
-const handleOk = async () => {
+async function handleOk() {
   closeModal()
 }
 // 注册
 const [registerChangeGradeModal, { openModal: openGradeModal }] = useModal()
-const onChangeGrade = () => {
+function onChangeGrade() {
   if (!selected.value.length) {
     Message.info('请先选择用户')
     return
@@ -181,7 +182,7 @@ const onChangeGrade = () => {
     info: courseInfo,
   })
 }
-const onChangeGradeSuccess = () => {
+function onChangeGradeSuccess() {
   crudRef.value.refresh()
 }
 </script>
