@@ -9,6 +9,7 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
+
 const { courseShop } = useApi.course
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
@@ -28,8 +29,8 @@ const crud = reactive<BasicCrud>({
   },
   beforeRequest: (params) => {
     params.withCourse = true
-    params.orderBy = ['sort']
-    params.orderType = ['desc']
+    params.orderBy = ['sort', 'id']
+    params.orderType = ['desc', 'asc']
   },
   api: courseShop.getList,
   afterRequest: (data) => {
