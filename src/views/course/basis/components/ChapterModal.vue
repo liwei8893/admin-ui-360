@@ -53,6 +53,7 @@ import BasicModal from '@cps/modal/src/BasicModal.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 import VideoPreview from '@cps/basic/src/VideoPreview.vue'
 import { Message } from '@arco-design/web-vue'
+import { formatToMinuteSecond } from '@/utils'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 
@@ -62,7 +63,7 @@ const crudRef = shallowRef<InstanceType<typeof MaCrud>>()
 const { course } = useApi
 const courseBasisId = ref<number>()
 
-const handleAddEditData = (form) => {
+function handleAddEditData(form) {
   form.course_period ??= {}
   form?.teacher_id?.[0] && (form.course_period.teacher_id = form.teacher_id[0])
   form?.qiniu_url && (form.course_period.qiniu_url = form.qiniu_url)
@@ -177,6 +178,17 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
   },
   {
+    title: '视频时长',
+    dataIndex: 'duration',
+    formType: 'input',
+    width: 110,
+    customRender: ({ record }) => {
+      return formatToMinuteSecond(record?.course_period?.duration)
+    },
+    search: false,
+    display: false,
+  },
+  {
     title: '标签',
     dataIndex: 'tag',
     formType: 'SelectTag',
@@ -240,7 +252,7 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 
-const handleDisplay = (state) => {
+function handleDisplay(state) {
   columns.forEach((item) => {
     item.editDisplay = state
     item.addDisplay = state
@@ -248,7 +260,7 @@ const handleDisplay = (state) => {
 }
 
 // 新增章
-const openAdd = () => {
+function openAdd() {
   handleDisplay(false)
   columns[0].addDisplay = true
   columns[0].addDefaultValue = 0
@@ -256,14 +268,14 @@ const openAdd = () => {
   crudRef.value.maCrudForm.add()
 }
 
-const addAction = (record) => {
+function addAction(record) {
   handleDisplay(true)
   columns[0].addDefaultValue = record.id
 
   crudRef.value.maCrudForm.add()
 }
 
-const editAction = (record) => {
+function editAction(record) {
   handleDisplay(record.parent_id !== 0)
   columns[0].editDisplay = true
   columns[1].editDisplay = true
@@ -271,7 +283,7 @@ const editAction = (record) => {
 
   crudRef.value.maCrudForm.edit(record)
 }
-const deleteAction = async (record) => {
+async function deleteAction(record) {
   const { message } = await crud?.delete?.api({ ids: [record.id] })
   Message.success(message || '删除成功！')
   crudRef.value.refresh()
@@ -291,7 +303,7 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
   crudRef.value.requestData()
 })
 
-const handleOk = async () => {
+async function handleOk() {
   closeModal()
 }
 </script>
