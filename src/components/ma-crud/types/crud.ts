@@ -69,6 +69,8 @@ export interface BasicCrud {
     labelAlign?: 'center' | 'right' | 'left'
     // 是否点击遮罩层可以关闭对话框
     maskClosable?: false
+    // 表单 label宽度
+    labelWidth?: string
   }
   // 新增确定之前修改form值
   beforeAdd?: (form) => void
