@@ -38,7 +38,7 @@ const crud = reactive<BasicCrud>({
     data.forEach((item) => {
       item.send_time = formatToDateTime(item.send_time)
       item.create_time = formatToDateTime(item.create_time)
-      item.keyword2 = dateUtil(item.keyword2).format('YYYY-MM-DD HH:mm:ss')
+      item.keyword2 = dateUtil(item.keyword2).format('YYYY-MM-DD HH:mm')
     })
   },
   add: {
