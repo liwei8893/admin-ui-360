@@ -67,6 +67,7 @@ function handleAddEditData(form) {
   form.course_period ??= {}
   form?.teacher_id?.[0] && (form.course_period.teacher_id = form.teacher_id[0])
   form?.qiniu_url && (form.course_period.qiniu_url = form.qiniu_url)
+  form?.hits && (form.course_period.hits = form.hits)
   if (form.subject_id) {
     form.course_period.subject_id = form.subject_id
     form.course_period.subject_name = dictStore.subjectDict.find(item => item.key === form.subject_id)?.title
@@ -140,7 +141,7 @@ const columns = reactive<BasicColumn[]>([
       return <span>{course_period?.teacher?.user_name}</span>
     },
     width: 180,
-    search: true,
+    search: false,
     addDisplay: false,
   },
   {
@@ -156,7 +157,7 @@ const columns = reactive<BasicColumn[]>([
       return <span>{course_period?.subject_name}</span>
     },
     width: 100,
-    search: true,
+    search: false,
     addDisplay: false,
   },
   {
@@ -200,7 +201,7 @@ const columns = reactive<BasicColumn[]>([
       const tagNames = course_period?.tags?.map(item => item.name)
       return <a-input-tag max-tag-count={3} readonly v-model={tagNames} />
     },
-    search: true,
+    search: false,
     width: 180,
     addDisplay: false,
   },
@@ -249,6 +250,19 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input-number',
     width: 180,
     addDisplay: false,
+  },
+  {
+    title: '点击量',
+    dataIndex: 'hits',
+    formType: 'input-number',
+    width: 180,
+    customRender: ({ record }) => {
+      return record?.course_period?.hits ?? 0
+    },
+    addDefaultValue: 0,
+    editDefaultValue: (record) => {
+      return record?.course_period?.hits ?? 0
+    },
   },
 ])
 
