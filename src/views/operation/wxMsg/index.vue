@@ -36,6 +36,7 @@ const crud = reactive<BasicCrud>({
   api: wxMsg.getList,
   afterRequest: (data) => {
     data.forEach((item) => {
+      item.status = String(item.status)
       item.send_time = formatToDateTime(item.send_time)
       item.create_time = formatToDateTime(item.create_time)
       item.keyword2 = dateUtil(item.keyword2).format('YYYY-MM-DD HH:mm')
@@ -97,6 +98,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'keyword1',
     formType: 'input',
     width: 180,
+    rules: { required: true },
   },
   {
     title: '上课时间（keyword2）',
@@ -105,12 +107,14 @@ const columns = reactive<BasicColumn[]>([
     format: 'YYYY-MM-DD HH:mm',
     showTime: true,
     width: 180,
+    rules: { required: true },
   },
   {
     title: '上课地点（keyword3）',
     dataIndex: 'keyword3',
     formType: 'input',
     width: 180,
+    rules: { required: true },
   },
   {
     title: '备注',
@@ -127,11 +131,11 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: '未发送',
-          value: 0,
+          value: '0',
         },
         {
           label: '已发送',
-          value: 1,
+          value: '1',
         },
       ],
       translation: true,
@@ -155,6 +159,7 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     showTime: true,
     width: 180,
+    rules: { required: true },
   },
   {
     title: '创建时间',
