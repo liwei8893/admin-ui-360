@@ -67,6 +67,8 @@
                     :data="formDictData[item.dataIndex]"
                   />
 
+                  <TimeDom v-else-if="item.formType === 'time'" v-bind="item" />
+
                   <component
                     :is="getComponent({ formType: 'range' })"
                     v-else-if="['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType)"
@@ -142,6 +144,8 @@
                     :data="formDictData[item.dataIndex]"
                   />
 
+                  <TimeDom v-else-if="item.formType === 'time'" v-bind="item" />
+
                   <component
                     :is="getComponent({ formType: 'range' })"
                     v-else-if="['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType)"
@@ -183,7 +187,7 @@
   </a-spin>
 </template>
 
-<script setup>
+<script setup lang="jsx">
 import { concat, isArray, isFunction } from 'lodash-es'
 import { Message } from '@arco-design/web-vue'
 import { handlerProps } from '../js/common'
@@ -211,7 +215,17 @@ watch(() => props.columns, () => {
 
 const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
 
-const init = async () => {
+function TimeDom(item) {
+  return <a-time-picker
+      disableConfirm
+      type={item.timeType}
+      v-model={searchForm[item.dataIndex]}
+      defaultValue={item.searchDefaultValue}
+      format={item.format}
+  />
+}
+
+async function init() {
   if (props.columns.length > 0)
     columns.value = props.columns.filter(item => item.search === true)?.sort((a, b) => (b?.searchSort ?? 0) - (a?.searchSort ?? 0))
 
@@ -256,7 +270,7 @@ const init = async () => {
   searchLoading.value = false
 }
 
-const getComponent = (item) => {
+function getComponent(item) {
   if (!item.formType)
     return 'a-input'
 
@@ -268,17 +282,17 @@ const getComponent = (item) => {
     return 'a-input'
 }
 
-const handlerSearch = () => {
+function handlerSearch() {
   emits('search', searchForm)
 }
 
-const reset = () => {
+function reset() {
   search.value.resetFields()
   emits('search', searchForm)
 }
 
 // 处理联动
-const handlerCascader = (val, column) => {
+function handlerCascader(val, column) {
   if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
     searchLoading.value = true
     column.cascaderItem.map(async (name) => {
@@ -313,14 +327,14 @@ const handlerCascader = (val, column) => {
   }
 }
 
-const dictTrans = (dataIndex, value) => {
+function dictTrans(dataIndex, value) {
   if (formDictData.value[dataIndex] && formDictData.value[dataIndex].tran)
     return formDictData.value[dataIndex].tran[value]
   else
     return value
 }
 
-const dictColors = (dataIndex, value) => {
+function dictColors(dataIndex, value) {
   if (formDictData.value[dataIndex] && formDictData.value[dataIndex].colors)
     return formDictData.value[dataIndex].colors[value]
   else
