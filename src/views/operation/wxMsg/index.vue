@@ -27,7 +27,7 @@ const crud = reactive<BasicCrud>({
     cols: 1,
     viewType: 'modal',
     width: 600,
-    labelWidth: '210px',
+    labelWidth: '220px',
   },
   beforeRequest: (params) => {
     params.orderBy = ['send_time']
@@ -39,7 +39,7 @@ const crud = reactive<BasicCrud>({
       item.status = String(item.status)
       item.send_time = formatToDateTime(item.send_time)
       item.create_time = formatToDateTime(item.create_time)
-      item.keyword2 = dateUtil(item.keyword2).format('YYYY-MM-DD HH:mm')
+      item.keyword2 = dateUtil(item.keyword2).format('YYYY-MM-DD HH:mm:ss')
     })
   },
   add: {
@@ -88,29 +88,32 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
   },
   {
-    title: '详细内容（first）',
+    title: '详细内容(first)',
     dataIndex: 'first',
     formType: 'textarea',
     width: 180,
   },
   {
-    title: '课程名称（keyword1）',
+    title: '课程名称(keyword1)',
     dataIndex: 'keyword1',
     formType: 'input',
     width: 180,
     rules: { required: true },
   },
   {
-    title: '上课时间（keyword2）',
+    title: '上课时间(keyword2)',
     dataIndex: 'keyword2',
     formType: 'date',
     format: 'YYYY-MM-DD HH:mm',
     showTime: true,
     width: 180,
     rules: { required: true },
+    customRender: ({ record }) => {
+      return dateUtil(record.keyword2).format('YYYY-MM-DD HH:mm')
+    },
   },
   {
-    title: '上课地点（keyword3）',
+    title: '上课地点(keyword3)',
     dataIndex: 'keyword3',
     formType: 'input',
     width: 180,
