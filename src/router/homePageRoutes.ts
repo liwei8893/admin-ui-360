@@ -11,7 +11,8 @@ const homePageRoutes = [
       affix: true,
     },
     component: () => import('@/views/dashboard/index.vue'),
-  }, {
+  },
+  {
     name: 'userCenter',
     path: '/usercenter',
     meta: {
@@ -20,7 +21,8 @@ const homePageRoutes = [
       type: 'M',
     },
     component: () => import('@/views/userCenter/index.vue'),
-  }, {
+  },
+  {
     name: 'message',
     path: '/message',
     meta: {

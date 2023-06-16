@@ -22,17 +22,18 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useModal } from '@cps/modal'
 import { useApi } from '@/api'
+
 const { talk } = useApi.course
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
 const [registerModal, { openModal }] = useModal()
-const onPass = async (record) => {
+async function onPass(record) {
   const params = { status: 1 }
   await talk.update(record.id, params)
   Message.success('操作成功')
   crudRef.value.refresh()
 }
-const onReject = async (record) => {
+async function onReject(record) {
   const params = { status: 0 }
   await talk.update(record.id, params)
   Message.success('操作成功')
@@ -77,6 +78,7 @@ const crud = reactive<BasicCrud>({
     api: talk.deletes,
     auth: ['course:talk:delete'],
   },
+  export: { show: true, url: 'course/talk/export', auth: ['course:talk:export'] },
 })
 
 const columns = reactive<BasicColumn[]>([

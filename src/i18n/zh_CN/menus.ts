@@ -84,7 +84,8 @@ export default {
   'order:audit:renew': '续费审核',
   'order:list:index': '订单列表',
   'operation:wxMsg': '微信消息',
-
+  // ChatGPT
+  'ChatGPT': 'ChatGPT',
   // 统计管理
   'sta': '统计管理',
   'sta:courseRecord': '听课记录',
