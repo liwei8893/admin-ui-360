@@ -105,40 +105,40 @@ onMounted(() => {
 
 const isRecovery = computed(() => (crudRef.value ? crudRef.value.isRecovery : false))
 
-const switchDept = (id) => {
+function switchDept(id) {
   crud.requestParams = id[0] === 'all' ? { s: undefined } : { dept_id: id[0] }
   crudRef.value.requestData()
 }
 
-const changeStatus = async (status, id) => {
+async function changeStatus(status, id) {
   const response = await user.changeStatus({ id, status })
   if (response.success)
     Message.success(response.message)
 }
 
-const updateCache = (id) => {
+function updateCache(id) {
   user.clearCache(id).then((res) => {
     if (res.success)
       Message.success(res.message)
   })
 }
 
-const resetPassword = (id) => {
+function resetPassword(id) {
   user.initUserPassword({ id }).then(res => res.success && Message.success(res.message))
 }
 
-const saveHomePage = (done) => {
+function saveHomePage(done) {
   user.setHomePage({ id: userid.value, dashboard: homePage.value }).then((res) => {
     res.success && Message.success(res.message)
   })
   done(true)
 }
 
-const selectOperation = (value, id) => {
+function selectOperation(value, id) {
   if (value === 'resetPassword') {
     Modal.info({
       title: '提示',
-      content: '确定将该用户密码重置为 123456 吗？',
+      content: '确定将该用户密码重置为 hxt365 吗？',
       simple: false,
       onBeforeOk: (done) => {
         resetPassword(id)
@@ -213,6 +213,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'dept_ids',
     hide: false,
     formType: 'tree-select',
+    autocomplete: 'off',
     span: 12,
     multiple: true,
     treeCheckable: true,
@@ -236,7 +237,7 @@ const columns = reactive<BasicColumn[]>([
     addDefaultValue: '123456',
     editDefaultValue: '',
     editDisabled: true,
-    type: 'password',
+    formType: 'input',
     span: 12,
     addRules: [{ required: true, message: '密码必填' }],
   },
