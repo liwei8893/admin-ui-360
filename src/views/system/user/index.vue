@@ -234,7 +234,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'password',
     hide: true,
     autocomplete: 'off',
-    addDefaultValue: '123456',
+    addDefaultValue: 'hxt365',
     editDefaultValue: '',
     editDisabled: true,
     formType: 'input',
