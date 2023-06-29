@@ -1,7 +1,17 @@
 <template>
   <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :columns="columns" :crud="crud" />
+    <ma-crud ref="crudRef" :columns="columns" :crud="crud">
+      <template #operationAfterExtend="{ record }">
+        <div v-auth="['users:list:initUserPassword']">
+          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
+            <a-link type="primary">
+              重置密码
+            </a-link>
+          </a-popconfirm>
+        </div>
+      </template>
+    </ma-crud>
     <DetailModal @register="registerDrawer" @success="handleSuccess" />
   </div>
 </template>
@@ -17,19 +27,21 @@ import type { UserInfoType } from '@/types/users'
 import { useApi } from '@/api'
 
 // modal成功回调
-const handleSuccess = () => {
+function handleSuccess() {
   crudRef.value.refresh()
 }
 
-// 切换状态
-const switchStatus = async (status, record) => {
-  const res = await useApi.users.user.changeStatus({ id: record.id, status, statusName: 'status' })
-  res.success && Message.success(res.message)
+// 重置密码
+async function initPassword(record) {
+  const { id } = record
+  const { success, message } = await useApi.users.user.initUserPassword(id)
+  success && Message.success(message)
 }
 
 const crudRef = ref()
 const dictStore = useDictStore()
 const crud = reactive<BasicCrud>({
+  pageLayout: 'fixed',
   searchLabelWidth: '75px',
   showIndex: false,
   pk: 'id',
@@ -47,8 +59,8 @@ const crud = reactive<BasicCrud>({
       item.status = String(item.status)
     })
   },
-  operationColumn: false,
-  operationWidth: 280,
+  operationColumn: true,
+  operationWidth: 130,
 })
 
 const [registerDrawer, { openDrawer }] = useDrawer()
