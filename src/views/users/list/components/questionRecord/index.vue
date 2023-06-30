@@ -10,6 +10,7 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 import type { UserInfoType } from '@/types/users'
+
 const props = defineProps<{ userInfo?: UserInfoType }>()
 
 const crudRef = ref()
@@ -69,12 +70,24 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '正确答案',
     dataIndex: 'question.right_answer',
+    customRender: ({ record }) => {
+      if (record?.question?.ques_type === 6)
+        return JSON.parse(record.question.ques_option).map(item => item.content).join()
+
+      return record?.question?.right_answer ?? ''
+    },
   },
   {
     title: '答案',
     dataIndex: 'user_answer',
     formType: 'input',
     search: false,
+    customRender: ({ record }) => {
+      if (record?.question?.ques_type === 6)
+        return record.user_answer.split('$$$').join()
+
+      return record.user_answer
+    },
   },
   {
     title: '是否正确',
@@ -88,7 +101,7 @@ const columns = reactive<BasicColumn[]>([
       translation: true,
       props: { label: 'label', value: 'code' },
     },
-    search: true,
+    search: false,
   },
   {
     title: '错题本',
