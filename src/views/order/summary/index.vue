@@ -3,7 +3,7 @@
     <!-- CRUD 组件 -->
     <MaCrud ref="crudRef" :crud="crud" :columns="columns">
       <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['course:history:index']" type="primary" @click="onAudit(record)">
+        <a-link v-auth="['order:summary:save']" type="primary" @click="onAudit(record)">
           核单
         </a-link>
       </template>
