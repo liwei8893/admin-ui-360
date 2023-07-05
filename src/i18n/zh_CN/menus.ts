@@ -80,9 +80,13 @@ export default {
   'operation:information': '资讯列表',
   'course:sun': '晒一晒审核',
   'course:talk': '讲一讲审核',
+  // 订单
   'order:audit:order': '报名审核',
   'order:audit:renew': '续费审核',
   'order:list:index': '订单列表',
+  'order:summary': '核单记录',
+  'order:summary:detail': '核单详情',
+  // 运营
   'operation:wxMsg': '微信消息',
   // ChatGPT
   'ChatGPT': 'ChatGPT',
@@ -93,6 +97,8 @@ export default {
   'sta:orderAdd': '报名统计',
   'sta:orderRenew': '续费统计',
   'sta:orderRefund': '退费统计',
+  'sta:orderSummary': '核单统计',
+  'sta:orderSummary:sum': '核单数量',
 
   // 支付配置
   'pay': '支付管理',

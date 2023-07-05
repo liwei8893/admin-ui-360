@@ -1,0 +1,103 @@
+<template>
+  <BasicModal v-bind="$attrs" fullscreen @ok="handleOk" @register="registerModal" @close="resetForm">
+    <a-form ref="formRef" :model="form">
+      <a-form-item label="用户名称" field="user_name">
+        <a-input v-model="form.user_name" readonly />
+      </a-form-item>
+      <a-form-item field="has_connect" label="电话是否接通" :rules="[{ required: true, message: '请选择电话是否接通' }]">
+        <a-radio-group v-model="form.has_connect">
+          <a-radio :value="0">
+            未接通
+          </a-radio>
+          <a-radio :value="1">
+            已接通
+          </a-radio>
+        </a-radio-group>
+      </a-form-item>
+      <a-form-item field="has_wechat" label="是否添加微信" :rules="[{ required: true, message: '请选择是否添加微信' }]">
+        <a-radio-group v-model="form.has_wechat">
+          <a-radio :value="0">
+            未添加
+          </a-radio>
+          <a-radio :value="1">
+            已添加
+          </a-radio>
+        </a-radio-group>
+      </a-form-item>
+      <a-form-item field="level" label="用户分类" :rules="[{ required: true, message: '请选择用户分类' }]">
+        <a-radio-group v-model="form.level">
+          <a-radio :value="1">
+            A类
+          </a-radio>
+          <a-radio :value="2">
+            B类
+          </a-radio>
+          <a-radio :value="3">
+            C类
+          </a-radio>
+        </a-radio-group>
+      </a-form-item>
+      <a-form-item field="content" label="备注">
+        <MaEditor v-model="form.content" />
+      </a-form-item>
+    </a-form>
+  </BasicModal>
+</template>
+
+<script lang="tsx" setup>
+import { Message } from '@arco-design/web-vue'
+import type { Form } from '@arco-design/web-vue'
+import { useApi } from '@/api'
+import { BasicModal, useModalInner } from '@/components/modal'
+
+const emit = defineEmits(['success', 'register'])
+
+const formRef = shallowRef<InstanceType<typeof Form>>()
+
+interface FormType {
+  order_id?: number
+  user_id?: number
+  user_name?: string
+  level?: number
+  has_wechat?: number
+  has_connect?: number
+  content?: string
+}
+
+const defaultForm: Readonly<FormType> = {
+  order_id: undefined,
+  user_id: undefined,
+  level: undefined,
+  has_wechat: undefined,
+  has_connect: undefined,
+  content: '',
+  user_name: '',
+}
+const form = ref<FormType>({ ...defaultForm })
+
+const [registerModal, { closeModal, changeOkLoading }] = useModalInner((data) => {
+  form.value.order_id = data.orderId
+  form.value.user_id = data.userId
+  form.value.user_name = data.users.user_name
+})
+
+function resetForm() {
+  form.value = { ...defaultForm }
+}
+async function handleOk() {
+  const err = await formRef.value?.validate()
+  if (err)
+    return
+  changeOkLoading(true)
+  const res = await useApi.orders.orderSummary.save(form.value)
+  res.success && Message.success(res.message)
+  changeOkLoading(false)
+  formRef.value?.resetFields()
+  formRef.value?.clearValidate()
+  resetForm()
+  closeModal()
+  emit('success')
+}
+</script>
+
+<style scoped></style>
