@@ -20,6 +20,8 @@ export const ListCrud: Readonly<BasicCrud> = {
   beforeRequest: (params) => {
     params.withUser = true
     params.withAdminUser = true
+    params.orderBy = ['id']
+    params.orderType = ['desc']
   },
   api: orderSummary.getList,
   afterRequest: (data) => {
