@@ -8,13 +8,14 @@ export const ListCrud: Readonly<BasicCrud> = {
   rowSelection: undefined,
   searchLabelWidth: '75px',
   pk: 'id',
-  operationColumn: false,
-  operationWidth: 160,
+  operationColumn: true,
+  operationWidth: 100,
   viewLayoutSetting: {
     layout: 'auto',
     cols: 1,
     viewType: 'modal',
     width: 600,
+    isFull: true,
   },
   beforeRequest: (params) => {
     params.withUser = true
@@ -26,6 +27,7 @@ export const ListCrud: Readonly<BasicCrud> = {
       item.has_wechat = String(item.has_wechat)
       item.has_connect = String(item.has_connect)
       item.created_at = formatToDateTime(item.created_at)
+      item.updated_at = formatToDateTime(item.updated_at)
     })
   },
   recycleApi: orderSummary.getRecycleList,
@@ -35,7 +37,7 @@ export const ListCrud: Readonly<BasicCrud> = {
     auth: ['order:summary:save'],
   },
   edit: {
-    show: false,
+    show: true,
     api: orderSummary.update,
     auth: ['order:summary:update'],
   },
@@ -74,6 +76,10 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'input',
     width: 130,
     search: false,
+    editReadonly: true,
+    editDefaultValue: (record) => {
+      return record?.user?.user_name ?? ''
+    },
     customRender: ({ record }) => {
       return record?.user?.user_name ?? ''
     },
@@ -85,6 +91,10 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     width: 160,
     search: true,
     searchSort: 99,
+    editReadonly: true,
+    editDefaultValue: (record) => {
+      return record?.user?.mobile ?? ''
+    },
     customRender: ({ record }) => {
       return record?.user?.mobile ?? ''
     },
@@ -155,6 +165,8 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'input',
     width: 160,
     search: false,
+    addDisplay: false,
+    editDisplay: false,
     hide: true,
     searchSort: 99,
   },
@@ -164,6 +176,8 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'input',
     width: 160,
     search: true,
+    addDisplay: false,
+    editDisplay: false,
     searchSort: 99,
     customRender: ({ record }) => {
       return record.admin_user?.nickname ?? ''
@@ -178,7 +192,7 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     editDisplay: false,
     hide: false,
     search: true,
-    width: 170,
+    width: 180,
   },
   {
     title: '更新时间',
@@ -186,7 +200,8 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'input',
     addDisplay: false,
     editDisplay: false,
-    hide: true,
+    hide: false,
+    width: 180,
   },
   {
     title: '删除时间',
