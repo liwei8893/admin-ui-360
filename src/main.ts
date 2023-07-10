@@ -13,6 +13,7 @@ import { initPackages } from '@/libs/init'
 
 // 官方样式
 import '@arco-design/web-vue/dist/arco.css'
+
 // MineAdmin样式
 // import '@arco-themes/vue-mine-admin/index.less'
 import './style/skin.less'
@@ -23,7 +24,7 @@ import * as maIcons from '@/assets/ma-icons'
 import tool from '@/utils/tool'
 import * as common from '@/utils/common'
 
-const bootstrap = async () => {
+async function bootstrap() {
   const app = createApp(App)
 
   app.use(pinia)
