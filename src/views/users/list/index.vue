@@ -266,7 +266,12 @@ const columns = reactive<BasicColumn[]>([
     dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 80,
-    rules: { required: true, message: '年级必填' },
+    rules: [{ required: true, message: '年级必填' }, {
+      validator: (value, cb) => {
+        if (value === '0')
+          cb('年级必填')
+      },
+    }],
   },
   {
     title: '会员类型',
