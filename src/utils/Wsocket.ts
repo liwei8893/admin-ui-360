@@ -47,7 +47,7 @@ class Wsocket {
     isReconnect: true, // 是否开启短线重连
     timer: null, // 计时器对象
     interval: 5 * 1000, // 重连间隔时间
-    retry: 10, // 重连次数
+    retry: 100, // 重连次数
   }
 
   /**

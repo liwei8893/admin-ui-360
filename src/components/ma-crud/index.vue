@@ -864,10 +864,10 @@ function __summary({ data }) {
       data.forEach((record) => {
         if (record[item.dataIndex]) {
           if (item.action && item.action === 'sum')
-            summaryData[item.dataIndex] += parseFloat(record[item.dataIndex])
+            summaryData[item.dataIndex] += Number.parseFloat(record[item.dataIndex])
 
           if (item.action && item.action === 'avg')
-            summaryData[item.dataIndex] += parseFloat(record[item.dataIndex]) / length
+            summaryData[item.dataIndex] += Number.parseFloat(record[item.dataIndex]) / length
         }
       })
     })

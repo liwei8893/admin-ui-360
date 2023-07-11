@@ -52,6 +52,7 @@ export default {
   'users': '用户管理',
   'users:list': '用户列表',
   'users:list:platformUser': '平台用户',
+  'users:userRemark': '用户备注',
   'order': '订单管理',
   'order:list': '订单列表',
 

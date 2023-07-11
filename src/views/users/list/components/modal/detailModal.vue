@@ -19,6 +19,9 @@
       <a-tab-pane key="3" title="做题记录">
         <QuestionRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
+      <a-tab-pane key="4" title="学员备注">
+        <UserRemark v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
+      </a-tab-pane>
     </a-tabs>
   </BasicDrawer>
 </template>
@@ -28,6 +31,7 @@ import type { Ref } from 'vue'
 import OrderRecord from '../orderRecord/index.vue'
 import CourseRecord from '../courseRecord/index.vue'
 import QuestionRecord from '../questionRecord/index.vue'
+import UserRemark from '../userRemark/index.vue'
 import { BasicDrawer, useDrawerInner } from '@/components/drawer'
 import { isMobile } from '@/utils'
 import type { UserInfoType } from '@/types/users'

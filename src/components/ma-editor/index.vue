@@ -115,10 +115,11 @@ import 'tinymce/plugins/visualchars'
 import 'tinymce/plugins/wordcount'
 
 const props = withDefaults(defineProps<{
-  modelValue: string
+  modelValue?: string
   height?: number
   id?: string
 }>(), {
+  modelValue: '',
   height: 400,
   id: `tinymce${new Date().getTime().toString()}`,
 })
