@@ -13,14 +13,18 @@
           <a-radio :value="365" class="w-[40px]">
             一年
           </a-radio>
-          <a-radio :value="730" class="w-[40px]">
+          <a-radio :value="731" class="w-[40px]">
             二年
           </a-radio>
           <a-radio :value="1095" class="w-[40px]">
             三年
           </a-radio>
         </a-radio-group>
-        <a-input-number v-model="record.day" class="w-[90px]" hide-button placeholder="天数" />
+        <a-input-number v-model="record.day" read-only class="w-[90px]" hide-button placeholder="天数">
+          <template #suffix>
+            天
+          </template>
+        </a-input-number>
       </template>
       <template #real_year="{ record }">
         <a-input-number v-model="record.real_year" class="w-[80px]" hide-button placeholder="年数" />

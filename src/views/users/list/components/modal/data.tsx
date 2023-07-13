@@ -20,6 +20,7 @@ export const SignupCrud: Readonly<BasicCrud> = {
     params.withGrade = true
     params.select = 'id,day,price,sort,title,remark,real_year'
     params.pageSize = 20
+    params.type = 1
   },
   isDbClickEdit: false,
 }

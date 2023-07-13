@@ -64,6 +64,17 @@ const columns = reactive<BasicColumn[]>([
     width: 180,
     search: true,
     fixed: isMobile ? undefined : 'left',
+    rules: { required: true, message: '课程名称必填' },
+  },
+  {
+    title: '模板类型',
+    dataIndex: 'type',
+    formType: 'select',
+    dict: { data: [{ label: '教务用', value: 1 }, { label: '课程顾问用', value: 2 }], translation: true },
+    addDefaultValue: 1,
+    search: true,
+    width: 120,
+    rules: { required: true, message: '模板类型必填' },
   },
   {
     title: '金额',
@@ -71,6 +82,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input-number',
     search: true,
     width: 100,
+    rules: { required: true, message: '金额必填' },
   },
   {
     title: '天数',
@@ -78,6 +90,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input-number',
     search: true,
     width: 100,
+    rules: { required: true, message: '天数必填' },
   },
   {
     title: '报名年数',

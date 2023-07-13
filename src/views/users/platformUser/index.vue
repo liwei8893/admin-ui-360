@@ -2,6 +2,11 @@
   <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :columns="columns" :crud="crud">
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
+          报名
+        </a-link>
+      </template>
       <template #operationAfterExtend="{ record }">
         <div v-auth="['users:list:initUserPassword']">
           <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
@@ -13,6 +18,7 @@
       </template>
     </ma-crud>
     <DetailModal @register="registerDrawer" @success="handleSuccess" />
+    <SignupModal @register="registerModal" @success="handleSuccess" />
   </div>
 </template>
 
@@ -20,6 +26,8 @@
 import { Message } from '@arco-design/web-vue'
 import { useDrawer } from '@cps/drawer'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useModal } from '@cps/modal'
+import SignupModal from './components/signupModal.vue'
 import DetailModal from '@/views/users/list/components/modal/detailModal.vue'
 import { formatToDateTime, isMobile } from '@/utils'
 import { useDictStore } from '@/store'
@@ -36,6 +44,12 @@ async function initPassword(record) {
   const { id } = record
   const { success, message } = await useApi.users.user.initUserPassword(id)
   success && Message.success(message)
+}
+
+// 注册
+const [registerModal, { openModal }] = useModal()
+function onSignup(record) {
+  openModal(true, { record })
 }
 
 const crudRef = ref()
@@ -60,7 +74,12 @@ const crud = reactive<BasicCrud>({
     })
   },
   operationColumn: true,
-  operationWidth: 130,
+  operationWidth: 160,
+  add: {
+    show: true,
+    api: useApi.users.user.save,
+    auth: ['users:list:save'],
+  },
 })
 
 const [registerDrawer, { openDrawer }] = useDrawer()
@@ -108,8 +127,21 @@ const columns = reactive<BasicColumn[]>([
     ],
     addRules: [
       {
+        match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+        message: '请输入正确的手机号码',
+      },
+      {
+        required: true,
+        message: '手机号必填',
+      },
+      {
         validator: (value, cb) => {
           return new Promise<void>((resolve) => {
+            if (!value) {
+              resolve()
+              return
+            }
+
             useApi.users.user.hasMobile(value).then((res) => {
               if (res.data.status)
                 cb('手机号已存在')
@@ -175,7 +207,8 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
     formType: 'select',
     search: false,
-    addDefaultValue: '1',
+    addDisplay: false,
+    editDisplay: false,
     dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '用户类型必填' },
   },
@@ -188,6 +221,8 @@ const columns = reactive<BasicColumn[]>([
     align: 'center',
     editDefaultValue: '1',
     addDefaultValue: '1',
+    addDisplay: false,
+    editDisplay: false,
     dict: { data: dictStore.getStatusDict, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '状态必填' },
     customRender: ({ record }) => {
