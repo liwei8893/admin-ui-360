@@ -1,4 +1,5 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useDictStore } from '@/store'
 import { dateUtil, formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 
@@ -61,7 +62,7 @@ export const ListCrud: Readonly<BasicCrud> = {
     auth: ['order:summary:export'],
   },
 }
-
+const dictStore = useDictStore()
 const statusDict = [{ label: '是', value: '1' }, { label: '否', value: '0' }]
 export const ListColumns: Readonly<BasicColumn[]> = [
   {
@@ -99,6 +100,18 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     },
     customRender: ({ record }) => {
       return record?.user?.mobile ?? ''
+    },
+  },
+  {
+    title: '用户平台',
+    dataIndex: 'user_platform',
+    formType: 'select',
+    dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
+    width: 100,
+    search: true,
+    customRender: ({ record }) => {
+      const platform = record?.user?.platform
+      return <span>{dictStore.getPlatformDict.find(item => item.key === platform)?.title ?? ''}</span>
     },
   },
   {
