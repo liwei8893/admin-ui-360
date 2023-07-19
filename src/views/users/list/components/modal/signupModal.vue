@@ -20,7 +20,7 @@
             三年
           </a-radio>
         </a-radio-group>
-        <a-input-number v-model="record.day" read-only class="w-[90px]" hide-button placeholder="天数">
+        <a-input-number v-model="record.day" class="w-[90px]" hide-button placeholder="天数">
           <template #suffix>
             天
           </template>
