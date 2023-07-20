@@ -1,36 +1,46 @@
 <template>
-  <div class="ma-content-block mt-3 md:flex">
-    <div class="h-[80vh] flex-1">
-      <MaChart v-if="isInit" :option="chartOptions" />
+  <div class="ma-content-block">
+    <div class="p-2">
+      <a-button type="outline" size="mini" @click="onBack">
+        返回
+      </a-button>
     </div>
-    <div class="flex h-[80vh] shrink-0 flex-col items-center overflow-scroll pb-4">
-      <div class="flex font-bold">
-        <div class="w-[120px]">
-          地域
-        </div>
-        <div class="w-[80px]">
-          用户数
-        </div>
-        <div class="w-[80px]">
-          占比
-        </div>
+    <div class="md:flex">
+      <div class="h-[80vh] flex-1">
+        <MaChart v-if="isInit" :option="chartOptions" @click="onClick" />
       </div>
-      <div v-for="(item, index) in mapData" :key="index" class="flex">
-        <div class="w-[120px]">
-          {{ item.name }}
+      <div class="flex h-[80vh] shrink-0 flex-col items-center overflow-scroll pb-4">
+        <div class="flex font-bold">
+          <div class="w-[120px]">
+            地域
+          </div>
+          <div class="w-[80px]">
+            用户数
+          </div>
+          <div class="w-[80px]">
+            占比
+          </div>
         </div>
-        <span class="w-[80px]">{{ item.value }}</span>
-        <span class="w-[80px]">{{ `${item.rate}%` }}</span>
+        <div v-for="(item, index) in mapData" :key="index" class="flex">
+          <div class="w-[120px]">
+            {{ item.name }}
+          </div>
+          <span class="w-[80px]">{{ item.value }}</span>
+          <span class="w-[80px]">{{ `${item.rate}%` }}</span>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
+import { Message } from '@arco-design/web-vue'
 import { useFetch } from '@vueuse/core'
 import * as echarts from 'echarts/core'
 import { useApi } from '@/api'
+
 interface ArealItem {
+  id: number
   name: string
   value: number
   rate: number
@@ -127,22 +137,46 @@ const chartOptions = ref({
   ],
 })
 const isInit = ref(false)
-const getData = async () => {
-  const { data } = await useApi.users.sta.getArealDistribution()
+
+// 保存全部省数据
+const topMap = ref<ArealItem[]>([])
+const curId = ref()
+async function getData(params?: { parent_id?: number }) {
+  isInit.value = false
+  const parent_id = params?.parent_id ?? 100000
+  curId.value = parent_id
+  const { data } = await useApi.users.sta.getArealDistribution({ parent_id: params?.parent_id })
   // 计算总和
   const sumUser = data?.reduce((pre, item) => pre + (item?.value ?? 0), 0) ?? 0
-  mapData.value = data.map((item) => {
-    return {
-      name: item.name,
-      value: item.value,
-      rate: Math.floor((item.value / sumUser) * 10000) / 100,
-    }
-  })
-  const { data: deo } = await useFetch('https://oss.hgyk365.com/china_map.json').get().json()
+  mapData.value = data.map(item => ({
+    ...item,
+    rate: Math.floor((item.value / sumUser) * 10000) / 100,
+  }))
+  // 保存全部省数据
+  if (parent_id === 100000)
+    topMap.value = mapData.value
+
+  const { data: deo } = await useFetch(`https://geo.datav.aliyun.com/areas_v3/bound/${parent_id}_full.json`).get().json()
+  // const { data: deo } = await useFetch('https://oss.hgyk365.com/china_map.json').get().json()
   echarts.registerMap('china', deo.value)
   isInit.value = true
 }
 getData()
+
+function onClick({ name }) {
+  const data = topMap.value.find(item => item.name === name)
+  if (!data) {
+    Message.info('未查找到该地区数据')
+    return
+  }
+  getData({ parent_id: data?.id })
+}
+
+function onBack() {
+  if (curId.value === 100000)
+    return
+  getData()
+}
 </script>
 
 <script lang="ts">

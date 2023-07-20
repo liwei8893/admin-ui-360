@@ -8,12 +8,13 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <template>
-  <VCharts v-if="renderChart" :option="options" :autoresize="autoresize" :style="{ width, height }" />
+  <VCharts v-if="renderChart" v-bind="$attrs" :option="options" :autoresize="autoresize" :style="{ width, height }" />
 </template>
 
 <script setup lang="ts">
 import VCharts from 'vue-echarts'
 import { useAppStore } from '@/store'
+
 // import '@cps/ma-chart/index'
 
 const props = defineProps({

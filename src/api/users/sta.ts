@@ -1,9 +1,13 @@
 import { request } from '@/libs/request'
 
 export interface ArealDistributionItem {
+  id: number
   name: string
   value: number
 }
-export const getArealDistribution = () => request.get<ArealDistributionItem[]>({
-  url: 'users/sta/getArealDistribution',
-})
+export function getArealDistribution(params: { parent_id?: number }) {
+  return request.get<ArealDistributionItem[]>({
+    params,
+    url: 'users/sta/getArealDistribution',
+  })
+}
