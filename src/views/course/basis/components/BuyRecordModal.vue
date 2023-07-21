@@ -96,6 +96,14 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
+    title: '年级',
+    dataIndex: 'users.grade_id',
+    formType: 'select',
+    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    search: true,
+    width: 80,
+  },
+  {
     title: '创建时间',
     dataIndex: 'created_at',
     formType: 'range',

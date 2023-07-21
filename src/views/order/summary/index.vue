@@ -35,7 +35,7 @@ function onAudit(record) {
 }
 
 function handleSuccess() {
-  crudRef.value.refresh()
+  crudRef.value?.refresh()
 }
 </script>
 

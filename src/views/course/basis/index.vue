@@ -31,36 +31,33 @@ const crudRef = ref()
 
 // 购买记录
 const [registerBuyRecordModal, { openModal: openBuyRecordModal }] = useModal()
-const onBuyRecord = (record) => {
+function onBuyRecord(record) {
   openBuyRecordModal(true, {
     record,
   })
 }
 
-const onUpdateSort = async (record) => {
+async function onUpdateSort(record) {
   const res = await useApi.course.basis.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
 }
 
-const onChangeSignupStatus = async () => {
-}
-
 const [registerChapterModal, { openModal: openChapterModal }] = useModal()
-const onChapter = async (record) => {
+async function onChapter(record) {
   openChapterModal(true, {
     record,
   })
 }
 
-const handleSuccess = () => {
+function handleSuccess() {
 }
 
-const switchStatus = async (value, record) => {
+async function switchStatus(value, record) {
   const res = await useApi.course.basis.changeCourseStatus({ id: record.id, value })
   res.success && Message.success(res.message)
 }
 
-const switchSignup = async (value, record) => {
+async function switchSignup(value, record) {
   const res = await useApi.course.basis.changeStatus({ id: record.id, statusName: 'is_signup', statusValue: value })
   res.success && Message.success(res.message)
 }

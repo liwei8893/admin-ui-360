@@ -102,6 +102,12 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     width: 100,
   },
   {
+    title: '核单次数',
+    dataIndex: 'summary_count',
+    formType: 'input',
+    width: 100,
+  },
+  {
     title: '平台编号',
     dataIndex: 'users_old_platform',
     formType: 'input',

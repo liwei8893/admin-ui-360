@@ -1,20 +1,8 @@
 {
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "useDefineForClassFields": true,
-    "module": "ESNext",
-    "moduleResolution": "Node",
-    "strict": true,
-    "jsx": "preserve",
-    "resolveJsonModule": true,
     "isolatedModules": true,
-    "esModuleInterop": true,
-    "lib": [
-      "ESNext",
-      "DOM"
-    ],
     "skipLibCheck": true,
-    "noEmit": true,
     "allowJs": true,
     "noImplicitAny": false,
     "baseUrl": ".",
@@ -34,7 +22,7 @@
       "qiniu-js/*": ["./src/types/qiniu.d.ts"]
     },
     "types": [
-      "vite/client",
+      "vite/client"
     ]
   },
   "include": [
