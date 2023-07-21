@@ -27,9 +27,7 @@ export const ListCrud: Readonly<BasicCrud> = {
   },
   afterRequest: (tableData) => {
     tableData.forEach((item) => {
-      // item.pay_states = String(item.pay_states)
-      // item.pay_type = String(item.pay_type)
-      // item.tag_type = String(item.tag_type)
+      item.status = String(item.status)
       item.created_at = formatToDateTime(item.created_at)
     })
   },
@@ -78,6 +76,8 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
     width: 100,
     search: true,
+    editDisplay: false,
+    addDisplay: false,
     customRender: ({ record }) => {
       const platform = record?.users?.platform
       return <span>{dictStore.getPlatformDict.find(item => item.key === platform)?.title ?? ''}</span>
@@ -85,14 +85,14 @@ export const ListColumns: Readonly<BasicColumn[]> = [
   },
   {
     title: '状态',
-    dataIndex: 'hasSummary',
-    formType: 'select',
+    dataIndex: 'summary_status',
+    formType: 'radio',
     search: true,
     searchDefaultValue: '0',
-    dict: { data: [{ label: '未核单', value: '0' }, { label: '已核单', value: '1' }] },
+    dict: { data: [{ label: '未完成', value: '0' }, { label: '已完成', value: '1' }] },
     customRender: ({ record }) => {
-      const color = record.summary_count ? 'arcoblue' : 'red'
-      const label = record.summary_count ? '已核单' : '未核单'
+      const color = record.summary_status_count ? 'arcoblue' : 'red'
+      const label = record.summary_status_count ? '已完成' : '未完成'
       return (
           <A-Tag color={color} bordered>
             {label}
@@ -104,8 +104,9 @@ export const ListColumns: Readonly<BasicColumn[]> = [
   {
     title: '核单次数',
     dataIndex: 'summary_count',
-    formType: 'input',
+    formType: 'input-number',
     width: 100,
+    search: true,
   },
   {
     title: '平台编号',

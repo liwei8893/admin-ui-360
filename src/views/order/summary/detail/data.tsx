@@ -10,7 +10,7 @@ export const ListCrud: Readonly<BasicCrud> = {
   searchLabelWidth: '75px',
   pk: 'id',
   operationColumn: true,
-  operationWidth: 100,
+  operationWidth: 140,
   viewLayoutSetting: {
     layout: 'auto',
     cols: 1,
@@ -21,14 +21,15 @@ export const ListCrud: Readonly<BasicCrud> = {
   beforeRequest: (params) => {
     params.withUser = true
     params.withAdminUser = true
-    params.orderBy = ['id', 'user_id']
-    params.orderType = ['desc', 'desc']
+    params.orderBy = ['user_id', 'id']
+    params.orderType = ['asc', 'desc']
   },
   api: orderSummary.getList,
   afterRequest: (data) => {
     data.forEach((item) => {
       item.has_wechat = String(item.has_wechat)
       item.has_connect = String(item.has_connect)
+      item.status = String(item.status)
       item.created_at = formatToDateTime(item.created_at)
       item.updated_at = formatToDateTime(item.updated_at)
     })
@@ -45,7 +46,7 @@ export const ListCrud: Readonly<BasicCrud> = {
     auth: ['order:summary:update'],
   },
   delete: {
-    show: false,
+    show: true,
     api: orderSummary.deletes,
     auth: ['order:summary:delete'],
     realApi: orderSummary.realDeletes,
@@ -109,6 +110,8 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
     width: 100,
     search: true,
+    editDisplay: false,
+    addDisplay: false,
     customRender: ({ record }) => {
       const platform = record?.user?.platform
       return <span>{dictStore.getPlatformDict.find(item => item.key === platform)?.title ?? ''}</span>
@@ -167,6 +170,23 @@ export const ListColumns: Readonly<BasicColumn[]> = [
               </A-Tag>
       )
     },
+  },
+  {
+    title: '状态',
+    dataIndex: 'status',
+    formType: 'radio',
+    search: true,
+    dict: { data: [{ label: '未完成', value: '0' }, { label: '已完成', value: '1' }] },
+    customRender: ({ record }) => {
+      const color = record.status === '1' ? 'arcoblue' : 'red'
+      const label = record.status === '1' ? '已完成' : '未完成'
+      return (
+          <A-Tag color={color} bordered>
+            {label}
+          </A-Tag>
+      )
+    },
+    width: 100,
   },
   {
     title: '备注',
