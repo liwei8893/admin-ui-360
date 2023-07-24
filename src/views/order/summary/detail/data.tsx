@@ -129,6 +129,23 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     },
   },
   {
+    title: '核单类型',
+    dataIndex: 'type',
+    formType: 'radio',
+    dict: { data: [{ label: '电话核单', value: 1 }, { label: '微信核单', value: 2 }], translation: true },
+    search: true,
+    rules: {
+      required: true,
+      message: '请选择核单类型',
+    },
+    control: (val) => {
+      return {
+        has_wechat: { display: val === 1 },
+        has_connect: { display: val === 1 },
+      }
+    },
+  },
+  {
     title: '添加微信',
     dataIndex: 'has_wechat',
     formType: 'radio',

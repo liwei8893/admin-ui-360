@@ -102,3 +102,10 @@ export function exportExcel(params = {}) {
     params,
   })
 }
+// 分配核单人员
+export function setSummaryAdmin(data) {
+  return request.post({
+    url: 'order/summary/setSummaryAdmin',
+    data,
+  })
+}

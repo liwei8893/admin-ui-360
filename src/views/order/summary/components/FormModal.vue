@@ -5,8 +5,22 @@
         <a-input v-model="form.user_name" readonly />
       </a-form-item>
       <a-form-item
+        field="type" label="核单类型"
+        :rules="[{ required: true, message: '请选择核单类型' }]"
+      >
+        <a-radio-group v-model="form.type">
+          <a-radio :value="1">
+            电话核单
+          </a-radio>
+          <a-radio :value="2">
+            微信核单
+          </a-radio>
+        </a-radio-group>
+      </a-form-item>
+      <a-form-item
+        v-show="form.type === 1"
         field="has_connect" label="电话是否接通"
-        :rules="[{ required: true, message: '请选择电话是否接通' }]"
+        :rules="[{ required: false, message: '请选择电话是否接通' }]"
       >
         <a-radio-group v-model="form.has_connect">
           <a-radio :value="0">
@@ -17,7 +31,7 @@
           </a-radio>
         </a-radio-group>
       </a-form-item>
-      <a-form-item field="has_wechat" label="是否添加微信" :rules="[{ required: true, message: '请选择是否添加微信' }]">
+      <a-form-item v-show="form.type === 1" field="has_wechat" label="是否添加微信" :rules="[{ required: false, message: '请选择是否添加微信' }]">
         <a-radio-group v-model="form.has_wechat">
           <a-radio :value="0">
             未添加
@@ -82,6 +96,7 @@ interface FormType {
   has_wechat?: number
   has_connect?: number
   status?: number
+  type?: number
   content?: string
 }
 
@@ -92,6 +107,7 @@ const defaultForm: Readonly<FormType> = {
   has_wechat: undefined,
   has_connect: undefined,
   status: undefined,
+  type: undefined,
   content: '',
   user_name: '',
 }
@@ -131,6 +147,11 @@ async function handleOk() {
   if (err)
     return
 
+  // 如果微信核单,是否接通电话默认为未接通,是否添加微信默认为添加
+  if (form.value.type === 2) {
+    form.value.has_connect = 0
+    form.value.has_wechat = 1
+  }
   changeOkLoading(true)
   const res = await useApi.orders.orderSummary.save(form.value)
   res.success && Message.success(res.message)

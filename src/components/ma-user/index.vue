@@ -25,7 +25,7 @@
         {{ props.text }}
       </template>
 
-      <ma-crud
+      <MaCrud
         ref="crudRef"
         v-model:selected-keys="selecteds"
         :crud="crud"
@@ -38,6 +38,7 @@
 
 <script setup>
 import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
 import { isArray, isEmpty } from 'lodash-es'
 import commonApi from '@/api/common'
 
@@ -46,9 +47,13 @@ const props = defineProps({
   isEcho: { type: Boolean, default: false },
   onlyId: { type: Boolean, default: true },
   text: { type: String, default: '选择用户' },
+  rowSelection: { type: Object, default: () => ({ type: 'checkbox', showCheckedAll: true }) },
+  requestParams: { type: Object, default: () => ({}) },
 })
 
 const emit = defineEmits(['update:modelValue', 'success'])
+
+const crudRef = ref()
 
 const visible = ref(false)
 const selecteds = ref([])
@@ -67,11 +72,11 @@ watch(
   },
 )
 
-const selectHandler = (rows) => {
+function selectHandler(rows) {
   selecteds.value = rows
 }
 
-const close = async (done) => {
+async function close(done) {
   if (isArray(selecteds.value) && selecteds.value.length > 0) {
     const response = await commonApi.getUserInfoByIds({ ids: selecteds.value })
     if (!isEmpty(response) && isArray(response.data)) {
@@ -97,7 +102,8 @@ const close = async (done) => {
 const crud = ref({
   showIndex: false,
   api: commonApi.getUserList,
-  rowSelection: { type: 'checkbox', showCheckedAll: true },
+  rowSelection: props.rowSelection,
+  ...props.requestParams && { requestParams: props.requestParams },
 })
 
 const columns = ref([
