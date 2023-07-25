@@ -45,6 +45,7 @@ async function onAssign() {
   })
   Message.success('分配成功')
   handleSuccess()
+  selecteds.value = []
 }
 const [registerModal, { openModal }] = useModal()
 function onAudit(record) {
