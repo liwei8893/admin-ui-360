@@ -21,7 +21,6 @@ export const ListCrud: Readonly<BasicCrud> = {
     params.withOrderSubject = true
     params.withUsers = true
     params.withSummaryCount = true
-    params.withSummaryAdmin = true
     params.noDeleteOrder = true
     params.shop_id = 950
     params.status = 1
@@ -85,27 +84,6 @@ export const ListColumns: Readonly<BasicColumn[]> = [
       const platform = record?.users?.platform
       return <span>{dictStore.getPlatformDict.find(item => item.key === platform)?.title ?? ''}</span>
     },
-  },
-  {
-    title: '核单人',
-    dataIndex: 'summaryAdminName',
-    formType: 'input',
-    search: true,
-    display: false,
-    customRender: ({ record }) => {
-      return record?.summary_admin?.nickname ?? ''
-    },
-    width: 120,
-  },
-  {
-    title: '是否分配',
-    dataIndex: 'hasSummaryAdmin',
-    formType: 'select',
-    search: true,
-    hide: true,
-    display: false,
-    dict: { data: [{ label: '未分配', value: '0' }, { label: '已分配', value: '1' }] },
-    width: 120,
   },
   {
     title: '状态',

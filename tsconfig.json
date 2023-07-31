@@ -6,6 +6,7 @@
     "allowJs": true,
     "noImplicitAny": false,
     "baseUrl": ".",
+    "moduleResolution": "node",
     "paths": {
       "@/*": [
         "src/*"
