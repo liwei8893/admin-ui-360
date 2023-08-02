@@ -33,6 +33,7 @@ export const ListCrud: Readonly<BasicCrud> = {
       item.created_at = formatToDateTime(item.created_at)
     })
   },
+  export: { show: true, url: 'order/list/export', auth: ['order:list:export'] },
 }
 export const ListColumns: Readonly<BasicColumn[]> = [
   {
