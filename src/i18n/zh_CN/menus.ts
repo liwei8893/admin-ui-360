@@ -107,4 +107,8 @@ export default {
   'pay:auth': '公众号配置',
   'pay:config': '商户配置',
   'pay:img': '图片配置',
+
+  // 电商管理
+  'commerce': '电商管理',
+  'commerce:card': '卡片管理',
 }

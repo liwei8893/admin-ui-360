@@ -16,7 +16,13 @@ export default {
       params,
     })
   },
-
+  getSelectList(params = {}) {
+    return request({
+      url: 'course/basis/list',
+      method: 'get',
+      params,
+    })
+  },
   /**
    * 添加课时详情表
    * @returns

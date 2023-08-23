@@ -9,7 +9,7 @@ interface DownloadByUrlOption {
 /**
  * @description: base64 to blob
  */
-export const dataURLtoBlob = (base64Buf: string): Blob => {
+export function dataURLtoBlob(base64Buf: string): Blob {
   const arr = base64Buf.split(',')
   const typeItem = arr[0]
   const mime = typeItem.match(/:(.*?);/)![1]
@@ -27,10 +27,8 @@ export const dataURLtoBlob = (base64Buf: string): Blob => {
  * @param url
  * @param mineType
  */
-export const urlToBase64 = (
-  url: string,
-  mineType?: string,
-): Promise<string> => {
+export function urlToBase64(url: string,
+  mineType?: string): Promise<string> {
   return new Promise((resolve, reject) => {
     let canvas = document.createElement('CANVAS') as Nullable<HTMLCanvasElement>
     const ctx = canvas!.getContext('2d')
@@ -60,12 +58,10 @@ export const urlToBase64 = (
  * @param {*} mime
  * @param {*} bom
  */
-export const downloadByData = (
-  data: BlobPart,
+export function downloadByData(data: BlobPart,
   filename: string,
   mime?: string,
-  bom?: BlobPart,
-) => {
+  bom?: BlobPart) {
   const blobData = typeof bom !== 'undefined' ? [bom, data] : [data]
   const blob = new Blob(blobData, { type: mime || 'application/octet-stream' })
 
@@ -90,12 +86,10 @@ export const downloadByData = (
  * @param mime
  * @param bom
  */
-export const downloadByBase64 = (
-  buf: string,
+export function downloadByBase64(buf: string,
   filename: string,
   mime?: string,
-  bom?: BlobPart,
-) => {
+  bom?: BlobPart) {
   const base64Buf = dataURLtoBlob(buf)
   downloadByData(base64Buf, filename, mime, bom)
 }
@@ -107,12 +101,10 @@ export const downloadByBase64 = (
  * @param mime
  * @param bom
  */
-export const downloadByOnlineUrl = (
-  url: string,
+export function downloadByOnlineUrl(url: string,
   filename: string,
   mime?: string,
-  bom?: BlobPart,
-) => {
+  bom?: BlobPart) {
   urlToBase64(url).then((base64) => {
     downloadByBase64(base64, filename, mime, bom)
   })
@@ -122,7 +114,7 @@ export const downloadByOnlineUrl = (
  * 导出excel
  * @param res
  */
-export const downloadByExcel = (res) => {
+export function downloadByExcel(res) {
   // //从response的headers中获取filename, 后端response.setHeader("Content-disposition", "attachment; filename=xxxx.docx") 设置的文件名;
   const pat = /filename=([^;]+\.[^\.;]+);*/
   const contentDisposition = decodeURI(res.headers['content-disposition'])
@@ -136,7 +128,7 @@ export const downloadByExcel = (res) => {
  * Download file according to file address
  * @param {*} sUrl
  */
-export const downloadByUrl = ({ url, fileName, target = '_blank' }: DownloadByUrlOption): boolean => {
+export function downloadByUrl({ url, fileName, target = '_blank' }: DownloadByUrlOption): boolean {
   const isChrome = window.navigator.userAgent.toLowerCase().includes('chrome')
   const isSafari = window.navigator.userAgent.toLowerCase().includes('safari')
 
