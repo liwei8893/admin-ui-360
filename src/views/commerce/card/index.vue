@@ -144,6 +144,15 @@ const columns = reactive<BasicColumn[]>([
       translation: true,
     },
     width: 120,
+    customRender: ({ record }) => {
+      const color = ['red', 'arcoblue']
+      const label = ['未使用', '已使用']
+      return (
+          <A-Tag color={color[record.status]} bordered>
+            {label[record.status]}
+          </A-Tag>
+      )
+    },
   },
   {
     title: '创建时间',

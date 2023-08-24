@@ -76,11 +76,14 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '手机号',
-    dataIndex: 'user.mobile',
+    dataIndex: 'mobile',
     formType: 'input',
-    search: false,
+    search: true,
     addDisplay: false,
     editDisplay: false,
+    customRender: ({ record }) => {
+      return record.user?.mobile ?? ''
+    },
   },
   {
     title: '使用时间',

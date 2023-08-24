@@ -19,14 +19,14 @@ import { BasicModal, useModalInner } from '@cps/modal'
 import { useApi } from '@/api'
 
 const emit = defineEmits(['success', 'register'])
-const selectCourseProps = ref<BasicColumn['component']>({
+const selectCourseProps: BasicColumn['component'] = {
   crud: {
     requestParams: {
       course_title: 64,
       pageSize: 20,
     },
   },
-})
+}
 const form = ref({
   num: 1,
   course_id: 0,

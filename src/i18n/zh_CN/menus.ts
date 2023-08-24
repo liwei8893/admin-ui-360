@@ -111,4 +111,5 @@ export default {
   // 电商管理
   'commerce': '电商管理',
   'commerce:card': '卡片管理',
+  'commerce:cardUsage': '卡片使用记录',
 }
