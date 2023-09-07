@@ -2,7 +2,13 @@ import { request } from '@/libs/request'
 
 export function courseHits(params = {}) {
   return request.get({
-    url: 'sta/courseHits',
+    url: 'sta/hits/course',
+    params,
+  })
+}
+export function periodHits(params = {}) {
+  return request.get({
+    url: 'sta/hits/period',
     params,
   })
 }

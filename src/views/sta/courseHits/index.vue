@@ -45,6 +45,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'hits',
     title: '点击量',
     formType: 'input',
+    search: true,
     width: 130,
   },
 ])
