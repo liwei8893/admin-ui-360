@@ -1,25 +1,34 @@
 <template>
   <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationBeforeExtend="{ record }">
+        <a-link @click="handleDetail(record)">
+          详情
+        </a-link>
+      </template>
+    </ma-crud>
+    <DetailModal @register="registerModal" />
   </div>
 </template>
 
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useModal } from '@cps/modal'
+import DetailModal from './detailModal.vue'
 import { useApi } from '@/api'
 
 defineOptions({ name: 'sta:hits:course' })
 const crudRef = ref()
-
+const [registerModal, { openModal }] = useModal()
 const crud = reactive<BasicCrud>({
   isDbClickEdit: false,
   rowSelection: undefined,
   searchCustomerLayout: true,
   searchLabelWidth: '75px',
   pk: 'id',
-  operationColumn: false,
-  operationWidth: 160,
+  operationColumn: true,
+  operationWidth: 120,
   viewLayoutSetting: {
     layout: 'auto',
     cols: 1,
@@ -49,6 +58,10 @@ const columns = reactive<BasicColumn[]>([
     width: 130,
   },
 ])
+
+function handleDetail(record: any) {
+  openModal(true, record)
+}
 </script>
 
 <style scoped>

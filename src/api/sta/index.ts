@@ -6,6 +6,11 @@ export function courseHits(params = {}) {
     params,
   })
 }
+export function courseHitsDetail({ id }) {
+  return request.get({
+    url: `sta/hits/course/${id}`,
+  })
+}
 export function periodHits(params = {}) {
   return request.get({
     url: 'sta/hits/period',
