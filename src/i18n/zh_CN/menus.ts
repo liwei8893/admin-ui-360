@@ -100,6 +100,7 @@ export default {
   'sta:orderRefund': '退费统计',
   'sta:orderSummary': '核单统计',
   'sta:orderSummary:sum': '核单数量',
+  'sta:courseHits': '课程点击量',
 
   // 支付配置
   'pay': '支付管理',

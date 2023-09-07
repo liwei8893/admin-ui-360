@@ -1,5 +1,11 @@
 import { request } from '@/libs/request'
 
+export function courseHits(params = {}) {
+  return request.get({
+    url: 'sta/courseHits',
+    params,
+  })
+}
 export function courseRecord(params = {}) {
   return request.get({
     url: 'sta/courseRecord',
