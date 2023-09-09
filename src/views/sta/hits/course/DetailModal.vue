@@ -9,6 +9,7 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { useApi } from '@/api'
 
+defineOptions({ name: 'DetailModal' })
 const emit = defineEmits(['ok', 'register'])
 
 const crudRef = ref()

@@ -15,7 +15,8 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useModal } from '@cps/modal'
-import DetailModal from './detailModal.vue'
+import DetailModal from '@/views/sta/hits/course/DetailModal.vue'
+
 import { useApi } from '@/api'
 
 defineOptions({ name: 'sta:hits:course' })
