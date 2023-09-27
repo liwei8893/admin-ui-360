@@ -9,12 +9,10 @@
 -->
 <template>
   <StWelcome />
-  <div class="block lg:flex">
-    <StAnnounced />
-  </div>
+  <DataPanelHits />
 </template>
 
 <script setup>
 import StWelcome from './components/st-welcome.vue'
-import StAnnounced from './components/st-announced.vue'
+import DataPanelHits from './components/DataPanel/Hits.vue'
 </script>

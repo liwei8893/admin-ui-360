@@ -12,6 +12,9 @@
     <a-tab-pane key="4" title="用户地域分布">
       <ArealDistribution />
     </a-tab-pane>
+    <a-tab-pane key="5" title="统计数据">
+      <Statistics />
+    </a-tab-pane>
   </a-tabs>
 </template>
 
@@ -20,6 +23,7 @@ import ArealDistribution from '@/views/dashboard/components/components/arealDist
 import RenewalSta from '@/views/dashboard/components/components/renewalSta/index.vue'
 import RefundSta from '@/views/dashboard/components/components/refundSta/index.vue'
 import NewVipSta from '@/views/dashboard/components/components/newVipSta/index.vue'
+import Statistics from '@/views/dashboard/components/statistics.vue'
 </script>
 
 <script lang="ts">

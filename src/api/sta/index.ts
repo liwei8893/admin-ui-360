@@ -53,3 +53,18 @@ export function orderSummarySum(params = {}) {
     params,
   })
 }
+
+export interface StaDailyHitsItem {
+  h5_hits: number
+  hits: number
+}
+export interface StaDailyHitsRes {
+  day: StaDailyHitsItem
+  month: StaDailyHitsItem
+}
+export function getDailyHits(params = {}) {
+  return request.get<StaDailyHitsRes>({
+    url: 'sta/daily/getDailyHits',
+    params,
+  })
+}
