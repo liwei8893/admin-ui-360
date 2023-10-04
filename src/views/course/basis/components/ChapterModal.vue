@@ -68,6 +68,7 @@ function handleAddEditData(form) {
   form?.teacher_id?.[0] && (form.course_period.teacher_id = form.teacher_id[0])
   form?.qiniu_url && (form.course_period.qiniu_url = form.qiniu_url)
   form?.hits && (form.course_period.hits = form.hits)
+  form?.is_free !== undefined && (form.course_period.is_free = form.is_free)
   if (form.subject_id) {
     form.course_period.subject_id = form.subject_id
     form.course_period.subject_name = dictStore.subjectDict.find(item => item.key === form.subject_id)?.title
@@ -245,10 +246,27 @@ const columns = reactive<BasicColumn[]>([
     hide: true,
   },
   {
+    title: '是否免费',
+    dataIndex: 'is_free',
+    formType: 'select',
+    dict: { data: [{ title: '是', key: 1 }, { title: '否', key: 0 }], translation: true, props: { label: 'title', value: 'key' } },
+    customRender: ({ record }) => {
+      const { course_period } = record
+      const title = course_period?.is_free === 1 ? '是' : '否'
+      const color = course_period?.is_free === 1 ? 'orange' : 'blue'
+      return <a-tag bordered color={color}>{title}</a-tag>
+    },
+    editDefaultValue: (record) => {
+      return record?.course_period?.is_free
+    },
+    width: 100,
+    addDisplay: false,
+  },
+  {
     title: '排序',
     dataIndex: 'serial_num',
     formType: 'input-number',
-    width: 180,
+    width: 120,
     addDisplay: false,
   },
   {
