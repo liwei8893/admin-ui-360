@@ -82,6 +82,7 @@ const crud = reactive<BasicCrud>({
   },
 })
 const orderPayStates = [{ label: '待审核', value: 1 }, { label: '通过', value: 0 }, { label: '不通过', value: 2 }]
+const orderRenewStates = [{ label: '续费', value: 1 }, { label: '修改有效期', value: 0 }]
 const columns = reactive<BasicColumn[]>([
   {
     title: 'ID',
@@ -118,6 +119,7 @@ const columns = reactive<BasicColumn[]>([
     search: false,
     display: false,
   },
+
   {
     title: '用户姓名',
     dataIndex: 'users.user_name',
@@ -167,6 +169,27 @@ const columns = reactive<BasicColumn[]>([
     search: false,
     display: false,
     width: 200,
+  },
+  {
+    title: '类型',
+    dataIndex: 'status',
+    formType: 'select',
+    search: true,
+    multiple: false,
+    width: 120,
+    dict: {
+      data: orderRenewStates,
+      translation: true,
+    },
+    customRender: ({ record }) => {
+      const color = { 0: 'green', 1: 'orange', 2: 'red' }
+      const label = orderRenewStates.find(item => item.value === record.status)?.label
+      return (
+          <A-Tag color={color[record.status]} bordered>
+            {label}
+          </A-Tag>
+      )
+    },
   },
   {
     title: '原有效期',
