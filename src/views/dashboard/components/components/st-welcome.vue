@@ -12,7 +12,7 @@
     <div class="ma-content-block flex w-full justify-between rounded-sm p-3">
       <div class="flex pl-0">
         <a-avatar :size="75" class="hidden lg:inline-block">
-          <img :src="userStore.user && userStore.user.avatar ? userStore.user.avatar : '/avatar.jpg'">
+          <img :src="userStore.user && userStore.user.avatar ? userStore.user.avatar : '/avatar.jpg'" alt="">
         </a-avatar>
         <div class="mt-2 pl-3">
           <div class="content-block-title">

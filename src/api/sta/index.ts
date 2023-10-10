@@ -68,3 +68,24 @@ export function getDailyHits(params = {}) {
     params,
   })
 }
+
+export interface AccessLogModRes {
+  page: string
+  device: number
+  count: number
+}
+export function getAccessLogMod(params = {}) {
+  return request.get<AccessLogModRes[]>({
+    url: 'sta/access/getAccessLogMod',
+    params,
+  })
+}
+export interface AccessLogTotalRes {
+  count: number
+}
+export function getAccessLogTotal(params = {}) {
+  return request.get<AccessLogTotalRes>({
+    url: 'sta/access/getAccessLogTotal',
+    params,
+  })
+}

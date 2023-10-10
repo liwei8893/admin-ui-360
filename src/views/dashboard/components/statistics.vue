@@ -9,10 +9,11 @@
 -->
 <template>
   <StWelcome />
-  <DataPanelHits />
+  <DataPanelUserTotal />
+<!--  <DataPanelHits /> -->
 </template>
 
 <script setup>
 import StWelcome from './components/st-welcome.vue'
-import DataPanelHits from './components/DataPanel/Hits.vue'
+import DataPanelUserTotal from './components/DataPanel/UserTotal.vue'
 </script>

@@ -53,7 +53,7 @@ const platformData = ref([])
 const chartData = ref([])
 const platformLoading = ref(true)
 const curPlatformCode = ref<string[]>([])
-const getPlatformData = async (params?: StaByPlatformParams) => {
+async function getPlatformData(params?: StaByPlatformParams) {
   platformLoading.value = true
   const apiParams = { ...params }
   const { data } = await useApi.orders.sta.getNewVipSta(apiParams)
@@ -73,7 +73,7 @@ const getPlatformData = async (params?: StaByPlatformParams) => {
 const dictStore = useDictStore()
 const platformCode = dictStore.getPlatformDict
 
-const exportAction = () => {
+function exportAction() {
   const dataClone = cloneDeep(platformData.value)
   const data = dataClone.map((item) => {
     for (const i in item) {
@@ -111,7 +111,7 @@ const exportAction = () => {
 }
 
 const formData = reactive<StaByPlatformParams>({ dateMonth: '', platform: [] })
-const onSubmit = () => {
+function onSubmit() {
   getPlatformData(formData)
 }
 getPlatformData()
