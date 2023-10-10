@@ -49,9 +49,6 @@ async function onChapter(record) {
   })
 }
 
-function handleSuccess() {
-}
-
 async function switchStatus(value, record) {
   const res = await useApi.course.basis.changeCourseStatus({ id: record.id, value })
   res.success && Message.success(res.message)
@@ -112,6 +109,23 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     width: 200,
     rules: { required: true, message: '课程标题必填' },
+  },
+  {
+    title: '显示子标题',
+    dataIndex: 'is_show_sub_title',
+    formType: 'radio',
+    dict: { data: [{ title: '否', key: 0 }, { title: '是', key: 1 }], translation: true, props: { label: 'title', value: 'key' } },
+    search: false,
+    width: 200,
+    hide: true,
+  },
+  {
+    title: '子标题',
+    dataIndex: 'subtitle',
+    formType: 'textarea',
+    search: false,
+    width: 200,
+    hide: true,
   },
   {
     title: '课程类型',
