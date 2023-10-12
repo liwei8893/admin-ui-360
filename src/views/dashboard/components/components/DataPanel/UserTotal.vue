@@ -11,26 +11,79 @@
         当月
       </a-button>
     </a-button-group>
-    <a-space class="ml-4">
-      <a-avatar :size="54" class="col-avatar">
-        <img
-          alt="avatar"
-          src="//p3-armor.byteimg.com/tos-cn-i-49unhts6dw/288b89194e657603ff40db39e8072640.svg~tplv-49unhts6dw-image.image"
-        >
-      </a-avatar>
-      <a-statistic
-        title="点击人数合计"
-        :value="dataTotal"
-        :precision="0"
-        :value-from="0"
-        animation
-        show-group-separator
-      >
-        <template #suffix>
-          次
-        </template>
-      </a-statistic>
-    </a-space>
+    <a-grid :cols="24" :row-gap="16" class="panel">
+      <a-grid-item class="panel-col" :span="{ xs: 8, sm: 8, md: 8, lg: 8, xl: 8, xxl: 8 }">
+        <a-space>
+          <a-avatar :size="54" class="col-avatar">
+            <img
+              alt="avatar"
+              src="//p3-armor.byteimg.com/tos-cn-i-49unhts6dw/288b89194e657603ff40db39e8072640.svg~tplv-49unhts6dw-image.image"
+            >
+          </a-avatar>
+          <a-statistic
+            title="点击人数合计"
+            :value="dataTotal"
+            :precision="0"
+            :value-from="0"
+            animation
+            show-group-separator
+          >
+            <template #suffix>
+              次
+            </template>
+          </a-statistic>
+        </a-space>
+      </a-grid-item>
+      <a-grid-item class="panel-col" :span="{ xs: 8, sm: 8, md: 8, lg: 8, xl: 8, xxl: 8 }">
+        <a-space>
+          <a-avatar :size="54" class="col-avatar">
+            <img
+              alt="avatar"
+              src="//p3-armor.byteimg.com/tos-cn-i-49unhts6dw/288b89194e657603ff40db39e8072640.svg~tplv-49unhts6dw-image.image"
+            >
+          </a-avatar>
+          <a-statistic
+            title="新增会员数量"
+            :value="usersDiffTotal"
+            :precision="0"
+            :value-from="0"
+            animation
+            show-group-separator
+          >
+            <template #suffix>
+              次
+            </template>
+          </a-statistic>
+        </a-space>
+      </a-grid-item>
+      <a-grid-item class="panel-col" :span="{ xs: 8, sm: 8, md: 8, lg: 8, xl: 8, xxl: 8 }">
+        <a-space>
+          <a-avatar :size="54" class="col-avatar">
+            <img
+              alt="avatar"
+              src="//p3-armor.byteimg.com/tos-cn-i-49unhts6dw/288b89194e657603ff40db39e8072640.svg~tplv-49unhts6dw-image.image"
+            >
+          </a-avatar>
+          <a-statistic
+            title="总会员数量"
+            :value="usersTotal"
+            :precision="0"
+            :value-from="0"
+            animation
+            show-group-separator
+          >
+            <template #suffix>
+              次
+            </template>
+          </a-statistic>
+        </a-space>
+      </a-grid-item>
+
+      <a-grid-item :span="24">
+        <a-divider class="panel-border" />
+      </a-grid-item>
+    </a-grid>
+
     <!--    <a-grid :cols="24" :row-gap="16" class="panel"> -->
     <!--      <a-grid-item -->
     <!--        v-for="(item, key) of dataItem" -->
@@ -98,6 +151,7 @@ const timeIndex = ref(0)
 watch(timeIndex, () => {
   getData()
   getDataTotal()
+  getUsersDiffTotal()
 })
 
 const dataItem = ref()
@@ -124,6 +178,20 @@ const getTimeParams = computed(() => {
   }
   return params
 })
+
+const usersTotal = ref(0)
+const usersDiffTotal = ref(0)
+async function getUsersTotal() {
+  const { data } = await useApi.sta.getUsersTotal()
+  usersTotal.value = data.count
+}
+async function getUsersDiffTotal() {
+  const { data } = await useApi.sta.getUsersTotal({ ...getTimeParams.value })
+  usersDiffTotal.value = data.count
+}
+getUsersDiffTotal()
+getUsersTotal()
+
 async function getData() {
   const { data } = await useApi.sta.getAccessLogMod({ ...getTimeParams.value })
   // 重组图表数据

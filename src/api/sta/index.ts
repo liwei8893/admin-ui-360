@@ -89,3 +89,10 @@ export function getAccessLogTotal(params = {}) {
     params,
   })
 }
+
+export function getUsersTotal(params = {}) {
+  return request.get<{ count: number }>({
+    url: 'sta/users/total',
+    params,
+  })
+}
