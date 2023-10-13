@@ -51,7 +51,7 @@
             show-group-separator
           >
             <template #suffix>
-              次
+              个
             </template>
           </a-statistic>
         </a-space>
@@ -73,7 +73,7 @@
             show-group-separator
           >
             <template #suffix>
-              次
+              个
             </template>
           </a-statistic>
         </a-space>
