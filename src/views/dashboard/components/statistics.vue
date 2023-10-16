@@ -9,11 +9,11 @@
 -->
 <template>
   <StWelcome />
-  <DataPanelUserTotal />
+  <DataPanelDailyChart />
 <!--  <DataPanelHits /> -->
 </template>
 
 <script setup>
 import StWelcome from './components/st-welcome.vue'
-import DataPanelUserTotal from './components/DataPanel/UserTotal.vue'
+import DataPanelDailyChart from './components/DataPanel/DailyChart.vue'
 </script>

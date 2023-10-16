@@ -64,7 +64,7 @@ export function useChart() {
     }
   }
   const lineSeriesDefault = (config: LineSeriesOption = {}, color = { form: 'rgba(248,235,180,1)', to: 'rgba(251,196,0,1)' }): LineSeriesOption => {
-    const areaStyleForm = color.form.replace(/[^,(]*\)$/, `${0.16})`)
+    const areaStyleForm = color.form.replace(/[^,(]*\)$/, `${0.4})`)
     const areaStyleTo = color.form.replace(/[^,(]*\)$/, `${0})`)
     return {
       type: 'line',

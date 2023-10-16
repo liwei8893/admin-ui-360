@@ -12,7 +12,7 @@
     <a-tab-pane key="4" title="用户地域分布">
       <ArealDistribution />
     </a-tab-pane>
-    <a-tab-pane key="5" title="统计数据">
+    <a-tab-pane key="5" title="统计数据" destroy-on-hide>
       <Statistics />
     </a-tab-pane>
   </a-tabs>

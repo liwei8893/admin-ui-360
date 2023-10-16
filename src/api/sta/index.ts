@@ -54,17 +54,17 @@ export function orderSummarySum(params = {}) {
   })
 }
 
-export interface StaDailyHitsItem {
-  h5_hits: number
+export interface DailyListItem {
+  id: number
+  date: string
   hits: number
+  h5_hits: number
+  add_user: number
+  total_user: number
 }
-export interface StaDailyHitsRes {
-  day: StaDailyHitsItem
-  month: StaDailyHitsItem
-}
-export function getDailyHits(params = {}) {
-  return request.get<StaDailyHitsRes>({
-    url: 'sta/daily/getDailyHits',
+export function getDailyList(params = {}) {
+  return request.get<DailyListItem[]>({
+    url: 'sta/daily/getList',
     params,
   })
 }
@@ -74,6 +74,7 @@ export interface AccessLogModRes {
   device: number
   count: number
 }
+
 export function getAccessLogMod(params = {}) {
   return request.get<AccessLogModRes[]>({
     url: 'sta/access/getAccessLogMod',
