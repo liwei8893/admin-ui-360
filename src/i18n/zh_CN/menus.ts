@@ -89,6 +89,7 @@ export default {
   'order:summary:detail': '核单详情',
   // 运营
   'operation:wxMsg': '微信消息',
+  'operation:lottery': '抽奖管理',
   // ChatGPT
   'ChatGPT': 'ChatGPT',
   // 统计管理

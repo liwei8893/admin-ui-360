@@ -3,7 +3,11 @@
  */
 import type { ConfigType } from 'dayjs'
 import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn'
+import isBetween from 'dayjs/plugin/isBetween'
 
+dayjs.extend(isBetween)
+dayjs.locale('zh-cn')
 const DATE_TIME_FORMAT = 'YYYY-MM-DD HH:mm:ss'
 const DATE_FORMAT = 'YYYY-MM-DD'
 
@@ -26,7 +30,7 @@ export function formatToDate(date: ConfigType,
 }
 
 export function formatToMinuteSecond(second: string | number) {
-  const date = dateUtil(0).second(parseInt(typeof second === 'string' ? second : String(second)))
+  const date = dateUtil(0).second(Number.parseInt(typeof second === 'string' ? second : String(second)))
 
   let str = ''
   if (date.minute() >= 0)
