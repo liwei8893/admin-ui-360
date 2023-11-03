@@ -9,7 +9,7 @@ export const ListCrud: Readonly<BasicCrud> = {
   searchLabelWidth: '75px',
   pk: 'id',
   operationColumn: true,
-  operationWidth: 160,
+  operationWidth: 190,
   viewLayoutSetting: {
     layout: 'auto',
     cols: 1,

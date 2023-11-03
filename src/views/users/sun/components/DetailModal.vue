@@ -7,6 +7,7 @@
 <script lang="tsx" setup>
 import { BasicModal, useModalInner } from '@/components/modal'
 import { isMobile } from '@/utils'
+
 const emit = defineEmits(['success', 'register'])
 
 const content = ref('')
@@ -15,7 +16,7 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
   content.value = data.html
 })
 
-const handleOk = async () => {
+async function handleOk() {
   closeModal()
   emit('success')
 }

@@ -118,24 +118,23 @@ onMounted(async () => {
   await getMessageList('receive_box', 0)
 })
 
-const getMessageList = async (key, index) => {
-  nextTick(() => {
-    const children = msgMenuRef.value.children
-    if (children && !children[index].className.includes('active')) {
-      for (let i = 0; i < children.length; i++) children[i].className = ''
-      children[index].className = 'active'
-      if (!['send_box', 'receive_box'].includes(key))
-        crud.value.requestParams.content_type = key
-      else
-        crud.value.requestParams.content_type = 'all'
+async function getMessageList(key, index) {
+  await nextTick()
+  const children = msgMenuRef.value.children
+  if (children && !children[index].className.includes('active')) {
+    for (let i = 0; i < children.length; i++) children[i].className = ''
+    children[index].className = 'active'
+    if (!['send_box', 'receive_box'].includes(key))
+      crud.value.requestParams.content_type = key
+    else
+      crud.value.requestParams.content_type = 'all'
 
-      currentKey.value = key
-      loadData(key)
-    }
-  })
+    currentKey.value = key
+    loadData(key)
+  }
 }
 
-const loadData = (key) => {
+function loadData(key) {
   crud.value.api = key === 'send_box' ? queueMessage.getSendList : queueMessage.getReceiveList
   const sendBy = { title: '发送人', dataIndex: 'send_user.nickname', width: 120, addDisplay: false, editDisplay: false }
   if (key === 'send_box' && columns.value[0].title === '发送人')
@@ -146,12 +145,12 @@ const loadData = (key) => {
   crudRef.value.requestData()
 }
 
-const changeReadStatus = (key) => {
+function changeReadStatus(key) {
   crud.value.requestParams.read_status = key
   crudRef.value.requestData()
 }
 
-const showDetail = async (row) => {
+async function showDetail(row) {
   detailVisible.value = true
   detailLoading.value = true
   await queueMessage.updateReadStatus({ ids: row.id })
@@ -159,7 +158,7 @@ const showDetail = async (row) => {
   detailLoading.value = false
 }
 
-const showReceiveList = (id) => {
+function showReceiveList(id) {
   receiveListVisible.value = true
   receiveCrud.value.requestParams.id = id
   receiveCrudRef.value.requestData()
@@ -180,7 +179,7 @@ const receiveColumns = ref([
 const crud = ref({
   autoRequest: false,
   showIndex: false,
-  requestParams: { read_status: 'all' },
+  requestParams: { read_status: 'all', orderBy: ['id'], orderType: ['desc'] },
   rowSelection: { showCheckedAll: true },
   add: { show: true, text: '发私信', api: queueMessage.sendPrivateMessage },
   delete: { show: true, api: queueMessage.deletes },

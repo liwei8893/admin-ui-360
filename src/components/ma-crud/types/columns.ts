@@ -69,6 +69,7 @@ export interface ComponentProps {
   keyField?: string
   recordModelField?: string
   mimeType?: 'image' | 'text' | 'audio' | 'video' | 'application'
+  readonly?: boolean
   [key: string]: any
 }
 

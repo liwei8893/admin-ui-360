@@ -1,6 +1,6 @@
 <template>
   <div class="w-full">
-    <BasicSelect v-model="tagData" @on-open="openModal" />
+    <BasicSelect v-model="tagData" :readonly="readonly" @on-open="openModal" @remove="remove" @clear="clear" />
     <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk" @close="closeModal">
       <ma-crud ref="crudRef" v-model:selected-keys="selected" :crud="crud" :columns="columns" />
     </BasicModal>
@@ -21,9 +21,10 @@ const props = defineProps<{
 const emit = defineEmits(['ok', 'register', 'update:modelValue'])
 const getProps = computed(() => ({ ...unref(toRaw(props)) }))
 const modelValue = useVModel(props, 'modelValue', emit)
-const selected = ref<string[] | number[]>()
-const tagData = ref([])
+const selected = ref<string[] | number[]>([])
+const tagData = ref<string[] | number[]>([])
 const getComponentProps = computed(() => unref(getProps).component?.props)
+const readonly = computed(() => getComponentProps.value?.readonly ?? false)
 
 const crudRef = shallowRef()
 const BasisCrud: BasicCrud = {
@@ -44,6 +45,23 @@ const BasisCrud: BasicCrud = {
 }
 const crud = reactive<BasicCrud>({ ...BasisCrud, ...unref(getProps).component?.crud })
 const columns = reactive<BasicColumn[]>(unref(getProps).component?.columns ?? [])
+const apiData = ref<any[]>([])
+function remove(value: string | number) {
+  const dataRe = !crudRef.value.getTableData().length ? apiData.value : crudRef.value.getTableData()
+  const removeId = dataRe.find(item => item[getComponentProps.value?.tagField ?? 'title'] === value)?.id
+  if (!removeId)
+    return
+  const index = modelValue.value?.findIndex(item => item === removeId)
+  if (index) {
+    modelValue.value?.splice(index, 1)
+    selected.value = modelValue.value ?? []
+  }
+}
+
+function clear() {
+  selected.value = []
+  modelValue.value = []
+}
 
 watch(modelValue, () => {
   if (!crudRef.value.getTableData().length && !isEmpty(modelValue.value)) {
@@ -54,25 +72,29 @@ watch(modelValue, () => {
   tagData.value = tableData.map(item => item[getComponentProps.value?.tagField ?? 'title'])
 })
 
-const initRecord = async () => {
+async function initRecord() {
   if (!crud.api)
     return
   const recordModelField = getComponentProps.value?.recordModelField ?? 'id'
   const { data } = await crud.api({ [recordModelField]: modelValue.value })
-  if (data.items)
+  if (data.items) {
+    apiData.value = data.items
     tagData.value = data.items.map(item => item[getComponentProps.value?.tagField ?? 'title'])
-  else
+  }
+  else {
+    apiData.value = data
     tagData.value = data.map(item => item[getComponentProps.value?.tagField ?? 'title'])
+  }
 
-  selected.value = modelValue.value
+  selected.value = modelValue.value ?? []
 }
 
 const [registerModal, { setModalProps, closeModal }] = useModalInner()
-const openModal = () => {
+function openModal() {
   setModalProps({ title: getComponentProps.value?.title ?? '选择', width: isMobile ? '100%' : '1200px', visible: true })
   crudRef.value.requestData()
 }
-const handleOk = async () => {
+async function handleOk() {
   modelValue.value = selected.value
   closeModal()
 }

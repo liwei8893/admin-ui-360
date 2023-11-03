@@ -1,18 +1,22 @@
 <template>
   <div class="w-full">
-    <SelectTable v-bind="$attrs" :component="component" />
+    <SelectTable v-bind="$attrs" :component="component" :readonly="false" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import type { BasicComponentType } from '@cps/basic-select'
+import type { BasicColumn } from '@cps/ma-crud/types'
 import SelectTable from './SelectTable.vue'
 import { useApi } from '@/api'
 
-const component = ref<BasicComponentType['component']>({
+const props = defineProps<{
+  component?: BasicColumn['component']
+}>()
+const component = ref<BasicColumn['component']>({
   props: {
     tagField: 'name',
     recordModelField: 'id',
+    ...props.component?.props,
   },
   crud: {
     rowSelection: {
