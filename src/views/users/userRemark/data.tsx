@@ -3,13 +3,14 @@ import { dateUtil, formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 
 const { remark } = useApi.users
+const { data } = await useApi.common.getDict('AfterSaleType')
 
 export const ListCrud: Readonly<BasicCrud> = {
   rowSelection: undefined,
   searchLabelWidth: '75px',
   pk: 'id',
   operationColumn: true,
-  operationWidth: 160,
+  operationWidth: 190,
   viewLayoutSetting: {
     layout: 'auto',
     cols: 1,
@@ -162,7 +163,7 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'radio',
     search: true,
     dict: {
-      name: 'AfterSaleType',
+      data,
       props: {
         label: 'title',
         value: 'key',
