@@ -135,9 +135,9 @@ export const ListColumns: Readonly<BasicColumn[]> = [
       const color = has ? 'arcoblue' : 'red'
       const label = has ? '常规' : '售后'
       return (
-          <A-Tag color={color} bordered>
-            {label}
-          </A-Tag>
+        <A-Tag color={color} bordered>
+          {label}
+        </A-Tag>
       )
     },
     control: (val) => {
@@ -194,9 +194,9 @@ export const ListColumns: Readonly<BasicColumn[]> = [
       const color = has ? 'arcoblue' : 'red'
       const label = has ? '已完成' : '未完成'
       return record.type === 2 && (
-          <A-Tag color={color} bordered>
-            {label}
-          </A-Tag>
+        <A-Tag color={color} bordered>
+          {label}
+        </A-Tag>
       )
     },
   },
