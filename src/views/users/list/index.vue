@@ -1,8 +1,50 @@
+<template>
+  <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :columns="columns" :crud="crud">
+      <template #tableAfterButtons>
+        <a-button v-auth="['users:batchChangePlatform']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangePlatform">
+          更换平台
+        </a-button>
+        <a-button v-auth="['users:list:signup']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onBatchSignup">
+          批量报名
+        </a-button>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
+          报名
+        </a-link>
+      </template>
+      <template #operationAfterExtend="{ record }">
+        <div v-auth="['users:list:initUserPassword']">
+          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
+            <a-link type="primary">
+              重置密码
+            </a-link>
+          </a-popconfirm>
+        </div>
+        <a-link v-auth="['users:changeMobile']" type="primary" @click="onChangeMobile(record)">
+          换号
+        </a-link>
+        <a-link v-auth="['users:score:change']" type="primary" @click="onChangeScore(record)">
+          积分
+        </a-link>
+      </template>
+    </ma-crud>
+    <DetailModal @register="registerDrawer" @success="handleSuccess" />
+    <SignupModal @register="registerModal" @success="handleSuccess" />
+    <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
+    <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
+    <ChangeScoreModal @register="registerChangeScoreModal" @success="handleSuccess" />
+    <BatchResult @register="registerBatchResultModal" />
+    <BatchSignupModal @register="registerBatchSignupModal" />
+  </div>
+</template>
+
 <script lang="tsx" setup>
 import { Message } from '@arco-design/web-vue'
 import BatchResult from '@cps/batch-result/src/BatchResult.vue'
 import { useDrawer } from '@cps/drawer'
-import MaCrud from '@cps/ma-crud/index.vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useModal } from '@cps/modal'
 import { trim } from 'lodash-es'
@@ -10,18 +52,14 @@ import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
 import SignupModal from './components/modal/signupModal.vue'
-import { useMatch } from '@/views/users/list/hook'
 import BatchSignupModal from '@/views/users/list/components/modal/BatchSignupModal.vue'
 import ChangeScoreModal from '@/views/users/list/components/modal/changeScoreModal.vue'
 import { formatToDateTime, isMobile } from '@/utils'
-import { useDictStore, useUserStore } from '@/store'
+import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
 import type { UserInfoType } from '@/types/users'
 import { useApi } from '@/api'
 
-defineOptions({ name: 'users:list' })
-const crudRef = ref<InstanceType<typeof MaCrud>>()
-const dictStore = useDictStore()
 // 批量报名
 const [registerBatchSignupModal, { openModal: openBatchSignupModal }] = useModal()
 function onBatchSignup() {
@@ -89,6 +127,8 @@ function onSignup(record) {
   openModal(true, { record })
 }
 
+const crudRef = ref()
+const dictStore = useDictStore()
 const crud = reactive<BasicCrud>({
   pageLayout: 'fixed',
   searchLabelWidth: '75px',
@@ -157,8 +197,7 @@ const columns = reactive<BasicColumn[]>([
             openDrawer<{ record: UserInfoType }>(true, {
               record,
             })
-          }}
-        >
+          }}>
           {record.user_name}
         </A-Link>
       )
@@ -313,70 +352,8 @@ const columns = reactive<BasicColumn[]>([
     width: 180,
   },
 ])
-// 解析剪贴板
-const userStore = useUserStore()
-const userId = computed(() => userStore.user?.id)
-async function handleClipboard() {
-  try {
-    const text = await navigator.clipboard.readText()
-    const { matchMobile, matchGrade, matchUserName } = useMatch(crudRef.value.maCrudForm.form, text)
-    // 解析手机号
-    matchMobile()
-    // 解析年级
-    matchGrade()
-    // 解析名称
-    matchUserName()
-  }
-  catch (e) {
-    Message.error('已拒绝剪贴板权限,无法使用此功能!')
-  }
-}
 </script>
 
-<template>
-  <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :columns="columns" :crud="crud">
-      <template #tableAfterButtons>
-        <a-button v-auth="['users:batchChangePlatform']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangePlatform">
-          更换平台
-        </a-button>
-        <a-button v-auth="['users:list:signup']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onBatchSignup">
-          批量报名
-        </a-button>
-      </template>
-      <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
-          报名
-        </a-link>
-      </template>
-      <template #operationAfterExtend="{ record }">
-        <div v-auth="['users:list:initUserPassword']">
-          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
-            <a-link type="primary">
-              重置密码
-            </a-link>
-          </a-popconfirm>
-        </div>
-        <a-link v-auth="['users:changeMobile']" type="primary" @click="onChangeMobile(record)">
-          换号
-        </a-link>
-        <a-link v-auth="['users:score:change']" type="primary" @click="onChangeScore(record)">
-          积分
-        </a-link>
-      </template>
-      <template #formBeforeButtons>
-        <a-button v-if="[2].includes(userId)" @click="handleClipboard">
-          解析剪贴板
-        </a-button>
-      </template>
-    </MaCrud>
-    <DetailModal @register="registerDrawer" @success="handleSuccess" />
-    <SignupModal @register="registerModal" @success="handleSuccess" />
-    <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
-    <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
-    <ChangeScoreModal @register="registerChangeScoreModal" @success="handleSuccess" />
-    <BatchResult @register="registerBatchResultModal" />
-    <BatchSignupModal @register="registerBatchSignupModal" />
-  </div>
-</template>
+<script lang="tsx">
+export default { name: 'users:list' }
+</script>

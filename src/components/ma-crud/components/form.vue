@@ -1,3 +1,12 @@
+<!--
+ - MineAdmin is committed to providing solutions for quickly building web applications
+ - Please view the LICENSE file that was distributed with this source code,
+ - For the full copyright and license information.
+ - Thank you very much for using MineAdmin.
+ -
+ - @Author X.Mo<root@imoi.cn>
+ - @Link   https://gitee.com/xmo/mineadmin-vue
+-->
 <script setup>
 import { Message } from '@arco-design/web-vue'
 import { concat, get, isArray, isFunction } from 'lodash-es'
@@ -75,11 +84,8 @@ watch(
   },
   { deep: true },
 )
-const formLoading = ref(false)
-function done(state) {
-  formLoading.value = state
-}
-async function submit() {
+
+async function submit(done) {
   return crudForm.value.validate().then(async (result) => {
     if (result) {
       done(false)
@@ -100,7 +106,6 @@ async function submit() {
       Message.success(response.message || `${actionTitle.value}成功！`)
       emit('success', response)
       done(true)
-      close()
       return true
     }
     done(false)
@@ -387,7 +392,7 @@ function getComponent(item) {
       return `a-${item.formType}`
   }
 }
-defineExpose({ add, edit, form })
+defineExpose({ add, edit })
 </script>
 
 <template>
@@ -999,17 +1004,5 @@ defineExpose({ add, edit, form })
         </div>
       </a-form>
     </a-spin>
-    <template #footer>
-      <a-space>
-        <slot name="formBeforeButtons" />
-        <a-button @click="close">
-          关闭
-        </a-button>
-        <a-button type="primary" :loading="formLoading" @click="submit">
-          保存
-        </a-button>
-        <slot name="formAfterButtons" />
-      </a-space>
-    </template>
   </component>
 </template>
