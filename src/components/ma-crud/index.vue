@@ -1,244 +1,3 @@
-<!--
- - MineAdmin is committed to providing solutions for quickly building web applications
- - Please view the LICENSE file that was distributed with this source code,
- - For the full copyright and license information.
- - Thank you very much for using MineAdmin.
- -
- - @Author X.Mo<root@imoi.cn>
- - @Link   https://gitee.com/xmo/mineadmin-vue
--->
-<template>
-  <a-layout-content class="relative flex w-full flex-col lg:h-full">
-    <div ref="crudHeaderRef" class="_crud-header mb-2 flex flex-col">
-      <MaSearch
-        ref="maCrudSearch"
-        :columns="settingProps.columns"
-        :search-label-width="defaultCrud.searchLabelWidth"
-        :search-label-align="defaultCrud.searchLabelAlign"
-        :search-customer-layout="defaultCrud.searchCustomerLayout"
-        class="__search-panel"
-        @search="searchHandler"
-      >
-        <template v-for="(slot, slotIndex) in searchSlots" :key="slotIndex" #[slot]="{ searchForm, item }">
-          <slot :name="`search-${slot}`" v-bind="{ searchForm, item }" />
-        </template>
-        <template #searchButtons>
-          <slot name="searchButtons" />
-        </template>
-      </MaSearch>
-    </div>
-    <div class="_crud-content">
-      <div ref="crudOperationRef" class="operation-tools mb-3 justify-between lg:flex">
-        <a-space class="block lg:flex">
-          <slot name="tableBeforeButtons" />
-          <slot name="tableButtons">
-            <a-button
-              v-if="defaultCrud.add.show"
-              v-auth="defaultCrud.add.auth || []"
-              v-role="defaultCrud.add.role || []"
-              type="primary"
-              class="mt-2 w-full lg:mt-0 lg:w-auto"
-              @click="addAction"
-            >
-              <icon-plus />
-              {{ defaultCrud.add.text || '新增' }}
-            </a-button>
-
-            <a-popconfirm content="确定要删除数据吗?" position="bottom" @ok="deletesMultipleAction">
-              <a-button
-                v-if="defaultCrud.delete.show"
-                v-auth="defaultCrud.delete.auth || []"
-                v-role="defaultCrud.delete.role || []"
-                type="primary"
-                status="danger"
-                class="mt-2 w-full lg:mt-0 lg:w-auto"
-              >
-                <icon-delete />
-                {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}
-              </a-button>
-            </a-popconfirm>
-
-            <a-popconfirm content="确定要恢复数据吗?" position="bottom" @ok="recoverysMultipleAction">
-              <a-button
-                v-if="defaultCrud.recovery.show && isRecovery"
-                v-auth="defaultCrud.recovery.auth || []"
-                v-role="defaultCrud.recovery.role || []"
-                type="primary"
-                status="success"
-                class="mt-2 w-full lg:mt-0 lg:w-auto"
-              >
-                <icon-undo />
-                {{ defaultCrud.recovery.text || '恢复' }}
-              </a-button>
-            </a-popconfirm>
-
-            <a-button
-              v-if="defaultCrud.import.show"
-              v-auth="defaultCrud.import.auth || []"
-              v-role="defaultCrud.import.role || []"
-              class="mt-2 w-full lg:mt-0 lg:w-auto"
-              @click="importAction"
-            >
-              <icon-upload />
-              {{ defaultCrud.import.text || '导入' }}
-            </a-button>
-
-            <a-button
-              v-if="defaultCrud.export.show"
-              v-auth="defaultCrud.export.auth || []"
-              v-role="defaultCrud.export.role || []"
-              class="mt-2 w-full lg:mt-0 lg:w-auto"
-              @click="exportAction"
-            >
-              <icon-download />
-              {{ defaultCrud.export.text || '导出' }}
-            </a-button>
-
-            <a-button
-              v-if="defaultCrud.isExpand"
-              type="secondary"
-              class="mt-2 w-full lg:mt-0 lg:w-auto"
-              @click="handlerExpand"
-            >
-              <icon-expand v-if="!expandState" />
-              <icon-shrink v-else />
-              {{ expandState ? ' 折叠' : ' 展开' }}
-            </a-button>
-          </slot>
-          <slot name="tableAfterButtons" />
-        </a-space>
-        <a-space v-if="defaultCrud.showTools" class="mt-2 lg:mt-0">
-          <slot name="tools" />
-          <a-tooltip
-            v-if="defaultCrud.recycleApi && isFunction(defaultCrud.recycleApi)"
-            :content="isRecovery ? '显示正常数据' : '显示回收站数据'"
-          >
-            <a-button shape="circle" @click="switchDataType">
-              <icon-swap />
-            </a-button>
-          </a-tooltip>
-          <a-tooltip content="刷新表格">
-            <a-button shape="circle" @click="refresh">
-              <icon-refresh />
-            </a-button>
-          </a-tooltip>
-          <a-tooltip content="显隐搜索">
-            <a-button shape="circle" @click="toggleSearch">
-              <icon-search />
-            </a-button>
-          </a-tooltip>
-          <a-tooltip content="设置">
-            <a-button shape="circle" @click="tableSetting">
-              <icon-settings />
-            </a-button>
-          </a-tooltip>
-        </a-space>
-      </div>
-      <div ref="crudContentRef">
-        <slot name="content" v-bind="tableData">
-          <a-table
-            v-bind="$attrs"
-            ref="tableRef"
-            :key="defaultCrud.pk"
-            :data="tableData"
-            :loading="loading"
-            :sticky-header="defaultCrud.stickyHeader"
-            :pagination="settingProps.pagination"
-            :stripe="defaultCrud.stripe"
-            :bordered="defaultCrud.bordered"
-            :row-selection="defaultCrud.rowSelection || undefined"
-            :expandable="defaultCrud?.expandable"
-            :row-key="(defaultCrud.rowSelection && defaultCrud.rowSelection.key) || 'id'"
-            :scroll="defaultCrud.scroll"
-            :column-resizable="defaultCrud.resizable"
-            :size="defaultCrud.size"
-            :hide-expand-button-on-empty="defaultCrud.hideExpandButtonOnEmpty"
-            :default-expand-all-rows="defaultCrud.expandAllRows"
-            :summary="defaultCrud.customerSummary || __summary || defaultCrud.showSummary"
-            @selection-change="setSelecteds"
-            @sorter-change="handlerSort"
-          >
-            <template #tr="{ record }">
-              <tr class="ma-crud-table-tr" @dblclick="dbClickOpenEdit(record)" />
-            </template>
-
-            <template v-if="defaultCrud.showExpandRow" #expand-row="record">
-              <slot name="expand-row" v-bind="record" />
-            </template>
-            <template #columns>
-              <MaColumn
-                v-if="reloadColumn"
-                :options="defaultCrud"
-                :columns="columns"
-                :search-ref="maCrudSearch"
-                :form-ref="maCrudForm"
-                :is-recovery="isRecovery"
-                :params="requestParams"
-                @refresh="() => refresh()"
-                @show-image="showImage"
-                @show-video="showVideo"
-              >
-                <template #operationBeforeExtend="{ record, column, rowIndex }">
-                  <slot name="operationBeforeExtend" v-bind="{ record, column, rowIndex }" />
-                </template>
-
-                <template #operationCell="{ record, column, rowIndex }">
-                  <slot name="operationCell" v-bind="{ record, column, rowIndex }" />
-                </template>
-
-                <template #operationAfterExtend="{ record, column, rowIndex }">
-                  <slot name="operationAfterExtend" v-bind="{ record, column, rowIndex }" />
-                </template>
-
-                <template v-for="(slot, slotIndex) in slots" :key="slotIndex" #[slot]="{ record, column, rowIndex }">
-                  <slot :name="`${slot}`" v-bind="{ record, column, rowIndex }" />
-                </template>
-              </MaColumn>
-            </template>
-            <template
-              v-if="defaultCrud.customerSummary || defaultCrud.showSummary"
-              #summary-cell="{ column, record, rowIndex }"
-            >
-              <slot name="summaryCell" v-bind="{ record, column, rowIndex }">
-                {{ record[column.dataIndex] }}
-              </slot>
-            </template>
-          </a-table>
-        </slot>
-      </div>
-    </div>
-    <div
-      v-if="total > 0 && openPagination && !settingProps.pagination"
-      ref="crudFooterRef"
-      class="_crud-footer mt-3 text-right"
-    >
-      <a-pagination
-        v-model:current="requestParams[config.request.page]"
-        :total="total"
-        show-total
-        show-jumper
-        show-page-size
-        :simple="isMobile"
-        :page-size-options="pageSizeOption"
-        :page-size="requestParams[config.request.pageSize]"
-        style="display: inline-flex;flex-wrap: wrap"
-        @page-size-change="pageSizeChangeHandler"
-        @change="pageChangeHandler"
-      />
-    </div>
-
-    <MaSetting ref="maCrudSetting" v-model="columns" v-model:crud="defaultCrud" />
-
-    <MaForm ref="maCrudForm" v-model="columns" v-model:crud="defaultCrud" @success="requestSuccess" />
-
-    <MaImport ref="maCrudImport" v-model="defaultCrud.import" />
-
-    <a-image-preview v-model:visible="imgVisible" :src="imgUrl" />
-
-    <VideoPreview @register="registerVideoPreviewModal" />
-  </a-layout-content>
-</template>
-
 <script setup>
 import { isFunction } from 'lodash-es'
 import { VideoPreview } from '@cps/basic'
@@ -573,7 +332,6 @@ function getSearchSlot() {
   })
   return sls
 }
-
 slots.value = getSlot(settingProps.columns)
 searchSlots.value = getSearchSlot(settingProps.columns)
 
@@ -914,6 +672,242 @@ defineExpose({
   maCrudSetting,
 })
 </script>
+
+<template>
+  <a-layout-content class="relative flex w-full flex-col lg:h-full">
+    <div ref="crudHeaderRef" class="_crud-header mb-2 flex flex-col">
+      <MaSearch
+        ref="maCrudSearch"
+        :columns="settingProps.columns"
+        :search-label-width="defaultCrud.searchLabelWidth"
+        :search-label-align="defaultCrud.searchLabelAlign"
+        :search-customer-layout="defaultCrud.searchCustomerLayout"
+        class="__search-panel"
+        @search="searchHandler"
+      >
+        <template v-for="(slot, slotIndex) in searchSlots" :key="slotIndex" #[slot]="{ searchForm, item }">
+          <slot :name="`search-${slot}`" v-bind="{ searchForm, item }" />
+        </template>
+        <template #searchButtons>
+          <slot name="searchButtons" />
+        </template>
+      </MaSearch>
+    </div>
+    <div class="_crud-content">
+      <div ref="crudOperationRef" class="operation-tools mb-3 justify-between lg:flex">
+        <a-space class="block lg:flex">
+          <slot name="tableBeforeButtons" />
+          <slot name="tableButtons">
+            <a-button
+              v-if="defaultCrud.add.show"
+              v-auth="defaultCrud.add.auth || []"
+              v-role="defaultCrud.add.role || []"
+              type="primary"
+              class="mt-2 w-full lg:mt-0 lg:w-auto"
+              @click="addAction"
+            >
+              <icon-plus />
+              {{ defaultCrud.add.text || '新增' }}
+            </a-button>
+
+            <a-popconfirm content="确定要删除数据吗?" position="bottom" @ok="deletesMultipleAction">
+              <a-button
+                v-if="defaultCrud.delete.show"
+                v-auth="defaultCrud.delete.auth || []"
+                v-role="defaultCrud.delete.role || []"
+                type="primary"
+                status="danger"
+                class="mt-2 w-full lg:mt-0 lg:w-auto"
+              >
+                <icon-delete />
+                {{ isRecovery ? defaultCrud.delete.realText || '删除' : defaultCrud.delete.text || '删除' }}
+              </a-button>
+            </a-popconfirm>
+
+            <a-popconfirm content="确定要恢复数据吗?" position="bottom" @ok="recoverysMultipleAction">
+              <a-button
+                v-if="defaultCrud.recovery.show && isRecovery"
+                v-auth="defaultCrud.recovery.auth || []"
+                v-role="defaultCrud.recovery.role || []"
+                type="primary"
+                status="success"
+                class="mt-2 w-full lg:mt-0 lg:w-auto"
+              >
+                <icon-undo />
+                {{ defaultCrud.recovery.text || '恢复' }}
+              </a-button>
+            </a-popconfirm>
+
+            <a-button
+              v-if="defaultCrud.import.show"
+              v-auth="defaultCrud.import.auth || []"
+              v-role="defaultCrud.import.role || []"
+              class="mt-2 w-full lg:mt-0 lg:w-auto"
+              @click="importAction"
+            >
+              <icon-upload />
+              {{ defaultCrud.import.text || '导入' }}
+            </a-button>
+
+            <a-button
+              v-if="defaultCrud.export.show"
+              v-auth="defaultCrud.export.auth || []"
+              v-role="defaultCrud.export.role || []"
+              class="mt-2 w-full lg:mt-0 lg:w-auto"
+              @click="exportAction"
+            >
+              <icon-download />
+              {{ defaultCrud.export.text || '导出' }}
+            </a-button>
+
+            <a-button
+              v-if="defaultCrud.isExpand"
+              type="secondary"
+              class="mt-2 w-full lg:mt-0 lg:w-auto"
+              @click="handlerExpand"
+            >
+              <icon-expand v-if="!expandState" />
+              <icon-shrink v-else />
+              {{ expandState ? ' 折叠' : ' 展开' }}
+            </a-button>
+          </slot>
+          <slot name="tableAfterButtons" />
+        </a-space>
+        <a-space v-if="defaultCrud.showTools" class="mt-2 lg:mt-0">
+          <slot name="tools" />
+          <a-tooltip
+            v-if="defaultCrud.recycleApi && isFunction(defaultCrud.recycleApi)"
+            :content="isRecovery ? '显示正常数据' : '显示回收站数据'"
+          >
+            <a-button shape="circle" @click="switchDataType">
+              <icon-swap />
+            </a-button>
+          </a-tooltip>
+          <a-tooltip content="刷新表格">
+            <a-button shape="circle" @click="refresh">
+              <icon-refresh />
+            </a-button>
+          </a-tooltip>
+          <a-tooltip content="显隐搜索">
+            <a-button shape="circle" @click="toggleSearch">
+              <icon-search />
+            </a-button>
+          </a-tooltip>
+          <a-tooltip content="设置">
+            <a-button shape="circle" @click="tableSetting">
+              <icon-settings />
+            </a-button>
+          </a-tooltip>
+        </a-space>
+      </div>
+      <div ref="crudContentRef">
+        <slot name="content" v-bind="tableData">
+          <a-table
+            v-bind="$attrs"
+            ref="tableRef"
+            :key="defaultCrud.pk"
+            :data="tableData"
+            :loading="loading"
+            :sticky-header="defaultCrud.stickyHeader"
+            :pagination="settingProps.pagination"
+            :stripe="defaultCrud.stripe"
+            :bordered="defaultCrud.bordered"
+            :row-selection="defaultCrud.rowSelection || undefined"
+            :expandable="defaultCrud?.expandable"
+            :row-key="(defaultCrud.rowSelection && defaultCrud.rowSelection.key) || 'id'"
+            :scroll="defaultCrud.scroll"
+            :column-resizable="defaultCrud.resizable"
+            :size="defaultCrud.size"
+            :hide-expand-button-on-empty="defaultCrud.hideExpandButtonOnEmpty"
+            :default-expand-all-rows="defaultCrud.expandAllRows"
+            :summary="defaultCrud.customerSummary || __summary || defaultCrud.showSummary"
+            @selection-change="setSelecteds"
+            @sorter-change="handlerSort"
+          >
+            <template #tr="{ record }">
+              <tr class="ma-crud-table-tr" @dblclick="dbClickOpenEdit(record)" />
+            </template>
+
+            <template v-if="defaultCrud.showExpandRow" #expand-row="record">
+              <slot name="expand-row" v-bind="record" />
+            </template>
+            <template #columns>
+              <MaColumn
+                v-if="reloadColumn"
+                :options="defaultCrud"
+                :columns="columns"
+                :search-ref="maCrudSearch"
+                :form-ref="maCrudForm"
+                :is-recovery="isRecovery"
+                :params="requestParams"
+                @refresh="() => refresh()"
+                @show-image="showImage"
+                @show-video="showVideo"
+              >
+                <template #operationBeforeExtend="{ record, column, rowIndex }">
+                  <slot name="operationBeforeExtend" v-bind="{ record, column, rowIndex }" />
+                </template>
+
+                <template #operationCell="{ record, column, rowIndex }">
+                  <slot name="operationCell" v-bind="{ record, column, rowIndex }" />
+                </template>
+
+                <template #operationAfterExtend="{ record, column, rowIndex }">
+                  <slot name="operationAfterExtend" v-bind="{ record, column, rowIndex }" />
+                </template>
+
+                <template v-for="(slot, slotIndex) in slots" :key="slotIndex" #[slot]="{ record, column, rowIndex }">
+                  <slot :name="`${slot}`" v-bind="{ record, column, rowIndex }" />
+                </template>
+              </MaColumn>
+            </template>
+            <template
+              v-if="defaultCrud.customerSummary || defaultCrud.showSummary"
+              #summary-cell="{ column, record, rowIndex }"
+            >
+              <slot name="summaryCell" v-bind="{ record, column, rowIndex }">
+                {{ record[column.dataIndex] }}
+              </slot>
+            </template>
+          </a-table>
+        </slot>
+      </div>
+    </div>
+    <div
+      v-if="total > 0 && openPagination && !settingProps.pagination"
+      ref="crudFooterRef"
+      class="_crud-footer mt-3 text-right"
+    >
+      <a-pagination
+        v-model:current="requestParams[config.request.page]"
+        :total="total"
+        show-total
+        show-jumper
+        show-page-size
+        :simple="isMobile"
+        :page-size-options="pageSizeOption"
+        :page-size="requestParams[config.request.pageSize]"
+        style="display: inline-flex;flex-wrap: wrap"
+        @page-size-change="pageSizeChangeHandler"
+        @change="pageChangeHandler"
+      />
+    </div>
+
+    <MaSetting ref="maCrudSetting" v-model="columns" v-model:crud="defaultCrud" />
+
+    <MaForm ref="maCrudForm" v-model="columns" v-model:crud="defaultCrud" @success="requestSuccess">
+      <template v-for="itemSlot in Object.keys($slots)" :key="itemSlot" #[itemSlot]="temp">
+        <slot :name="itemSlot" v-bind="temp" />
+      </template>
+    </MaForm>
+
+    <MaImport ref="maCrudImport" v-model="defaultCrud.import" />
+
+    <a-image-preview v-model:visible="imgVisible" :src="imgUrl" />
+
+    <VideoPreview @register="registerVideoPreviewModal" />
+  </a-layout-content>
+</template>
 
 <style scoped>
 .__search-panel {

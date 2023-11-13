@@ -1,12 +1,395 @@
-<!--
- - MineAdmin is committed to providing solutions for quickly building web applications
- - Please view the LICENSE file that was distributed with this source code,
- - For the full copyright and license information.
- - Thank you very much for using MineAdmin.
- -
- - @Author X.Mo<root@imoi.cn>
- - @Link   https://gitee.com/xmo/mineadmin-vue
--->
+<script setup>
+import { Message } from '@arco-design/web-vue'
+import { concat, get, isArray, isFunction } from 'lodash-es'
+import MaUpload from '@cps/ma-upload/index.vue'
+import MaResourceButton from '@cps/ma-resource/button.vue'
+import MaUser from '@cps/ma-user/index.vue'
+import MaEditor from '@cps/ma-editor/index.vue'
+import MaIcon from '@cps/ma-icon/index.vue'
+import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
+import MaUserInfo from '@cps/ma-userInfo/index.vue'
+import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
+import {
+  SelectCourse,
+  SelectCourseOne,
+  SelectCourseQuestion,
+  SelectResource,
+  SelectTable,
+  SelectTag,
+  SelectUsers,
+} from '@cps/basic-select/index.ts'
+import { QiniuUpload } from '@cps/qiniu-upload'
+import { handlerProps } from '../js/common'
+import { request } from '@/utils/request'
+import MaFormGroup from '@/components/ma-form/formGroup.vue'
+import commonApi from '@/api/common'
+import { isMobile } from '@/utils'
+import MaFormTable from '@/components/ma-form/formTable.vue'
+
+const props = defineProps({
+  modelValue: Array,
+  crud: { type: Object },
+})
+const emit = defineEmits(['success', 'error'])
+
+const componentName = ref('a-modal')
+const columns = ref([])
+const currentAction = ref('')
+const dataVisible = ref(false)
+const form = ref({})
+const crudForm = ref(null)
+const actionTitle = ref('')
+const dataLoading = ref(true)
+const formDictData = ref({})
+const formTableKeys = ref({})
+const setting = ref({})
+setting.value = props.crud.viewLayoutSetting
+
+const app = getCurrentInstance().appContext.app
+provide('form', toRaw(form))
+
+watch(
+  () => props.crud.viewLayoutSetting,
+  vl => (setting.value = vl),
+  { deep: true },
+)
+watch(
+  () => form,
+  (vl) => {
+    const tempForm = vl.value
+    const obj = []
+    for (const name in tempForm) {
+      columns.value.forEach((item) => {
+        if (item.dataIndex === name && item.control && isFunction(item.control))
+          obj.push(item.control(tempForm[name], tempForm))
+      })
+    }
+    obj.forEach((changItem) => {
+      columns.value.forEach((item, idx) => {
+        for (const name in changItem) {
+          if (name === item.dataIndex)
+            columns.value[idx] = Object.assign(item, changItem[name] || {})
+        }
+      })
+    })
+  },
+  { deep: true },
+)
+const formLoading = ref(false)
+function done(state) {
+  formLoading.value = state
+}
+async function submit() {
+  return crudForm.value.validate().then(async (result) => {
+    if (result) {
+      done(false)
+      return false
+    }
+    let response
+    if (currentAction.value === 'add') {
+      isFunction(props.crud.beforeAdd) && await props.crud.beforeAdd(form.value)
+      response = await props.crud.add.api(form.value)
+      isFunction(props.crud.afterAdd) && await props.crud.afterAdd(response, form.value)
+    }
+    else {
+      isFunction(props.crud.beforeEdit) && await props.crud.beforeEdit(form.value)
+      response = await props.crud.edit.api(form.value[props.crud.pk], form.value)
+      isFunction(props.crud.afterEdit) && await props.crud.afterEdit(response, form.value)
+    }
+    if (response.success) {
+      Message.success(response.message || `${actionTitle.value}成功！`)
+      emit('success', response)
+      done(true)
+      close()
+      return true
+    }
+    done(false)
+  })
+}
+function open() {
+  nextTick(() => {
+    componentName.value = setting.value.viewType === 'drawer' ? 'a-drawer' : 'a-modal'
+    dataVisible.value = true
+    settingOrdered()
+    init()
+  })
+}
+function close() {
+  dataVisible.value = false
+  columns.value = []
+  form.value = {}
+  formTableKeys.value = {}
+}
+function add() {
+  actionTitle.value = '新增'
+  currentAction.value = 'add'
+  open()
+}
+function edit(data) {
+  actionTitle.value = '编辑'
+  currentAction.value = 'edit'
+  for (const i in data) form.value[i] = data[i]
+  open()
+}
+const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
+
+function settingOrdered() {
+  columns.value = Object.assign(props.modelValue)
+  if (props.crud.openViewOrdered) {
+    columns.value.forEach((item, index) => {
+      if (!columns.value[index].order)
+        columns.value[index].order = 0
+    })
+
+    for (let i = 0; i < columns.value.length; i++) {
+      for (let j = 0; j < columns.value.length; j++) {
+        if (columns.value[j].order > columns.value[i].order) {
+          let temp = Object.assign(columns.value[i])
+          columns.value[i] = Object.assign(columns.value[j])
+          columns.value[j] = Object.assign(temp)
+          temp = null
+        }
+      }
+    }
+  }
+}
+
+function init() {
+  dataLoading.value = true
+  const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
+  const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
+  const arrayDefault = ['checkbox', 'user-select', 'form-group']
+  if (columns.value.length > 0) {
+    let cascaders = []
+    columns.value.forEach((item) => {
+      if (item.cascaderItem && item.cascaderItem.length > 0)
+        cascaders = concat(cascaders, item.cascaderItem)
+
+      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex])
+        app.component(item.dataIndex, item.component)
+    })
+    columns.value.map(async (item) => {
+      if (!formItemShow(item) || ['__index', '__operation'].includes(item.dataIndex))
+        return
+      // 针对带点的数据处理
+      if (item.dataIndex.includes('.'))
+        form.value[item.dataIndex] = get(form.value, item.dataIndex)
+
+      // add 默认值处理
+      if (currentAction.value === 'add') {
+        form.value[item.dataIndex] = undefined
+        if (item.addDefaultValue && isFunction(item.addDefaultValue))
+          form.value[item.dataIndex] = await item.addDefaultValue(form.value)
+        else if (item.addDefaultValue)
+          form.value[item.dataIndex] = item.addDefaultValue
+        else if (arrayDefault.includes(item.formType))
+          form.value[item.dataIndex] = []
+      }
+      // edit 默认值处理
+      if (currentAction.value === 'edit') {
+        if (item.editDefaultValue && isFunction(item.editDefaultValue))
+          form.value[item.dataIndex] = await item.editDefaultValue(form.value)
+        else if (typeof item.editDefaultValue != 'undefined')
+          form.value[item.dataIndex] = item.editDefaultValue
+      }
+      // 针对联动数据加载回显
+      if (item.cascaderItem || item.childrenCascaderItem || item.cascaderFormTable)
+        handlerCascader(form.value[item.dataIndex], item)
+
+      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
+        if (item.dict.name) {
+          const response = await commonApi.getDict(item.dict.name)
+          if (response.data)
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
+        }
+        else if (item.dict.url) {
+          const response = await requestDict(
+            item.dict.url,
+            item.dict.method || 'GET',
+            item.dict.params || {},
+            item.dict.body || {},
+          )
+          if (response.data)
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
+        }
+        else if (item.dict.data) {
+          if (isArray(item.dict.data)) {
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
+          }
+          else if (isFunction(item.dict.data)) {
+            const response = await item.dict.data()
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
+          }
+        }
+      }
+    })
+    const obj = []
+    for (const name in form.value) {
+      columns.value.forEach((item) => {
+        if (item.dataIndex === name && item.control && isFunction(item.control))
+          obj.push(item.control(form.value[name], form.value))
+      })
+    }
+    obj.forEach((changItem) => {
+      columns.value.forEach((item, idx) => {
+        for (const name in changItem) {
+          if (name === item.dataIndex)
+            columns.value[idx] = Object.assign(item, changItem[name] || {})
+        }
+      })
+    })
+  }
+  dataLoading.value = false
+}
+function handlerCascader(val, column) {
+  if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
+    dataLoading.value = true
+    column.cascaderItem.map(async (name) => {
+      const dict = columns.value.filter(col => col.dataIndex === name && col.dict)[0].dict
+      if (currentAction.value === 'add')
+        form.value[name] = undefined
+      if (dict && dict.url && dict.props) {
+        let response
+        if (dict && dict.url.indexOf('{{key}}') > 0) {
+          response = await requestDict(dict.url.replace('{{key}}', val), dict.method || 'GET', dict.params || {}, dict.data || {})
+        }
+        else {
+          const temp = { key: val }
+          const params = Object.assign(dict.params || {}, temp)
+          const data = Object.assign(dict.data || {}, temp)
+          response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
+        }
+        if (response.data && response.code === 200) {
+          formDictData.value[name] = response.data.map((dicItem) => {
+            return {
+              label: dicItem[(dict.props && dict.props.label) || 'label'],
+              value: dicItem[(dict.props && dict.props.value) || 'value'],
+            }
+          })
+        }
+        else {
+          Message.error(`字典联动请求失败：${name}`)
+          console.error(response)
+        }
+      }
+    })
+    dataLoading.value = false
+  }
+  else if (column.cascaderFormTable && isArray(column.cascaderFormTable) && column.cascaderFormTable.length > 0 && val) {
+    column.cascaderFormTable.map(name => formTableKeys.value[name] = val)
+  }
+  else if (column.childrenCascaderItem && isArray(column.childrenCascaderItem) && column.childrenCascaderItem.length > 0 && val) {
+    dataLoading.value = true
+    column.childrenCascaderItem.map(async (name) => {
+      if (name.includes('.')) {
+        const field = name.split('.')
+        formTableKeys.value[field[0]] = formTableKeys.value[field[0]] ?? {}
+        formTableKeys.value[field[0]][field[1]] = val
+      }
+    })
+    dataLoading.value = false
+  }
+}
+
+function formItemShow(item) {
+  if (currentAction.value === 'add' && (typeof item.addDisplay == 'undefined' || item.addDisplay))
+    return true
+
+  if (currentAction.value === 'edit' && (typeof item.editDisplay == 'undefined' || item.editDisplay))
+    return true
+
+  return false
+}
+
+function formItemDisabled(item) {
+  if (currentAction.value === 'add' && item.addDisabled)
+    return true
+
+  if (currentAction.value === 'edit' && item.editDisabled)
+    return true
+
+  return false
+}
+function formItemReadonly(item) {
+  if (currentAction.value === 'add' && item.addReadonly)
+    return true
+
+  if (currentAction.value === 'edit' && item.editReadonly)
+    return true
+
+  return false
+}
+
+function toRules(rules) {
+  if (!rules)
+    return []
+
+  if (Array.isArray(rules))
+    return rules.map(v => ({ ...v }))
+
+  if (!rules.validator && isFunction(rules.validatorFormData)) {
+    rules.validator = (value, cb) => {
+      rules.validatorFormData(value, cb, form.value)
+    }
+  }
+  return { ...rules }
+}
+
+function getRules(item) {
+  if (currentAction.value === 'add')
+    return toRules(item.addRules ? item.addRules : item.rules || [])
+
+  if (currentAction.value === 'edit')
+    return toRules(item.editRules ? item.editRules : item.rules || [])
+}
+
+function getComponent(item) {
+  if (!item.formType)
+    return 'a-input'
+
+  if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType))
+    return `a-${item.formType}-picker`
+
+  switch (item.formType) {
+    case 'upload':
+      return MaUpload
+    case 'select-user':
+      return MaUser
+    case 'editor':
+      return MaEditor
+    case 'code-editor':
+      return MaCodeEditor
+    case 'icon':
+      return MaIcon
+    case 'user-info':
+      return MaUserInfo
+    case 'city-linkage':
+      return MaCityLinkage
+    case 'select-resource':
+      return MaResourceButton
+    case 'SelectCourse':
+      return SelectCourse
+    case 'SelectCourseOne':
+      return SelectCourseOne
+    case 'SelectTable':
+      return SelectTable
+    case 'SelectUsers':
+      return SelectUsers
+    case 'SelectTag':
+      return SelectTag
+    case 'SelectResource':
+      return SelectResource
+    case 'SelectCourseQuestion':
+      return SelectCourseQuestion
+    case 'QiniuUpload':
+      return QiniuUpload
+    default:
+      return `a-${item.formType}`
+  }
+}
+defineExpose({ add, edit, form })
+</script>
+
 <template>
   <component
     :is="componentName"
@@ -616,392 +999,17 @@
         </div>
       </a-form>
     </a-spin>
+    <template #footer>
+      <a-space>
+        <slot name="formBeforeButtons" />
+        <a-button @click="close">
+          关闭
+        </a-button>
+        <a-button type="primary" :loading="formLoading" @click="submit">
+          保存
+        </a-button>
+        <slot name="formAfterButtons" />
+      </a-space>
+    </template>
   </component>
 </template>
-
-<script setup>
-import { Message } from '@arco-design/web-vue'
-import { concat, get, isArray, isFunction } from 'lodash-es'
-import MaUpload from '@cps/ma-upload/index.vue'
-import MaResourceButton from '@cps/ma-resource/button.vue'
-import MaUser from '@cps/ma-user/index.vue'
-import MaEditor from '@cps/ma-editor/index.vue'
-import MaIcon from '@cps/ma-icon/index.vue'
-import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
-import MaUserInfo from '@cps/ma-userInfo/index.vue'
-import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
-import {
-  SelectCourse, SelectCourseOne,
-  SelectCourseQuestion,
-  SelectResource,
-  SelectTable,
-  SelectTag,
-  SelectUsers,
-} from '@cps/basic-select/index.ts'
-import { QiniuUpload } from '@cps/qiniu-upload'
-import { handlerProps } from '../js/common'
-import { request } from '@/utils/request'
-import MaFormGroup from '@/components/ma-form/formGroup.vue'
-import commonApi from '@/api/common'
-import { isMobile } from '@/utils'
-import MaFormTable from '@/components/ma-form/formTable.vue'
-
-const props = defineProps({
-  modelValue: Array,
-  crud: { type: Object },
-})
-const emit = defineEmits(['success', 'error'])
-
-const componentName = ref('a-modal')
-const columns = ref([])
-const currentAction = ref('')
-const dataVisible = ref(false)
-const form = ref({})
-const crudForm = ref(null)
-const actionTitle = ref('')
-const dataLoading = ref(true)
-const formDictData = ref({})
-const formTableKeys = ref({})
-const setting = ref({})
-setting.value = props.crud.viewLayoutSetting
-
-const app = getCurrentInstance().appContext.app
-provide('form', toRaw(form))
-
-watch(
-  () => props.crud.viewLayoutSetting,
-  vl => (setting.value = vl),
-  { deep: true },
-)
-watch(
-  () => form,
-  (vl) => {
-    const tempForm = vl.value
-    const obj = []
-    for (const name in tempForm) {
-      columns.value.forEach((item) => {
-        if (item.dataIndex === name && item.control && isFunction(item.control))
-          obj.push(item.control(tempForm[name], tempForm))
-      })
-    }
-    obj.forEach((changItem) => {
-      columns.value.forEach((item, idx) => {
-        for (const name in changItem) {
-          if (name === item.dataIndex)
-            columns.value[idx] = Object.assign(item, changItem[name] || {})
-        }
-      })
-    })
-  },
-  { deep: true },
-)
-
-async function submit(done) {
-  return crudForm.value.validate().then(async (result) => {
-    if (result) {
-      done(false)
-      return false
-    }
-    let response
-    if (currentAction.value === 'add') {
-      isFunction(props.crud.beforeAdd) && await props.crud.beforeAdd(form.value)
-      response = await props.crud.add.api(form.value)
-      isFunction(props.crud.afterAdd) && await props.crud.afterAdd(response, form.value)
-    }
-    else {
-      isFunction(props.crud.beforeEdit) && await props.crud.beforeEdit(form.value)
-      response = await props.crud.edit.api(form.value[props.crud.pk], form.value)
-      isFunction(props.crud.afterEdit) && await props.crud.afterEdit(response, form.value)
-    }
-    if (response.success) {
-      Message.success(response.message || `${actionTitle.value}成功！`)
-      emit('success', response)
-      done(true)
-      return true
-    }
-    done(false)
-  })
-}
-function open() {
-  nextTick(() => {
-    componentName.value = setting.value.viewType === 'drawer' ? 'a-drawer' : 'a-modal'
-    dataVisible.value = true
-    settingOrdered()
-    init()
-  })
-}
-function close() {
-  dataVisible.value = false
-  columns.value = []
-  form.value = {}
-  formTableKeys.value = {}
-}
-function add() {
-  actionTitle.value = '新增'
-  currentAction.value = 'add'
-  open()
-}
-function edit(data) {
-  actionTitle.value = '编辑'
-  currentAction.value = 'edit'
-  for (const i in data) form.value[i] = data[i]
-  open()
-}
-const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
-
-function settingOrdered() {
-  columns.value = Object.assign(props.modelValue)
-  if (props.crud.openViewOrdered) {
-    columns.value.forEach((item, index) => {
-      if (!columns.value[index].order)
-        columns.value[index].order = 0
-    })
-
-    for (let i = 0; i < columns.value.length; i++) {
-      for (let j = 0; j < columns.value.length; j++) {
-        if (columns.value[j].order > columns.value[i].order) {
-          let temp = Object.assign(columns.value[i])
-          columns.value[i] = Object.assign(columns.value[j])
-          columns.value[j] = Object.assign(temp)
-          temp = null
-        }
-      }
-    }
-  }
-}
-
-function init() {
-  dataLoading.value = true
-  const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
-  const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
-  const arrayDefault = ['checkbox', 'user-select', 'form-group']
-  if (columns.value.length > 0) {
-    let cascaders = []
-    columns.value.forEach((item) => {
-      if (item.cascaderItem && item.cascaderItem.length > 0)
-        cascaders = concat(cascaders, item.cascaderItem)
-
-      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex])
-        app.component(item.dataIndex, item.component)
-    })
-    columns.value.map(async (item) => {
-      if (!formItemShow(item) || ['__index', '__operation'].includes(item.dataIndex))
-        return
-      // 针对带点的数据处理
-      if (item.dataIndex.includes('.'))
-        form.value[item.dataIndex] = get(form.value, item.dataIndex)
-
-      // add 默认值处理
-      if (currentAction.value === 'add') {
-        form.value[item.dataIndex] = undefined
-        if (item.addDefaultValue && isFunction(item.addDefaultValue))
-          form.value[item.dataIndex] = await item.addDefaultValue(form.value)
-        else if (item.addDefaultValue)
-          form.value[item.dataIndex] = item.addDefaultValue
-        else if (arrayDefault.includes(item.formType))
-          form.value[item.dataIndex] = []
-      }
-      // edit 默认值处理
-      if (currentAction.value === 'edit') {
-        if (item.editDefaultValue && isFunction(item.editDefaultValue))
-          form.value[item.dataIndex] = await item.editDefaultValue(form.value)
-        else if (typeof item.editDefaultValue != 'undefined')
-          form.value[item.dataIndex] = item.editDefaultValue
-      }
-      // 针对联动数据加载回显
-      if (item.cascaderItem || item.childrenCascaderItem || item.cascaderFormTable)
-        handlerCascader(form.value[item.dataIndex], item)
-
-      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
-        if (item.dict.name) {
-          const response = await commonApi.getDict(item.dict.name)
-          if (response.data)
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-        }
-        else if (item.dict.url) {
-          const response = await requestDict(
-            item.dict.url,
-            item.dict.method || 'GET',
-            item.dict.params || {},
-            item.dict.body || {},
-          )
-          if (response.data)
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-        }
-        else if (item.dict.data) {
-          if (isArray(item.dict.data)) {
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
-          }
-          else if (isFunction(item.dict.data)) {
-            const response = await item.dict.data()
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
-          }
-        }
-      }
-    })
-    const obj = []
-    for (const name in form.value) {
-      columns.value.forEach((item) => {
-        if (item.dataIndex === name && item.control && isFunction(item.control))
-          obj.push(item.control(form.value[name], form.value))
-      })
-    }
-    obj.forEach((changItem) => {
-      columns.value.forEach((item, idx) => {
-        for (const name in changItem) {
-          if (name === item.dataIndex)
-            columns.value[idx] = Object.assign(item, changItem[name] || {})
-        }
-      })
-    })
-  }
-  dataLoading.value = false
-}
-function handlerCascader(val, column) {
-  if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
-    dataLoading.value = true
-    column.cascaderItem.map(async (name) => {
-      const dict = columns.value.filter(col => col.dataIndex === name && col.dict)[0].dict
-      if (currentAction.value === 'add')
-        form.value[name] = undefined
-      if (dict && dict.url && dict.props) {
-        let response
-        if (dict && dict.url.indexOf('{{key}}') > 0) {
-          response = await requestDict(dict.url.replace('{{key}}', val), dict.method || 'GET', dict.params || {}, dict.data || {})
-        }
-        else {
-          const temp = { key: val }
-          const params = Object.assign(dict.params || {}, temp)
-          const data = Object.assign(dict.data || {}, temp)
-          response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
-        }
-        if (response.data && response.code === 200) {
-          formDictData.value[name] = response.data.map((dicItem) => {
-            return {
-              label: dicItem[(dict.props && dict.props.label) || 'label'],
-              value: dicItem[(dict.props && dict.props.value) || 'value'],
-            }
-          })
-        }
-        else {
-          Message.error(`字典联动请求失败：${name}`)
-          console.error(response)
-        }
-      }
-    })
-    dataLoading.value = false
-  }
-  else if (column.cascaderFormTable && isArray(column.cascaderFormTable) && column.cascaderFormTable.length > 0 && val) {
-    column.cascaderFormTable.map(name => formTableKeys.value[name] = val)
-  }
-  else if (column.childrenCascaderItem && isArray(column.childrenCascaderItem) && column.childrenCascaderItem.length > 0 && val) {
-    dataLoading.value = true
-    column.childrenCascaderItem.map(async (name) => {
-      if (name.includes('.')) {
-        const field = name.split('.')
-        formTableKeys.value[field[0]] = formTableKeys.value[field[0]] ?? {}
-        formTableKeys.value[field[0]][field[1]] = val
-      }
-    })
-    dataLoading.value = false
-  }
-}
-
-function formItemShow(item) {
-  if (currentAction.value === 'add' && (typeof item.addDisplay == 'undefined' || item.addDisplay))
-    return true
-
-  if (currentAction.value === 'edit' && (typeof item.editDisplay == 'undefined' || item.editDisplay))
-    return true
-
-  return false
-}
-
-function formItemDisabled(item) {
-  if (currentAction.value === 'add' && item.addDisabled)
-    return true
-
-  if (currentAction.value === 'edit' && item.editDisabled)
-    return true
-
-  return false
-}
-function formItemReadonly(item) {
-  if (currentAction.value === 'add' && item.addReadonly)
-    return true
-
-  if (currentAction.value === 'edit' && item.editReadonly)
-    return true
-
-  return false
-}
-
-function toRules(rules) {
-  if (!rules)
-    return []
-
-  if (Array.isArray(rules))
-    return rules.map(v => ({ ...v }))
-
-  if (!rules.validator && isFunction(rules.validatorFormData)) {
-    rules.validator = (value, cb) => {
-      rules.validatorFormData(value, cb, form.value)
-    }
-  }
-  return { ...rules }
-}
-
-function getRules(item) {
-  if (currentAction.value === 'add')
-    return toRules(item.addRules ? item.addRules : item.rules || [])
-
-  if (currentAction.value === 'edit')
-    return toRules(item.editRules ? item.editRules : item.rules || [])
-}
-
-function getComponent(item) {
-  if (!item.formType)
-    return 'a-input'
-
-  if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType))
-    return `a-${item.formType}-picker`
-
-  switch (item.formType) {
-    case 'upload':
-      return MaUpload
-    case 'select-user':
-      return MaUser
-    case 'editor':
-      return MaEditor
-    case 'code-editor':
-      return MaCodeEditor
-    case 'icon':
-      return MaIcon
-    case 'user-info':
-      return MaUserInfo
-    case 'city-linkage':
-      return MaCityLinkage
-    case 'select-resource':
-      return MaResourceButton
-    case 'SelectCourse':
-      return SelectCourse
-    case 'SelectCourseOne':
-      return SelectCourseOne
-    case 'SelectTable':
-      return SelectTable
-    case 'SelectUsers':
-      return SelectUsers
-    case 'SelectTag':
-      return SelectTag
-    case 'SelectResource':
-      return SelectResource
-    case 'SelectCourseQuestion':
-      return SelectCourseQuestion
-    case 'QiniuUpload':
-      return QiniuUpload
-    default:
-      return `a-${item.formType}`
-  }
-}
-defineExpose({ add, edit })
-</script>
