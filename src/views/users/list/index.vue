@@ -366,7 +366,7 @@ async function handleClipboard() {
         </a-link>
       </template>
       <template #formBeforeButtons>
-        <a-button v-if="[2, 3].includes(userId)" @click="handleClipboard">
+        <a-button v-if="[2].includes(userId)" @click="handleClipboard">
           解析剪贴板
         </a-button>
       </template>
