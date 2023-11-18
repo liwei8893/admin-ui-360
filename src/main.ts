@@ -10,6 +10,8 @@ import pinia from './store'
 import directives from './directives'
 import i18n from '@/i18n'
 import { initPackages } from '@/libs/init'
+import '@unocss/reset/tailwind-compat.css'
+import 'virtual:uno.css'
 
 // 官方样式
 import '@arco-design/web-vue/dist/arco.css'
@@ -17,7 +19,8 @@ import '@arco-design/web-vue/dist/arco.css'
 // MineAdmin样式
 // import '@arco-themes/vue-mine-admin/index.less'
 import './style/skin.less'
-import './style/index.css'
+
+// import './style/index.css'
 import './style/global.less'
 
 import * as maIcons from '@/assets/ma-icons'

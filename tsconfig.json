@@ -1,12 +1,8 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
   "compilerOptions": {
-    "isolatedModules": true,
-    "skipLibCheck": true,
-    "allowJs": true,
-    "noImplicitAny": false,
     "baseUrl": ".",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "paths": {
       "@/*": [
         "src/*"
@@ -24,8 +20,17 @@
     },
     "types": [
       "vite/client"
-    ]
+    ],
+    "allowJs": true,
+    "noImplicitAny": false,
+    "isolatedModules": true,
+    "skipLibCheck": true
   },
+  "references": [
+    {
+      "path": "./tsconfig.node.json"
+    }
+  ],
   "include": [
     "src/**/*.vue",
     "src/**/*.ts",
@@ -33,10 +38,5 @@
     "types/*.d.ts",
     "components.d.ts",
     "auto-imports.d.ts"
-  ],
-  "references": [
-    {
-      "path": "./tsconfig.node.json"
-    }
   ]
 }

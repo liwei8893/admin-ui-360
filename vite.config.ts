@@ -1,4 +1,5 @@
 import { URL, fileURLToPath } from 'node:url'
+import process from 'node:process'
 import type { ConfigEnv, UserConfig } from 'vite'
 import { loadEnv } from 'vite'
 import { createViteBuild, createVitePlugins, wrapperEnv } from './build'
@@ -21,7 +22,6 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
     server: {
       host: '0.0.0.0',
       port: VITE_APP_PORT,
-      https: false,
     },
   }
 }
