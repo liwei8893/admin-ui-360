@@ -1,18 +1,3 @@
-<template>
-  <div>
-    <input
-      v-show="false"
-      ref="inputRef"
-      type="file"
-      accept=".xlsx, .xls"
-      @change="handleInputClick"
-    >
-    <div @click="handleUpload">
-      <slot />
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import * as XLSX from 'xlsx'
 import type { ExcelData } from '@cps/excel'
@@ -26,12 +11,12 @@ const { timeZone = 8, isReturnFile = false, dateFormat = '' } = defineProps<{
 const emit = defineEmits(['success', 'error'])
 
 const inputRef = ref<HTMLInputElement | null>(null)
-const loadingRef = ref<Boolean>(false)
+const loadingRef = ref<boolean>(false)
 
 /**
  * @description: 第一行作为头部
  */
-const getHeaderRow = (sheet: XLSX.WorkSheet) => {
+function getHeaderRow(sheet: XLSX.WorkSheet) {
   if (!sheet || !sheet['!ref'])
     return []
   const headers: string[] = []
@@ -55,7 +40,7 @@ const getHeaderRow = (sheet: XLSX.WorkSheet) => {
 /**
  * @description: 获得excel数据
  */
-const getExcelData = (workbook: XLSX.WorkBook) => {
+function getExcelData(workbook: XLSX.WorkBook) {
   const excelData: ExcelData[] = []
   for (const sheetName of workbook.SheetNames) {
     const worksheet = workbook.Sheets[sheetName]
@@ -91,7 +76,7 @@ const getExcelData = (workbook: XLSX.WorkBook) => {
 /**
  * @description: 读取excel数据
  */
-const readerData = (rawFile: File) => {
+function readerData(rawFile: File) {
   loadingRef.value = true
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -117,7 +102,7 @@ const readerData = (rawFile: File) => {
   })
 }
 
-const upload = async (rawFile: File) => {
+async function upload(rawFile: File) {
   const inputRefDom = unref(inputRef)
   if (inputRefDom) {
     // fix can't select the same excel
@@ -129,7 +114,7 @@ const upload = async (rawFile: File) => {
 /**
  * @description: 触发选择文件管理器
  */
-const handleInputClick = (e: Event) => {
+function handleInputClick(e: Event) {
   const files = e && (e.target as HTMLInputElement).files
   const rawFile = files && files[0] // only setting files[0]
   if (!rawFile)
@@ -144,7 +129,7 @@ const handleInputClick = (e: Event) => {
 /**
  * @description: 点击上传按钮
  */
-const handleUpload = () => {
+function handleUpload() {
   const inputRefDom = unref(inputRef)
   inputRefDom && inputRefDom.click()
 }
@@ -153,6 +138,21 @@ const handleUpload = () => {
 <script lang="ts">
 export default { name: 'ImportExcel' }
 </script>
+
+<template>
+  <div>
+    <input
+      v-show="false"
+      ref="inputRef"
+      type="file"
+      accept=".xlsx, .xls"
+      @change="handleInputClick"
+    >
+    <div @click="handleUpload">
+      <slot />
+    </div>
+  </div>
+</template>
 
 <style scoped>
 
