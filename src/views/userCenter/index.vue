@@ -71,7 +71,7 @@ export default { name: 'UserCenter' }
     </div>
 
     <a-layout-content class="block lg:flex lg:justify-between">
-      <div class="ma-content-block w-full lg:w-6/12 mt-3 p-4">
+      <div class="ma-content-block mt-3 w-full p-4 lg:w-6/12">
         <a-tabs type="rounded">
           <a-tab-pane key="info" title="个人资料">
             <UserInfomation />
@@ -81,10 +81,10 @@ export default { name: 'UserCenter' }
           </a-tab-pane>
         </a-tabs>
       </div>
-      <div class="ma-content-block w-full lg:w-6/12 mt-3 p-4 ml-0 lg:ml-3">
+      <div class="ma-content-block ml-0 mt-3 w-full p-4 lg:ml-3 lg:w-6/12">
         <a-tabs type="rounded">
           <a-tab-pane key="login-log" title="登录日志">
-            <a-timeline class="pl-5 mt-3">
+            <a-timeline class="mt-3 pl-5">
               <a-timeline-item
                 v-for="(item, idx) in loginLogList"
                 :key="idx"
@@ -95,7 +95,7 @@ export default { name: 'UserCenter' }
             </a-timeline>
           </a-tab-pane>
           <a-tab-pane key="operation-log" title="操作日志">
-            <a-timeline class="pl-5 mt-3">
+            <a-timeline class="mt-3 pl-5">
               <a-timeline-item
                 v-for="(item, idx) in operationLogList"
                 :key="idx"
