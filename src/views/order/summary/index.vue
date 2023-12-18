@@ -1,20 +1,3 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" v-model:selected-keys="selecteds" :crud="crud" :columns="columns">
-      <template #tableAfterButtons>
-        <MaUser v-model="adminIds" v-auth="['order:summary:setSummaryAdmin']" only-id text="分配用户" :row-selection="{ type: 'radio' }" :request-params="{ role_id: 'HDRY' }" @success="onAssign" />
-      </template>
-      <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['order:summary:save']" type="primary" @click="onAudit(record)">
-          核单
-        </a-link>
-      </template>
-    </MaCrud>
-    <FormModal @register="registerModal" @success="handleSuccess" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
@@ -63,3 +46,20 @@ function handleSuccess() {
 <script lang="tsx">
 export default { name: 'order:summary' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" v-model:selected-keys="selecteds" :crud="crud" :columns="columns">
+      <template #tableAfterButtons>
+        <MaUser v-model="adminIds" v-auth="['order:summary:setSummaryAdmin']" only-id text="分配用户" :row-selection="{ type: 'radio' }" :request-params="{ role_id: 'HDRY' }" @success="onAssign" />
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['order:summary:save']" type="primary" @click="onAudit(record)">
+          核单
+        </a-link>
+      </template>
+    </MaCrud>
+    <FormModal @register="registerModal" @success="handleSuccess" />
+  </div>
+</template>

@@ -97,9 +97,9 @@ export const ListColumns: Readonly<BasicColumn[]> = [
       const color = record.summary_status_count ? 'arcoblue' : 'red'
       const label = record.summary_status_count ? '已完成' : '未完成'
       return (
-          <A-Tag color={color} bordered>
-            {label}
-          </A-Tag>
+        <A-Tag color={color} bordered>
+          {label}
+        </A-Tag>
       )
     },
     width: 100,
@@ -148,7 +148,7 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'range',
     hide: false,
     search: true,
-    searchDefaultValue: [dateUtil().startOf('month').format('YYYY-MM-DD'), dateUtil().endOf('month').format('YYYY-MM-DD')],
+    searchDefaultValue: [dateUtil().format('YYYY-MM-DD'), dateUtil().format('YYYY-MM-DD')],
     width: 180,
   },
   {

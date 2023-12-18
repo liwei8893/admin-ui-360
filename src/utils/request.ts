@@ -85,7 +85,7 @@ function filterNonNull(obj) {
 }
 /**
  * @description 创建请求方法
- * @param {Object} service axios 实例
+ * @param {object} service axios 实例
  */
 function createRequest(service) {
   return function (config) {
@@ -99,7 +99,7 @@ function createRequest(service) {
         'Content-Type': get(config, 'headers.Content-Type', 'application/json;charset=UTF-8'),
       },
 
-      timeout: 10000,
+      timeout: 60000,
       baseURL: env.VITE_APP_OPEN_PROXY === 'true' ? env.VITE_APP_PROXY_PREFIX : env.VITE_APP_BASE_URL,
       data: {},
     }
