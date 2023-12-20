@@ -27,8 +27,7 @@ export function dataURLtoBlob(base64Buf: string): Blob {
  * @param url
  * @param mineType
  */
-export function urlToBase64(url: string,
-  mineType?: string): Promise<string> {
+export function urlToBase64(url: string, mineType?: string): Promise<string> {
   return new Promise((resolve, reject) => {
     let canvas = document.createElement('CANVAS') as Nullable<HTMLCanvasElement>
     const ctx = canvas!.getContext('2d')
@@ -58,10 +57,7 @@ export function urlToBase64(url: string,
  * @param {*} mime
  * @param {*} bom
  */
-export function downloadByData(data: BlobPart,
-  filename: string,
-  mime?: string,
-  bom?: BlobPart) {
+export function downloadByData(data: BlobPart, filename: string, mime?: string, bom?: BlobPart) {
   const blobData = typeof bom !== 'undefined' ? [bom, data] : [data]
   const blob = new Blob(blobData, { type: mime || 'application/octet-stream' })
 
@@ -86,10 +82,7 @@ export function downloadByData(data: BlobPart,
  * @param mime
  * @param bom
  */
-export function downloadByBase64(buf: string,
-  filename: string,
-  mime?: string,
-  bom?: BlobPart) {
+export function downloadByBase64(buf: string, filename: string, mime?: string, bom?: BlobPart) {
   const base64Buf = dataURLtoBlob(buf)
   downloadByData(base64Buf, filename, mime, bom)
 }
@@ -101,10 +94,7 @@ export function downloadByBase64(buf: string,
  * @param mime
  * @param bom
  */
-export function downloadByOnlineUrl(url: string,
-  filename: string,
-  mime?: string,
-  bom?: BlobPart) {
+export function downloadByOnlineUrl(url: string, filename: string, mime?: string, bom?: BlobPart) {
   urlToBase64(url).then((base64) => {
     downloadByBase64(base64, filename, mime, bom)
   })
@@ -116,11 +106,11 @@ export function downloadByOnlineUrl(url: string,
  */
 export function downloadByExcel(res) {
   // //从response的headers中获取filename, 后端response.setHeader("Content-disposition", "attachment; filename=xxxx.docx") 设置的文件名;
-  const pat = /filename=([^;]+\.[^\.;]+);*/
+  const pat = /filename=([^;]+\.[^.;]+);*/
   const contentDisposition = decodeURI(res.headers['content-disposition'])
   const result = pat.exec(contentDisposition)
   let fileName = result?.[1]
-  fileName = fileName?.replace(/\"/g, '') ?? '下载文件'
+  fileName = fileName?.replace(/"/g, '') ?? '下载文件'
   downloadByData(res.data, fileName, res.headers['content-type'])
 }
 

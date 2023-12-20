@@ -7,7 +7,9 @@
     "dev": "vite --open",
     "build": "vite build",
     "preview": "vite preview",
-    "check-type": "vue-tsc --noEmit"
+    "check-type": "vue-tsc --noEmit",
+    "oxlint": "oxlint",
+    "oxlint-fix": "oxlint --fix"
   },
   "dependencies": {
     "@arco-design/color": "^0.4.0",
@@ -58,6 +60,7 @@
     "eslint": "8.54.0",
     "eslint-plugin-tailwindcss": "^3.13.0",
     "less": "^4.2.0",
+    "oxlint": "^0.0.21",
     "postcss": "^8.4.32",
     "postcss-import": "^15.1.0",
     "typescript": "^5.3.3",

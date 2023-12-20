@@ -92,25 +92,27 @@ export const SignupColumns: Readonly<BasicColumn[]> = [
       }
       const slots = {
         header: () => {
-          return <div>
-                        <a-checkbox-group onChange={value => headerChange(value)}>
-                    <a-checkbox value={1}>小</a-checkbox>
-                        <a-checkbox value={2}>初</a-checkbox>
-                        <a-checkbox value={3}>高</a-checkbox>
-                        </a-checkbox-group>
-                        </div>
+          return (
+            <div>
+              <a-checkbox-group onChange={value => headerChange(value)}>
+                <a-checkbox value={1}>小</a-checkbox>
+                <a-checkbox value={2}>初</a-checkbox>
+                <a-checkbox value={3}>高</a-checkbox>
+              </a-checkbox-group>
+            </div>
+          )
         },
       }
       return (
-                <A-Select v-model={record.grade} v-slots={slots} placeholder="请选择年级" multiple max-tag-count={1}>
-                {['小学', '初中', '高中'].map((grade, index) => (
-                <a-optgroup label={grade}>
-                {dictStore.getGradeDict.filter(f => gradeMap[index].includes(f.key)).map(item => (
-                        <A-Option value={item.key}>{item.title}</A-Option>
-                ))}
+        <A-Select v-model={record.grade} v-slots={slots} placeholder="请选择年级" multiple max-tag-count={1}>
+          {['小学', '初中', '高中'].map((grade, index) => (
+            <a-optgroup label={grade} key={grade}>
+              {dictStore.getGradeDict.filter(f => gradeMap[index].includes(f.key)).map(item => (
+                <A-Option key={item.key} value={item.key}>{item.title}</A-Option>
+              ))}
             </a-optgroup>
-                ))}
-            </A-Select>
+          ))}
+        </A-Select>
       )
     },
   },
@@ -122,11 +124,11 @@ export const SignupColumns: Readonly<BasicColumn[]> = [
     width: 190,
     customRender: ({ record }) => {
       return (
-                <A-Select v-model={record.subject} placeholder="请选择科目" multiple max-tag-count={1}>
-                {dictStore.getSubjectDict.map(item => (
-                        <A-Option value={item.key}>{item.title}</A-Option>
-                ))}
-            </A-Select>
+        <A-Select v-model={record.subject} placeholder="请选择科目" multiple max-tag-count={1}>
+          {dictStore.getSubjectDict.map(item => (
+            <A-Option key={item.key} value={item.key}>{item.title}</A-Option>
+          ))}
+        </A-Select>
       )
     },
   },
