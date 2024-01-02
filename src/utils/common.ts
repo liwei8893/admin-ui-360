@@ -5,10 +5,10 @@ import useClipboard from 'vue-clipboard3'
 import checkAuth from '@/directives/auth/auth'
 import checkRole from '@/directives/role/role'
 import router from '@/router'
-import { useTagStore, useKeepAliveStore } from '@/store'
+import { useKeepAliveStore, useTagStore } from '@/store'
 import tool from '@/utils/tool'
 
-export const refreshTag = () => {
+export function refreshTag() {
   const route = router.currentRoute.value
   const keepStore = useKeepAliveStore()
   NProgress.start()
@@ -21,14 +21,14 @@ export const refreshTag = () => {
   })
 }
 
-export const addTag = (tag) => {
+export function addTag(tag) {
   const tagStore = useTagStore()
   const keepStore = useKeepAliveStore()
   tagStore.addTag(tag)
   keepStore.addKeepAlive(tag)
 }
 
-export const closeTag = (tag) => {
+export function closeTag(tag) {
   const tagStore = useTagStore()
   const keepStore = useKeepAliveStore()
   const t = tagStore.removeTag(tag)
@@ -36,15 +36,15 @@ export const closeTag = (tag) => {
   router.push({ path: t.path, query: tool.getRequestParams(t.path) })
 }
 
-export const success = (title, content) => {
+export function success(title, content) {
   Notification.success({ title, content, closable: true })
 }
 
-export const info = (title, content) => {
+export function info(title, content) {
   Notification.info({ title, content, closable: true })
 }
 
-export const error = (title, content) => {
+export function error(title, content) {
   Notification.error({ title, content, closable: true })
 }
 
@@ -55,7 +55,7 @@ export const auth = name => checkAuth(name)
 export const role = name => checkRole(name)
 
 // 复制
-export const copy = (text) => {
+export function copy(text) {
   try {
     useClipboard().toClipboard(text)
     Message.success('已成功复制到剪切板')
@@ -95,7 +95,7 @@ function transitionJsonToString(jsonObj, callback?: AnyFunction<void>) {
   return _jsonObj
 }
 
-export const formatJson = (jsonObj, callback?: AnyFunction<void>) => {
+export function formatJson(jsonObj, callback?: AnyFunction<void>) {
   // 正则表达式匹配规则变量
   // const reg = null
   // 转换后的字符串变量
@@ -118,20 +118,20 @@ export const formatJson = (jsonObj, callback?: AnyFunction<void>) => {
   // 将jsonString字符串内容通过\r\n符分割成数组
   let jsonArray: any[] = []
   // 正则匹配到{,}符号则在两边添加回车换行
-  jsonString = jsonString.replace(/([\{\}])/g, '\r\n$1\r\n')
+  jsonString = jsonString.replace(/([{}])/g, '\r\n$1\r\n')
   // 正则匹配到[,]符号则在两边添加回车换行
   jsonString = jsonString.replace(/([\[\]])/g, '\r\n$1\r\n')
   // 正则匹配到,符号则在两边添加回车换行
-  jsonString = jsonString.replace(/(\,)/g, '$1\r\n')
+  jsonString = jsonString.replace(/(,)/g, '$1\r\n')
   // 正则匹配到要超过一行的换行需要改为一行
   jsonString = jsonString.replace(/(\r\n\r\n)/g, '\r\n')
   // 正则匹配到单独处于一行的,符号时需要去掉换行，将,置于同行
-  jsonString = jsonString.replace(/\r\n\,/g, ',')
+  jsonString = jsonString.replace(/\r\n,/g, ',')
   // 特殊处理双引号中的内容
   jsonArray = jsonString.split('\r\n')
   jsonArray.forEach((node, index) => {
     // 获取当前字符串段中"的数量
-    const num = node.match(/\"/g) ? node.match(/\"/g).length : 0
+    const num = node.match(/"/g) ? node.match(/"/g).length : 0
     // 判断num是否为奇数来确定是否需要特殊处理
     if (num % 2 && !_indexStart)
       _indexStart = index
@@ -161,9 +161,9 @@ export const formatJson = (jsonObj, callback?: AnyFunction<void>) => {
   // 奖处理后的数组通过\r\n连接符重组为字符串
   jsonString = jsonArray.join('\r\n')
   // 将匹配到:后为回车换行加大括号替换为冒号加大括号
-  jsonString = jsonString.replace(/\:\r\n\{/g, ':{')
+  jsonString = jsonString.replace(/:\r\n\{/g, ':{')
   // 将匹配到:后为回车换行加中括号替换为冒号加中括号
-  jsonString = jsonString.replace(/\:\r\n\[/g, ':[')
+  jsonString = jsonString.replace(/:\r\n\\r\n\[/g, ':[')
   // 将上述转换后的字符串再次以\r\n分割成数组
   jsonArray = jsonString.split('\r\n')
   // 将转换完成的字符串根据PADDING值来组合成最终的形态
@@ -180,9 +180,9 @@ export const formatJson = (jsonObj, callback?: AnyFunction<void>) => {
     }
     else if (
       item.match(/\}$/)
-            || item.match(/\]$/)
-            || item.match(/\},$/)
-            || item.match(/\],$/)
+      || item.match(/\]$/)
+      || item.match(/\},$/)
+      || item.match(/\],$/)
     ) {
       // 匹配到以}和]结尾的时候indent减1
       if (pad !== 0)
@@ -201,7 +201,7 @@ export const formatJson = (jsonObj, callback?: AnyFunction<void>) => {
   return formatted.trim()
 }
 
-export const handlerProps = (allowType, item, tmpArr) => {
+export function handlerProps(allowType, item, tmpArr) {
   let data = []
   const tran = {}
   const colors = {}

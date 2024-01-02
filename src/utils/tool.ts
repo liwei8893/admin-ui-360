@@ -2,7 +2,7 @@ import CryptoJS from 'crypto-js'
 import uploadConfig from '@/config/upload'
 import CityLinkageJson from '@/components/ma-cityLinkage/lib/city.json'
 
-const typeColor = (type = 'default') => {
+function typeColor(type = 'default') {
   let color = ''
   switch (type) {
     case 'default':
@@ -98,7 +98,7 @@ const cookie = {
     let cookieStr = `${name}=${encodeURIComponent(value)}`
     if (cfg.expires) {
       const exp = new Date()
-      exp.setTime(exp.getTime() + parseInt(cfg.expires) * 1000)
+      exp.setTime(exp.getTime() + Number.parseInt(cfg.expires) * 1000)
       cookieStr += `;expires=${exp.toUTCString()}`
     }
     if (cfg.path)
@@ -124,7 +124,7 @@ const cookie = {
 }
 
 /* Fullscreen */
-const screen = (element) => {
+function screen(element) {
   const el = document as any
   const isFull = !!(
     el.webkitIsFullScreen
@@ -155,7 +155,7 @@ const screen = (element) => {
 }
 
 // 城市代码翻译成名称
-const cityToCode = (province, city = undefined, area = undefined, split = ' / ') => {
+function cityToCode(province, city = undefined, area = undefined, split = ' / ') {
   try {
     const provinceData = CityLinkageJson.filter(item => province === item.code)[0]
     if (!city)
@@ -176,12 +176,12 @@ const cityToCode = (province, city = undefined, area = undefined, split = ' / ')
 }
 
 /* 复制对象 */
-const objCopy = (obj) => {
+function objCopy(obj) {
   return JSON.parse(JSON.stringify(obj))
 }
 
 /* 日期格式化 */
-const dateFormat = (date, fmt = 'yyyy-MM-dd hh:mm:ss', isDefault = '-') => {
+function dateFormat(date, fmt = 'yyyy-MM-dd hh:mm:ss', isDefault = '-') {
   if (date.toString().length === 10)
     date = date * 1000
 
@@ -210,7 +210,7 @@ const dateFormat = (date, fmt = 'yyyy-MM-dd hh:mm:ss', isDefault = '-') => {
 }
 
 /* 千分符 */
-const groupSeparator = (num) => {
+function groupSeparator(num) {
   num = `${num}`
   if (!num.includes('.'))
     num += '.'
@@ -222,7 +222,7 @@ const groupSeparator = (num) => {
     .replace(/\.$/, '')
 }
 
-const md5 = (str) => {
+function md5(str) {
   return CryptoJS.MD5(str).toString()
 }
 
@@ -252,7 +252,7 @@ const aes = {
   },
 }
 
-const capsule = (title, info, type = 'primary') => {
+function capsule(title, info, type = 'primary') {
   // eslint-disable-next-line no-console
   console.log(
     `%c ${title} %c ${info} %c`,
@@ -262,7 +262,7 @@ const capsule = (title, info, type = 'primary') => {
   )
 }
 
-const formatSize = (size) => {
+function formatSize(size) {
   if (typeof size == 'undefined')
     return '0'
 
@@ -275,7 +275,7 @@ const formatSize = (size) => {
   return Math.round(size) + units[index]
 }
 
-const download = (res, downName = '') => {
+function download(res, downName = '') {
   const aLink = document.createElement('a')
   const blob = new Blob([res.data], { type: res.headers['content-type'].replace(';charset=utf8', '') })
 
@@ -302,7 +302,7 @@ const download = (res, downName = '') => {
  * @param {*} data
  * @param {*} isPrefix
  */
-const httpBuild = (data, isPrefix = false) => {
+function httpBuild(data, isPrefix = false) {
   const prefix = isPrefix ? '?' : ''
   const _result: string[] = []
   for (const key in data) {
@@ -324,7 +324,7 @@ const httpBuild = (data, isPrefix = false) => {
   return _result.length ? prefix + _result.join('&') : ''
 }
 
-const getRequestParams = (url) => {
+function getRequestParams(url) {
   const theRequest = {}
   if (url.includes('?')) {
     const params = url.split('?')[1].split('&')
@@ -336,7 +336,7 @@ const getRequestParams = (url) => {
   return theRequest
 }
 
-const attachUrl = (path, defaultStorage = 'QINIU') => {
+function attachUrl(path, defaultStorage = 'QINIU') {
   if (/http/g.test(path))
     return path
 
@@ -346,18 +346,18 @@ const attachUrl = (path, defaultStorage = 'QINIU') => {
 /**
  * 获取token
  */
-const getToken = () => {
+function getToken() {
   return local.get('token')
 }
 /**
  * 转Unix时间戳
  */
 
-const toUnixTime = (date) => {
+function toUnixTime(date) {
   return Math.floor(new Date(date).getTime() / 1000)
 }
 
-const arrSum = (arr) => {
+function arrSum(arr) {
   let sum = 0
   arr.map(item => (sum += item))
   return sum
