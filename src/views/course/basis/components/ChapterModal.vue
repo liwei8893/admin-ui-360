@@ -1,57 +1,8 @@
-<template>
-  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #tableButtons>
-        <a-button
-          v-auth="['course:chapter:save']"
-          type="primary"
-          class="mt-2 w-full lg:mt-0 lg:w-auto"
-          @click="openAdd"
-        >
-          <icon-plus />
-          新增章
-        </a-button>
-      </template>
-      <!-- 操作列 -->
-      <template #operationCell="{ record }">
-        <a-link
-          v-if="record.parent_id === 0"
-          v-auth="['course:chapter:save']"
-          @click="addAction(record)"
-        >
-          <icon-plus /> 新增
-        </a-link>
-        <a-link
-          v-auth="['course:chapter:update']"
-          type="primary"
-          @click="editAction(record)"
-        >
-          <icon-edit /> 编辑
-        </a-link>
-        <a-popconfirm
-          content="确定要删除该数据吗?"
-          position="bottom"
-          @ok="deleteAction(record)"
-        >
-          <a-link
-            v-auth="['course:chapter:delete']"
-            type="primary"
-          >
-            <icon-delete />删除
-          </a-link>
-        </a-popconfirm>
-      </template>
-    </MaCrud>
-    <VideoPreview @register="registerVideoPreviewModal" />
-  </BasicModal>
-</template>
-
 <script lang="tsx" setup>
 import { useModal, useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import BasicModal from '@cps/modal/src/BasicModal.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
-import VideoPreview from '@cps/basic/src/VideoPreview.vue'
 import { Message } from '@arco-design/web-vue'
 import { formatToMinuteSecond } from '@/utils'
 import { useApi } from '@/api'
@@ -171,9 +122,14 @@ const columns = reactive<BasicColumn[]>([
     },
     customRender: ({ record }) => {
       const { course_period } = record
-      return <a-link onClick={() => {
-        openVideoPreviewModal(true, { url: course_period?.qiniu_url })
-      }}>{course_period?.qiniu_url && '查看视频' }</a-link>
+      return (
+        <a-link onClick={() => {
+          openVideoPreviewModal(true, { url: course_period?.qiniu_url })
+        }}
+        >
+          {course_period?.qiniu_url && '查看视频' }
+        </a-link>
+      )
     },
     width: 180,
     search: false,
@@ -297,14 +253,14 @@ function openAdd() {
   columns[0].addDisplay = true
   columns[0].addDefaultValue = 0
   columns[1].addDisplay = true
-  crudRef.value.maCrudForm.add()
+  crudRef.value?.maCrudForm.add()
 }
 
 function addAction(record) {
   handleDisplay(true)
   columns[0].addDefaultValue = record.id
 
-  crudRef.value.maCrudForm.add()
+  crudRef.value?.maCrudForm.add()
 }
 
 function editAction(record) {
@@ -313,26 +269,26 @@ function editAction(record) {
   columns[1].editDisplay = true
   columns[1].editDefaultValue = record.title
 
-  crudRef.value.maCrudForm.edit(record)
+  crudRef.value?.maCrudForm?.edit(record)
 }
 async function deleteAction(record) {
   const { message } = await crud?.delete?.api({ ids: [record.id] })
   Message.success(message || '删除成功！')
-  crudRef.value.refresh()
+  await crudRef.value?.refresh()
 }
-const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
+const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
   const { record } = data
   setModalProps({ fullscreen: true, title: `${record.title}-章节管理` ?? '章节管理' })
   courseBasisId.value = record.id
   crud.requestParams = {
     course_basis_id: record.id,
     withCoursePeriod: true,
-    page: 1,
-    pageSize: 10,
+    // page: 1,
+    // pageSize: 10,
     orderBy: ['serial_num', 'id'],
     orderType: ['asc', 'asc'],
   }
-  crudRef.value.requestData()
+  crudRef.value?.requestData()
 })
 
 async function handleOk() {
@@ -343,6 +299,54 @@ async function handleOk() {
 <script lang="tsx">
 export default { name: 'ChapterModal' }
 </script>
+
+<template>
+  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #tableButtons>
+        <a-button
+          v-auth="['course:chapter:save']"
+          type="primary"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
+          @click="openAdd"
+        >
+          <icon-plus />
+          新增章
+        </a-button>
+      </template>
+      <!-- 操作列 -->
+      <template #operationCell="{ record }">
+        <a-link
+          v-if="record.parent_id === 0"
+          v-auth="['course:chapter:save']"
+          @click="addAction(record)"
+        >
+          <icon-plus /> 新增
+        </a-link>
+        <a-link
+          v-auth="['course:chapter:update']"
+          type="primary"
+          @click="editAction(record)"
+        >
+          <icon-edit /> 编辑
+        </a-link>
+        <a-popconfirm
+          content="确定要删除该数据吗?"
+          position="bottom"
+          @ok="deleteAction(record)"
+        >
+          <a-link
+            v-auth="['course:chapter:delete']"
+            type="primary"
+          >
+            <icon-delete />删除
+          </a-link>
+        </a-popconfirm>
+      </template>
+    </MaCrud>
+    <VideoPreview @register="registerVideoPreviewModal" />
+  </BasicModal>
+</template>
 
 <style scoped>
 

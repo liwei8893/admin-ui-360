@@ -107,7 +107,7 @@ export function useModalInner(callbackFn?: AnyFunction<any>): UseModalInnerRetur
       return
     nextTick(() => {
       callbackFn(data)
-    })
+    }).then()
   })
 
   return [

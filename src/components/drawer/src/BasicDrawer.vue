@@ -1,18 +1,3 @@
-<template>
-  <a-drawer v-bind="getBindValues" @ok="handleOk" @cancel="onClose">
-    <template #header>
-      <slot name="header" />
-    </template>
-    <template #title>
-      <slot name="title" />
-    </template>
-    <slot />
-    <template #footer>
-      <slot name="footer" />
-    </template>
-  </a-drawer>
-</template>
-
 <script lang="ts" setup>
 import type { DrawerInstance, DrawerProps } from './typing'
 import { basicProps } from './props'
@@ -31,13 +16,11 @@ instance && emit('register', drawerInstance, instance.uid)
 
 const visibleRef = ref(false)
 const propsRef = ref(null)
-const getMergeProps = computed((): DrawerProps => {
-  return deepMerge(toRaw(props), unref(propsRef))
-})
+
 const getProps = computed((): DrawerProps => {
   const opt = {
     placement: 'right',
-    ...unref(getMergeProps),
+    ...deepMerge(toRaw(props), unref(propsRef)),
     visible: unref(visibleRef),
   }
   const { isDetail, width } = opt
@@ -94,5 +77,20 @@ function handleOk() {
   emit('ok')
 }
 </script>
+
+<template>
+  <a-drawer v-bind="getBindValues" @ok="handleOk" @cancel="onClose">
+    <template #header>
+      <slot name="header" />
+    </template>
+    <template #title>
+      <slot name="title" />
+    </template>
+    <slot />
+    <template #footer>
+      <slot name="footer" />
+    </template>
+  </a-drawer>
+</template>
 
 <style lang="less"></style>
