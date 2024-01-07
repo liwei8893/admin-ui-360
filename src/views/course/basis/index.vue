@@ -86,6 +86,15 @@ const dictStore = useDictStore()
 const isUpdateAuth = auth('course:basis:update')
 const columns = reactive<BasicColumn[]>([
   {
+    title: 'ID',
+    dataIndex: 'id',
+    formType: 'input',
+    search: false,
+    width: 100,
+    addDisplay: false,
+    editDisplay: false,
+  },
+  {
     title: '标题',
     dataIndex: 'title',
     formType: 'input',
