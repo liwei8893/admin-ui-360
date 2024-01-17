@@ -7,6 +7,60 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup lang="ts">
+import type { BasicCrud } from '@cps/ma-crud/types'
+import { reactive, ref } from 'vue'
+import operLog from '@/api/system/operLog'
+import { formatJson } from '@/utils/common'
+
+defineOptions({ name: 'system:operLog' })
+const crudRef = ref()
+const visible = ref(false)
+const currentRow = ref<Record<string, any>>({ request_data: undefined, response_data: undefined })
+
+function openDetails(record) {
+  currentRow.value = record
+  if (record.request_data.length > 0) {
+    currentRow.value.request_data
+        = !/\\\\/g.test(record.request_data)
+        ? formatJson(currentRow.value.request_data)
+        : currentRow.value.request_data!.replace(/,/g, ',\n')
+  }
+  if (record.response_data.length > 0) {
+    currentRow.value.response_data
+        = !/\\\\/g.test(record.response_data)
+        ? formatJson(currentRow.value.response_data)
+        : currentRow.value.response_data!.replace(/,/g, '\n')
+  }
+  visible.value = true
+}
+
+const crud = reactive<BasicCrud>({
+  beforeRequest(params) {
+    params.withSystemUser = true
+  },
+  api: operLog.getPageList,
+  showIndex: false,
+  searchLabelWidth: '75px',
+  pageLayout: 'fixed',
+  rowSelection: { showCheckedAll: true },
+  requestParams: { orderBy: 'created_at', orderType: 'desc' },
+  delete: { show: true, api: operLog.deletes, auth: ['system:operLog:delete'] },
+})
+
+const columns = reactive([
+  { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
+  { title: '登录用户', dataIndex: 'username', search: true, width: 150 },
+  { title: '用户昵称', dataIndex: 'system_user.nickname', search: false, width: 150 },
+  { title: '业务名称', dataIndex: 'service_name', search: true, width: 150 },
+  { title: '路由', dataIndex: 'router', width: 240, search: true },
+  { title: '登录IP', dataIndex: 'ip', width: 150, search: true },
+  { title: '登录地点', dataIndex: 'ip_location', width: 150 },
+  { title: '状态码', dataIndex: 'response_code', width: 120 },
+  { title: '操作时间', dataIndex: 'created_at', width: 180, search: true, formType: 'range' },
+])
+</script>
+
 <template>
   <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
@@ -105,58 +159,6 @@
     </a-drawer>
   </div>
 </template>
-
-<script setup>
-import { reactive, ref } from 'vue'
-import operLog from '@/api/system/operLog'
-import { formatJson } from '@/utils/common'
-
-const crudRef = ref()
-const visible = ref(false)
-const currentRow = ref({ request_data: undefined, response_data: undefined })
-
-const openDetails = (record) => {
-  currentRow.value = record
-  if (record.request_data.length > 0) {
-    currentRow.value.request_data
-        = !/\\\\/g.test(record.request_data)
-        ? formatJson(currentRow.value.request_data)
-        : currentRow.value.request_data.replace(/,/g, ',\n')
-  }
-  if (record.response_data.length > 0) {
-    currentRow.value.response_data
-        = !/\\\\/g.test(record.response_data)
-        ? formatJson(currentRow.value.response_data)
-        : currentRow.value.response_data.replace(/,/g, '\n')
-  }
-  visible.value = true
-}
-
-const crud = reactive({
-  api: operLog.getPageList,
-  showIndex: false,
-  searchLabelWidth: '75px',
-  pageLayout: 'fixed',
-  rowSelection: { showCheckedAll: true },
-  requestParams: { orderBy: 'created_at', orderType: 'desc' },
-  delete: { show: true, api: operLog.deletes, auth: ['system:operLog:delete'] },
-})
-
-const columns = reactive([
-  { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
-  { title: '登录用户', dataIndex: 'username', search: true, width: 150 },
-  { title: '业务名称', dataIndex: 'service_name', search: true, width: 150 },
-  { title: '路由', dataIndex: 'router', width: 240, search: true },
-  { title: '登录IP', dataIndex: 'ip', width: 150, search: true },
-  { title: '登录地点', dataIndex: 'ip_location', width: 150 },
-  { title: '状态码', dataIndex: 'response_code', width: 120 },
-  { title: '操作时间', dataIndex: 'created_at', width: 180, search: true, formType: 'range' },
-])
-</script>
-
-<script>
-export default { name: 'system:operLog' }
-</script>
 
 <style scoped>
 :deep(.arco-collapse-item-content) {

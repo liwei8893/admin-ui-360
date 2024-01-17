@@ -7,13 +7,18 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<script setup>
+<script setup lang="ts">
+import type { BasicCrud } from '@cps/ma-crud/types'
 import { reactive, ref } from 'vue'
 import loginLog from '@/api/system/loginLog'
 
+defineOptions({ name: 'system:loginLog' })
 const crudRef = ref()
 
-const crud = reactive({
+const crud = reactive<BasicCrud>({
+  beforeRequest(params) {
+    params.withSystemUser = true
+  },
   api: loginLog.getPageList,
   showIndex: false,
   searchLabelWidth: '75px',
@@ -26,6 +31,7 @@ const crud = reactive({
 const columns = reactive([
   { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50, hide: true },
   { title: '登录用户', dataIndex: 'username', search: true, width: 150 },
+  { title: '用户昵称', dataIndex: 'system_user.nickname', search: false, width: 150 },
   {
     title: '登录状态',
     dataIndex: 'status',
@@ -43,12 +49,8 @@ const columns = reactive([
 ])
 </script>
 
-<script>
-export default { name: 'system:loginLog' }
-</script>
-
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
   </div>
