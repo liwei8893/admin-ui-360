@@ -1,33 +1,26 @@
-<!--
- - MineAdmin is committed to providing solutions for quickly building web applications
- - Please view the LICENSE file that was distributed with this source code,
- - For the full copyright and license information.
- - Thank you very much for using MineAdmin.
- -
- - @Author X.Mo<root@imoi.cn>
- - @Link   https://gitee.com/xmo/mineadmin-vue
--->
 <script setup lang="ts">
 import { Message, Modal } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import commonApi from '@/api/common'
+import type { DictModel } from '@/store/modules/dict'
 import dept from '@/api/system/dept'
 import user from '@/api/system/user'
 
 const depts = ref<any[]>([])
-const homePageList = ref([])
+const homePageList = ref<DictModel[]>([])
 const crudRef = ref()
 
 const setHomeVisible = ref(false)
 const userid = ref()
-const homePage = ref('')
+const homePage = ref<string>('')
 
-onMounted(() => {
-  dept.tree().then((res: { data: any[] }) => {
-    depts.value = res.data
-    depts.value.unshift({ label: '所有部门', value: 'all' })
-  })
-  commonApi.getDict('dashboard').then(res => (homePageList.value = res.data))
+onMounted(async () => {
+  const res: { data: any[] } = await dept.tree()
+  depts.value = res.data
+  depts.value.unshift({ label: '所有部门', value: 'all' })
+
+  const dashboard = await commonApi.getDict('dashboard')
+  homePageList.value = dashboard.data
 })
 
 const isRecovery = computed(() => (crudRef.value ? crudRef.value.isRecovery : false))
@@ -61,7 +54,7 @@ function saveHomePage(done) {
   done(true)
 }
 
-function selectOperation(value, id) {
+function selectOperation(value, id, record: Record<string, any> = {}) {
   if (value === 'resetPassword') {
     Modal.info({
       title: '提示',
@@ -83,6 +76,7 @@ function selectOperation(value, id) {
   if (value === 'setHomePage') {
     setHomeVisible.value = true
     userid.value = id
+    homePage.value = record.dashboard || ''
   }
 }
 
@@ -197,6 +191,16 @@ const columns = reactive<BasicColumn[]>([
     addRules: [{ match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: '请输入正确的手机号码' }],
   },
   {
+    title: '默认首页',
+    dataIndex: 'dashboard',
+    formType: 'select',
+    width: 150,
+    search: false,
+    addDisplay: false,
+    editDisplay: false,
+    dict: { name: 'dashboard', props: { label: 'title', value: 'key' }, translation: true },
+  },
+  {
     title: '岗位',
     dataIndex: 'post_ids',
     width: 120,
@@ -294,7 +298,7 @@ export default { name: 'system:user' }
         </template>
         <!-- 操作列扩展 -->
         <template #operationAfterExtend="{ record }">
-          <a-dropdown v-if="record.id !== 1 && !isRecovery" trigger="hover" @select="selectOperation($event, record.id)">
+          <a-dropdown v-if="record.id !== 1 && !isRecovery" trigger="hover" @select="selectOperation($event, record.id, record)">
             <a-link><icon-double-right /> 更多</a-link>
             <template #content>
               <a-doption v-auth="['system:user:cache']" value="updateCache">
