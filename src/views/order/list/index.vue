@@ -1,10 +1,3 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useDictStore } from '@/store'
@@ -61,6 +54,16 @@ const columns = reactive<BasicColumn[]>([
     title: '课程名称',
     dataIndex: 'shop_name',
     formType: 'input',
+    width: 200,
+    search: false,
+    searchSort: 96,
+  },
+  {
+    title: '课程名称',
+    dataIndex: 'shop_id',
+    formType: 'select',
+    dict: { url: '/course/basis/list', translation: true, props: { label: 'title', value: 'id' } },
+    multiple: true,
     width: 200,
     search: true,
     searchSort: 96,
@@ -314,3 +317,10 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'order:list' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
