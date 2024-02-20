@@ -9,11 +9,11 @@ dependencies:
     specifier: ^0.4.0
     version: 0.4.0
   '@arco-design/web-vue':
-    specifier: ^2.54.4
-    version: 2.54.4(vue@3.4.19)
+    specifier: 2.54.2
+    version: 2.54.2(vue@3.4.19)
   '@arco-themes/vue-mine-admin':
     specifier: ^0.0.11
-    version: 0.0.11(@arco-design/web-vue@2.54.4)
+    version: 0.0.11(@arco-design/web-vue@2.54.2)
   '@tinymce/tinymce-vue':
     specifier: ^5.1.1
     version: 5.1.1(vue@3.4.19)
@@ -84,8 +84,8 @@ dependencies:
     specifier: ^0.3.5
     version: 0.3.5(@types/sortablejs@1.15.8)
   vue-echarts:
-    specifier: ^6.6.8
-    version: 6.6.8(echarts@5.5.0)(vue@3.4.19)
+    specifier: ^6.6.9
+    version: 6.6.9(echarts@5.5.0)(vue@3.4.19)
   vue-i18n:
     specifier: ^9.9.1
     version: 9.9.1(vue@3.4.19)
@@ -289,8 +289,8 @@ packages:
       color: 3.2.1
     dev: false
 
-  /@arco-design/web-vue@2.54.4(vue@3.4.19):
-    resolution: {integrity: sha512-6YCqyY8JExuk2JOwJ+KRFy7xwuTvMYKaqaW1HZHKFtINgHPdHkqzBX3qKCK2XkFe2qQpaFJfakauxkGmpWt67g==}
+  /@arco-design/web-vue@2.54.2(vue@3.4.19):
+    resolution: {integrity: sha512-OVE3VvAZudGs0MYffJXIYrtQC29TJ0IcbRB5rh08D/5KUS/gcpEdYEl/cqPkkidhDfoekWMuweYG6VSaX70jnw==}
     peerDependencies:
       vue: ^3.1.0
     dependencies:
@@ -305,12 +305,12 @@ packages:
       vue: 3.4.19(typescript@5.3.3)
     dev: false
 
-  /@arco-themes/vue-mine-admin@0.0.11(@arco-design/web-vue@2.54.4):
+  /@arco-themes/vue-mine-admin@0.0.11(@arco-design/web-vue@2.54.2):
     resolution: {integrity: sha512-m27KS4NuvjY7UphhO9DUMWhye+1YXCTSbLTMSXXxDSLcmAGhBCpZ5UFbhYIwE9m9y2mk3Me6ef7EfYj38qheug==}
     peerDependencies:
       '@arco-design/web-vue': ^2.41.1
     dependencies:
-      '@arco-design/web-vue': 2.54.4(vue@3.4.19)
+      '@arco-design/web-vue': 2.54.2(vue@3.4.19)
     dev: false
 
   /@babel/code-frame@7.23.5:
@@ -4933,8 +4933,8 @@ packages:
       '@types/sortablejs': 1.15.8
     dev: false
 
-  /vue-echarts@6.6.8(echarts@5.5.0)(vue@3.4.19):
-    resolution: {integrity: sha512-3EGrxKGCGjHnkhudRQQ4fkK5iJxxXNQ1fXvSWA/7mzR/oV7BBSHYvC3gDbG/WIW0A/Fcx2H8k5H3NDyWgjyi8g==}
+  /vue-echarts@6.6.9(echarts@5.5.0)(vue@3.4.19):
+    resolution: {integrity: sha512-mojIq3ZvsjabeVmDthhAUDV8Kgf2Rr/X4lV4da7gEFd1fP05gcSJ0j7wa7HQkW5LlFmF2gdCJ8p4Chas6NNIQQ==}
     requiresBuild: true
     peerDependencies:
       '@vue/composition-api': ^1.0.5
