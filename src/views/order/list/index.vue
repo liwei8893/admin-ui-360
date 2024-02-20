@@ -4,6 +4,8 @@ import { useDictStore } from '@/store'
 import { useApi } from '@/api'
 import { dateUtil, formatToDateTime } from '@/utils'
 
+defineOptions({ name: 'order:list' })
+
 const crudRef = ref()
 
 const crud = reactive<BasicCrud>({
@@ -312,10 +314,6 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
   },
 ])
-</script>
-
-<script lang="tsx">
-export default { name: 'order:list' }
 </script>
 
 <template>
