@@ -14,6 +14,7 @@ const crud = reactive<BasicCrud>({
   pk: 'id',
   api: useApi.orders.order.getList,
   isDbClickEdit: false,
+  searchCustomerLayout: true,
   beforeRequest: (params) => {
     params.withOrderGrade = true
     params.withOrderSubject = true
@@ -24,10 +25,10 @@ const crud = reactive<BasicCrud>({
     params.orderType = ['desc']
     params.created_at_time = []
     if (params.created_date?.length === 2) {
-      const tmpTime: string[] = []
-      tmpTime.push(`${params.created_date[0]} ${params?.created_time?.[0] ?? '00:00:00'}`)
-      tmpTime.push(`${params.created_date[1]} ${params?.created_time?.[1] ?? '23:59:59'}`)
-      params.created_at_time = tmpTime
+      // const tmpTime: string[] = []
+      // tmpTime.push(`${params.created_date[0]} ${params?.created_time?.[0] ?? '00:00:00'}`)
+      // tmpTime.push(`${params.created_date[1]} ${params?.created_time?.[1] ?? '23:59:59'}`)
+      params.created_at_time = params.created_date
     }
   },
   afterRequest: (tableData) => {
@@ -68,7 +69,7 @@ const columns = reactive<BasicColumn[]>([
     multiple: true,
     width: 200,
     search: true,
-    searchSort: 96,
+    searchSort: 92,
   },
   {
     title: '用户名称',
@@ -161,26 +162,14 @@ const columns = reactive<BasicColumn[]>([
     title: '创建日期',
     dataIndex: 'created_date',
     formType: 'range',
-    format: 'YYYY-MM-DD',
-    searchDefaultValue: [dateUtil().startOf('month').format('YYYY-MM-DD'), dateUtil().endOf('month').format('YYYY-MM-DD')],
-    hide: true,
-    search: true,
-    width: 180,
-    searchSort: 87,
-  },
-  {
-    title: '创建时间',
-    dataIndex: 'created_time',
-    formType: 'time',
-    timeType: 'time-range',
-    disableConfirm: true,
-    searchDefaultValue: ['00:00:00', '23:59:59'],
-    format: 'HH:mm:ss',
     showTime: true,
+    format: 'YYYY-MM-DD',
+    searchDefaultValue: [`${dateUtil().startOf('month').format('YYYY-MM-DD')} 00:00:00`, `${dateUtil().endOf('month').format('YYYY-MM-DD')} 23:59:59`],
+    searchSpan: 6,
     hide: true,
     search: true,
     width: 180,
-    searchSort: 86,
+    searchSort: 96,
   },
   {
     title: '到期时间',
