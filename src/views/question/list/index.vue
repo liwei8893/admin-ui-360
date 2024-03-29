@@ -1,32 +1,3 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #tableBeforeButtons>
-        <a-button
-          v-auth="['question:list:save']"
-          type="primary"
-          class="mt-2 w-full lg:mt-0 lg:w-auto"
-          @click="openAdd"
-        >
-          <icon-plus />
-          新增
-        </a-button>
-      </template>
-      <template #operationBeforeExtend="{ record }">
-        <a-link
-          v-auth="['question:list:update']"
-          type="primary"
-          @click="editAction(record)"
-        >
-          <icon-edit /> 编辑
-        </a-link>
-      </template>
-    </MaCrud>
-    <QuestionModal @register="registerModal" @success="onModalSuccess" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
@@ -46,19 +17,19 @@ const { question } = useApi
 const dictStore = useDictStore()
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
-const onUpdateSort = async (record) => {
+async function onUpdateSort(record) {
   const res = await question.list.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
 }
 
 const [registerModal, { openModal }] = useModal()
-const openAdd = () => {
+function openAdd() {
   openModal(true, {})
 }
-const editAction = (record) => {
+function editAction(record) {
   openModal(true, { record })
 }
-const onModalSuccess = () => {
+function onModalSuccess() {
   crudRef.value.refresh()
 }
 
@@ -133,15 +104,15 @@ const columns = reactive<BasicColumn[]>([
     width: 125,
     customRender: ({ record }) => {
       return (
-          <A-Input-Number
-              mode="button"
-              size="mini"
-              disabled={!isUpdateAuth}
-              v-model={record.sort}
-              onBlur={() => {
-                onUpdateSort(record)
-              }}
-          />
+        <A-Input-Number
+          mode="button"
+          size="mini"
+          disabled={!isUpdateAuth}
+          v-model={record.sort}
+          onBlur={() => {
+            onUpdateSort(record)
+          }}
+        />
       )
     },
   },
@@ -312,3 +283,32 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #tableBeforeButtons>
+        <a-button
+          v-auth="['question:list:save']"
+          type="primary"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
+          @click="openAdd"
+        >
+          <icon-plus />
+          新增
+        </a-button>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link
+          v-auth="['question:list:update']"
+          type="primary"
+          @click="editAction(record)"
+        >
+          <icon-edit /> 编辑
+        </a-link>
+      </template>
+    </MaCrud>
+    <QuestionModal @register="registerModal" @success="onModalSuccess" />
+  </div>
+</template>

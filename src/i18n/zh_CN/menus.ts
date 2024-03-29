@@ -81,8 +81,13 @@ export default {
   'operation:information': '资讯列表',
   'course:sun': '晒一晒审核',
   'course:talk': '讲一讲审核',
-  // 订单
   'order:audit:order': '报名审核',
+  // 组卷
+  'exam': '组卷管理',
+  'question:examClassify': '试卷分类',
+  'question:exam': '试卷管理',
+
+  // 订单
   'order:audit:renew': '续费审核',
   'order:list:index': '订单列表',
   'order:summary': '核单记录',
