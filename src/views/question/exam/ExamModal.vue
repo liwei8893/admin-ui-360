@@ -39,6 +39,8 @@ const initForm = {
   ],
   // 正确答案 单选A,多选A,B , 问答题为参考答案 , 填空题为规则1完全一致2仅顺序一致3仅供参考4未设置
   right_answer: '',
+  // 状态
+  status: '',
 }
 
 const form = ref({ ...initForm })
@@ -52,6 +54,7 @@ const dictMap = reactive({
     { title: '难', key: 3 },
   ],
   classify_id: [],
+  status: dictStore.getStatusDict,
 })
 async function getClassifyTree() {
   const { data } = await useApi.question.examClassify.tree()
@@ -133,6 +136,13 @@ async function handleOk() {
       <a-form-item label="难度" field="ques_difficulty">
         <a-radio-group v-model="form.ques_difficulty">
           <a-radio v-for="item in dictMap.ques_difficulty" :key="item.key" :value="item.key">
+            {{ item.title }}
+          </a-radio>
+        </a-radio-group>
+      </a-form-item>
+      <a-form-item label="状态" field="status">
+        <a-radio-group v-model="form.status">
+          <a-radio v-for="item in dictMap.status" :key="item.key" :value="item.key">
             {{ item.title }}
           </a-radio>
         </a-radio-group>

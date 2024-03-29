@@ -84,8 +84,8 @@ export default {
   'order:audit:order': '报名审核',
   // 组卷
   'exam': '组卷管理',
-  'question:examClassify': '试卷分类',
-  'question:exam': '试卷管理',
+  'question:examClassify': '组卷分类',
+  'question:exam': '组卷题目',
 
   // 订单
   'order:audit:renew': '续费审核',
