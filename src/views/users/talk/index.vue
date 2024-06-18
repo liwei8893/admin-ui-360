@@ -1,26 +1,10 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #operationCell="{ record }">
-        <a-link @click="onPass(record)">
-          通过
-        </a-link>
-        <a-link status="danger" @click="onReject(record)">
-          拒绝
-        </a-link>
-      </template>
-    </MaCrud>
-    <VideoPreview @register="registerModal" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import { Message } from '@arco-design/web-vue'
 import VideoPreview from '@cps/basic/src/VideoPreview.vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useModal } from '@cps/modal'
+import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 
 const { talk } = useApi.course
@@ -61,7 +45,9 @@ const crud = reactive<BasicCrud>({
   },
   api: talk.getList,
   afterRequest: (data) => {
-    data.forEach((item) => {})
+    data.forEach((item) => {
+      item.created_at = formatToDateTime(item.created_at)
+    })
   },
   add: {
     show: false,
@@ -172,12 +158,13 @@ const columns = reactive<BasicColumn[]>([
     hide: true,
   },
   {
-    title: '',
+    title: '创建时间',
     dataIndex: 'created_at',
-    formType: 'input',
+    formType: 'range',
     addDisplay: false,
     editDisplay: false,
-    hide: true,
+    search: true,
+    width: 180,
   },
   {
     title: '',
@@ -201,3 +188,20 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'course:talk' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationCell="{ record }">
+        <a-link @click="onPass(record)">
+          通过
+        </a-link>
+        <a-link status="danger" @click="onReject(record)">
+          拒绝
+        </a-link>
+      </template>
+    </MaCrud>
+    <VideoPreview @register="registerModal" />
+  </div>
+</template>
