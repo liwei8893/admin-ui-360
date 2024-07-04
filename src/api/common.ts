@@ -5,7 +5,6 @@ import { request as http } from '@/libs/request'
 export default {
   /**
    * 获取用户列表
-   * @returns
    */
   getUserList(params = {}) {
     return request({
@@ -17,7 +16,6 @@ export default {
 
   /**
    * 通过id 列表获取用户基础信息
-   * @returns
    */
   getUserInfoByIds(data = {}) {
     return request({
@@ -29,7 +27,6 @@ export default {
 
   /**
    * 获取部门列表
-   * @returns
    */
   getDeptTreeList(params = {}) {
     return request({
@@ -41,7 +38,6 @@ export default {
 
   /**
    * 获取角色列表
-   * @returns
    */
   getRoleList(params = {}) {
     return request({
@@ -53,7 +49,6 @@ export default {
 
   /**
    * 获取岗位列表
-   * @returns
    */
   getPostList(params = {}) {
     return request({
@@ -65,7 +60,6 @@ export default {
 
   /**
    * 获取公告列表
-   * @returns
    */
   getNoticeList(params = {}) {
     return request({
@@ -77,7 +71,6 @@ export default {
 
   /**
    * 清除所有缓存
-   * @returns
    */
   clearAllCache() {
     return request({
@@ -88,7 +81,6 @@ export default {
 
   /**
    * 获取所有文件
-   * @returns
    */
   getAllFiles(params = {}) {
     return request({
@@ -101,7 +93,6 @@ export default {
   /**
    * 获取上传七牛云token
    * @param params
-   * @returns {*}
    */
   getUploadToken(params) {
     return request({
@@ -113,7 +104,6 @@ export default {
   /**
    * 七牛云上传之后保存附件信息
    * @param data
-   * @returns {*}
    */
   saveUploadInfo(data) {
     return request({
@@ -125,7 +115,6 @@ export default {
 
   /**
    * 上传图片接口
-   * @returns
    */
   uploadImage(data = {}) {
     return request({
@@ -138,7 +127,6 @@ export default {
 
   /**
    * 上传文件接口
-   * @returns
    */
   uploadFile(data = {}) {
     return request({
@@ -151,7 +139,6 @@ export default {
 
   /**
    * 分片上传接口
-   * @returns
    */
   chunkUpload(data = {}) {
     return request({
@@ -164,7 +151,6 @@ export default {
 
   /**
    * 保存网络图片
-   * @returns
    */
   saveNetWorkImage(data = {}) {
     return request({

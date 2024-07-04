@@ -1,4 +1,5 @@
-// Read all environment variable configuration files to process.env
+import process from 'node:process'
+// 读取所有环境变量配置文件以处理.env
 export function wrapperEnv(envConf: Recordable): ViteEnv {
   const ret: any = {}
 

@@ -1,15 +1,11 @@
 import type {
-  VNode,
-  VNodeChild,
-  ComponentPublicInstance,
-  FunctionalComponent,
-  PropType as VuePropType,
   Plugin,
+  PropType as VuePropType,
 } from 'vue'
 
 declare global {
   interface ViteEnv {
-    VITE_APP_PORT: number;
+    VITE_APP_PORT: number
     VITE_APP_ENV: string
     VITE_APP_BASE_URL: string
     VITE_APP_WS_URL: string
@@ -32,7 +28,6 @@ declare global {
   type SFCWithInstall<T> = T & Plugin
   // vue
   type PropType<T> = VuePropType<T>
-  type VueNode = VNodeChild | JSX.Element
 
   export type Writable<T> = {
     -readonly [P in keyof T]: T[P]
@@ -40,10 +35,10 @@ declare global {
 
   type Nullable<T> = T | null
   type Recordable<T = any> = Record<string, T>
-  type ReadonlyRecordable<T = any> = {
+  interface ReadonlyRecordable<T = any> {
     readonly [key: string]: T
   }
-  type Indexable<T = any> = {
+  interface Indexable<T = any> {
     [key: string]: T
   }
   type DeepPartial<T> = {
