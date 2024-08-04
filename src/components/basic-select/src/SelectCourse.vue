@@ -1,17 +1,8 @@
-<template>
-  <div class="w-full">
-    <BasicSelect v-model="tagData" @on-open="openModal" />
-    <BasicModal v-bind="$attrs" @close="closeModal" @ok="handleOk" @register="registerModal">
-      <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
-    </BasicModal>
-  </div>
-</template>
-
 <script lang="tsx" setup>
+import type { TagData } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { useVModel } from '@vueuse/core'
-import BasicSelect from './BasicSelect.vue'
 import { useDictStore } from '@/store'
 import { isMobile } from '@/utils'
 import { useApi } from '@/api'
@@ -22,7 +13,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits(['ok', 'register', 'update:modelValue'])
 const modelValue = useVModel(props, 'modelValue', emit)
-const tagData = ref([])
+const tagData = ref<TagData[]>([])
 
 const selected = ref([])
 
@@ -111,21 +102,27 @@ const columns = reactive<BasicColumn[]>([
 ])
 
 watch(modelValue, () => {
-  if (!crudRef.value.getTableData().length && modelValue.value?.length) {
-    initRecord()
+  if (!modelValue.value?.length)
     return
+
+  initRecord(modelValue.value)
+  if (!crudRef.value.getTableData().length) {
+    selected.value = modelValue.value as never[]
   }
-  const tableData = crudRef.value.getTableData().filter(item => selected.value.includes(item.id as never))
-  tagData.value = tableData.map(item => item.title)
 })
 
-async function initRecord() {
-  const { data } = await useApi.course.basis.getList({ id: modelValue.value })
-  tagData.value = data.items.map(item => item.title)
-  selected.value = modelValue.value as never[]
+async function initRecord(id: string[] | number[]) {
+  const { data } = await useApi.course.basis.getList({ id })
+  tagData.value = data.items.map((item) => {
+    return {
+      label: item.title,
+      value: item.id,
+      closable: true,
+    }
+  })
 }
 
-const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner()
+const [registerModal, { setModalProps, closeModal }] = useModalInner()
 function openModal() {
   setModalProps({ title: '选择课程', width: isMobile ? '100%' : '1200px', visible: true })
   crudRef.value.requestData()
@@ -135,10 +132,32 @@ async function handleOk() {
   modelValue.value = selected.value
   closeModal()
 }
+
+function handleTagChange(data: TagData[]) {
+  modelValue.value = data.map(item => item.value) as number[]
+}
 </script>
 
 <script lang="tsx">
 export default { name: 'SelectCourse' }
 </script>
+
+<template>
+  <div class="w-full">
+    <div class="w-full flex space-x-2">
+      <a-input-tag
+        v-model="tagData" placeholder="请选择" :readonly="props.component?.props?.readonly ?? false"
+        :max-tag-count="props.component?.props?.maxTagCount ?? 0"
+        @change="handleTagChange"
+      />
+      <a-button type="primary" @click="openModal()">
+        <icon-select-all />选择
+      </a-button>
+    </div>
+    <BasicModal v-bind="$attrs" @close="closeModal" @ok="handleOk" @register="registerModal">
+      <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
+    </BasicModal>
+  </div>
+</template>
 
 <style scoped></style>
