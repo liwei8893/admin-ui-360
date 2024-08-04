@@ -59,6 +59,12 @@ export const SignupColumns: Readonly<BasicColumn[]> = [
     width: 320,
   },
   {
+    title: '章节权限',
+    dataIndex: 'chapter_count_auth',
+    search: false,
+    width: 320,
+  },
+  {
     title: '报名年数',
     dataIndex: 'real_year',
     search: false,

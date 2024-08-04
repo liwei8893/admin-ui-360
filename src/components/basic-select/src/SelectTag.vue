@@ -1,9 +1,3 @@
-<template>
-  <div class="w-full">
-    <SelectTable v-bind="$attrs" :component="component" :readonly="false" />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { BasicColumn } from '@cps/ma-crud/types'
 import SelectTable from './SelectTable.vue'
@@ -56,6 +50,12 @@ const component = ref<BasicColumn['component']>({
 <script lang="ts">
 export default { name: 'SelectTag' }
 </script>
+
+<template>
+  <div class="w-full">
+    <SelectTable v-bind="$attrs" :component="component" :readonly="false" />
+  </div>
+</template>
 
 <style scoped>
 

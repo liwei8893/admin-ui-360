@@ -28,6 +28,8 @@ const crud = reactive<BasicCrud>({
     const transitionStatus = (dataRes: any[]) => {
       dataRes.forEach((item) => {
         item.status = String(item.status)
+        item.grade = String(item.grade)
+        item.subject = String(item.subject)
         if (item.children && item.children.length > 0)
           transitionStatus(item.children)
       })
@@ -112,6 +114,28 @@ const columns = reactive<BasicColumn[]>([
     rules: {
       required: true,
       message: '请输入菜单名称',
+    },
+  },
+  {
+    title: '年级',
+    dataIndex: 'grade',
+    formType: 'select',
+    search: true,
+    dict: { name: 'grade', props: { label: 'title', value: 'key' }, translation: true },
+    rules: {
+      required: true,
+      message: '请选择年级',
+    },
+  },
+  {
+    title: '科目',
+    dataIndex: 'subject',
+    formType: 'select',
+    search: true,
+    dict: { name: 'subject', props: { label: 'title', value: 'key' }, translation: true },
+    rules: {
+      required: true,
+      message: '请选择科目',
     },
   },
   {

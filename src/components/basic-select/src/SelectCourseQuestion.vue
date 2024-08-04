@@ -1,9 +1,3 @@
-<template>
-  <div class="w-full">
-    <SelectTable v-bind="$attrs" :component="component" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicComponentType } from '@cps/basic-select'
 import type { BasicColumn } from '@cps/ma-crud/types'
@@ -94,6 +88,12 @@ const component = ref<BasicComponentType['component']>(deepMerge(defaultComponen
 <script lang="tsx">
 export default { name: 'SelectCourseQuestion' }
 </script>
+
+<template>
+  <div class="w-full">
+    <SelectTable v-bind="$attrs" :component="component" />
+  </div>
+</template>
 
 <style scoped>
 

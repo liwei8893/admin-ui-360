@@ -1,48 +1,3 @@
-<template>
-  <div class="min-h-full justify-between px-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" v-model:selected-keys="selecteds" :crud="crud" :columns="columns">
-      <template #tableButtons>
-        <a-button
-          v-auth="['order:changeEndDate']"
-          type="outline"
-          class="mt-2 w-full lg:mt-0 lg:w-auto"
-          @click="changeEndDate()"
-        >
-          更改有效期
-        </a-button>
-        <a-popconfirm
-          content="确定要批量退费吗?"
-          position="bottom"
-          @ok="onBatchChangeOrderToRefund"
-        >
-          <a-button
-            v-auth="['order:changeOrder']"
-            type="outline"
-            status="danger"
-            class="mt-2 w-full lg:mt-0 lg:w-auto"
-            :loading="refundLoading"
-          >
-            批量退费
-          </a-button>
-        </a-popconfirm>
-      </template>
-      <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['order:changeOrder']" type="primary" @click="changeStatus(record)">
-          异动
-        </a-link>
-        <a-link v-if="record?.shop_id === 950" v-auth="['order:changeOrder']" type="primary" @click="onChangeGrade(record)">
-          修改年级
-        </a-link>
-      </template>
-    </ma-crud>
-    <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
-    <ViewUsersRenew @register="registerRenewModal" @ok="onChangeStatusOk" />
-    <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
-    <ChangeGradeModal @register="registerChangeGradeModal" @success="onChangeStatusOk" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { Message } from '@arco-design/web-vue'
@@ -133,11 +88,7 @@ const crud = reactive<BasicCrud>({
   isDbClickEdit: false,
 })
 const dictStore = useDictStore()
-// 切换状态
-async function switchStatus(status, record) {
-  const res = await useApi.orders.order.changeStatus({ id: record.id, status, statusName: 'status' })
-  res.success && Message.success(res.message)
-}
+
 const columns = reactive<BasicColumn[]>([
   {
     title: '课程名称',
@@ -157,12 +108,16 @@ const columns = reactive<BasicColumn[]>([
     customRender: ({ record }) => {
       const hasRenew = !!record?.users_renew?.length
       return hasRenew
-        ? (<A-Link
-          type="primary"
-          onClick={() => {
-            openViewRenew(true, { renew: record.users_renew })
-          }}>
-          查看记录</A-Link>)
+        ? (
+            <A-Link
+              type="primary"
+              onClick={() => {
+                openViewRenew(true, { renew: record.users_renew })
+              }}
+            >
+              查看记录
+            </A-Link>
+          )
         : (<span>无记录</span>)
     },
   },
@@ -214,6 +169,16 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input-number',
     search: false,
     width: 120,
+  },
+  {
+    title: '章节权限',
+    dataIndex: 'chapter_count_auth',
+    formType: 'input-number',
+    search: false,
+    width: 120,
+    customRender: ({ record }) => {
+      return record.chapter_count_auth === 0 ? '全部' : `前${record.chapter_count_auth}节`
+    },
   },
   {
     title: '购买年级',
@@ -290,5 +255,50 @@ function onChangeGrade(record) {
 <script lang="tsx">
 export default { name: 'OrderRecord' }
 </script>
+
+<template>
+  <div class="min-h-full justify-between px-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" v-model:selected-keys="selecteds" :crud="crud" :columns="columns">
+      <template #tableButtons>
+        <a-button
+          v-auth="['order:changeEndDate']"
+          type="outline"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
+          @click="changeEndDate()"
+        >
+          更改有效期
+        </a-button>
+        <a-popconfirm
+          content="确定要批量退费吗?"
+          position="bottom"
+          @ok="onBatchChangeOrderToRefund"
+        >
+          <a-button
+            v-auth="['order:changeOrder']"
+            type="outline"
+            status="danger"
+            class="mt-2 w-full lg:mt-0 lg:w-auto"
+            :loading="refundLoading"
+          >
+            批量退费
+          </a-button>
+        </a-popconfirm>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['order:changeOrder']" type="primary" @click="changeStatus(record)">
+          异动
+        </a-link>
+        <a-link v-if="record?.shop_id === 950" v-auth="['order:changeOrder']" type="primary" @click="onChangeGrade(record)">
+          修改年级
+        </a-link>
+      </template>
+    </ma-crud>
+    <ChangeEndData @register="registerModal" @ok="onChangeEndDataOk" />
+    <ViewUsersRenew @register="registerRenewModal" @ok="onChangeStatusOk" />
+    <ChangeStatusModal @register="registerChangeStatusModal" @ok="onChangeStatusOk" />
+    <ChangeGradeModal @register="registerChangeGradeModal" @success="onChangeStatusOk" />
+  </div>
+</template>
 
 <style scoped></style>

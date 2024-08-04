@@ -1,10 +1,3 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :columns="columns" :crud="crud" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { isMobile } from '@/utils'
@@ -112,6 +105,11 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'course_ids',
     formType: 'SelectCourse',
     width: 180,
+    component: {
+      props: {
+        readonly: false,
+      },
+    },
     editDefaultValue: (record) => {
       return record?.course_signup?.map(item => item.id) ?? []
     },
@@ -144,3 +142,10 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'course:signupConfig' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :columns="columns" :crud="crud" />
+  </div>
+</template>

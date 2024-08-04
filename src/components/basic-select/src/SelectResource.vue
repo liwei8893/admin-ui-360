@@ -1,12 +1,3 @@
-<template>
-  <div class="w-full">
-    <BasicSelect v-model="modelValue" type="input" :readonly="false" @on-open="openModal" />
-    <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk" @close="handleClose">
-      <Resource v-model="selected" :mime-type="getComponentProps?.mimeType" />
-    </BasicModal>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { BasicModal, useModalInner } from '@cps/modal'
 import type { BasicColumn } from '@cps/ma-crud/types'
@@ -25,14 +16,14 @@ const selected = ref<string>('')
 
 const getComponentProps = computed(() => unref(getProps).component?.props)
 const [registerModal, { setModalProps, closeModal }] = useModalInner()
-const openModal = () => {
+function openModal() {
   setModalProps({ title: getComponentProps.value?.title ?? '选择', fullscreen: true, visible: true })
 }
-const handleOk = () => {
+function handleOk() {
   modelValue.value = selected.value
   closeModal()
 }
-const handleClose = () => {
+function handleClose() {
   closeModal()
 }
 </script>
@@ -40,6 +31,15 @@ const handleClose = () => {
 <script lang="ts">
 export default { name: 'SelectResource' }
 </script>
+
+<template>
+  <div class="w-full">
+    <BasicSelect v-model="modelValue" type="input" :readonly="false" @on-open="openModal" />
+    <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk" @close="handleClose">
+      <Resource v-model="selected" :mime-type="getComponentProps?.mimeType" />
+    </BasicModal>
+  </div>
+</template>
 
 <style scoped>
 

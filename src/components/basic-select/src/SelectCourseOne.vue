@@ -1,12 +1,3 @@
-<template>
-  <div class="w-full">
-    <BasicSelect v-model="tagData" @on-open="openModal" />
-    <BasicModal v-bind="$attrs" @close="closeModal" @ok="handleOk" @register="registerModal">
-      <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
-    </BasicModal>
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { BasicModal, useModalInner } from '@cps/modal'
@@ -126,7 +117,7 @@ async function initRecord() {
   selected.value = modelValue.value
 }
 
-const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner()
+const [registerModal, { setModalProps, closeModal }] = useModalInner()
 function openModal() {
   setModalProps({ title: '选择课程', width: isMobile ? '100%' : '1200px', visible: true })
   crudRef.value.requestData()
@@ -141,5 +132,14 @@ async function handleOk() {
 <script lang="tsx">
 export default { name: 'SelectCourse' }
 </script>
+
+<template>
+  <div class="w-full">
+    <BasicSelect v-model="tagData" @on-open="openModal" />
+    <BasicModal v-bind="$attrs" @close="closeModal" @ok="handleOk" @register="registerModal">
+      <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
+    </BasicModal>
+  </div>
+</template>
 
 <style scoped></style>

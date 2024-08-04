@@ -1,13 +1,8 @@
-<template>
-  <div class="w-full">
-    <SelectTable v-bind="$attrs" :component="component" />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { BasicComponentType } from '@cps/basic-select'
 import SelectTable from './SelectTable.vue'
 import { useApi } from '@/api'
+
 const { isTeacher = true, isAssistant = false } = defineProps<{
   isTeacher?: boolean
   isAssistant?: boolean
@@ -63,6 +58,12 @@ const component = ref<BasicComponentType['component']>({
 <script lang="ts">
 export default { name: 'SelectUsers' }
 </script>
+
+<template>
+  <div class="w-full">
+    <SelectTable v-bind="$attrs" :component="component" />
+  </div>
+</template>
 
 <style scoped>
 

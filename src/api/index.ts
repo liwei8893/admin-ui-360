@@ -9,6 +9,7 @@ import { commerce } from './commerce'
 import { system } from '@/api/system'
 import { operation } from '@/api/operation'
 import { pay } from '@/api/pay'
+import { play } from '@/api/play'
 
 export const useApi = {
   users,
@@ -22,4 +23,5 @@ export const useApi = {
   sta,
   pay,
   commerce,
+  play,
 }
