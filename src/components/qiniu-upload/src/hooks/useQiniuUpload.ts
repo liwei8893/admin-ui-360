@@ -3,6 +3,7 @@ import type { Config, Extra } from 'qiniu-js/src/upload/base'
 import type { UploadProgress } from 'qiniu-js/esm/upload/base'
 import type { QiniuError, QiniuNetworkError, QiniuRequestError } from 'qiniu-js/esm/errors'
 import type { UploadCompleteData } from 'qiniu-js/esm/api'
+import * as Etag from 'qetag-js'
 import { useApi } from '@/api'
 
 /**
@@ -27,7 +28,7 @@ export interface QiniuUploadReturnMethods {
   subscription: any
 }
 
-export const useQiniuUpload = async (options: QiniuUploadOptions): Promise<QiniuUploadReturnMethods> => {
+export async function useQiniuUpload(options: QiniuUploadOptions): Promise<QiniuUploadReturnMethods | null> {
   if (!options.file)
     throw new Error('file is null')
 
@@ -35,6 +36,17 @@ export const useQiniuUpload = async (options: QiniuUploadOptions): Promise<Qiniu
   const fileSize = options.file?.size
   const fileType = options.file?.type
   const fileName = options.file?.name
+
+  const file = new Etag.File({
+    file: options.file,
+  })
+  const etag = new Etag.Normal(file)
+  const hash = await etag.get()
+  const fileInfo = await useApi.common.getFileInfoByHash(hash)
+  if (fileInfo.data?.id) {
+    options?.complete(fileInfo.data)
+    return null
+  }
 
   const getUploadToken = async () => {
     const { data } = await useApi.common.getUploadToken({ fileExt })

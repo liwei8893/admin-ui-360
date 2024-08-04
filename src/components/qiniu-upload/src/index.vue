@@ -1,3 +1,93 @@
+<script lang="ts" setup>
+import { Message } from '@arco-design/web-vue'
+import type { FileItem } from '@arco-design/web-vue'
+import { useQiniuUpload } from '@cps/qiniu-upload'
+import { buildUUID } from '@/utils'
+
+const props = defineProps({
+  multiple: { type: Boolean, default: true },
+  modelValue: { type: String, default: '' },
+  title: { type: String, default: 'buttonText' },
+  icon: { type: String, default: 'icon-plus' },
+  rounded: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  size: { type: Number, default: 200 * 1024 * 1024 },
+  limit: { type: Number, default: 0 },
+  tip: { type: String, default: undefined },
+  type: { type: String, default: 'image' },
+  accept: { type: String, default: '*' },
+  fileType: { type: String, default: 'button' },
+  showList: { type: Boolean, default: true },
+})
+const emit = defineEmits(['update:modelValue', 'done'])
+
+const accept = ref()
+const draggable = ref(false)
+const fileItemInit: FileItem = {
+  uid: buildUUID(),
+  status: 'init',
+  percent: 100,
+  url: '',
+}
+const currentItem = ref<FileItem>({ ...fileItemInit })
+
+watch(() => currentItem.value.url, (url) => {
+  emit('update:modelValue', url)
+}, { immediate: true })
+
+function init() {
+  if (props.type === 'image') {
+    accept.value = props.accept !== '*' ? '.jpg,jpeg,.gif,.png,.svg,.bpm' : props.accept
+    if (props.modelValue) {
+      currentItem.value.url = props.modelValue
+      currentItem.value.status = 'done'
+    }
+  }
+}
+
+async function handleQiniuUpload(options) {
+  if (!options.fileItem)
+    return
+  const file = options.fileItem.file
+  currentItem.value = options.fileItem
+
+  const next = (response) => {
+    currentItem.value.percent = Math.floor(response.total.percent) / 100
+  }
+  const error = (err) => {
+    Message.error(err)
+  }
+  const complete = (res) => {
+    currentItem.value!.status = 'done'
+    emit('update:modelValue', res.url)
+    emit('done', res)
+  }
+  await useQiniuUpload({ file, next, complete, error })
+}
+
+function removeSignImage() {
+  currentItem.value = fileItemInit
+}
+
+async function removeFile() {
+  try {
+    currentItem.value = fileItemInit
+    return true
+  }
+  catch (e) {
+    console.error(e)
+    Message.error('获取文件Hash失败，请重试')
+    return false
+  }
+}
+
+init()
+</script>
+
+<script lang="ts">
+export default { name: 'QiniuUpload' }
+</script>
+
 <template>
   <div class="inline-block w-full">
     <div v-if="props.type === 'image'" class="upload-image flex">
@@ -69,7 +159,7 @@
             >
               <div v-if="currentItem.status === 'init'">
                 <icon-upload class="text-5xl text-gray-400" />
-                <div class="font-bold text-red-600">
+                <div class="text-red-600 font-bold">
                   {{ props.title === 'buttonText' ? '本地上传' : props.title }}
                 </div>
                 将文件拖到此处，或<span style="color: #3370ff">点击上传</span>
@@ -90,96 +180,6 @@
     </div>
   </div>
 </template>
-
-<script lang="ts" setup>
-import { Message } from '@arco-design/web-vue'
-import type { FileItem } from '@arco-design/web-vue'
-import { useQiniuUpload } from '@cps/ma-upload/src/useQiniuUpload'
-import { buildUUID } from '@/utils'
-
-const props = defineProps({
-  multiple: { type: Boolean, default: true },
-  modelValue: { type: String, default: '' },
-  title: { type: String, default: 'buttonText' },
-  icon: { type: String, default: 'icon-plus' },
-  rounded: { type: Boolean, default: false },
-  disabled: { type: Boolean, default: false },
-  size: { type: Number, default: 200 * 1024 * 1024 },
-  limit: { type: Number, default: 0 },
-  tip: { type: String, default: undefined },
-  type: { type: String, default: 'image' },
-  accept: { type: String, default: '*' },
-  fileType: { type: String, default: 'button' },
-  showList: { type: Boolean, default: true },
-})
-const emit = defineEmits(['update:modelValue', 'done'])
-
-const accept = ref()
-const draggable = ref(false)
-const fileItemInit: FileItem = {
-  uid: buildUUID(),
-  status: 'init',
-  percent: 100,
-  url: '',
-}
-const currentItem = ref<FileItem>({ ...fileItemInit })
-
-watch(() => currentItem.value.url, (url) => {
-  emit('update:modelValue', url)
-}, { immediate: true })
-
-const init = () => {
-  if (props.type === 'image') {
-    accept.value = props.accept !== '*' ? '.jpg,jpeg,.gif,.png,.svg,.bpm' : props.accept
-    if (props.modelValue) {
-      currentItem.value.url = props.modelValue
-      currentItem.value.status = 'done'
-    }
-  }
-}
-
-const handleQiniuUpload = async (options) => {
-  if (!options.fileItem)
-    return
-  const file = options.fileItem.file
-  currentItem.value = options.fileItem
-
-  const next = (response) => {
-    currentItem.value.percent = Math.floor(response.total.percent) / 100
-  }
-  const error = (err) => {
-    Message.error(err)
-  }
-  const complete = (res) => {
-    currentItem.value!.status = 'done'
-    emit('update:modelValue', res.url)
-    emit('done', res)
-  }
-  await useQiniuUpload({ file, next, complete, error })
-}
-
-const removeSignImage = () => {
-  currentItem.value = fileItemInit
-}
-
-const removeFile = async () => {
-  try {
-    currentItem.value = fileItemInit
-    return true
-  }
-  catch (e) {
-    console.error(e)
-    Message.error('获取文件Hash失败，请重试')
-    return false
-  }
-}
-
-init()
-</script>
-
-<script lang="ts">
-export default { name: 'QiniuUpload' }
-</script>
 
 <style scoped lang="less">
 .upload-skin {

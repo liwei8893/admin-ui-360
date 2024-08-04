@@ -7,23 +7,10 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div>
-    <Editor :id="props.id" v-model="content" :init="initConfig" />
-
-    <a-modal v-model:visible="resourceVisible" :width="1080" :footer="false" draggable>
-      <template #title>
-        资源选择器
-      </template>
-      <Resource v-if="resourceAuth && resourceVisible" ref="resource" v-model="resourceFile" multiple />
-    </a-modal>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { Message } from '@arco-design/web-vue'
 import Resource from '@cps/basic-select/src/components/Resource.vue'
-import { useQiniuUpload } from '@cps/ma-upload/src/useQiniuUpload'
+import { useQiniuUpload } from '@cps/qiniu-upload'
 import Editor from '@tinymce/tinymce-vue'
 import 'tinymce/tinymce'
 import type { EditorOptions } from 'tinymce'
@@ -193,13 +180,14 @@ watch(
       return
     let tmp = ''
     if (file.includes('.jpg')
-        || file.includes('.png')
-        || file.includes('.bmp')
-        || file.includes('.jpeg')
-        || file.includes('.svg')
-        || file.includes('.gif')
-    )
+      || file.includes('.png')
+      || file.includes('.bmp')
+      || file.includes('.jpeg')
+      || file.includes('.svg')
+      || file.includes('.gif')
+    ) {
       tmp = `<img src=${file}  alt=""/>`
+    }
 
     if (file.includes('.mp4'))
       tmp = `<video src=${file} controls /> `
@@ -214,3 +202,16 @@ watch(
 <script lang="ts">
 export default { name: 'MaEditor' }
 </script>
+
+<template>
+  <div>
+    <Editor :id="props.id" v-model="content" :init="initConfig" />
+
+    <a-modal v-model:visible="resourceVisible" :width="1080" :footer="false" draggable>
+      <template #title>
+        资源选择器
+      </template>
+      <Resource v-if="resourceAuth && resourceVisible" ref="resource" v-model="resourceFile" multiple />
+    </a-modal>
+  </div>
+</template>
