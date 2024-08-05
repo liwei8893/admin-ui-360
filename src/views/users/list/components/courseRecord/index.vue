@@ -1,10 +1,3 @@
-<template>
-  <div class="min-h-full justify-between px-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { formatToDateTime } from '@/utils'
@@ -66,7 +59,7 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
     width: 100,
-    customRender: ({ record }) => <span>{`${parseInt(`${record.watch_time / 60}`)}分钟`}</span>,
+    customRender: ({ record }) => <span>{`${Number.parseInt(`${record.watch_time / 60}`)}分钟`}</span>,
   },
   {
     title: '课程总时间',
@@ -75,7 +68,7 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     editDisplay: false,
     width: 100,
-    customRender: ({ record }) => <span>{`${parseInt(`${record.video_duration / 60}`)}分钟`}</span>,
+    customRender: ({ record }) => <span>{`${Number.parseInt(`${record.video_duration / 60}`)}分钟`}</span>,
   },
   {
     title: '听课进度',
@@ -102,5 +95,12 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'CourseRecord' }
 </script>
+
+<template>
+  <div class="min-h-full justify-between px-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
 
 <style scoped></style>
