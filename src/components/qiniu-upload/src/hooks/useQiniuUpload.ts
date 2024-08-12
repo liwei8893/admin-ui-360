@@ -57,10 +57,10 @@ export async function useQiniuUpload(options: QiniuUploadOptions): Promise<Qiniu
   const observable = upload(options.file, key, token, options.putExtra, options.config)
 
   const next = (response: UploadProgress) => {
-    options.next && options.next(response)
+    options?.next(response)
   }
   const error = (err: QiniuError | QiniuRequestError | QiniuNetworkError) => {
-    options.error && options.error(err)
+    options?.error(err)
   }
   const complete = async (res: UploadCompleteData) => {
     // 上报完成信息
@@ -71,7 +71,7 @@ export async function useQiniuUpload(options: QiniuUploadOptions): Promise<Qiniu
       ...res,
     }
     await useApi.common.saveUploadInfo(params)
-    options.complete && options.complete(params)
+    options?.complete(params)
   }
   const subscription = observable.subscribe({ next, error, complete })
 

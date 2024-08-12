@@ -7,6 +7,180 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import { Message, Notification } from '@arco-design/web-vue'
+import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
+import { useI18n } from 'vue-i18n'
+import commonApi from '@/api/common'
+import attachment from '@/api/system/attachment'
+import { downloadByUrl } from '@/utils'
+import tool from '@/utils/tool'
+
+const { t } = useI18n()
+const crudRef = ref()
+const mode = ref('list')
+const sliderData = ref([])
+const selecteds = ref([])
+
+onMounted(async () => {
+  const treeData = await commonApi.getDict('attachment_type')
+  treeData.data.unshift({ title: '所有', key: 'all' })
+  sliderData.value = treeData.data
+})
+
+async function handlerClick(value) {
+  crudRef.value.requestParams.mime_type = value[0] === 'all' ? undefined : value[0]
+  crudRef.value.refresh()
+}
+
+function switchMode() {
+  mode.value = mode.value === 'list' ? 'window' : 'list'
+}
+
+function uploadDone() {
+  crudRef.value.refresh()
+}
+
+async function copy(record) {
+  const url = tool.attachUrl(record.url)
+  if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(url)
+    Message.success('复制成功!')
+  }
+  else {
+    Notification.info({
+      title: '浏览器无法自动复制,请手动复制!',
+      content: url,
+      closable: true,
+      duration: 0,
+    })
+  }
+}
+
+async function download(record) {
+  const storeMode = getStoreMode(record.storage_mode)
+  if (storeMode !== 'QINIU') {
+    Message.info('该文件不支持下载!')
+    return
+  }
+  const fileName = record.origin_name.split('.').at(0)
+  const url = tool.attachUrl(record.url)
+  const state = downloadByUrl({ url, fileName })
+  if (!state) {
+    Message.error('文件下载失败')
+    return
+  }
+  Message.success('文件下载成功!')
+}
+
+function handlerChange(val) {
+  selecteds.value = val
+  crudRef.value.setSelecteds(val)
+}
+
+function selectAll() {
+  crudRef.value.getTableData().map(item => selecteds.value.push(item.id))
+  crudRef.value.setSelecteds(selecteds.value)
+}
+
+function flushAll() {
+  selecteds.value = []
+  crudRef.value.setSelecteds([])
+}
+
+function getStoreMode(mode) {
+  switch (mode) {
+    case 1:
+      return 'LOCAL'
+    case 2:
+      return 'OSS'
+    case 3:
+      return 'QINIU'
+    case 4:
+      return 'COS'
+  }
+}
+
+const crud = reactive({
+  api: attachment.getPageList,
+  recycleApi: attachment.getRecyclePageList,
+  requestParams: {},
+  showIndex: false,
+  searchLabelWidth: '75px',
+  pageLayout: 'fixed',
+  rowSelection: { showCheckedAll: true },
+  beforeRequest: (params) => {
+    params.orderBy = ['id']
+    params.orderType = ['desc']
+  },
+  operationColumn: true,
+  operationWidth: 200,
+  delete: {
+    show: true,
+    api: attachment.deletes,
+    auth: ['system:attachment:delete'],
+    realApi: attachment.realDeletes,
+    realAuth: ['system:attachment:realDeletes'],
+  },
+  recovery: { show: true, api: attachment.recoverys, auth: ['system:attachment:recovery'] },
+  isDbClickEdit: false,
+})
+
+const columns = reactive([
+  // { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50 },
+  {
+    title: '预览',
+    dataIndex: 'url',
+    width: 80,
+  },
+  {
+    title: '存储名称',
+    dataIndex: 'object_name',
+    width: 220,
+  },
+  {
+    title: '原文件名',
+    dataIndex: 'origin_name',
+    width: 150,
+    search: true,
+  },
+  {
+    title: '存储模式',
+    dataIndex: 'storage_mode',
+    width: 100,
+    search: true,
+    formType: 'select',
+    dict: { name: 'upload_mode', props: { label: 'title', value: 'key' }, translation: true },
+  },
+  {
+    title: '资源类型',
+    dataIndex: 'mime_type',
+    width: 130,
+  },
+  {
+    title: '存储目录',
+    dataIndex: 'storage_path',
+    width: 130,
+  },
+  {
+    title: '文件大小',
+    dataIndex: 'size_info',
+    width: 130,
+  },
+  {
+    title: '上传时间',
+    dataIndex: 'created_at',
+    width: 180,
+    search: true,
+    formType: 'range',
+  },
+])
+</script>
+
+<script>
+export default { name: 'system:attachment' }
+</script>
+
 <template>
   <div class="ma-content-block justify-between p-4 lg:flex">
     <div class="h-full w-full p-2 shadow lg:w-2/12">
@@ -122,180 +296,6 @@
     </div>
   </div>
 </template>
-
-<script setup>
-import { Message, Notification } from '@arco-design/web-vue'
-import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
-import { useI18n } from 'vue-i18n'
-import commonApi from '@/api/common'
-import attachment from '@/api/system/attachment'
-import { downloadByUrl } from '@/utils'
-import tool from '@/utils/tool'
-
-const { t } = useI18n()
-const crudRef = ref()
-const mode = ref('list')
-const sliderData = ref([])
-const selecteds = ref([])
-
-onMounted(async () => {
-  const treeData = await commonApi.getDict('attachment_type')
-  treeData.data.unshift({ title: '所有', key: 'all' })
-  sliderData.value = treeData.data
-})
-
-const handlerClick = async (value) => {
-  crudRef.value.requestParams.mime_type = value[0] === 'all' ? undefined : value[0]
-  crudRef.value.refresh()
-}
-
-const switchMode = () => {
-  mode.value = mode.value === 'list' ? 'window' : 'list'
-}
-
-const uploadDone = () => {
-  crudRef.value.refresh()
-}
-
-const copy = async (record) => {
-  const url = tool.attachUrl(record.url)
-  if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
-    await navigator.clipboard.writeText(url)
-    Message.success('复制成功!')
-  }
-  else {
-    Notification.info({
-      title: '浏览器无法自动复制,请手动复制!',
-      content: url,
-      closable: true,
-      duration: 0,
-    })
-  }
-}
-
-const download = async (record) => {
-  const storeMode = getStoreMode(record.storage_mode)
-  if (storeMode !== 'QINIU') {
-    Message.info('该文件不支持下载!')
-    return
-  }
-  const fileName = record.origin_name.split('.').at(0)
-  const url = tool.attachUrl(record.url)
-  const state = downloadByUrl({ url, fileName })
-  if (!state) {
-    Message.error('文件下载失败')
-    return
-  }
-  Message.success('文件下载成功!')
-}
-
-const handlerChange = (val) => {
-  selecteds.value = val
-  crudRef.value.setSelecteds(val)
-}
-
-const selectAll = () => {
-  crudRef.value.getTableData().map(item => selecteds.value.push(item.id))
-  crudRef.value.setSelecteds(selecteds.value)
-}
-
-const flushAll = () => {
-  selecteds.value = []
-  crudRef.value.setSelecteds([])
-}
-
-const getStoreMode = (mode) => {
-  switch (mode) {
-    case 1:
-      return 'LOCAL'
-    case 2:
-      return 'OSS'
-    case 3:
-      return 'QINIU'
-    case 4:
-      return 'COS'
-  }
-}
-
-const crud = reactive({
-  api: attachment.getPageList,
-  recycleApi: attachment.getRecyclePageList,
-  requestParams: {},
-  showIndex: false,
-  searchLabelWidth: '75px',
-  pageLayout: 'fixed',
-  rowSelection: { showCheckedAll: true },
-  beforeRequest: (params) => {
-    params.orderBy = ['id']
-    params.orderType = ['desc']
-  },
-  operationColumn: true,
-  operationWidth: 200,
-  delete: {
-    show: true,
-    api: attachment.deletes,
-    auth: ['system:attachment:delete'],
-    realApi: attachment.realDeletes,
-    realAuth: ['system:attachment:realDeletes'],
-  },
-  recovery: { show: true, api: attachment.recoverys, auth: ['system:attachment:recovery'] },
-  isDbClickEdit: false,
-})
-
-const columns = reactive([
-  // { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50 },
-  {
-    title: '预览',
-    dataIndex: 'url',
-    width: 80,
-  },
-  {
-    title: '存储名称',
-    dataIndex: 'object_name',
-    width: 220,
-  },
-  {
-    title: '原文件名',
-    dataIndex: 'origin_name',
-    width: 150,
-    search: true,
-  },
-  {
-    title: '存储模式',
-    dataIndex: 'storage_mode',
-    width: 100,
-    search: true,
-    formType: 'select',
-    dict: { name: 'upload_mode', props: { label: 'title', value: 'key' }, translation: true },
-  },
-  {
-    title: '资源类型',
-    dataIndex: 'mime_type',
-    width: 130,
-  },
-  {
-    title: '存储目录',
-    dataIndex: 'storage_path',
-    width: 130,
-  },
-  {
-    title: '文件大小',
-    dataIndex: 'size_info',
-    width: 130,
-  },
-  {
-    title: '上传时间',
-    dataIndex: 'created_at',
-    width: 180,
-    search: true,
-    formType: 'range',
-  },
-])
-</script>
-
-<script>
-export default { name: 'system:attachment' }
-</script>
 
 <style scoped>
 /* :deep(.arco-image) {
