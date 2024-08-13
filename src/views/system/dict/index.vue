@@ -7,71 +7,34 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-      <!-- 操作前置扩展 -->
-      <template #tableAfterButtons>
-        <a-button v-auth="['system:dict:clearCache']" type="outline" @click="clearCache">
-          清除字典缓存
-        </a-button>
-      </template>
-      <!-- 字典标识列 -->
-      <template #code="{ record }">
-        <a-tooltip v-if="!isRecovery" content="点击查看字典数据">
-          <a-link @click="openDictList(record)">
-            {{ record.code }}
-          </a-link>
-        </a-tooltip>
-        <span v-else>{{ record.code }}</span>
-      </template>
-      <!-- 状态列 -->
-      <template #status="{ record }">
-        <a-switch
-          :checked-value="1"
-          unchecked-value="2"
-          :default-checked="record.status === 1"
-          @change="changeStatus($event, record.id)"
-        />
-      </template>
-      <template v-if="!isRecovery" #operationBeforeExtend="{ record }">
-        <a-link @click="openDictList(record)">
-          <icon-list /> 字典数据
-        </a-link>
-      </template>
-    </ma-crud>
-
-    <DataList ref="datalist" />
-  </div>
-</template>
-
-<script setup>
+<script setup lang="ts">
+import type { BasicCrud } from '@cps/ma-crud/types'
 import { computed, reactive, ref } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import DataList from './dataList.vue'
 import { dict, dictType } from '@/api/system/dict'
 
+defineOptions({ name: 'system:dict' })
 const crudRef = ref()
 const datalist = ref()
 
 const isRecovery = computed(() => (crudRef.value ? crudRef.value.isRecovery : false))
 
-const changeStatus = async (status, id) => {
+async function changeStatus(status, id) {
   const response = await dictType.changeStatus({ id, status })
   if (response.success)
     Message.success(response.message)
 }
 
-const openDictList = async (row) => {
+async function openDictList(row) {
   datalist.value.open(row)
 }
 
-const clearCache = async () => {
+async function clearCache() {
   const res = await dict.clearCache()
-  res.success && Message.success(res.message)
+  Message.success(res.message)
 }
-const crud = reactive({
+const crud = reactive<BasicCrud>({
   api: dictType.getTypeList,
   recycleApi: dictType.getRecycleTypeList,
   showIndex: false,
@@ -80,6 +43,10 @@ const crud = reactive({
   rowSelection: { showCheckedAll: true },
   operationColumn: true,
   operationWidth: 240,
+  beforeRequest(params) {
+    params.orderBy = ['id']
+    params.orderType = ['desc']
+  },
   add: { show: true, api: dictType.save, auth: ['system:dict:save'] },
   edit: { show: true, api: dictType.update, auth: ['system:dict:update'] },
   delete: {
@@ -135,8 +102,43 @@ const columns = reactive([
 ])
 </script>
 
-<script>
-export default { name: 'system:dict' }
-</script>
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+      <!-- 操作前置扩展 -->
+      <template #tableAfterButtons>
+        <a-button v-auth="['system:dict:clearCache']" type="outline" @click="clearCache">
+          清除字典缓存
+        </a-button>
+      </template>
+      <!-- 字典标识列 -->
+      <template #code="{ record }">
+        <a-tooltip v-if="!isRecovery" content="点击查看字典数据">
+          <a-link @click="openDictList(record)">
+            {{ record.code }}
+          </a-link>
+        </a-tooltip>
+        <span v-else>{{ record.code }}</span>
+      </template>
+      <!-- 状态列 -->
+      <template #status="{ record }">
+        <a-switch
+          :checked-value="1"
+          unchecked-value="2"
+          :default-checked="record.status === 1"
+          @change="changeStatus($event, record.id)"
+        />
+      </template>
+      <template v-if="!isRecovery" #operationBeforeExtend="{ record }">
+        <a-link @click="openDictList(record)">
+          <icon-list /> 字典数据
+        </a-link>
+      </template>
+    </ma-crud>
+
+    <DataList ref="datalist" />
+  </div>
+</template>
 
 <style scoped></style>

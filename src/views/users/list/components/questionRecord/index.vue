@@ -1,9 +1,5 @@
-<template>
-  <div class="min-h-full justify-between px-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
+<script lang="tsx">
+</script>
 
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
@@ -130,8 +126,11 @@ const columns = reactive<BasicColumn[]>([
 ])
 </script>
 
-<script lang="tsx">
-export default { name: 'QuestionRecord' }
-</script>
+<template>
+  <div class="min-h-full justify-between px-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
 
 <style scoped></style>

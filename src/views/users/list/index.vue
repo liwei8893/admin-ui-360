@@ -1,46 +1,3 @@
-<template>
-  <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :columns="columns" :crud="crud">
-      <template #tableAfterButtons>
-        <a-button v-auth="['users:batchChangePlatform']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangePlatform">
-          更换平台
-        </a-button>
-        <a-button v-auth="['users:list:signup']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onBatchSignup">
-          批量报名
-        </a-button>
-      </template>
-      <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
-          报名
-        </a-link>
-      </template>
-      <template #operationAfterExtend="{ record }">
-        <div v-auth="['users:list:initUserPassword']">
-          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
-            <a-link type="primary">
-              重置密码
-            </a-link>
-          </a-popconfirm>
-        </div>
-        <a-link v-auth="['users:changeMobile']" type="primary" @click="onChangeMobile(record)">
-          换号
-        </a-link>
-        <a-link v-auth="['users:score:change']" type="primary" @click="onChangeScore(record)">
-          积分
-        </a-link>
-      </template>
-    </ma-crud>
-    <DetailModal @register="registerDrawer" @success="handleSuccess" />
-    <SignupModal @register="registerModal" @success="handleSuccess" />
-    <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
-    <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
-    <ChangeScoreModal @register="registerChangeScoreModal" @success="handleSuccess" />
-    <BatchResult @register="registerBatchResultModal" />
-    <BatchSignupModal @register="registerBatchSignupModal" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import { Message } from '@arco-design/web-vue'
 import BatchResult from '@cps/batch-result/src/BatchResult.vue'
@@ -52,12 +9,12 @@ import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
 import SignupModal from './components/modal/signupModal.vue'
-import BatchSignupModal from '@/views/users/list/components/modal/BatchSignupModal.vue'
 import ChangeScoreModal from '@/views/users/list/components/modal/changeScoreModal.vue'
-import { formatToDateTime, isMobile } from '@/utils'
-import { useDictStore } from '@/store'
+import BatchSignupModal from '@/views/users/list/components/modal/BatchSignupModal.vue'
 import { auth } from '@/utils/common'
+import { formatToDateTime, isMobile } from '@/utils'
 import type { UserInfoType } from '@/types/users'
+import { useDictStore } from '@/store'
 import { useApi } from '@/api'
 
 // 批量报名
@@ -111,14 +68,14 @@ function handleSuccess() {
 // 切换状态
 async function switchStatus(status, record) {
   const res = await useApi.users.user.changeStatus({ id: record.id, status, statusName: 'status' })
-  res.success && Message.success(res.message)
+  Message.success(res.message)
 }
 
 // 重置密码
 async function initPassword(record) {
   const { id } = record
   const { success, message } = await useApi.users.user.initUserPassword(id)
-  success && Message.success(message)
+  Message.success(message)
 }
 
 // 注册
@@ -149,6 +106,12 @@ const crud = reactive<BasicCrud>({
       item.grade_id = String(item.grade_id)
       item.status = String(item.status)
     })
+  },
+  beforeAdd(form) {
+    form.app = form.app.join(',')
+  },
+  beforeEdit(form) {
+    form.app = form.app.join(',')
   },
   operationColumn: true,
   operationWidth: 280,
@@ -197,7 +160,8 @@ const columns = reactive<BasicColumn[]>([
             openDrawer<{ record: UserInfoType }>(true, {
               record,
             })
-          }}>
+          }}
+        >
           {record.user_name}
         </A-Link>
       )
@@ -215,7 +179,7 @@ const columns = reactive<BasicColumn[]>([
     },
     addRules: [
       {
-        match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+        match: /^1[3-9|]\d{9}$/,
         message: '请输入正确的手机号码',
       },
       {
@@ -274,11 +238,35 @@ const columns = reactive<BasicColumn[]>([
     }],
   },
   {
+    title: '所属应用',
+    dataIndex: 'app',
+    width: 160,
+    formType: 'checkbox',
+    search: true,
+    addDisplay: true,
+    editDisplay: true,
+    dict: { data: dictStore.getAppDict, translation: true, props: { label: 'title', value: 'key' } },
+    customRender: ({ record }) => {
+      const app = record.app.split(',')
+      const color = { YK: 'orangered', TOMATO: 'arcoblue', MK: 'purple' }
+      return app.map((item: string) => {
+        const label = dictStore.getAppDict.find(dict => dict.key === item)?.title
+        return <A-Tag color={color[item]} bordered class="ml-1">{label}</A-Tag>
+      })
+    },
+    addDefaultValue: () => {
+      return ['YK']
+    },
+    editDefaultValue: (record) => {
+      return record.app.split(',')
+    },
+  },
+  {
     title: '会员类型',
     dataIndex: 'vipType',
     width: 100,
     formType: 'select',
-    search: true,
+    search: false,
     addDisplay: false,
     editDisplay: false,
     dict: { data: dictStore.getVipTypeDict, translation: true, props: { label: 'title', value: 'key' } },
@@ -357,3 +345,46 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'users:list' }
 </script>
+
+<template>
+  <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :columns="columns" :crud="crud">
+      <template #tableAfterButtons>
+        <a-button v-auth="['users:batchChangePlatform']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangePlatform">
+          更换平台
+        </a-button>
+        <a-button v-auth="['users:list:signup']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onBatchSignup">
+          批量报名
+        </a-button>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
+          报名
+        </a-link>
+      </template>
+      <template #operationAfterExtend="{ record }">
+        <div v-auth="['users:list:initUserPassword']">
+          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
+            <a-link type="primary">
+              重置密码
+            </a-link>
+          </a-popconfirm>
+        </div>
+        <a-link v-auth="['users:changeMobile']" type="primary" @click="onChangeMobile(record)">
+          换号
+        </a-link>
+        <a-link v-auth="['users:score:change']" type="primary" @click="onChangeScore(record)">
+          积分
+        </a-link>
+      </template>
+    </ma-crud>
+    <DetailModal @register="registerDrawer" @success="handleSuccess" />
+    <SignupModal @register="registerModal" @success="handleSuccess" />
+    <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
+    <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
+    <ChangeScoreModal @register="registerChangeScoreModal" @success="handleSuccess" />
+    <BatchResult @register="registerBatchResultModal" />
+    <BatchSignupModal @register="registerBatchSignupModal" />
+  </div>
+</template>

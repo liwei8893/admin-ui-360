@@ -154,9 +154,9 @@ export interface BasicColumn {
   // 自定义渲染
   customRender?: (({ record, column, rowIndex }) => VNodeChild | JSX.Element) | VNodeChild | JSX.Element
   // 字段新增时默认值
-  addDefaultValue?: any | ((record) => any)
+  addDefaultValue?: any | ((record: Record<string, any>) => any)
   // 字段编辑时默认值
-  editDefaultValue?: any | ((record) => any)
+  editDefaultValue?: any | ((record: Record<string, any>) => any)
   // select,radio,treeSelect,下拉字典配置
   dict?: ColumnDict
   // 继承公用配置

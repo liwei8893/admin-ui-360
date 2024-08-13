@@ -42,6 +42,7 @@ export const useDictStore = defineStore({
     questionSubject: [],
     attachmentType: [],
     season: [],
+    App: [],
   }),
   getters: {
     getPlatformDict: (state): DictModel[] => state.platformDict,
@@ -60,6 +61,7 @@ export const useDictStore = defineStore({
     getQuestionSubjectDict: (state): DictModel[] => state.questionSubject,
     getAttachmentTypeDict: (state): DictModel[] => state.attachmentType,
     getSeasonDict: (state): DictModel[] => state.season,
+    getAppDict: (state): DictModel[] => state.App,
   },
   actions: {
     async setPlatformDict() {
@@ -86,6 +88,7 @@ export const useDictStore = defineStore({
         'questionSubject',
         'attachment_type',
         'season',
+        'App',
       ])
       this.gradeDict = data.grade
       this.subjectDict = data.subject
@@ -101,6 +104,7 @@ export const useDictStore = defineStore({
       this.questionSubject = data.questionSubject
       this.attachmentType = data.attachment_type
       this.season = data.season
+      this.App = data.App
     },
     setAllDict() {
       this.setAll().then()
