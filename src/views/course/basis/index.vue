@@ -265,7 +265,6 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     multiple: true,
     dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
-    rules: { required: true, message: '年级必填' },
     search: true,
     width: 100,
     editDefaultValue: (record) => {
