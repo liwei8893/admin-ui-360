@@ -61,7 +61,17 @@ const crud = reactive<BasicCrud>({
   afterRequest: (tableData) => {
     tableData.forEach((item) => {
       item.season = String(item.season)
+      item.course_title = String(item.course_title)
+      item.subject_id = String(item.subject_id)
+      item.is_signup = String(item.is_signup)
+      item.states = String(item.states)
     })
+  },
+  beforeAdd(form) {
+    form.course_sub_title = form.course_sub_title.join(',')
+  },
+  beforeEdit(form) {
+    form.course_sub_title = form.course_sub_title.join(',')
   },
   isDbClickEdit: false,
   recycleApi: useApi.course.basis.getRecycleList,
@@ -132,7 +142,7 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     width: 100,
     control: (val) => {
-      return { season: { display: val === '30' } }
+      return { season: { display: ['64', '30'].includes(val) }, course_sub_title: { display: val === '64' } }
     },
   },
   {
@@ -143,6 +153,28 @@ const columns = reactive<BasicColumn[]>([
     display: false,
     search: true,
     width: 100,
+  },
+  {
+    title: '授权分类',
+    dataIndex: 'course_sub_title',
+    formType: 'select',
+    multiple: true,
+    dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    hide: false,
+    width: 120,
+    customRender: ({ record }) => {
+      if (!record.course_sub_title) {
+        return ''
+      }
+      const app = record.course_sub_title.split(',')
+      return app.map((item: string) => {
+        const label = dictStore.getCourseBasisTypeDict.find(dict => dict.key === item)?.title
+        return <A-Tag color="arcoblue" bordered class="ml-1">{label}</A-Tag>
+      })
+    },
+    editDefaultValue: (record) => {
+      return record.course_sub_title?.split(',') ?? []
+    },
   },
   {
     title: '课程封面',

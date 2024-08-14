@@ -18,7 +18,7 @@ export const SignupCrud: Readonly<BasicCrud> = {
     params.orderType = ['desc', 'desc']
     params.withCourse = true
     params.withGrade = true
-    params.select = 'id,day,price,sort,title,remark,real_year,chapter_count_auth'
+    params.select = 'id,day,price,sort,title,remark,real_year,chapter_count_auth,app'
     params.pageSize = 20
     params.type = 1
   },

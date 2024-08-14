@@ -238,30 +238,6 @@ const columns = reactive<BasicColumn[]>([
     }],
   },
   {
-    title: '所属应用',
-    dataIndex: 'app',
-    width: 160,
-    formType: 'checkbox',
-    search: true,
-    addDisplay: true,
-    editDisplay: true,
-    dict: { data: dictStore.getAppDict, translation: true, props: { label: 'title', value: 'key' } },
-    customRender: ({ record }) => {
-      const app = record.app.split(',')
-      const color = { YK: 'orangered', TOMATO: 'arcoblue', MK: 'purple' }
-      return app.map((item: string) => {
-        const label = dictStore.getAppDict.find(dict => dict.key === item)?.title
-        return <A-Tag color={color[item]} bordered class="ml-1">{label}</A-Tag>
-      })
-    },
-    addDefaultValue: () => {
-      return ['YK']
-    },
-    editDefaultValue: (record) => {
-      return record.app.split(',')
-    },
-  },
-  {
     title: '会员类型',
     dataIndex: 'vipType',
     width: 100,
@@ -279,6 +255,30 @@ const columns = reactive<BasicColumn[]>([
           {label}
         </A-Tag>
       )
+    },
+  },
+  {
+    title: '所属应用',
+    dataIndex: 'app',
+    width: 160,
+    formType: 'checkbox',
+    search: true,
+    addDisplay: true,
+    editDisplay: true,
+    dict: { data: dictStore.getAppDict, translation: true, props: { label: 'title', value: 'key' } },
+    customRender: ({ record }) => {
+      const app = record.app.split(',')
+      const color = { 1: 'orangered', 2: 'arcoblue', 3: 'purple' }
+      return app.map((item: string) => {
+        const label = dictStore.getAppDict.find(dict => dict.key === item)?.title
+        return <A-Tag color={color[item]} bordered class="ml-1">{label}</A-Tag>
+      })
+    },
+    addDefaultValue: () => {
+      return ['1']
+    },
+    editDefaultValue: (record) => {
+      return record.app?.split(',') ?? []
     },
   },
   {

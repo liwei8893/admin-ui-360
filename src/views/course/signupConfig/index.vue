@@ -23,6 +23,11 @@ const crud = reactive<BasicCrud>({
     params.withCourse = true
     params.withGrade = true
   },
+  afterRequest: (data) => {
+    data.forEach((item) => {
+      item.app = String(item.app)
+    })
+  },
   operationColumn: true,
   operationWidth: 200,
   add: {
@@ -70,10 +75,27 @@ const columns = reactive<BasicColumn[]>([
     rules: { required: true, message: '模板类型必填' },
   },
   {
+    title: '所属应用',
+    dataIndex: 'app',
+    width: 120,
+    formType: 'radio',
+    search: true,
+    addDisplay: true,
+    editDisplay: true,
+    dict: { data: dictStore.getAppDict, translation: true, props: { label: 'title', value: 'key' } },
+    customRender: ({ record }) => {
+      const { app } = record
+      const color = { 1: 'orangered', 2: 'arcoblue', 3: 'purple' }
+      const label = dictStore.getAppDict.find(dict => dict.key === app)?.title
+      return <A-Tag color={color[app]} bordered class="ml-1">{label}</A-Tag>
+    },
+    addDefaultValue: '1',
+  },
+  {
     title: '金额',
     dataIndex: 'price',
     formType: 'input-number',
-    search: true,
+    search: false,
     width: 100,
     rules: { required: true, message: '金额必填' },
   },
@@ -81,7 +103,7 @@ const columns = reactive<BasicColumn[]>([
     title: '天数',
     dataIndex: 'day',
     formType: 'input-number',
-    search: true,
+    search: false,
     width: 100,
     rules: { required: true, message: '天数必填' },
   },
@@ -89,7 +111,7 @@ const columns = reactive<BasicColumn[]>([
     title: '报名年数',
     dataIndex: 'real_year',
     formType: 'input-number',
-    search: true,
+    search: false,
     width: 120,
   },
   {
