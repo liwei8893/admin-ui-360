@@ -68,10 +68,10 @@ const crud = reactive<BasicCrud>({
     })
   },
   beforeAdd(form) {
-    form.course_sub_title = form.course_sub_title.join(',')
+    form.course_sub_title = form.course_sub_title?.join(',')
   },
   beforeEdit(form) {
-    form.course_sub_title = form.course_sub_title.join(',')
+    form.course_sub_title = form.course_sub_title?.join(',')
   },
   isDbClickEdit: false,
   recycleApi: useApi.course.basis.getRecycleList,
@@ -141,6 +141,7 @@ const columns = reactive<BasicColumn[]>([
     dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 100,
+    rules: { required: true, message: '课程类型必填' },
     control: (val) => {
       return { season: { display: ['64', '30'].includes(val) }, course_sub_title: { display: val === '64' } }
     },
@@ -183,7 +184,6 @@ const columns = reactive<BasicColumn[]>([
     accept: '.jpg,.jpeg,.png',
     search: false,
     hide: true,
-    rules: { required: true, message: '课程封面必填' },
   },
   {
     title: '排序',
