@@ -143,7 +143,7 @@ const columns = reactive<BasicColumn[]>([
     width: 100,
     rules: { required: true, message: '课程类型必填' },
     control: (val) => {
-      return { season: { display: ['64', '30'].includes(val) }, course_sub_title: { display: val === '64' } }
+      return { season: { display: ['64', '30', '70'].includes(val) }, course_sub_title: { display: val === '64' } }
     },
   },
   {
