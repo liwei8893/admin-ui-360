@@ -7,20 +7,17 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div ref="dom" class="editor" :style="`width: 100%; height: ${props.height}px`" />
-</template>
-
 <script setup lang="ts">
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import { useAppStore } from '@/store'
 import { formatJson } from '@/utils/common'
+import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution'
 import 'monaco-editor/esm/vs/basic-languages/php/php.contribution'
 import 'monaco-editor/esm/vs/basic-languages/mysql/mysql.contribution'
 import 'monaco-editor/esm/vs/basic-languages/html/html.contribution'
 import 'monaco-editor/esm/vs/basic-languages/css/css.contribution'
 import 'monaco-editor/esm/vs/editor/contrib/find/browser/findController'
+
 const props = defineProps({
   modelValue: {
     type: [String, Object, Array],
@@ -89,6 +86,10 @@ export default {
   name: 'MaCodeEditor',
 }
 </script>
+
+<template>
+  <div ref="dom" class="editor" :style="`width: 100%; height: ${props.height}px`" />
+</template>
 
 <style scoped lang="less">
 .editor {

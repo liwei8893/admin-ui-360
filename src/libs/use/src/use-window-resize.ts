@@ -1,5 +1,5 @@
-import { useDebounceFn } from '@vueuse/core'
 import { tryOnMounted, tryOnUnmounted } from '@/utils'
+import { useDebounceFn } from '@vueuse/core'
 
 interface WindowSizeOptions {
   once?: boolean
@@ -7,11 +7,7 @@ interface WindowSizeOptions {
   listenerOptions?: AddEventListenerOptions | boolean
 }
 
-export const useWindowResize = <T>(
-  fn: AnyFunction<T>,
-  wait = 150,
-  options?: WindowSizeOptions,
-) => {
+export function useWindowResize<T>(fn: AnyFunction<T>, wait = 150, options?: WindowSizeOptions) {
   let handler = () => {
     fn()
   }

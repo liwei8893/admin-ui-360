@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import * as XLSX from 'xlsx'
 import type { ExcelData } from '@cps/excel'
 import { dateUtil } from '@/utils'
+import * as XLSX from 'xlsx'
 
 const { timeZone = 8, isReturnFile = false, dateFormat = '' } = defineProps<{
   dateFormat: string

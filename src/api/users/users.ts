@@ -1,6 +1,6 @@
-import { request } from '@/libs/request'
 import type { BasicFetchResult, BasicPageParams } from '@/types/request'
 import type { UserInfoType } from '@/types/users'
+import { request } from '@/libs/request'
 
 export interface ChangeMobileParams {
   mobile: string

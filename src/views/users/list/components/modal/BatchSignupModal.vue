@@ -1,37 +1,10 @@
-<template>
-  <BasicModal title="批量报名" v-bind="$attrs" fullscreen @ok="handleOk" @register="registerModal">
-    <a-form-item label="手机号">
-      <a-input v-model="mobiles" allow-clear />
-    </a-form-item>
-    <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud">
-      <template #day="{ record }">
-        <a-radio-group v-model="record.day">
-          <a-radio :value="365" class="w-[40px]">
-            一年
-          </a-radio>
-          <a-radio :value="730" class="w-[40px]">
-            二年
-          </a-radio>
-          <a-radio :value="1095" class="w-[40px]">
-            三年
-          </a-radio>
-        </a-radio-group>
-        <a-input-number v-model="record.day" class="w-[90px]" hide-button placeholder="天数" />
-      </template>
-      <template #real_year="{ record }">
-        <a-input-number v-model="record.real_year" class="w-[80px]" hide-button placeholder="年数" />
-      </template>
-    </ma-crud>
-  </BasicModal>
-</template>
-
 <script lang="tsx" setup>
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
-import { SignupColumns, SignupCrud } from '@/views/users/list/components/modal/data'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { cloneDeep } from '@/utils'
+import { SignupColumns, SignupCrud } from '@/views/users/list/components/modal/data'
+import { Message } from '@arco-design/web-vue'
 
 const emit = defineEmits(['success', 'register'])
 const crudRef = ref()
@@ -76,5 +49,32 @@ async function handleOk() {
   }
 }
 </script>
+
+<template>
+  <BasicModal title="批量报名" v-bind="$attrs" fullscreen @ok="handleOk" @register="registerModal">
+    <a-form-item label="手机号">
+      <a-input v-model="mobiles" allow-clear />
+    </a-form-item>
+    <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud">
+      <template #day="{ record }">
+        <a-radio-group v-model="record.day">
+          <a-radio :value="365" class="w-[40px]">
+            一年
+          </a-radio>
+          <a-radio :value="730" class="w-[40px]">
+            二年
+          </a-radio>
+          <a-radio :value="1095" class="w-[40px]">
+            三年
+          </a-radio>
+        </a-radio-group>
+        <a-input-number v-model="record.day" class="w-[90px]" hide-button placeholder="天数" />
+      </template>
+      <template #real_year="{ record }">
+        <a-input-number v-model="record.real_year" class="w-[80px]" hide-button placeholder="年数" />
+      </template>
+    </ma-crud>
+  </BasicModal>
+</template>
 
 <style scoped></style>

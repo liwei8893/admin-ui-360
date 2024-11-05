@@ -8,6 +8,290 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
+<script setup>
+import commonApi from '@/api/common'
+import { request } from '@/utils/request'
+
+import { Message } from '@arco-design/web-vue'
+import { SelectCourse, SelectResource, SelectTag } from '@cps/basic-select/index.ts'
+import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
+import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
+import MaEditor from '@cps/ma-editor/index.vue'
+import MaIcon from '@cps/ma-icon/index.vue'
+import MaResourceButton from '@cps/ma-resource/button.vue'
+import MaUpload from '@cps/ma-upload/index.vue'
+import MaUser from '@cps/ma-user/index.vue'
+import MaUserInfo from '@cps/ma-userInfo/index.vue'
+import { concat, isArray, isFunction } from 'lodash-es'
+import MaFormGroup from './formGroup.vue'
+import MaFormTable from './formTable.vue'
+
+const props = defineProps({
+  modelValue: Object,
+  columns: { type: Array },
+  autoInit: { type: Boolean, default: true },
+  options: {
+    type: Object,
+    default: () => {
+      return {
+        showButtons: true,
+        layout: 'auto',
+        labelAlign: 'right',
+      }
+    },
+  },
+})
+
+const emit = defineEmits(['submit', 'update:modelValue'])
+const app = getCurrentInstance().appContext.app
+
+const columns = ref([])
+const form = ref({})
+const formRef = ref(null)
+const formLoading = ref(true)
+const formDictData = ref({})
+const formTableKeys = ref({})
+
+provide('form', form)
+
+columns.value = props.columns
+form.value = props.modelValue
+
+watch(
+  () => props.columns,
+  vl => (columns.value = vl),
+  { deep: true },
+)
+
+watch(
+  () => props.modelValue,
+  vl => (form.value = vl),
+)
+
+watch(
+  () => form,
+  (vl) => {
+    const tempForm = vl.value
+    const obj = []
+    for (const name in tempForm) {
+      columns.value.forEach((item) => {
+        if (item.dataIndex === name && item.control && isFunction(item.control))
+          obj.push(item.control(tempForm[name], tempForm))
+      })
+    }
+    obj.forEach((changItem) => {
+      columns.value.forEach((item, idx) => {
+        for (const name in changItem) {
+          if (name === item.dataIndex)
+            columns.value[idx] = Object.assign(item, changItem[name] || {})
+        }
+      })
+    })
+    emit('update:modelValue', vl.value)
+  },
+  { deep: true },
+)
+
+function submit(data) {
+  if (!data.errors)
+    emit('submit', data.values, done)
+  else
+    emit('submit', undefined, done)
+}
+
+function reset() {
+  formRef.value.resetFields()
+}
+
+const done = status => (formLoading.value = status)
+
+const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
+
+function init() {
+  formLoading.value = true
+  const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
+  const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
+  const arrayDefault = ['checkbox', 'user-select', 'form-group']
+  if (columns.value && columns.value.length > 0) {
+    let cascaders = []
+    columns.value.forEach((item) => {
+      if (item.cascaderItem && item.cascaderItem.length > 0)
+        cascaders = concat(cascaders, item.cascaderItem)
+
+      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex])
+        app.component(item.dataIndex, item.component)
+    })
+
+    columns.value.map(async (item) => {
+      if (!form.value[item.dataIndex] && typeof form.value[item.dataIndex] == 'undefined') {
+        form.value[item.dataIndex] = undefined
+        if (arrayDefault.includes(item.formType))
+          form.value[item.dataIndex] = []
+      }
+
+      // 针对联动数据加载回显
+      if (item.cascaderItem || item.childrenCascaderItem || item.cascaderFormTable)
+        handlerCascader(form.value[item.dataIndex], item)
+
+      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
+        if (item.dict.name) {
+          const response = await commonApi.getDict(item.dict.name)
+          if (response.data)
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
+        }
+        else if (item.dict.url) {
+          const response = await requestDict(item.dict.url, item.dict.method || 'GET', item.dict.params || {}, item.dict.body || {})
+          if (response.data)
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
+        }
+        else if (item.dict.data) {
+          if (isArray(item.dict.data)) {
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
+          }
+          else if (isFunction(item.dict.data)) {
+            const response = await item.dict.data()
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
+          }
+        }
+      }
+    })
+    const obj = []
+    for (const name in form.value) {
+      columns.value.forEach((item) => {
+        if (item.dataIndex === name && item.control && isFunction(item.control))
+          obj.push(item.control(form.value[name], form.value))
+      })
+    }
+    obj.forEach((changItem) => {
+      columns.value.forEach((item, idx) => {
+        for (const name in changItem) {
+          if (name === item.dataIndex)
+            columns.value[idx] = Object.assign(item, changItem[name] || {})
+        }
+      })
+    })
+  }
+  formLoading.value = false
+}
+
+function handlerProps(allowType, item, tmpArr) {
+  let data = []
+  const tran = {}
+  if (allowType.includes(item.formType)) {
+    data = tmpArr.map((dicItem) => {
+      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
+      const tmp = dicItem[(item.dict.props && item.dict.props.value) || 'value']
+      const value = `${tmp}`
+      tran[value] = label
+      return { label, value }
+    })
+  }
+  else {
+    data = tmpArr
+  }
+  data.tran = tran
+  return data
+}
+
+function handlerCascader(val, column) {
+  if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
+    formLoading.value = true
+    column.cascaderItem.map(async (name) => {
+      const dict = columns.value.filter(col => col.dataIndex === name && col.dict)[0].dict
+      if (dict && dict.url && dict.props) {
+        let response
+        if (dict && dict.url.indexOf('{{key}}') > 0) {
+          response = await requestDict(
+            dict.url.replace('{{key}}', val),
+            dict.method || 'GET',
+            dict.params || {},
+            dict.data || {},
+          )
+        }
+        else {
+          const temp = { key: val }
+          const params = Object.assign(dict.params || {}, temp)
+          const data = Object.assign(dict.data || {}, temp)
+          response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
+        }
+        if (response.data && response.code === 200) {
+          formDictData.value[name] = response.data.map((dicItem) => {
+            return {
+              label: dicItem[(dict.props && dict.props.label) || 'code'],
+              value: dicItem[(dict.props && dict.props.value) || 'value'],
+            }
+          })
+        }
+        else {
+          Message.error(`字典联动请求失败：${name}`)
+          console.error(response)
+        }
+      }
+    })
+    formLoading.value = false
+  }
+  else if (column.cascaderFormTable && isArray(column.cascaderFormTable) && column.cascaderFormTable.length > 0 && val) {
+    column.cascaderFormTable.map(name => formTableKeys.value[name] = val)
+  }
+  else if (column.childrenCascaderItem && isArray(column.childrenCascaderItem) && column.childrenCascaderItem.length > 0 && val) {
+    formLoading.value = true
+    column.childrenCascaderItem.map(async (name) => {
+      if (name.includes('.')) {
+        const field = name.split('.')
+        formTableKeys.value[field[0]] = formTableKeys.value[field[0]] ?? {}
+        formTableKeys.value[field[0]][field[1]] = val
+      }
+    })
+    formLoading.value = false
+  }
+}
+
+function getComponent(item) {
+  if (!item.formType)
+    return 'a-input'
+
+  if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType))
+    return `a-${item.formType}-picker`
+
+  switch (item.formType) {
+    case 'upload':
+      return MaUpload
+    case 'select-user':
+      return MaUser
+    case 'editor':
+      return MaEditor
+    case 'code-editor':
+      return MaCodeEditor
+    case 'icon':
+      return MaIcon
+    case 'user-info':
+      return MaUserInfo
+    case 'city-linkage':
+      return MaCityLinkage
+    case 'select-resource':
+      return MaResourceButton
+    case 'SelectCourse':
+      return SelectCourse
+    case 'SelectTag':
+      return SelectTag
+    case 'SelectResource':
+      return SelectResource
+    default:
+      return `a-${item.formType}`
+  }
+}
+
+props.autoInit && init()
+
+defineExpose({ init, reset, formRef })
+</script>
+
+<script>
+export default {
+  name: 'MaForm',
+}
+</script>
+
 <template>
   <div class="w-full">
     <a-spin :loading="formLoading" tip="加载中..." class="w-full">
@@ -585,287 +869,3 @@
     </a-spin>
   </div>
 </template>
-
-<script setup>
-import { Message } from '@arco-design/web-vue'
-import { concat, isArray, isFunction } from 'lodash-es'
-
-import MaUpload from '@cps/ma-upload/index.vue'
-import MaResourceButton from '@cps/ma-resource/button.vue'
-import MaUser from '@cps/ma-user/index.vue'
-import MaEditor from '@cps/ma-editor/index.vue'
-import MaIcon from '@cps/ma-icon/index.vue'
-import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
-import MaUserInfo from '@cps/ma-userInfo/index.vue'
-import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
-import { SelectCourse, SelectResource, SelectTag } from '@cps/basic-select/index.ts'
-import MaFormGroup from './formGroup.vue'
-import MaFormTable from './formTable.vue'
-import commonApi from '@/api/common'
-import { request } from '@/utils/request'
-
-const props = defineProps({
-  modelValue: Object,
-  columns: { type: Array },
-  autoInit: { type: Boolean, default: true },
-  options: {
-    type: Object,
-    default: () => {
-      return {
-        showButtons: true,
-        layout: 'auto',
-        labelAlign: 'right',
-      }
-    },
-  },
-})
-
-const emit = defineEmits(['submit', 'update:modelValue'])
-const app = getCurrentInstance().appContext.app
-
-const columns = ref([])
-const form = ref({})
-const formRef = ref(null)
-const formLoading = ref(true)
-const formDictData = ref({})
-const formTableKeys = ref({})
-
-provide('form', form)
-
-columns.value = props.columns
-form.value = props.modelValue
-
-watch(
-  () => props.columns,
-  vl => (columns.value = vl),
-  { deep: true },
-)
-
-watch(
-  () => props.modelValue,
-  vl => (form.value = vl),
-)
-
-watch(
-  () => form,
-  (vl) => {
-    const tempForm = vl.value
-    const obj = []
-    for (const name in tempForm) {
-      columns.value.forEach((item) => {
-        if (item.dataIndex === name && item.control && isFunction(item.control))
-          obj.push(item.control(tempForm[name], tempForm))
-      })
-    }
-    obj.forEach((changItem) => {
-      columns.value.forEach((item, idx) => {
-        for (const name in changItem) {
-          if (name === item.dataIndex)
-            columns.value[idx] = Object.assign(item, changItem[name] || {})
-        }
-      })
-    })
-    emit('update:modelValue', vl.value)
-  },
-  { deep: true },
-)
-
-function submit(data) {
-  if (!data.errors)
-    emit('submit', data.values, done)
-  else
-    emit('submit', undefined, done)
-}
-
-function reset() {
-  formRef.value.resetFields()
-}
-
-const done = status => (formLoading.value = status)
-
-const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
-
-function init() {
-  formLoading.value = true
-  const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
-  const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
-  const arrayDefault = ['checkbox', 'user-select', 'form-group']
-  if (columns.value && columns.value.length > 0) {
-    let cascaders = []
-    columns.value.forEach((item) => {
-      if (item.cascaderItem && item.cascaderItem.length > 0)
-        cascaders = concat(cascaders, item.cascaderItem)
-
-      if (item.formType === 'component' && item.component && !app._context.components[item.dataIndex])
-        app.component(item.dataIndex, item.component)
-    })
-
-    columns.value.map(async (item) => {
-      if (!form.value[item.dataIndex] && typeof form.value[item.dataIndex] == 'undefined') {
-        form.value[item.dataIndex] = undefined
-        if (arrayDefault.includes(item.formType))
-          form.value[item.dataIndex] = []
-      }
-
-      // 针对联动数据加载回显
-      if (item.cascaderItem || item.childrenCascaderItem || item.cascaderFormTable)
-        handlerCascader(form.value[item.dataIndex], item)
-
-      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaders.includes(item.dataIndex)) {
-        if (item.dict.name) {
-          const response = await commonApi.getDict(item.dict.name)
-          if (response.data)
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-        }
-        else if (item.dict.url) {
-          const response = await requestDict(item.dict.url, item.dict.method || 'GET', item.dict.params || {}, item.dict.body || {})
-          if (response.data)
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-        }
-        else if (item.dict.data) {
-          if (isArray(item.dict.data)) {
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
-          }
-          else if (isFunction(item.dict.data)) {
-            const response = await item.dict.data()
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
-          }
-        }
-      }
-    })
-    const obj = []
-    for (const name in form.value) {
-      columns.value.forEach((item) => {
-        if (item.dataIndex === name && item.control && isFunction(item.control))
-          obj.push(item.control(form.value[name], form.value))
-      })
-    }
-    obj.forEach((changItem) => {
-      columns.value.forEach((item, idx) => {
-        for (const name in changItem) {
-          if (name === item.dataIndex)
-            columns.value[idx] = Object.assign(item, changItem[name] || {})
-        }
-      })
-    })
-  }
-  formLoading.value = false
-}
-
-function handlerProps(allowType, item, tmpArr) {
-  let data = []
-  const tran = {}
-  if (allowType.includes(item.formType)) {
-    data = tmpArr.map((dicItem) => {
-      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
-      const tmp = dicItem[(item.dict.props && item.dict.props.value) || 'value']
-      const value = `${tmp}`
-      tran[value] = label
-      return { label, value }
-    })
-  }
-  else {
-    data = tmpArr
-  }
-  data.tran = tran
-  return data
-}
-
-function handlerCascader(val, column) {
-  if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
-    formLoading.value = true
-    column.cascaderItem.map(async (name) => {
-      const dict = columns.value.filter(col => col.dataIndex === name && col.dict)[0].dict
-      if (dict && dict.url && dict.props) {
-        let response
-        if (dict && dict.url.indexOf('{{key}}') > 0) {
-          response = await requestDict(
-            dict.url.replace('{{key}}', val),
-            dict.method || 'GET',
-            dict.params || {},
-            dict.data || {},
-          )
-        }
-        else {
-          const temp = { key: val }
-          const params = Object.assign(dict.params || {}, temp)
-          const data = Object.assign(dict.data || {}, temp)
-          response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
-        }
-        if (response.data && response.code === 200) {
-          formDictData.value[name] = response.data.map((dicItem) => {
-            return {
-              label: dicItem[(dict.props && dict.props.label) || 'code'],
-              value: dicItem[(dict.props && dict.props.value) || 'value'],
-            }
-          })
-        }
-        else {
-          Message.error(`字典联动请求失败：${name}`)
-          console.error(response)
-        }
-      }
-    })
-    formLoading.value = false
-  }
-  else if (column.cascaderFormTable && isArray(column.cascaderFormTable) && column.cascaderFormTable.length > 0 && val) {
-    column.cascaderFormTable.map(name => formTableKeys.value[name] = val)
-  }
-  else if (column.childrenCascaderItem && isArray(column.childrenCascaderItem) && column.childrenCascaderItem.length > 0 && val) {
-    formLoading.value = true
-    column.childrenCascaderItem.map(async (name) => {
-      if (name.includes('.')) {
-        const field = name.split('.')
-        formTableKeys.value[field[0]] = formTableKeys.value[field[0]] ?? {}
-        formTableKeys.value[field[0]][field[1]] = val
-      }
-    })
-    formLoading.value = false
-  }
-}
-
-function getComponent(item) {
-  if (!item.formType)
-    return 'a-input'
-
-  if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType))
-    return `a-${item.formType}-picker`
-
-  switch (item.formType) {
-    case 'upload':
-      return MaUpload
-    case 'select-user':
-      return MaUser
-    case 'editor':
-      return MaEditor
-    case 'code-editor':
-      return MaCodeEditor
-    case 'icon':
-      return MaIcon
-    case 'user-info':
-      return MaUserInfo
-    case 'city-linkage':
-      return MaCityLinkage
-    case 'select-resource':
-      return MaResourceButton
-    case 'SelectCourse':
-      return SelectCourse
-    case 'SelectTag':
-      return SelectTag
-    case 'SelectResource':
-      return SelectResource
-    default:
-      return `a-${item.formType}`
-  }
-}
-
-props.autoInit && init()
-
-defineExpose({ init, reset, formRef })
-</script>
-
-<script>
-export default {
-  name: 'MaForm',
-}
-</script>

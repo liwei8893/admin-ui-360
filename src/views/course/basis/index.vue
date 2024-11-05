@@ -1,14 +1,14 @@
 <script setup lang="tsx">
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { useModal } from '@cps/modal'
 import { useApi } from '@/api'
-import tool from '@/utils/tool'
 import { useDictStore } from '@/store'
 import { auth } from '@/utils/common'
+import tool from '@/utils/tool'
 import BuyRecordModal from '@/views/course/basis/components/BuyRecordModal.vue'
 import ChapterModal from '@/views/course/basis/components/ChapterModal.vue'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal } from '@cps/modal'
 
 const crudRef = ref()
 

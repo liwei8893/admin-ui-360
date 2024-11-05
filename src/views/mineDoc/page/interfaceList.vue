@@ -8,15 +8,15 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
-import GlobalParams from './components/globalParams.vue'
-import SliderDrawer from './components/sliderDrawer.vue'
 import doc from '@/api/doc'
 import { useDocStore } from '@/store'
-import tool from '@/utils/tool'
 import { copy } from '@/utils/common'
 import { request } from '@/utils/request'
+import tool from '@/utils/tool'
+import { Message } from '@arco-design/web-vue'
+import { ref } from 'vue'
+import GlobalParams from './components/globalParams.vue'
+import SliderDrawer from './components/sliderDrawer.vue'
 
 const docStore = useDocStore()
 const appInfo = ref({})
@@ -24,17 +24,17 @@ const appInfo = ref({})
 const globalParamsRef = ref()
 const sliderRef = ref()
 
-const getAppInfo = async () => {
+async function getAppInfo() {
   const response = await doc.getAppAndInterfaceList(docStore.appId)
   appInfo.value = response.data
 }
 
-const getIdentity = async () => {
+async function getIdentity() {
   const identity = tool.md5(docStore.appId + docStore.appSecret)
   await copy(identity)
 }
 
-const genSign = () => {
+function genSign() {
   const timestamp = Date.now()
   const obj = {
     app_id: docStore.appId,
@@ -65,7 +65,7 @@ const genSign = () => {
   }
 }
 
-const getAccessToken = () => {
+function getAccessToken() {
   const url = `/api/v1/getAccessToken?${tool.httpBuild(genSign())}`
 
   request({ url, method: 'post' }).then(async (res) => {
@@ -78,7 +78,7 @@ const getAccessToken = () => {
   })
 }
 
-const clearGlobalParams = () => {
+function clearGlobalParams() {
   docStore.globalParams = undefined
   Message.success('清除成功')
 }
@@ -88,7 +88,7 @@ getAppInfo()
 
 <template>
   <div class="work-area p-5">
-    <div class="ma-content-block shadow p-5">
+    <div class="ma-content-block p-5 shadow">
       <div class="text-2xl">
         {{ appInfo.app_name }}
       </div>
@@ -104,7 +104,7 @@ getAppInfo()
       </div>
     </div>
 
-    <div class="ma-content-block shadow p-5 mt-5">
+    <div class="ma-content-block mt-5 p-5 shadow">
       <a-space class="mb-5">
         <a-button type="primary" @click="() => globalParamsRef.open()">
           设置全局参数

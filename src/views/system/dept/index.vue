@@ -7,47 +7,20 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-      <!-- 排序列 -->
-      <template #sort="{ record }">
-        <a-input-number
-          :default-value="record?.sort"
-          mode="button"
-          :min="0"
-          :max="1000"
-          @change="changeSort($event, record?.id)"
-        />
-      </template>
-      <!-- 状态列 -->
-      <template #status="{ record }">
-        <a-switch
-          :checked-value="1"
-          unchecked-value="2"
-          :default-checked="record?.status === 1"
-          @change="changeStatus($event, record?.id)"
-        />
-      </template>
-    </ma-crud>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import dept from '@/api/system/dept'
+import { Message } from '@arco-design/web-vue'
 
 const crudRef = ref()
 
-const changeStatus = async (status, id) => {
+async function changeStatus(status, id) {
   const response = await dept.changeStatus({ id, status })
   if (response.success)
     Message.success(response.message)
 }
 
-const changeSort = async (value, id) => {
+async function changeSort(value, id) {
   const response = await dept.numberOperation({ id, numberName: 'sort', numberValue: value })
   if (response.success)
     Message.success(response.message)
@@ -101,7 +74,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'phone',
     search: true,
     width: 150,
-    addRules: [{ match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: '请输入正确的手机号码' }],
+    addRules: [{ match: /^1[3-9|]\d{9}$/, message: '请输入正确的手机号码' }],
   },
   {
     title: '排序',
@@ -142,5 +115,32 @@ const columns = reactive<BasicColumn[]>([
 <script lang="ts">
 export default { name: 'system:dept' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+      <!-- 排序列 -->
+      <template #sort="{ record }">
+        <a-input-number
+          :default-value="record?.sort"
+          mode="button"
+          :min="0"
+          :max="1000"
+          @change="changeSort($event, record?.id)"
+        />
+      </template>
+      <!-- 状态列 -->
+      <template #status="{ record }">
+        <a-switch
+          :checked-value="1"
+          unchecked-value="2"
+          :default-checked="record?.status === 1"
+          @change="changeStatus($event, record?.id)"
+        />
+      </template>
+    </ma-crud>
+  </div>
+</template>
 
 <style scoped></style>

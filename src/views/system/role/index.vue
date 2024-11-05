@@ -8,11 +8,11 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { computed, reactive, ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
-import MenuPermission from './components/menuPermission.vue'
-import DataPermission from './components/dataPermission.vue'
 import role from '@/api/system/role'
+import { Message } from '@arco-design/web-vue'
+import { computed, reactive, ref } from 'vue'
+import DataPermission from './components/dataPermission.vue'
+import MenuPermission from './components/menuPermission.vue'
 
 const crudRef = ref()
 const mpRef = ref()

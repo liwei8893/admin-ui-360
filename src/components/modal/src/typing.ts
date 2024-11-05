@@ -1,4 +1,4 @@
-import type { CSSProperties, ComputedRef, StyleValue } from 'vue'
+import type { ComputedRef, CSSProperties, StyleValue } from 'vue'
 
 // modal组件实例
 export interface ModalInstance {

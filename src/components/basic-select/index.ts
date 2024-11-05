@@ -1,12 +1,12 @@
-import selectTable from '@cps/basic-select/src/SelectTable.vue'
-import selectUsers from '@cps/basic-select/src/SelectUsers.vue'
+import { withInstall } from '@/utils'
 import selectCourse from '@cps/basic-select/src/SelectCourse.vue'
 import selectCourseOne from '@cps/basic-select/src/SelectCourseOne.vue'
-import selectTag from '@cps/basic-select/src/SelectTag.vue'
-import selectResource from '@cps/basic-select/src/SelectResource.vue'
 import selectCourseQuestion from '@cps/basic-select/src/SelectCourseQuestion.vue'
+import selectResource from '@cps/basic-select/src/SelectResource.vue'
+import selectTable from '@cps/basic-select/src/SelectTable.vue'
+import selectTag from '@cps/basic-select/src/SelectTag.vue'
+import selectUsers from '@cps/basic-select/src/SelectUsers.vue'
 import resource from './src/components/Resource.vue'
-import { withInstall } from '@/utils'
 
 export * from './src/typing'
 export const SelectCourse = withInstall(selectCourse)

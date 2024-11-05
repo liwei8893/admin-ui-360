@@ -1,5 +1,5 @@
-import { defineStore } from 'pinia'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
+import { defineStore } from 'pinia'
 
 interface StateType {
   iframes: RouteLocationNormalizedLoaded[]

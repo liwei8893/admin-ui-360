@@ -1,13 +1,13 @@
 <script setup lang="tsx">
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { useModal } from '@cps/modal'
-import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
+import { formatToDateTime } from '@/utils'
 import { auth } from '@/utils/common'
 import QuestionModal from '@/views/question/list/QuestionModal.vue'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal } from '@cps/modal'
 
 defineOptions({
   name: 'question:list',

@@ -1,12 +1,12 @@
-import { Message, Notification } from '@arco-design/web-vue'
-import NProgress from 'nprogress'
-import { nextTick } from 'vue'
-import useClipboard from 'vue-clipboard3'
 import checkAuth from '@/directives/auth/auth'
 import checkRole from '@/directives/role/role'
 import router from '@/router'
 import { useKeepAliveStore, useTagStore } from '@/store'
 import tool from '@/utils/tool'
+import { Message, Notification } from '@arco-design/web-vue'
+import NProgress from 'nprogress'
+import { nextTick } from 'vue'
+import useClipboard from 'vue-clipboard3'
 
 export function refreshTag() {
   const route = router.currentRoute.value
@@ -82,7 +82,7 @@ function transitionJsonToString(jsonObj, callback?: AnyFunction<void>) {
   }
   else {
     try {
-      jsonObj = jsonObj.replace(/(\')/g, '"')
+      jsonObj = jsonObj.replace(/(')/g, '"')
       _jsonObj = JSON.stringify(JSON.parse(jsonObj))
     }
     catch (error) {
@@ -120,7 +120,7 @@ export function formatJson(jsonObj, callback?: AnyFunction<void>) {
   // 正则匹配到{,}符号则在两边添加回车换行
   jsonString = jsonString.replace(/([{}])/g, '\r\n$1\r\n')
   // 正则匹配到[,]符号则在两边添加回车换行
-  jsonString = jsonString.replace(/([\[\]])/g, '\r\n$1\r\n')
+  jsonString = jsonString.replace(/([[\]])/g, '\r\n$1\r\n')
   // 正则匹配到,符号则在两边添加回车换行
   jsonString = jsonString.replace(/(,)/g, '$1\r\n')
   // 正则匹配到要超过一行的换行需要改为一行

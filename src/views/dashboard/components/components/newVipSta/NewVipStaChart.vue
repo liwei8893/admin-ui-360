@@ -1,9 +1,3 @@
-<template>
-  <div class="ma-content-block mt-3">
-    <MaChart height="400px" :option="chartOptions" />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { graphic } from 'echarts'
 
@@ -12,7 +6,7 @@ const { data = [], platform = [] } = defineProps<{
   platform: string[]
 }>()
 
-const graphicFactory = (side) => {
+function graphicFactory(side) {
   return {
     type: 'text',
     bottom: '8',
@@ -147,6 +141,12 @@ const chartOptions = ref({
 <script lang="ts">
 export default { name: 'NewVipStaChart' }
 </script>
+
+<template>
+  <div class="ma-content-block mt-3">
+    <MaChart height="400px" :option="chartOptions" />
+  </div>
+</template>
 
 <style scoped>
 

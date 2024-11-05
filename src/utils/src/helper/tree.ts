@@ -10,14 +10,12 @@ const DEFAULT_CONFIG: TreeHelperConfig = {
   pid: 'pid',
 }
 
-const getConfig = (config: Partial<TreeHelperConfig>) =>
-  Object.assign({}, DEFAULT_CONFIG, config)
+function getConfig(config: Partial<TreeHelperConfig>) {
+  return Object.assign({}, DEFAULT_CONFIG, config)
+}
 
 // tree from list
-export const listToTree = <T = any>(
-  list: any[],
-  config: Partial<TreeHelperConfig> = {},
-): T[] => {
+export function listToTree<T = any>(list: any[], config: Partial<TreeHelperConfig> = {}): T[] {
   const conf = getConfig(config) as TreeHelperConfig
   const nodeMap = new Map()
   const result: T[] = []
@@ -34,10 +32,7 @@ export const listToTree = <T = any>(
   return result
 }
 
-export const treeToList = <T = any>(
-  tree: any,
-  config: Partial<TreeHelperConfig> = {},
-): T => {
+export function treeToList<T = any>(tree: any, config: Partial<TreeHelperConfig> = {}): T {
   config = getConfig(config)
   const { children } = config
   const result: any = [...tree]
@@ -49,11 +44,7 @@ export const treeToList = <T = any>(
   return result
 }
 
-export const findTreeNode = <T = any>(
-  tree: any,
-  func: AnyFunction<any>,
-  config: Partial<TreeHelperConfig> = {},
-): T | null => {
+export function findTreeNode<T = any>(tree: any, func: AnyFunction<any>, config: Partial<TreeHelperConfig> = {}): T | null {
   config = getConfig(config)
   const { children } = config
   const list = [...tree]
@@ -65,11 +56,7 @@ export const findTreeNode = <T = any>(
   return null
 }
 
-export const findAllTreeNode = <T = any>(
-  tree: any,
-  func: AnyFunction<any>,
-  config: Partial<TreeHelperConfig> = {},
-): T[] => {
+export function findAllTreeNode<T = any>(tree: any, func: AnyFunction<any>, config: Partial<TreeHelperConfig> = {}): T[] {
   config = getConfig(config)
   const { children } = config
   const list = [...tree]
@@ -81,11 +68,7 @@ export const findAllTreeNode = <T = any>(
   return result
 }
 
-export const findTreeParentPath = <T = any>(
-  tree: any,
-  func: AnyFunction<any>,
-  config: Partial<TreeHelperConfig> = {},
-): T | T[] | null => {
+export function findTreeParentPath<T = any>(tree: any, func: AnyFunction<any>, config: Partial<TreeHelperConfig> = {}): T | T[] | null {
   config = getConfig(config)
   const path: T[] = []
   const list = [...tree]
@@ -108,11 +91,7 @@ export const findTreeParentPath = <T = any>(
   return null
 }
 
-export const findAllTreeParentPath = (
-  tree: any,
-  func: AnyFunction<any>,
-  config: Partial<TreeHelperConfig> = {},
-) => {
+export function findAllTreeParentPath(tree: any, func: AnyFunction<any>, config: Partial<TreeHelperConfig> = {}) {
   config = getConfig(config)
   const path: any[] = []
   const list = [...tree]
@@ -135,11 +114,7 @@ export const findAllTreeParentPath = (
   return result
 }
 
-export const filterTree = <T = any>(
-  tree: T[],
-  func: (n: T) => boolean,
-  config: Partial<TreeHelperConfig> = {},
-): T[] => {
+export function filterTree<T = any>(tree: T[], func: (n: T) => boolean, config: Partial<TreeHelperConfig> = {}): T[] {
   config = getConfig(config)
   const children = config.children as string
   function listFilter(list: T[]) {
@@ -153,11 +128,7 @@ export const filterTree = <T = any>(
   return listFilter(tree)
 }
 
-export const forEachTree = <T = any>(
-  tree: T[],
-  func: (n: T) => any,
-  config: Partial<TreeHelperConfig> = {},
-) => {
+export function forEachTree<T = any>(tree: T[], func: (n: T) => any, config: Partial<TreeHelperConfig> = {}) {
   config = getConfig(config)
   const list: any[] = [...tree]
   const { children } = config
@@ -172,13 +143,10 @@ export const forEachTree = <T = any>(
 /**
  * @description: Extract tree specified structure
  */
-const treeMapEach = (
-  data: any,
-  {
-    children = 'children',
-    conversion,
-  }: { children?: string; conversion: AnyFunction<any> },
-) => {
+function treeMapEach(data: any, {
+  children = 'children',
+  conversion,
+}: { children?: string, conversion: AnyFunction<any> }) {
   const haveChildren
       = Array.isArray(data[children]) && data[children].length > 0
   const conversionData = conversion(data) || {}
@@ -203,25 +171,17 @@ const treeMapEach = (
 /**
  * @description: Extract tree specified structure
  */
-export const treeMap = <T = any>(
-  treeData: T[],
-  opt: { children?: string; conversion: AnyFunction<any> },
-): T[] => {
+export function treeMap<T = any>(treeData: T[], opt: { children?: string, conversion: AnyFunction<any> }): T[] {
   return treeData.map(item => treeMapEach(item, opt))
 }
 
 /**
  * Recursively traverse the tree structure
  */
-export const treeTraverse = (
-  data: any[],
-  callBack: AnyFunction<any>,
-  parentNode = {},
-) => {
+export function treeTraverse(data: any[], callBack: AnyFunction<any>, parentNode = {}) {
   data.forEach((element) => {
     const newNode = callBack(element, parentNode) || element
     if (element.children)
       treeTraverse(element.children, callBack, newNode)
   })
 }
-

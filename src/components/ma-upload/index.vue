@@ -9,13 +9,13 @@
 -->
 
 <script setup>
-import file2md5 from 'file2md5'
-import { Message } from '@arco-design/web-vue'
-import { useI18n } from 'vue-i18n'
-import { useQiniuUpload } from '@cps/qiniu-upload'
-import tool from '@/utils/tool'
 import commonApi from '@/api/common'
 import { isArray, isObject, isString } from '@/utils'
+import tool from '@/utils/tool'
+import { Message } from '@arco-design/web-vue'
+import { useQiniuUpload } from '@cps/qiniu-upload'
+import file2md5 from 'file2md5'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
   modelValue: { type: [String, Array, Object], default: () => {} },

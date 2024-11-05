@@ -1,8 +1,6 @@
 import type { RouteLocationNormalized, RouteRecordNormalized } from 'vue-router'
 
-export const getRawRoute = (
-  route: RouteLocationNormalized,
-): RouteLocationNormalized => {
+export function getRawRoute(route: RouteLocationNormalized): RouteLocationNormalized {
   if (!route)
     return route
 

@@ -8,16 +8,12 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import commonApi from '@/api/common'
+import MaFormGroup from '@/components/ma-form/formGroup.vue'
+import MaFormTable from '@/components/ma-form/formTable.vue'
+import { isMobile } from '@/utils'
+import { request } from '@/utils/request'
 import { Message } from '@arco-design/web-vue'
-import { concat, get, isArray, isFunction } from 'lodash-es'
-import MaUpload from '@cps/ma-upload/index.vue'
-import MaResourceButton from '@cps/ma-resource/button.vue'
-import MaUser from '@cps/ma-user/index.vue'
-import MaEditor from '@cps/ma-editor/index.vue'
-import MaIcon from '@cps/ma-icon/index.vue'
-import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
-import MaUserInfo from '@cps/ma-userInfo/index.vue'
-import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
 import {
   SelectCourse,
   SelectCourseOne,
@@ -27,13 +23,17 @@ import {
   SelectTag,
   SelectUsers,
 } from '@cps/basic-select/index.ts'
+import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
+import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
+import MaEditor from '@cps/ma-editor/index.vue'
+import MaIcon from '@cps/ma-icon/index.vue'
+import MaResourceButton from '@cps/ma-resource/button.vue'
+import MaUpload from '@cps/ma-upload/index.vue'
+import MaUser from '@cps/ma-user/index.vue'
+import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import { QiniuUpload } from '@cps/qiniu-upload'
+import { concat, get, isArray, isFunction } from 'lodash-es'
 import { handlerProps } from '../js/common'
-import { request } from '@/utils/request'
-import MaFormGroup from '@/components/ma-form/formGroup.vue'
-import commonApi from '@/api/common'
-import { isMobile } from '@/utils'
-import MaFormTable from '@/components/ma-form/formTable.vue'
 
 const props = defineProps({
   modelValue: Array,

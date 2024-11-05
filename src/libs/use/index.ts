@@ -1,16 +1,16 @@
 export * from './src'
 
 export {
-  useTimeoutFn,
-  useThrottleFn,
-  useDebounceFn,
-  onKeyStroke,
   onClickOutside,
-  useTransition,
+  onKeyStroke,
   TransitionPresets,
-  useMutationObserver,
+  useDebounceFn,
   useFullscreen,
   useIntervalFn,
-  useWebSocket,
   useLocalStorage,
+  useMutationObserver,
+  useThrottleFn,
+  useTimeoutFn,
+  useTransition,
+  useWebSocket,
 } from '@vueuse/core'

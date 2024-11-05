@@ -1,18 +1,18 @@
-import { defineStore } from 'pinia'
-import type { RouteRecordRaw } from 'vue-router'
-import { isObject } from '@/utils'
-import type { AppRouteRecordRaw } from '@/router/types'
 import type { LoginParams } from '@/api/login'
+import type { AppRouteRecordRaw } from '@/router/types'
+import type { AdminLoginInfoResult } from '@/types/users'
+import type { RouteRecordRaw } from 'vue-router'
 import loginApi from '@/api/login'
 import router from '@/router'
 import { homePage } from '@/router/homePageRoutes'
 import webRouter from '@/router/webRouter'
 import { useAppStore, useDictStore } from '@/store'
+import { isObject } from '@/utils'
 import tool from '@/utils/tool'
-import type { AdminLoginInfoResult } from '@/types/users'
+import { defineStore } from 'pinia'
 
 // 路由扁平化
-const flatAsyncRoutes = (routes: AppRouteRecordRaw[], breadcrumb: AppRouteRecordRaw[] = []) => {
+function flatAsyncRoutes(routes: AppRouteRecordRaw[], breadcrumb: AppRouteRecordRaw[] = []) {
   const res: AppRouteRecordRaw[] = []
   routes.forEach((route) => {
     const tmp = { ...route }
@@ -42,7 +42,7 @@ const views = import.meta.glob('../../views/**/**.vue')
 // const empty = import.meta.glob('../../layout/empty.vue')
 
 // 菜单转换路由
-const filterAsyncRouter = (routerMap): AppRouteRecordRaw[] => {
+function filterAsyncRouter(routerMap): AppRouteRecordRaw[] {
   const accessedRouters: AppRouteRecordRaw[] = []
   routerMap.forEach((item) => {
     if (item.meta.type !== 'B') {
@@ -66,7 +66,7 @@ const filterAsyncRouter = (routerMap): AppRouteRecordRaw[] => {
 }
 
 // 去除按钮菜单
-const removeButtonMenu = (routers?: AppRouteRecordRaw[]) => {
+function removeButtonMenu(routers?: AppRouteRecordRaw[]) {
   const handlerAfterRouters: AppRouteRecordRaw[] = []
   routers?.forEach((item) => {
     if (item.meta.type !== 'B' && !item.meta.hidden) {

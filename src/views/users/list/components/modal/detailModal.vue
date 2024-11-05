@@ -1,14 +1,14 @@
 <script lang="ts" setup>
+import type { UserInfoType } from '@/types/users'
 import type { Ref } from 'vue'
-import OrderRecord from '../orderRecord/index.vue'
-import CourseRecord from '../courseRecord/index.vue'
-import QuestionRecord from '../questionRecord/index.vue'
-import ExamRecord from '../examRecord/index.vue'
-import UserRemark from '../userRemark/index.vue'
-import { auth } from '@/utils/common'
 import { BasicDrawer, useDrawerInner } from '@/components/drawer'
 import { isMobile } from '@/utils'
-import type { UserInfoType } from '@/types/users'
+import { auth } from '@/utils/common'
+import CourseRecord from '../courseRecord/index.vue'
+import ExamRecord from '../examRecord/index.vue'
+import OrderRecord from '../orderRecord/index.vue'
+import QuestionRecord from '../questionRecord/index.vue'
+import UserRemark from '../userRemark/index.vue'
 
 const emit = defineEmits(['success', 'register'])
 const userInfo: Ref<UserInfoType | undefined> = ref<UserInfoType>()

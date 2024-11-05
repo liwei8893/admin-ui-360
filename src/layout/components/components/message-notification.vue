@@ -1,3 +1,23 @@
+<script setup lang="ts">
+import queueMessage from '@/api/system/queueMessage'
+import { useMessageStore } from '@/store'
+
+const messageStore = useMessageStore()
+
+const row = ref({})
+const detailVisible = ref(false)
+
+async function viewMessage(record) {
+  row.value = record
+  await queueMessage.updateReadStatus({ ids: [record.id] })
+  messageStore.messageList.forEach((item, idx) => {
+    if (item && record.id === item.id)
+      messageStore.messageList.splice(idx, 1)
+  })
+  detailVisible.value = true
+}
+</script>
+
 <template>
   <div class="mgs-nfc rounded p-2 shadow-lg">
     <a-tabs default-active-key="message" type="rounded">
@@ -62,25 +82,6 @@
   </a-modal>
 </template>
 
-<script setup lang="ts">
-import { useMessageStore } from '@/store'
-import queueMessage from '@/api/system/queueMessage'
-const messageStore = useMessageStore()
-
-const row = ref({})
-const detailVisible = ref(false)
-
-const viewMessage = async (record) => {
-  row.value = record
-  await queueMessage.updateReadStatus({ ids: [record.id] })
-  messageStore.messageList.forEach((item, idx) => {
-    if (item && record.id === item.id)
-      messageStore.messageList.splice(idx, 1)
-  })
-  detailVisible.value = true
-}
-</script>
-
 <style scoped lang="less">
 .mgs-nfc {
   width: 400px;
@@ -91,8 +92,7 @@ const viewMessage = async (record) => {
   margin-top: 9px;
   position: relative;
 }
-:deep(.arco-list-item-meta-content)
-{
+:deep(.arco-list-item-meta-content) {
   width: 100%;
 }
 </style>

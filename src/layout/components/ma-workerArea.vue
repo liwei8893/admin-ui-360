@@ -7,8 +7,16 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup lang="ts">
+import { useAppStore, useKeepAliveStore } from '@/store'
+import IframeView from './components/iframe-view.vue'
+
+const appStore = useAppStore()
+const keepStore = useKeepAliveStore()
+</script>
+
 <template>
-  <a-layout-content class="work-area customer-scrollbar relative">
+  <a-layout-content class="customer-scrollbar work-area relative">
     <div :class="{ 'p-3': $route.path.indexOf('maIframe') === -1 }" class="h-full">
       <router-view v-slot="{ Component }">
         <transition :name="appStore.animation" mode="out-in">
@@ -21,11 +29,3 @@
     </div>
   </a-layout-content>
 </template>
-
-<script setup lang="ts">
-import IframeView from './components/iframe-view.vue'
-import { useAppStore, useKeepAliveStore } from '@/store'
-
-const appStore = useAppStore()
-const keepStore = useKeepAliveStore()
-</script>

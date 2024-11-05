@@ -1,15 +1,16 @@
-<template>
-  <iframe :src="url" frameborder="0" width="100%" class="frame"></iframe>
-</template>
-
 <script setup>
 import { ref } from 'vue'
+
 const url = ref('https://swagger.mineadmin.com/swagger')
 </script>
+
 <script>
-export default { name: 'systemInterface' }
+export default { name: 'SystemInterface' }
 </script>
 
+<template>
+  <iframe :src="url" frameborder="0" width="100%" class="frame" />
+</template>
 
 <style scoped>
 .frame {

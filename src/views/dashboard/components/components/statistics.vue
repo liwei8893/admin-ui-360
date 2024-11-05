@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import StWelcome from './st-welcome.vue'
 import DataPanelDailyChart from './DataPanel/DailyChart.vue'
+import StWelcome from './st-welcome.vue'
 </script>
 
 <template>

@@ -19,12 +19,9 @@ type ShallowUnwrap<T> = {
   [P in keyof T]: UnwrapRef<T[P]>
 }
 
-export const createContext = <T>(
-  context: any,
+export function createContext<T>(context: any,
   // eslint-disable-next-line symbol-description
-  key: InjectionKey<T> = Symbol(),
-  options: CreateContextOptions = {},
-) => {
+  key: InjectionKey<T> = Symbol(), options: CreateContextOptions = {}) {
   const { readonly = true, createProvider = false, native = false } = options
 
   const state = reactive(context)

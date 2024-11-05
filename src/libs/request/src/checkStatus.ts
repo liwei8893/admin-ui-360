@@ -1,5 +1,5 @@
-import { context } from '../bridge'
 import type { ErrorMessageMode } from './types'
+import { context } from '../bridge'
 
 export function checkStatus(
   status: number,

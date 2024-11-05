@@ -1,15 +1,8 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { parseInt } from 'lodash-es'
-import { useDictStore } from '@/store'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import { parseInt } from 'lodash-es'
 
 const crudRef = ref()
 
@@ -71,7 +64,7 @@ const columns = reactive<BasicColumn[]>([
     title: '是否听课',
     width: 120,
     customRender: ({ record }) => {
-      return record.has_record ? <A-Tag color={'arcoblue'} bordered>是</A-Tag> : <A-Tag color={'red'} bordered>否</A-Tag>
+      return record.has_record ? <A-Tag color="arcoblue" bordered>是</A-Tag> : <A-Tag color="red" bordered>否</A-Tag>
     },
   },
   {
@@ -79,7 +72,7 @@ const columns = reactive<BasicColumn[]>([
     title: '是否登录',
     width: 120,
     customRender: ({ record }) => {
-      return record.has_login ? <A-Tag color={'arcoblue'} bordered>是</A-Tag> : <A-Tag color={'red'} bordered>否</A-Tag>
+      return record.has_login ? <A-Tag color="arcoblue" bordered>是</A-Tag> : <A-Tag color="red" bordered>否</A-Tag>
     },
   },
   {
@@ -107,6 +100,13 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'sta:hasCourseRecord' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
 
 <style scoped>
 

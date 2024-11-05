@@ -1,5 +1,5 @@
-import { request } from '@/libs/request'
 import type { AdminLoginInfoResult } from '@/types/users'
+import { request } from '@/libs/request'
 
 export interface LoginResultModel {
   token: string
@@ -13,10 +13,12 @@ export interface LoginParams {
  * 登录
  * @param data
  */
-const login = (data?: LoginParams) => request.post<LoginResultModel>({
-  url: 'system/login',
-  data,
-})
+function login(data?: LoginParams) {
+  return request.post<LoginResultModel>({
+    url: 'system/login',
+    data,
+  })
+}
 
 /**
  * 退出登录

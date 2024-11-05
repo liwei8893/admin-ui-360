@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { reactive, ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
-import LogList from './logList.vue'
 import crontab from '@/api/setting/crontab'
+import { Message } from '@arco-design/web-vue'
+import { reactive, ref } from 'vue'
+import LogList from './logList.vue'
 
 const crudRef = ref()
 const logsRef = ref()
@@ -23,18 +23,18 @@ const types = [
   { label: 'PHP脚本任务', value: 4 },
 ]
 
-const changeStatus = async (status, id) => {
+async function changeStatus(status, id) {
   const response = await crontab.changeStatus({ id, status })
   if (response.success)
     Message.success(response.message)
 }
 
-const run = async (row) => {
+async function run(row) {
   const response = await crontab.run({ id: row.id })
   response.success && Message.success(response.message)
 }
 
-const openLogModal = (row) => {
+function openLogModal(row) {
   logsRef.value.open(row.id)
 }
 
@@ -88,7 +88,11 @@ const columns = reactive([
     width: 260,
   },
   {
-    title: '任务参数', dataIndex: 'parameter', formType: 'textarea', width: 200, hide: true,
+    title: '任务参数',
+    dataIndex: 'parameter',
+    formType: 'textarea',
+    width: 200,
+    hide: true,
   },
   {
     title: '单次执行',
@@ -108,7 +112,10 @@ const columns = reactive([
     width: 120,
   },
   {
-    title: '备注', dataIndex: 'remark', hide: true, formType: 'textarea',
+    title: '备注',
+    dataIndex: 'remark',
+    hide: true,
+    formType: 'textarea',
   },
   {
     title: '创建时间',
@@ -127,7 +134,7 @@ export default { name: 'system:crontab' }
 </script>
 
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :crud="crud" :columns="columns">
       <!-- 状态列 -->

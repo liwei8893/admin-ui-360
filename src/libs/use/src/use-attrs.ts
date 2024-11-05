@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 
 import { getCurrentInstance, reactive, shallowRef, watchEffect } from 'vue'
+
 interface Params {
   excludeListeners?: boolean
   excludeKeys?: string[]
@@ -10,11 +11,11 @@ interface Params {
 const DEFAULT_EXCLUDE_KEYS = ['class', 'style']
 const LISTENER_PREFIX = /^on[A-Z]/
 
-export const entries = <T>(obj: Recordable<T>): [string, T][] => {
+export function entries<T>(obj: Recordable<T>): [string, T][] {
   return Object.keys(obj).map((key: string) => [key, obj[key]])
 }
 
-export const useAttrs = (params: Params = {}): Ref<Recordable> | {} => {
+export function useAttrs(params: Params = {}): Ref<Recordable> | {} {
   const instance = getCurrentInstance()
   if (!instance)
     return {}
@@ -37,8 +38,9 @@ export const useAttrs = (params: Params = {}): Ref<Recordable> | {} => {
       if (
         !allExcludeKeys.includes(key)
         && !(excludeListeners && LISTENER_PREFIX.test(key))
-      )
+      ) {
         acm[key] = val
+      }
 
       return acm
     }, {} as Recordable)

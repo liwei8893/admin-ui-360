@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Message, Modal } from '@arco-design/web-vue'
+import type { DictModel } from '@/store/modules/dict'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import commonApi from '@/api/common'
-import type { DictModel } from '@/store/modules/dict'
 import dept from '@/api/system/dept'
 import user from '@/api/system/user'
+import { Message, Modal } from '@arco-design/web-vue'
 
 const depts = ref<any[]>([])
 const homePageList = ref<DictModel[]>([])
@@ -188,7 +188,7 @@ const columns = reactive<BasicColumn[]>([
     width: 150,
     search: true,
     span: 12,
-    addRules: [{ match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/, message: '请输入正确的手机号码' }],
+    addRules: [{ match: /^1[3-9|]\d{9}$/, message: '请输入正确的手机号码' }],
   },
   {
     title: '默认首页',

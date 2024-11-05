@@ -1,38 +1,10 @@
-<template>
-  <BasicModal title="报名课程" v-bind="$attrs" @ok="handleOk" @register="registerModal">
-    <template #title>
-      <div class="flex items-center space-x-4">
-        <span>名称:{{ userInfo?.user_name }}</span>
-        <span>电话:{{ userInfo?.mobile }}</span>
-        <span>平台:{{ userInfo?.platform }}</span>
-      </div>
-    </template>
-    <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud">
-      <template #day="{ record }">
-        <a-radio-group v-model="record.day" disabled>
-          <a-radio :value="365" class="w-[40px]">
-            一年
-          </a-radio>
-          <a-radio :value="731" class="w-[40px]">
-            二年
-          </a-radio>
-          <a-radio :value="1095" class="w-[40px]">
-            三年
-          </a-radio>
-          <span class="ml-2">{{ record.day }}天</span>
-        </a-radio-group>
-      </template>
-    </ma-crud>
-  </BasicModal>
-</template>
-
 <script lang="tsx" setup>
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { SignupCrud } from '@/views/users/list/components/modal/data'
 import { useApi } from '@/api'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { cloneDeep, isMobile } from '@/utils'
+import { SignupCrud } from '@/views/users/list/components/modal/data'
+import { Message } from '@arco-design/web-vue'
 
 const emit = defineEmits(['success', 'register'])
 const crudRef = ref()
@@ -54,8 +26,7 @@ const columns = reactive<BasicColumn[]>([{
   search: true,
   width: 180,
   fixed: isMobile ? undefined : 'left',
-},
-{
+}, {
   title: '关联课程',
   dataIndex: 'course_ids',
   formType: 'SelectCourse',
@@ -64,26 +35,22 @@ const columns = reactive<BasicColumn[]>([{
     const tagData = record?.course_signup?.map(item => item.title) ?? []
     return tagData.join()
   },
-},
-{
+}, {
   title: '价格',
   dataIndex: 'price',
   search: false,
   width: 110,
-},
-{
+}, {
   title: '有效期',
   dataIndex: 'day',
   search: false,
   width: 320,
-},
-{
+}, {
   title: '报名年数',
   dataIndex: 'real_year',
   search: false,
   width: 120,
-},
-])
+}])
 
 const userInfo = ref()
 const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async (data) => {
@@ -125,5 +92,33 @@ async function handleOk() {
 <script lang="tsx">
 export default { name: 'SignupModal' }
 </script>
+
+<template>
+  <BasicModal title="报名课程" v-bind="$attrs" @ok="handleOk" @register="registerModal">
+    <template #title>
+      <div class="flex items-center space-x-4">
+        <span>名称:{{ userInfo?.user_name }}</span>
+        <span>电话:{{ userInfo?.mobile }}</span>
+        <span>平台:{{ userInfo?.platform }}</span>
+      </div>
+    </template>
+    <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud">
+      <template #day="{ record }">
+        <a-radio-group v-model="record.day" disabled>
+          <a-radio :value="365" class="w-[40px]">
+            一年
+          </a-radio>
+          <a-radio :value="731" class="w-[40px]">
+            二年
+          </a-radio>
+          <a-radio :value="1095" class="w-[40px]">
+            三年
+          </a-radio>
+          <span class="ml-2">{{ record.day }}天</span>
+        </a-radio-group>
+      </template>
+    </ma-crud>
+  </BasicModal>
+</template>
 
 <style scoped></style>

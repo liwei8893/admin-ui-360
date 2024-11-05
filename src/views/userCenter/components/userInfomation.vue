@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { Message } from '@arco-design/web-vue'
-import { useUserStore } from '@/store'
 import user from '@/api/system/user'
+import { useUserStore } from '@/store'
+import { Message } from '@arco-design/web-vue'
 
 const userStore = useUserStore()
 
@@ -18,7 +18,7 @@ const userInfo = reactive({
   ...userStore.user,
 })
 
-const modifyInfo = async (data) => {
+async function modifyInfo(data) {
   data.values.avatar = userStore.user.avatar
   const response = await user.updateInfo(data.values)
   if (response.success) {
@@ -31,7 +31,7 @@ const modifyInfo = async (data) => {
 </script>
 
 <template>
-  <a-form class="w-full md:w-full mt-3" :model="userInfo" @submit="modifyInfo">
+  <a-form class="mt-3 w-full md:w-full" :model="userInfo" @submit="modifyInfo">
     <a-form-item label="账户名" label-col-flex="80px">
       <a-input disabled :default-value="userInfo.username" allow-clear />
     </a-form-item>
@@ -45,7 +45,7 @@ const modifyInfo = async (data) => {
       <a-input v-model="userInfo.email" allow-clear />
     </a-form-item>
     <a-form-item label="个人签名" label-col-flex="80px">
-      <a-textarea v-model="userInfo.signed" :max-length="255" class="h-28" show-word-limit allow-clear />
+      <a-textarea v-model="userInfo.signed" :max-length="255" class="h-28" allow-clear show-word-limit />
     </a-form-item>
     <a-form-item label-col-flex="80px">
       <a-button html-type="submit" type="primary">

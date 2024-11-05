@@ -1,23 +1,9 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-      <template #operationBeforeExtend="{ record }">
-        <a-link @click="handleDetail(record)">
-          详情
-        </a-link>
-      </template>
-    </ma-crud>
-    <DetailModal @register="registerModal" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useModal } from '@cps/modal'
+import { useApi } from '@/api'
 import DetailModal from '@/views/sta/hits/course/DetailModal.vue'
 
-import { useApi } from '@/api'
+import { useModal } from '@cps/modal'
 
 defineOptions({ name: 'sta:hits:course' })
 const crudRef = ref()
@@ -64,6 +50,20 @@ function handleDetail(record: any) {
   openModal(true, record)
 }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationBeforeExtend="{ record }">
+        <a-link @click="handleDetail(record)">
+          详情
+        </a-link>
+      </template>
+    </ma-crud>
+    <DetailModal @register="registerModal" />
+  </div>
+</template>
 
 <style scoped>
 

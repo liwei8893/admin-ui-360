@@ -1,18 +1,15 @@
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 
+import { useTitle as _useTitle } from '@vueuse/core'
 import { unref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useTitle as _useTitle } from '@vueuse/core'
 
 /**
  * Listening to page changes and dynamically changing site titles
  */
-export const useTitle = (
-  title: string,
-  preventHandler: (
-    route: RouteLocationNormalizedLoaded,
-  ) => Promise<boolean> | boolean,
-) => {
+export function useTitle(title: string, preventHandler: (
+  route: RouteLocationNormalizedLoaded,
+) => Promise<boolean> | boolean) {
   const { currentRoute } = useRouter()
 
   const pageTitle = _useTitle()

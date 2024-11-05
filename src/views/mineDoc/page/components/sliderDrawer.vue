@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { h, reactive, ref } from 'vue'
-import SimRequest from './simRequest.vue'
-import doc from '@/api/doc'
 import commonApi from '@/api/common'
+import doc from '@/api/doc'
+import { reactive, ref } from 'vue'
+import SimRequest from './simRequest.vue'
 
 const visible = ref(false)
 const row = ref({})
@@ -33,7 +33,7 @@ const responseCols = reactive([
   { title: '更新时间', dataIndex: 'updated_at' },
 ])
 
-const open = async (record) => {
+async function open(record) {
   row.value = record
   await getColumnList()
   const response = await commonApi.getDict('api_data_type')
@@ -41,7 +41,7 @@ const open = async (record) => {
   visible.value = true
 }
 
-const getColumnList = async () => {
+async function getColumnList() {
   const res = await doc.getColumnList(row.value.id)
   requestData.value = []
   responseData.value = []

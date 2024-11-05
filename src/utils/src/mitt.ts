@@ -23,15 +23,12 @@ export type EventHandlerMap = Map<
 export interface Emitter {
   all: EventHandlerMap
 
-  on<T = any>(type: EventType, handler: Handler<T>): void
-  on(type: '*', handler: WildcardHandler): void
+  on: (<T = any>(type: EventType, handler: Handler<T>) => void) & ((type: '*', handler: WildcardHandler) => void)
 
-  off<T = any>(type: EventType, handler: Handler<T>): void
-  off(type: '*', handler: WildcardHandler): void
+  off: (<T = any>(type: EventType, handler: Handler<T>) => void) & ((type: '*', handler: WildcardHandler) => void)
 
-  emit<T = any>(type: EventType, event?: T): void
-  emit(type: '*', event?: any): void
-  clear(): void
+  emit: (<T = any>(type: EventType, event?: T) => void) & ((type: '*', event?: any) => void)
+  clear: () => void
 }
 
 /**
@@ -39,7 +36,7 @@ export interface Emitter {
  * @name mitt
  * @returns {Mitt}
  */
-export const mitt = (all?: EventHandlerMap): Emitter => {
+export function mitt(all?: EventHandlerMap): Emitter {
   all = all || new Map()
 
   return {

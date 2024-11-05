@@ -8,6 +8,28 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
+<script setup>
+import { useTagStore } from '@/store'
+import { useRouter } from 'vue-router'
+
+defineProps({ modelValue: Array })
+
+const emits = defineEmits(['go'])
+
+const router = useRouter()
+const tagStore = useTagStore()
+
+function routerPush(menu) {
+  if (menu.meta && menu.meta.type === 'L') {
+    window.open(menu.path)
+  }
+  else {
+    router.push(menu.path)
+    tagStore.addTag({ name: menu.name, title: menu.meta.title, path: menu.path })
+  }
+}
+</script>
+
 <template>
   <a-layout-content class="sys-menus">
     <template v-for="menu in modelValue" :key="menu.id">
@@ -38,31 +60,10 @@
   </a-layout-content>
 </template>
 
-<script setup>
-import { useRouter } from 'vue-router'
-import { useTagStore } from '@/store'
-
-defineProps({ modelValue: Array })
-
-const emits = defineEmits(['go'])
-
-const router = useRouter()
-const tagStore = useTagStore()
-
-const routerPush = (menu) => {
-  if (menu.meta && menu.meta.type === 'L') {
-    window.open(menu.path)
-  }
-  else {
-    router.push(menu.path)
-    tagStore.addTag({ name: menu.name, title: menu.meta.title, path: menu.path })
-  }
-}
-</script>
-
 <style>
 .sys-menus .icon {
-  width: 1em; height: 1em;
+  width: 1em;
+  height: 1em;
 }
 .arco-menu-selected .icon {
   fill: rgb(var(--primary-6));

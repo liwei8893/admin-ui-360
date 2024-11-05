@@ -8,23 +8,23 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { computed, reactive, ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
-import ParamsList from './paramsList.vue'
 import api from '@/api/system/api'
+import { Message } from '@arco-design/web-vue'
+import { computed, reactive, ref } from 'vue'
+import ParamsList from './paramsList.vue'
 
 const crudRef = ref()
 const paramslist = ref()
 
 const isRecovery = computed(() => crudRef.value ? crudRef.value.isRecovery : false)
 
-const changeStatus = async (status, id) => {
+async function changeStatus(status, id) {
   const response = await api.changeStatus({ id, status })
   if (response.success)
     Message.success(response.message)
 }
 
-const openParamsList = (row, type) => {
+function openParamsList(row, type) {
   paramslist.value.open(row, type)
 }
 
@@ -55,7 +55,8 @@ const crud = reactive({
   },
   recovery: { show: true, api: api.recoverys, auth: ['system:api:recovery'] },
   viewLayoutSetting: {
-    layout: 'customer', width: '850px',
+    layout: 'customer',
+    width: '850px',
   },
 })
 
@@ -130,7 +131,10 @@ const columns = reactive([
     span: 12,
   },
   {
-    title: '应用介绍', dataIndex: 'description', hide: true, formType: 'editor',
+    title: '应用介绍',
+    dataIndex: 'description',
+    hide: true,
+    formType: 'editor',
   },
   {
     title: '返回示例',
@@ -141,7 +145,10 @@ const columns = reactive([
     addDefaultValue: defaultResponse,
   },
   {
-    title: '备注', dataIndex: 'remark', hide: true, formType: 'textarea',
+    title: '备注',
+    dataIndex: 'remark',
+    hide: true,
+    formType: 'textarea',
   },
   {
     title: '创建时间',
@@ -158,7 +165,7 @@ export default { name: 'system:api' }
 </script>
 
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :crud="crud" :columns="columns">
       <!-- 状态列 -->

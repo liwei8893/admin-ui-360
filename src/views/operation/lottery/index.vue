@@ -1,32 +1,10 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #operationBeforeExtend="{ record }">
-        <a-link @click="openLotteryPrize(record)">
-          奖品
-        </a-link>
-        <a-link @click="openLotteryUser(record)">
-          名单
-        </a-link>
-      </template>
-    </MaCrud>
-    <a-modal v-model:visible="showLotteryPrize" title="抽奖奖品" fullscreen>
-      <LotteryPrize v-if="showLotteryPrize" :lottery-id="curRowId" />
-    </a-modal>
-    <a-modal v-model:visible="showLotteryUser" title="抽奖奖品" fullscreen>
-      <LotteryUser v-if="showLotteryUser" :lottery-id="curRowId" />
-    </a-modal>
-  </div>
-</template>
-
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
+import { dateUtil } from '@/utils'
 import MaCrud from '@cps/ma-crud/index.vue'
 import LotteryPrize from './Prize.vue'
 import LotteryUser from './User.vue'
-import { dateUtil } from '@/utils'
-import { useApi } from '@/api'
 
 const curRowId = ref()
 // 奖品
@@ -202,3 +180,25 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'operation:lottery' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationBeforeExtend="{ record }">
+        <a-link @click="openLotteryPrize(record)">
+          奖品
+        </a-link>
+        <a-link @click="openLotteryUser(record)">
+          名单
+        </a-link>
+      </template>
+    </MaCrud>
+    <a-modal v-model:visible="showLotteryPrize" title="抽奖奖品" fullscreen>
+      <LotteryPrize v-if="showLotteryPrize" :lottery-id="curRowId" />
+    </a-modal>
+    <a-modal v-model:visible="showLotteryUser" title="抽奖奖品" fullscreen>
+      <LotteryUser v-if="showLotteryUser" :lottery-id="curRowId" />
+    </a-modal>
+  </div>
+</template>

@@ -1,5 +1,5 @@
-import { defineStore } from 'pinia'
 import commonApi from '@/api/common'
+import { defineStore } from 'pinia'
 
 export interface DictModel {
   id: number

@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup lang="ts">
-import WorkPanel from './components/work-panel.vue'
-import Statistics from '@/views/dashboard/components/statistics.vue'
 import { useUserStore } from '@/store'
+import Statistics from '@/views/dashboard/components/statistics.vue'
+import WorkPanel from './components/work-panel.vue'
 
 defineOptions({ name: 'Dashboard' })
 

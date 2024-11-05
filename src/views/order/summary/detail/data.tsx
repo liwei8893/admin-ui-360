@@ -1,7 +1,7 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { dateUtil, formatToDateTime } from '@/utils'
-import { useApi } from '@/api'
 
 const { orderSummary } = useApi.orders
 
@@ -160,9 +160,9 @@ export const ListColumns: Readonly<BasicColumn[]> = [
       const color = has ? 'arcoblue' : 'red'
       const label = has ? statusDict[0].label : statusDict[1].label
       return (
-              <A-Tag color={color} bordered>
-                  {label}
-              </A-Tag>
+        <A-Tag color={color} bordered>
+          {label}
+        </A-Tag>
       )
     },
   },
@@ -182,9 +182,9 @@ export const ListColumns: Readonly<BasicColumn[]> = [
       const color = has ? 'arcoblue' : 'red'
       const label = has ? statusDict[0].label : statusDict[1].label
       return (
-              <A-Tag color={color} bordered>
-                  {label}
-              </A-Tag>
+        <A-Tag color={color} bordered>
+          {label}
+        </A-Tag>
       )
     },
   },
@@ -198,9 +198,9 @@ export const ListColumns: Readonly<BasicColumn[]> = [
       const color = record.status === '1' ? 'arcoblue' : 'red'
       const label = record.status === '1' ? '已完成' : '未完成'
       return (
-          <A-Tag color={color} bordered>
-            {label}
-          </A-Tag>
+        <A-Tag color={color} bordered>
+          {label}
+        </A-Tag>
       )
     },
     width: 100,

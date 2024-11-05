@@ -1,5 +1,5 @@
-import shop from './shop'
 import avatar from '@/api/score/avatar'
+import shop from './shop'
 
 export const score = {
   shop,

@@ -7,12 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block p-3 mt-3">
-    <MaCharts height="300px" :option="loginChartOptions" />
-  </div>
-</template>
-
 <script setup>
 import { graphic } from 'echarts'
 // import MaCharts from '@cps/ma-chart/index.vue'
@@ -174,3 +168,9 @@ const loginChartOptions = ref({
   ],
 })
 </script>
+
+<template>
+  <div class="ma-content-block mt-3 p-3">
+    <MaCharts height="300px" :option="loginChartOptions" />
+  </div>
+</template>

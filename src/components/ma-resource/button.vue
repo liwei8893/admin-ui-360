@@ -7,38 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="inline-block">
-    <a-input-group class="w-full">
-      <a-trigger position="bottom" auto-fit-position :unmount-on-close="false">
-        <a-input v-model="inputValue" placeholder="请点击左侧按钮选择资源" readonly />
-        <template #content>
-          <div class="trigger-content">
-            <a-empty v-if="!list" />
-            <a-image v-else-if="list && !isArray(list)" :src="inputValue" />
-            <div v-else>
-              <a-image-preview-group infinite>
-                <a-space>
-                  <a-image v-for="(item, index) in list" :key="index" :src="item" width="100%" />
-                </a-space>
-              </a-image-preview-group>
-            </div>
-          </div>
-        </template>
-      </a-trigger>
-      <a-button type="primary" @click="visible = true">
-        <icon-experiment /> 资源选择器
-      </a-button>
-    </a-input-group>
-    <a-modal v-model:visible="visible" :width="props.width" :footer="false" draggable>
-      <template #title>
-        资源选择器
-      </template>
-      <ma-resource v-model="list" :multiple="props.multiple" :only-data="props.onlyData" />
-    </a-modal>
-  </div>
-</template>
-
 <script setup lang="ts">
 import { isArray } from 'lodash-es'
 
@@ -77,6 +45,38 @@ export default {
   name: 'MaResourceButton',
 }
 </script>
+
+<template>
+  <div class="inline-block">
+    <a-input-group class="w-full">
+      <a-trigger position="bottom" auto-fit-position :unmount-on-close="false">
+        <a-input v-model="inputValue" placeholder="请点击左侧按钮选择资源" readonly />
+        <template #content>
+          <div class="trigger-content">
+            <a-empty v-if="!list" />
+            <a-image v-else-if="list && !isArray(list)" :src="inputValue" />
+            <div v-else>
+              <a-image-preview-group infinite>
+                <a-space>
+                  <a-image v-for="(item, index) in list" :key="index" :src="item" width="100%" />
+                </a-space>
+              </a-image-preview-group>
+            </div>
+          </div>
+        </template>
+      </a-trigger>
+      <a-button type="primary" @click="visible = true">
+        <icon-experiment /> 资源选择器
+      </a-button>
+    </a-input-group>
+    <a-modal v-model:visible="visible" :width="props.width" :footer="false" draggable>
+      <template #title>
+        资源选择器
+      </template>
+      <ma-resource v-model="list" :multiple="props.multiple" :only-data="props.onlyData" />
+    </a-modal>
+  </div>
+</template>
 
 <style scoped>
 .trigger-content {

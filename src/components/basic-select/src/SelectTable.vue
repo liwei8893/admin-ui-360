@@ -1,9 +1,9 @@
 <script lang="tsx" setup>
-import { BasicModal, useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { isEmpty, isMobile } from '@/utils'
+import { BasicModal, useModalInner } from '@cps/modal'
 import { useVModel } from '@vueuse/core'
 import BasicSelect from './BasicSelect.vue'
-import { isEmpty, isMobile } from '@/utils'
 
 const props = defineProps<{
   component?: BasicColumn['component']

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { DrawerInstance, DrawerProps } from './typing'
-import { basicProps } from './props'
 import { deepMerge, isFunction } from '@/utils'
+import { basicProps } from './props'
 
 const props = defineProps(basicProps)
 

@@ -7,6 +7,31 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import commonApi from '@/api/common'
+
+const data = ref([])
+const columns = reactive([
+  { title: '标题', dataIndex: 'title', slotName: 'title' },
+  { title: '发布时间', dataIndex: 'created_at', width: 180, align: 'right' },
+])
+
+const row = ref({})
+const detailVisible = ref(false)
+
+async function viewDetail(record) {
+  row.value = record
+  detailVisible.value = true
+}
+
+async function getNoticeList() {
+  const res = await commonApi.getNoticeList({ pageSize: 5, orderBy: 'id', orderType: 'desc' })
+  data.value = res.data.items
+}
+
+getNoticeList()
+</script>
+
 <template>
   <div class="ma-content-block mt-3 w-full rounded-sm p-3 lg:w-9/12">
     <div class="flex justify-between">
@@ -41,28 +66,3 @@
     </a-modal>
   </div>
 </template>
-
-<script setup>
-import commonApi from '@/api/common'
-
-const data = ref([])
-const columns = reactive([
-  { title: '标题', dataIndex: 'title', slotName: 'title' },
-  { title: '发布时间', dataIndex: 'created_at', width: 180, align: 'right' },
-])
-
-const row = ref({})
-const detailVisible = ref(false)
-
-async function viewDetail(record) {
-  row.value = record
-  detailVisible.value = true
-}
-
-async function getNoticeList() {
-  const res = await commonApi.getNoticeList({ pageSize: 5, orderBy: 'id', orderType: 'desc' })
-  data.value = res.data.items
-}
-
-getNoticeList()
-</script>

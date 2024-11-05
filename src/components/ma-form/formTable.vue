@@ -1,9 +1,234 @@
+<script setup>
+import commonApi from '@/api/common'
+import { request } from '@/utils/request'
+import { isArray, isFunction } from 'lodash-es'
+
+const props = defineProps({
+  modelValue: { type: Object },
+  parentColumns: { type: Array },
+  columns: { type: Array },
+  config: { type: Object },
+  emptyRow: { type: Number, default: 0 },
+  cascaderKeys: { type: [Object, String, Number, Boolean], default: () => ({}) },
+  dataIndex: { type: String, default: 'datas' },
+})
+const emit = defineEmits(['update:modelValue'])
+const form = reactive({})
+const formDictData = ref({})
+const cascaderItems = ref([])
+const loading = ref(false)
+
+let cascaderKeys = {}
+
+form[props.dataIndex] = props.modelValue ?? []
+
+watch(
+  () => props.modelValue,
+  vl => form[props.dataIndex] = vl,
+)
+
+watch(
+  () => form[props.dataIndex],
+  vl => emit('update:modelValue', vl),
+  { deep: true },
+)
+
+watch(
+  () => props.cascaderKeys,
+  (vl) => {
+    if (JSON.stringify(vl) !== JSON.stringify(cascaderKeys)) {
+      form[props.dataIndex] = []
+      cascaderKeys = JSON.parse(JSON.stringify(vl))
+      init()
+    }
+  },
+  { deep: true },
+)
+
+async function init() {
+  loading.value = true
+  const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
+  const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
+
+  if (props.config && props.config.url && JSON.stringify(props.cascaderKeys) !== '{}') {
+    const tmp = {}
+    tmp[props.config.cascaderKeyName] = props.cascaderKeys
+    const response = await request({
+      url: props.config.url,
+      method: props.config.method ?? 'get',
+      params: Object.assign(props.config.defaultParams, tmp),
+      data: Object.assign(props.config.defaultParams, tmp),
+      timeout: 10 * 1000,
+    })
+
+    form[props.dataIndex] = response.data ?? []
+  }
+
+  if (props.columns.length > 0) {
+    props.columns.forEach((item) => {
+      if (item.cascaderItem && item.cascaderItem.length > 0) {
+        item.cascaderItem.map(name => cascaderItems.value.push(name))
+        form[props.dataIndex].map(async (data, index) => {
+          await handlerCascader(data[item.dataIndex], item, index, false)
+        })
+      }
+    })
+
+    props.columns.map(async (item) => {
+      if (!formItemShow(item))
+        return
+
+      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaderItems.value.includes(item.dataIndex)) {
+        if (item.dict.name) {
+          const response = await commonApi.getDict(item.dict.name)
+          if (response.data)
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
+        }
+        else if (item.dict.url) {
+          const key = props.cascaderKeys[item.dataIndex]
+          const url = item.dict.url
+          const tmp = {}
+          if (key && !props.config && !props.config.url) {
+            if (item.dict.url.indexOf('{{key}}') > 0)
+              url.replace('{{key}}', key)
+            else
+              tmp.key = key
+          }
+          const params = Object.assign(item.dict.params || {}, tmp)
+          const data = Object.assign(item.dict.data || {}, tmp)
+          const response = await requestDict(url, item.dict.method || 'GET', params, data)
+          if (response.data)
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
+        }
+        else if (item.dict.data) {
+          if (isArray(item.dict.data)) {
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
+          }
+          else if (isFunction(item.dict.data)) {
+            const response = await item.dict.data()
+            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
+          }
+        }
+      }
+      else if (allowRequestFormType.includes(item.formType) && item.dict) {
+        formDictData.value[item.dataIndex] = []
+      }
+    })
+  }
+  if (props.emptyRow > 0 && form[props.dataIndex].length === 0) {
+    for (let i = 0; i < props.emptyRow; i++)
+      addRow()
+  }
+  loading.value = false
+}
+
+function addRow() {
+  form[props.dataIndex].push({})
+}
+
+function minuRow(index) {
+  form[props.dataIndex].splice(index, 1)
+}
+
+const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
+
+function handlerProps(allowType, item, tmpArr) {
+  let data = []
+  const tran = {}
+  if (allowType.includes(item.formType)) {
+    data = tmpArr.map((dicItem) => {
+      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
+      const tmp = dicItem[(item.dict.props && item.dict.props.value) || 'value']
+      const value = `${tmp}`
+      tran[value] = label
+      return { label, value }
+    })
+  }
+  else {
+    data = tmpArr
+  }
+  data.tran = tran
+  return data
+}
+
+function getDictData(name, index) {
+  if (cascaderItems.value.includes(name))
+    return formDictData.value[name] ? formDictData.value[name][index] ?? undefined : undefined
+  else
+    return formDictData.value[name]
+}
+
+async function handlerCascader(val, column, index, clearData = true) {
+  if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
+    loading.value = true
+    column.cascaderItem.map(async (name) => {
+      form[props.dataIndex][index][name] = clearData === true ? undefined : form[props.dataIndex][index][name] ?? undefined
+      const dict = props.columns.filter(col => col.dataIndex === name && col.dict)[0].dict
+      if (dict && dict.url) {
+        let response
+        if (dict && dict.url.indexOf('{{key}}') > 0) {
+          response = await requestDict(dict.url.replace('{{key}}', val), dict.method || 'GET', dict.params || {}, dict.data || {})
+        }
+        else {
+          const temp = { key: val }
+          const params = Object.assign(dict.params || {}, temp)
+          const data = Object.assign(dict.data || {}, temp)
+          response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
+        }
+        if (response.data && response.code === 200) {
+          formDictData.value[name][index] = response.data.map((dicItem) => {
+            return {
+              label: dicItem[(dict.props && dict.props.label) || 'label'],
+              value: dicItem[(dict.props && dict.props.value) || 'value'],
+            }
+          })
+        }
+        else {
+          Message.error(`字典联动请求失败：${name}`)
+          console.error(response)
+        }
+      }
+    })
+    loading.value = false
+  }
+}
+
+function formItemShow(item) {
+  if (typeof item.display == 'undefined' || item.display)
+    return true
+
+  return false
+}
+
+function getComponent(item) {
+  if (!item.formType)
+    return 'a-input'
+
+  if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType))
+    return `a-${item.formType}-picker`
+
+  switch (item.formType) {
+    case 'upload': return 'ma-upload'
+    case 'select-user': return 'ma-user'
+    case 'editor': return 'ma-editor'
+    case 'code-editor': return 'ma-code-editor'
+    case 'icon': return 'ma-icon'
+    case 'user-info': return 'ma-user-info'
+    case 'city-linkage': return 'ma-city-linkage'
+    case 'select-resource': return 'ma-resource-button'
+    default: return `a-${item.formType}`
+  }
+}
+
+init()
+</script>
+
 <template>
   <div class="w-full">
     <div class="mb-2">
       <slot name="formTableButton" />
     </div>
-    <a-table class="w-full" :data="form[props.dataIndex]" :pagination="false" :loading="loading" bordered stripe>
+    <a-table class="w-full" :data="form[props.dataIndex]" :pagination="false" :loading="loading" stripe bordered>
       <template #columns>
         <!-- 新增、删除栏 -->
         <a-table-column :width="50" fixed="left">
@@ -249,227 +474,3 @@
     </a-table>
   </div>
 </template>
-
-<script setup>
-import { isArray, isFunction } from 'lodash-es'
-import { request } from '@/utils/request'
-import commonApi from '@/api/common'
-
-const props = defineProps({
-  modelValue: { type: Object },
-  parentColumns: { type: Array },
-  columns: { type: Array },
-  config: { type: Object },
-  emptyRow: { type: Number, default: 0 },
-  cascaderKeys: { type: [Object, String, Number, Boolean], default: () => ({}) },
-  dataIndex: { type: String, default: 'datas' },
-})
-const emit = defineEmits(['update:modelValue'])
-const form = reactive({})
-const formDictData = ref({})
-const cascaderItems = ref([])
-const loading = ref(false)
-
-let cascaderKeys = {}
-
-form[props.dataIndex] = props.modelValue ?? []
-
-watch(
-  () => props.modelValue,
-  vl => form[props.dataIndex] = vl,
-)
-
-watch(
-  () => form[props.dataIndex],
-  vl => emit('update:modelValue', vl),
-  { deep: true },
-)
-
-watch(
-  () => props.cascaderKeys,
-  (vl) => {
-    if (JSON.stringify(vl) !== JSON.stringify(cascaderKeys)) {
-      form[props.dataIndex] = []
-      cascaderKeys = JSON.parse(JSON.stringify(vl))
-      init()
-    }
-  }, { deep: true },
-)
-
-const init = async () => {
-  loading.value = true
-  const allowRequestFormType = ['radio', 'checkbox', 'select', 'transfer', 'treeSelect', 'tree-select', 'cascader']
-  const allowCoverFormType = ['radio', 'checkbox', 'select', 'transfer']
-
-  if (props.config && props.config.url && JSON.stringify(props.cascaderKeys) !== '{}') {
-    const tmp = {}
-    tmp[props.config.cascaderKeyName] = props.cascaderKeys
-    const response = await request({
-      url: props.config.url,
-      method: props.config.method ?? 'get',
-      params: Object.assign(props.config.defaultParams, tmp),
-      data: Object.assign(props.config.defaultParams, tmp),
-      timeout: 10 * 1000,
-    })
-
-    form[props.dataIndex] = response.data ?? []
-  }
-
-  if (props.columns.length > 0) {
-    props.columns.forEach((item) => {
-      if (item.cascaderItem && item.cascaderItem.length > 0) {
-        item.cascaderItem.map(name => cascaderItems.value.push(name))
-        form[props.dataIndex].map(async (data, index) => {
-          await handlerCascader(data[item.dataIndex], item, index, false)
-        })
-      }
-    })
-
-    props.columns.map(async (item) => {
-      if (!formItemShow(item))
-        return
-
-      if (allowRequestFormType.includes(item.formType) && item.dict && !cascaderItems.value.includes(item.dataIndex)) {
-        if (item.dict.name) {
-          const response = await commonApi.getDict(item.dict.name)
-          if (response.data)
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-        }
-        else if (item.dict.url) {
-          const key = props.cascaderKeys[item.dataIndex]
-          const url = item.dict.url
-          const tmp = {}
-          if (key && !props.config && !props.config.url) {
-            if (item.dict.url.indexOf('{{key}}') > 0)
-              url.replace('{{key}}', key)
-            else
-              tmp.key = key
-          }
-          const params = Object.assign(item.dict.params || {}, tmp)
-          const data = Object.assign(item.dict.data || {}, tmp)
-          const response = await requestDict(url, item.dict.method || 'GET', params, data)
-          if (response.data)
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response.data)
-        }
-        else if (item.dict.data) {
-          if (isArray(item.dict.data)) {
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, item.dict.data)
-          }
-          else if (isFunction(item.dict.data)) {
-            const response = await item.dict.data()
-            formDictData.value[item.dataIndex] = handlerProps(allowCoverFormType, item, response)
-          }
-        }
-      }
-      else if (allowRequestFormType.includes(item.formType) && item.dict) {
-        formDictData.value[item.dataIndex] = []
-      }
-    })
-  }
-  if (props.emptyRow > 0 && form[props.dataIndex].length === 0) {
-    for (let i = 0; i < props.emptyRow; i++)
-      addRow()
-  }
-  loading.value = false
-}
-
-const addRow = () => {
-  form[props.dataIndex].push({})
-}
-
-const minuRow = (index) => {
-  form[props.dataIndex].splice(index, 1)
-}
-
-const requestDict = (url, method, params, data, timeout = 10 * 1000) => request({ url, method, params, data, timeout })
-
-const handlerProps = (allowType, item, tmpArr) => {
-  let data = []
-  const tran = {}
-  if (allowType.includes(item.formType)) {
-    data = tmpArr.map((dicItem) => {
-      const label = dicItem[(item.dict.props && item.dict.props.label) || 'label']
-      const tmp = dicItem[(item.dict.props && item.dict.props.value) || 'value']
-      const value = `${tmp}`
-      tran[value] = label
-      return { label, value }
-    })
-  }
-  else {
-    data = tmpArr
-  }
-  data.tran = tran
-  return data
-}
-
-const getDictData = (name, index) => {
-  if (cascaderItems.value.includes(name))
-    return formDictData.value[name] ? formDictData.value[name][index] ?? undefined : undefined
-  else
-    return formDictData.value[name]
-}
-
-const handlerCascader = async (val, column, index, clearData = true) => {
-  if (column.cascaderItem && isArray(column.cascaderItem) && column.cascaderItem.length > 0 && val) {
-    loading.value = true
-    column.cascaderItem.map(async (name) => {
-      form[props.dataIndex][index][name] = clearData === true ? undefined : form[props.dataIndex][index][name] ?? undefined
-      const dict = props.columns.filter(col => col.dataIndex === name && col.dict)[0].dict
-      if (dict && dict.url) {
-        let response
-        if (dict && dict.url.indexOf('{{key}}') > 0) {
-          response = await requestDict(dict.url.replace('{{key}}', val), dict.method || 'GET', dict.params || {}, dict.data || {})
-        }
-        else {
-          const temp = { key: val }
-          const params = Object.assign(dict.params || {}, temp)
-          const data = Object.assign(dict.data || {}, temp)
-          response = await requestDict(dict.url, dict.method || 'GET', params || {}, data || {})
-        }
-        if (response.data && response.code === 200) {
-          formDictData.value[name][index] = response.data.map((dicItem) => {
-            return {
-              label: dicItem[(dict.props && dict.props.label) || 'label'],
-              value: dicItem[(dict.props && dict.props.value) || 'value'],
-            }
-          })
-        }
-        else {
-          Message.error(`字典联动请求失败：${name}`)
-          console.error(response)
-        }
-      }
-    })
-    loading.value = false
-  }
-}
-
-const formItemShow = (item) => {
-  if (typeof item.display == 'undefined' || item.display)
-    return true
-
-  return false
-}
-
-const getComponent = (item) => {
-  if (!item.formType)
-    return 'a-input'
-
-  if (['date', 'month', 'year', 'week', 'quarter', 'range', 'time'].includes(item.formType))
-    return `a-${item.formType}-picker`
-
-  switch (item.formType) {
-    case 'upload': return 'ma-upload'
-    case 'select-user': return 'ma-user'
-    case 'editor': return 'ma-editor'
-    case 'code-editor': return 'ma-code-editor'
-    case 'icon': return 'ma-icon'
-    case 'user-info': return 'ma-user-info'
-    case 'city-linkage': return 'ma-city-linkage'
-    case 'select-resource': return 'ma-resource-button'
-    default: return `a-${item.formType}`
-  }
-}
-
-init()
-</script>

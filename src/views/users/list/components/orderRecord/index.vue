@@ -1,15 +1,15 @@
 <script lang="tsx" setup>
+import type { UserInfoType } from '@/types/users'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { Message } from '@arco-design/web-vue'
-import { useModal } from '@cps/modal'
-import ChangeEndData from './ChangeEndDataModal.vue'
-import ViewUsersRenew from './ViewUsersRenewModal.vue'
-import ChangeStatusModal from './ChangeStatusModal.vue'
-import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { dateUtil, formatToDateTime } from '@/utils'
-import type { UserInfoType } from '@/types/users'
+import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
+import { Message } from '@arco-design/web-vue'
+import { useModal } from '@cps/modal'
+import ChangeEndData from './ChangeEndDataModal.vue'
+import ChangeStatusModal from './ChangeStatusModal.vue'
+import ViewUsersRenew from './ViewUsersRenewModal.vue'
 
 const props = defineProps<{ userInfo?: UserInfoType }>()
 const [registerModal, { openModal }] = useModal()

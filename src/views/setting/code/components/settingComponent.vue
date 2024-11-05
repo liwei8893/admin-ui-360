@@ -17,20 +17,20 @@ const form = ref({
   collection: [],
 })
 
-const open = (record) => {
+function open(record) {
   row.value = record
   form.value = record.options ? record.options : { collection: [] }
   visible.value = true
 }
 
-const add = () => {
+function add() {
   form.value.collection.push({ label: '', value: '' })
 }
-const del = (idx) => {
+function del(idx) {
   form.value.collection.splice(idx, 1)
 }
 
-const save = (done) => {
+function save(done) {
   emit('confrim', row.value.column_name, form.value)
   done(true)
 }
@@ -138,7 +138,7 @@ defineExpose({ open })
             <icon-plus /> 添加
           </a-link>
         </a-divider>
-        <a-card v-for="(item, idx) in form.collection" :key="idx" class="mt-2 relative">
+        <a-card v-for="(item, idx) in form.collection" :key="idx" class="relative mt-2">
           <a-button type="primary" status="danger" class="setdata-button" @click="del(idx)">
             <template #icon>
               <icon-delete />
@@ -412,6 +412,7 @@ defineExpose({ open })
 
 <style scoped>
 .setdata-button {
-  right: 15px; position: absolute;
+  right: 15px;
+  position: absolute;
 }
 </style>

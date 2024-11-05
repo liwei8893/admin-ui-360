@@ -1,29 +1,9 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #tableBeforeButtons>
-        <a-button
-          v-auth="['commerce:card:save']"
-          type="primary"
-          class="mt-2 w-full lg:mt-0 lg:w-auto"
-          @click="handleOpenGenerate"
-        >
-          <icon-plus />
-          生成卡号
-        </a-button>
-      </template>
-    </MaCrud>
-    <GenerateCardNumber @register="registerGenerateModal" @success="handleGenerateSuccess" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { useModal } from '@cps/modal'
 import { useApi } from '@/api'
 import GenerateCardNumber from '@/views/commerce/card/components/GenerateCardNumber.vue'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal } from '@cps/modal'
 
 const { commerceCard } = useApi.commerce
 const crudRef = ref<InstanceType<typeof MaCrud>>()
@@ -148,9 +128,9 @@ const columns = reactive<BasicColumn[]>([
       const color = ['red', 'arcoblue']
       const label = ['未使用', '已使用']
       return (
-          <A-Tag color={color[record.status]} bordered>
-            {label[record.status]}
-          </A-Tag>
+        <A-Tag color={color[record.status]} bordered>
+          {label[record.status]}
+        </A-Tag>
       )
     },
   },
@@ -188,3 +168,23 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'commerce:card' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #tableBeforeButtons>
+        <a-button
+          v-auth="['commerce:card:save']"
+          type="primary"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
+          @click="handleOpenGenerate"
+        >
+          <icon-plus />
+          生成卡号
+        </a-button>
+      </template>
+    </MaCrud>
+    <GenerateCardNumber @register="registerGenerateModal" @success="handleGenerateSuccess" />
+  </div>
+</template>

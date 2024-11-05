@@ -1,4 +1,3 @@
-import { computed, getCurrentInstance, nextTick, reactive, ref, toRaw, unref, watchEffect } from 'vue'
 import type {
   DrawerInstance,
   DrawerProps,
@@ -7,6 +6,7 @@ import type {
   UseDrawerReturnType,
 } from './typing'
 import { error, isEqual, isFunction, tryOnUnmounted } from '@/utils'
+import { computed, getCurrentInstance, nextTick, reactive, ref, toRaw, unref, watchEffect } from 'vue'
 
 const dataTransferRef = reactive<any>({})
 

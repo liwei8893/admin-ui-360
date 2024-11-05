@@ -1,11 +1,11 @@
 <script setup lang="tsx">
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
+import { formatToDateTime } from '@/utils'
 import { Message } from '@arco-design/web-vue'
 import VideoPreview from '@cps/basic/src/VideoPreview.vue'
-import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useModal } from '@cps/modal'
-import { formatToDateTime } from '@/utils'
-import { useApi } from '@/api'
 
 const { talk } = useApi.course
 const crudRef = ref<InstanceType<typeof MaCrud>>()

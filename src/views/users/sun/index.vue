@@ -1,27 +1,10 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #operationCell="{ record }">
-        <a-link @click="onPass(record)">
-          通过
-        </a-link>
-        <a-link status="danger" @click="onReject(record)">
-          拒绝
-        </a-link>
-      </template>
-    </MaCrud>
-    <DetailModal @register="registerModal" />
-  </div>
-</template>
-
 <script setup lang="tsx">
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
+import { Message } from '@arco-design/web-vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useModal } from '@cps/modal'
 import DetailModal from './components/DetailModal.vue'
-import { useApi } from '@/api'
 
 const { sun } = useApi.course
 const crudRef = ref<InstanceType<typeof MaCrud>>()
@@ -200,3 +183,20 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'course:sun' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationCell="{ record }">
+        <a-link @click="onPass(record)">
+          通过
+        </a-link>
+        <a-link status="danger" @click="onReject(record)">
+          拒绝
+        </a-link>
+      </template>
+    </MaCrud>
+    <DetailModal @register="registerModal" />
+  </div>
+</template>

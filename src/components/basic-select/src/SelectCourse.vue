@@ -1,11 +1,11 @@
 <script lang="tsx" setup>
 import type { TagData } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { BasicModal, useModalInner } from '@cps/modal'
-import { useVModel } from '@vueuse/core'
+import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { isMobile } from '@/utils'
-import { useApi } from '@/api'
+import { BasicModal, useModalInner } from '@cps/modal'
+import { useVModel } from '@vueuse/core'
 
 const props = defineProps<{
   component?: BasicColumn['component']

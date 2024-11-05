@@ -7,9 +7,31 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import { useUserStore } from '@/store'
+import dayjs from 'dayjs'
+import { onMounted, ref } from 'vue'
+
+const userStore = useUserStore()
+const visible = ref(false)
+
+const time = ref(null)
+const day = ref(null)
+
+function showTime() {
+  time.value = dayjs().format('HH:mm:ss')
+  day.value = dayjs().format('YYYY年MM月DD日')
+}
+
+onMounted(() => {
+  showTime()
+  setInterval(() => showTime(), 1000)
+})
+</script>
+
 <template>
   <div class="flex justify-between">
-    <div class="ma-content-block flex w-full justify-between rounded-sm p-3">
+    <div class="ma-content-block w-full flex justify-between rounded-sm p-3">
       <div class="flex pl-0">
         <a-avatar :size="75" class="hidden lg:inline-block">
           <img :src="userStore.user && userStore.user.avatar ? userStore.user.avatar : '/avatar.jpg'" alt="">
@@ -31,28 +53,6 @@
     </div>
   </div>
 </template>
-
-<script setup>
-import { onMounted, ref } from 'vue'
-import dayjs from 'dayjs'
-import { useUserStore } from '@/store'
-
-const userStore = useUserStore()
-const visible = ref(false)
-
-const time = ref(null)
-const day = ref(null)
-
-function showTime() {
-  time.value = dayjs().format('HH:mm:ss')
-  day.value = dayjs().format('YYYY年MM月DD日')
-}
-
-onMounted(() => {
-  showTime()
-  setInterval(() => showTime(), 1000)
-})
-</script>
 
 <style scoped>
 .datetime {

@@ -1,6 +1,6 @@
 import { get } from 'lodash-es'
 
-export const handlerProps = (allowType, item, tmpArr) => {
+export function handlerProps(allowType, item, tmpArr) {
   let data = []
   const tran = {}
   const colors = {}

@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { Message } from '@arco-design/web-vue'
 import user from '@/api/system/user'
 import tool from '@/utils/tool'
+import { Message } from '@arco-design/web-vue'
 
 const password = reactive({
   oldPassword: '',
@@ -21,11 +21,11 @@ const password = reactive({
 const visible = ref(false)
 const passwordSafePercent = ref(0)
 
-const resetLogin = () => {
+function resetLogin() {
   window.location.href = '/'
 }
 
-const modifyPassword = async (data) => {
+async function modifyPassword(data) {
   if (!data.errors) {
     if (data.values.newPassword !== data.values.newPassword_confirmation) {
       Message.error('确认密码与新密码不一致')
@@ -42,7 +42,7 @@ const modifyPassword = async (data) => {
   }
 }
 
-const checkSafe = (password) => {
+function checkSafe(password) {
   if (password.length < 1) {
     passwordSafePercent.value = 0
     return
@@ -70,7 +70,7 @@ const checkSafe = (password) => {
 </script>
 
 <template>
-  <a-form class="w-full md:w-full mt-3" :model="password" @submit="modifyPassword">
+  <a-form class="mt-3 w-full md:w-full" :model="password" @submit="modifyPassword">
     <a-form-item
       label="旧密码"
       field="oldPassword"

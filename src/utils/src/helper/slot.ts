@@ -4,7 +4,7 @@ import { isFunction } from '../is'
 /**
  * @description:  Get slot to prevent empty error
  */
-export const getSlot = (slots: Slots, slot = 'default', data?: any) => {
+export function getSlot(slots: Slots, slot = 'default', data?: any) {
   if (!slots || !Reflect.has(slots, slot))
     return null
 
@@ -23,7 +23,7 @@ export const getSlot = (slots: Slots, slot = 'default', data?: any) => {
  * @param slots
  * @param excludeKeys
  */
-export const extendSlots = (slots: Slots, excludeKeys: string[] = []) => {
+export function extendSlots(slots: Slots, excludeKeys: string[] = []) {
   const slotKeys = Object.keys(slots)
   const ret: any = {}
   slotKeys.forEach((key) => {

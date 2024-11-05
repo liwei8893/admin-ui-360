@@ -7,6 +7,35 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import config from '@/../package.json'
+import { useAppStore, useDocStore } from '@/store'
+import dayjs from 'dayjs'
+import { reactive } from 'vue'
+import { useRouter } from 'vue-router'
+
+const menuList = reactive([
+  { to: '/interfaceList', name: '接口列表' },
+  { to: '/interfaceCode', name: '代码释义' },
+  { to: '/signature', name: '签名算法' },
+])
+
+const docStore = useDocStore()
+const appStore = useAppStore()
+const router = useRouter()
+
+function go(route) {
+  router.push(route)
+}
+
+function logoutDoc() {
+  docStore.auth = false
+  docStore.appId = undefined
+  docStore.appSecret = undefined
+  router.push({ name: 'mineDoc' })
+}
+</script>
+
 <template>
   <a-layout
     class="bg"
@@ -44,65 +73,46 @@
   </a-layout>
 </template>
 
-<script setup>
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import dayjs from 'dayjs'
-import { useAppStore, useDocStore } from '@/store'
-import config from '@/../package.json'
-
-const menuList = reactive([
-  { to: '/interfaceList', name: '接口列表' },
-  { to: '/interfaceCode', name: '代码释义' },
-  { to: '/signature', name: '签名算法' },
-])
-
-const docStore = useDocStore()
-const appStore = useAppStore()
-const router = useRouter()
-
-const go = (route) => {
-  router.push(route)
-}
-
-const logoutDoc = () => {
-  docStore.auth = false
-  docStore.appId = undefined
-  docStore.appSecret = undefined
-  router.push({ name: 'mineDoc' })
-}
-</script>
-
 <style scoped lang="less">
 .bg {
   height: 100%;
   overflow-y: auto;
 }
 .footer {
-  position: absolute; bottom: 0;
-  height: 38px; background: rgba(255, 255, 255, 1);
+  position: absolute;
+  bottom: 0;
+  height: 38px;
+  background: rgba(255, 255, 255, 1);
   backdrop-filter: blur(5px);
   border-top: 1px solid var(--color-neutral-3);
-  width: 100%; z-index: 2;
-  font-size: 12px; line-height: 38px;
+  width: 100%;
+  z-index: 2;
+  font-size: 12px;
+  line-height: 38px;
   text-align: center;
   color: var(--color-text-3);
 }
 .nav {
-  height: 55px; background: rgba(255, 255, 255, 0.9);
+  height: 55px;
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(5px);
   border-bottom: 1px solid var(--color-neutral-3);
-  width: 100%; z-index: 2;
+  width: 100%;
+  z-index: 2;
   position: absolute;
 }
 .content {
-  position: relative; top: 55px; max-height: calc(100% - 93px);
+  position: relative;
+  top: 55px;
+  max-height: calc(100% - 93px);
   overflow-y: auto;
 }
 
 .menu {
-  padding: 0 10px; cursor: pointer;
-  height: 54px; line-height: 54px;
+  padding: 0 10px;
+  cursor: pointer;
+  height: 54px;
+  line-height: 54px;
 }
 .menu:hover {
   background: var(--color-primary-light-1);
@@ -112,7 +122,7 @@ const logoutDoc = () => {
   border-bottom: 2px solid rgb(var(--primary-6));
 }
 
-[arco-theme="dark"] {
+[arco-theme='dark'] {
   .nav {
     background: rgba(53, 52, 52, 0.8);
     color: #fff;

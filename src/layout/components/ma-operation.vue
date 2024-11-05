@@ -1,5 +1,67 @@
+<script setup>
+import commonApi from '@/api/common'
+import { useAppStore, useMessageStore, useUserStore } from '@/store'
+import { info } from '@/utils/common'
+import tool from '@/utils/tool'
+import WsMessage from '@/ws-serve/message'
+import { Message } from '@arco-design/web-vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import MessageNotification from './components/message-notification.vue'
+import Setting from './components/setting.vue'
+
+const { t } = useI18n()
+const messageStore = useMessageStore()
+const userStore = useUserStore()
+const appStore = useAppStore()
+const setting = ref(null)
+const router = useRouter()
+const isFullScreen = ref(false)
+const showLogoutModal = ref(false)
+
+async function handleSelect(name) {
+  if (name === 'userCenter')
+    await router.push({ name: 'userCenter' })
+
+  if (name === 'clearCache') {
+    const res = await commonApi.clearAllCache()
+    res.success && Message.success(res.message)
+  }
+  if (name === 'logout') {
+    showLogoutModal.value = true
+    document.querySelector('#app').style.filter = 'grayscale(1)'
+  }
+}
+
+async function handleLogout() {
+  await userStore.logout()
+  document.querySelector('#app').style.filter = 'grayscale(0)'
+  window.location.href = '/'
+}
+
+function handleLogoutCancel() {
+  document.querySelector('#app').style.filter = 'grayscale(0)'
+}
+
+function screen() {
+  tool.screen(document.documentElement)
+  isFullScreen.value = !isFullScreen.value
+}
+
+const Wsm = new WsMessage()
+Wsm.connection()
+Wsm.getMessage()
+
+Wsm.ws.on('ev_new_message', (msg, data) => {
+  if (data.length > messageStore.messageList.length)
+    info('新消息提示', '您有新的消息，请注意查收！')
+
+  messageStore.messageList = data
+})
+</script>
+
 <template>
-  <div class="mr-2 flex w-full justify-end lg:w-auto lg:justify-between">
+  <div class="mr-2 w-full flex justify-end lg:w-auto lg:justify-between">
     <a-space class="mr-0 lg:mr-5" size="medium">
       <!-- <a-tooltip :content="$t('sys.search')">
         <a-button :shape="'circle'" class="hidden lg:inline">
@@ -86,68 +148,6 @@
   </div>
 </template>
 
-<script setup>
-import { useRouter } from 'vue-router'
-import { useI18n } from 'vue-i18n'
-import { Message } from '@arco-design/web-vue'
-import MessageNotification from './components/message-notification.vue'
-import Setting from './components/setting.vue'
-import tool from '@/utils/tool'
-import { useAppStore, useMessageStore, useUserStore } from '@/store'
-import WsMessage from '@/ws-serve/message'
-import { info } from '@/utils/common'
-import commonApi from '@/api/common'
-
-const { t } = useI18n()
-const messageStore = useMessageStore()
-const userStore = useUserStore()
-const appStore = useAppStore()
-const setting = ref(null)
-const router = useRouter()
-const isFullScreen = ref(false)
-const showLogoutModal = ref(false)
-
-const handleSelect = async (name) => {
-  if (name === 'userCenter')
-    await router.push({ name: 'userCenter' })
-
-  if (name === 'clearCache') {
-    const res = await commonApi.clearAllCache()
-    res.success && Message.success(res.message)
-  }
-  if (name === 'logout') {
-    showLogoutModal.value = true
-    document.querySelector('#app').style.filter = 'grayscale(1)'
-  }
-}
-
-const handleLogout = async () => {
-  await userStore.logout()
-  document.querySelector('#app').style.filter = 'grayscale(0)'
-  window.location.href = '/'
-}
-
-const handleLogoutCancel = () => {
-  document.querySelector('#app').style.filter = 'grayscale(0)'
-}
-
-const screen = () => {
-  tool.screen(document.documentElement)
-  isFullScreen.value = !isFullScreen.value
-}
-
-const Wsm = new WsMessage()
-Wsm.connection()
-Wsm.getMessage()
-
-Wsm.ws.on('ev_new_message', (msg, data) => {
-  if (data.length > messageStore.messageList.length)
-    info('新消息提示', '您有新的消息，请注意查收！')
-
-  messageStore.messageList = data
-})
-</script>
-
 <style scoped>
 :deep(.arco-avatar-text) {
   top: 1px;
@@ -156,6 +156,7 @@ Wsm.ws.on('ev_new_message', (msg, data) => {
   margin: 5px 0;
 }
 .avatar {
-  cursor: pointer; margin-top: 6px;
+  cursor: pointer;
+  margin-top: 6px;
 }
 </style>

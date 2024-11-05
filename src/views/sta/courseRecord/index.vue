@@ -1,15 +1,8 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { parseInt } from 'lodash-es'
-import { useDictStore } from '@/store'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import { parseInt } from 'lodash-es'
 
 const crudRef = ref()
 
@@ -119,6 +112,13 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'sta:courseRecord' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
 
 <style scoped>
 

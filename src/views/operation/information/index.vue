@@ -1,14 +1,8 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
+import MaCrud from '@cps/ma-crud/index.vue'
+
 const { information } = useApi.operation
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
@@ -166,3 +160,10 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'operation:information' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>

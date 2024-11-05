@@ -1,15 +1,8 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { dateUtil, formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
+import { dateUtil, formatToDateTime } from '@/utils'
+import MaCrud from '@cps/ma-crud/index.vue'
 
 const { wxMsg } = useApi.operation
 const crudRef = ref<InstanceType<typeof MaCrud>>()
@@ -147,9 +140,9 @@ const columns = reactive<BasicColumn[]>([
       const color = ['red', 'arcoblue']
       const label = ['未发送', '已发送']
       return (
-          <A-Tag color={color[record.status]} bordered>
-            {label[record.status]}
-          </A-Tag>
+        <A-Tag color={color[record.status]} bordered>
+          {label[record.status]}
+        </A-Tag>
       )
     },
     width: 100,
@@ -177,3 +170,10 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'operation:wxMsg' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>

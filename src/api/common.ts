@@ -1,6 +1,6 @@
 import type { RequestResult, RequestUploadFileOptions } from '@/libs/request/src/types'
-import { request } from '@/utils/request'
 import { request as http } from '@/libs/request'
+import { request } from '@/utils/request'
 
 export default {
   /**

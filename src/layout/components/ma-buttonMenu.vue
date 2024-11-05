@@ -1,7 +1,15 @@
+<script setup>
+import { useUserStore } from '@/store'
+import ChildrenMenu from './components/children-menu.vue'
+
+const userStore = useUserStore()
+const popupVisible = ref(false)
+</script>
+
 <template>
   <div class="button-menu block lg:hidden">
     <a-trigger
-      v-model:popupVisible="popupVisible"
+      v-model:popup-visible="popupVisible"
       :trigger="['click']"
       click-to-close
       position="top"
@@ -18,14 +26,6 @@
     </a-trigger>
   </div>
 </template>
-
-<script setup>
-import ChildrenMenu from './components/children-menu.vue'
-import { useUserStore } from '@/store'
-
-const userStore = useUserStore()
-const popupVisible = ref(false)
-</script>
 
 <style scoped>
 

@@ -1,6 +1,6 @@
 import auth from './auth'
 
-const checkAuth = (el, binding) => {
+function checkAuth(el, binding) {
   const { value } = binding
 
   if (Array.isArray(value)) {

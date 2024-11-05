@@ -21,7 +21,7 @@ export default {
     return request({
       url: 'system/dept/getLeaderList',
       method: 'get',
-      params
+      params,
     })
   },
 
@@ -33,10 +33,9 @@ export default {
     return request({
       url: 'system/dept/addLeader',
       method: 'post',
-      data
+      data,
     })
   },
-
 
   /**
    * 删除部门领导
@@ -46,7 +45,7 @@ export default {
     return request({
       url: 'system/dept/delLeader',
       method: 'delete',
-      data
+      data,
     })
   },
 

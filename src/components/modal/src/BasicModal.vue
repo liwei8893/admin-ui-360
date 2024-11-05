@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { basicProps } from '@cps/modal/src/props'
 import type { ModalInstance, ModalProps } from '@cps/modal'
-import { cloneDeep } from 'lodash-es'
 import { deepMerge, isFunction } from '@/utils'
+import { basicProps } from '@cps/modal/src/props'
+import { cloneDeep } from 'lodash-es'
 
 const props = defineProps(basicProps)
 

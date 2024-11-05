@@ -8,6 +8,72 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
+<script setup>
+import { useAppStore, useUserStore } from '@/store'
+import { useRoute, useRouter } from 'vue-router'
+
+import MaMenu from '../ma-menu.vue'
+
+const route = useRoute()
+const router = useRouter()
+
+const MaMenuRef = ref(null)
+const userStore = useUserStore()
+const appStore = useAppStore()
+const showMenu = ref(false)
+
+const title = ref('')
+const classStyle = ref(
+  'flex flex-col parent-menu items-center rounded mt-1 text-gray-200 hover:bg-gray-700 dark:hover:text-gray-50 dark:hover:bg-blackgray-1',
+)
+
+function loadMenu(bigMenu, index) {
+  if (bigMenu.meta.type === 'L') {
+    window.open(bigMenu.path)
+    return
+  }
+  if (bigMenu.children.length > 0) {
+    MaMenuRef.value.loadChildMenu(bigMenu)
+    showMenu.value = true
+  }
+  else {
+    showMenu.value = false
+    router.push(bigMenu.path)
+  }
+  title.value = MaMenuRef.value?.title
+  document.querySelectorAll('.parent-menu').forEach((item, id) => {
+    index !== id ? item.classList.remove('active') : item.classList.add('active')
+  })
+}
+
+function initMenu() {
+  let current
+  if (route.matched[1]?.meta?.breadcrumb)
+    current = route.matched[1].meta.breadcrumb[0].name
+  else
+    current = 'home'
+
+  if (userStore.routers && userStore.routers.length > 0) {
+    userStore.routers.forEach((item, index) => {
+      if (item.name === current)
+        loadMenu(item, index)
+    })
+  }
+}
+
+onMounted(() => {
+  initMenu()
+})
+
+watch(
+  () => route,
+  () => {
+    initMenu()
+  },
+  { deep: true },
+)
+</script>
+
 <template>
   <div class="sider dark:border-blackgray-5 flex flex-col items-center bg-gray-800">
     <a-avatar class="mt-2" :size="40">
@@ -36,72 +102,6 @@
     </a-layout-sider>
   </div>
 </template>
-
-<script setup>
-import { useRoute, useRouter } from 'vue-router'
-import MaMenu from '../ma-menu.vue'
-
-import { useAppStore, useUserStore } from '@/store'
-
-const route = useRoute()
-const router = useRouter()
-
-const MaMenuRef = ref(null)
-const userStore = useUserStore()
-const appStore = useAppStore()
-const showMenu = ref(false)
-
-const title = ref('')
-const classStyle = ref(
-  'flex flex-col parent-menu items-center rounded mt-1 text-gray-200 hover:bg-gray-700 dark:hover:text-gray-50 dark:hover:bg-blackgray-1',
-)
-
-const loadMenu = (bigMenu, index) => {
-  if (bigMenu.meta.type === 'L') {
-    window.open(bigMenu.path)
-    return
-  }
-  if (bigMenu.children.length > 0) {
-    MaMenuRef.value.loadChildMenu(bigMenu)
-    showMenu.value = true
-  }
-  else {
-    showMenu.value = false
-    router.push(bigMenu.path)
-  }
-  title.value = MaMenuRef.value?.title
-  document.querySelectorAll('.parent-menu').forEach((item, id) => {
-    index !== id ? item.classList.remove('active') : item.classList.add('active')
-  })
-}
-
-const initMenu = () => {
-  let current
-  if (route.matched[1]?.meta?.breadcrumb)
-    current = route.matched[1].meta.breadcrumb[0].name
-  else
-    current = 'home'
-
-  if (userStore.routers && userStore.routers.length > 0) {
-    userStore.routers.forEach((item, index) => {
-      if (item.name === current)
-        loadMenu(item, index)
-    })
-  }
-}
-
-onMounted(() => {
-  initMenu()
-})
-
-watch(
-  () => route,
-  () => {
-    initMenu()
-  },
-  { deep: true },
-)
-</script>
 
 <style>
 .parent-menu-container {

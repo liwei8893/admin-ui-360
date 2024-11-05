@@ -8,6 +8,50 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
+<script setup>
+import * as maIcons from '@/assets/ma-icons'
+import * as arcoIcons from '@arco-design/web-vue/es/icon'
+
+const props = defineProps({
+  modelValue: { type: String },
+  type: { type: String, default: 'select' },
+  preview: { type: Boolean, default: true },
+})
+
+const emit = defineEmits(['update:modelValue'])
+
+const mineadminIcons = reactive([])
+const arcodesignIcons = reactive([])
+const visible = ref(false)
+const currentIcon = ref()
+
+onMounted(() => (currentIcon.value = props.modelValue))
+
+for (const icon in arcoIcons)
+  arcodesignIcons.push(icon)
+
+arcodesignIcons.pop()
+
+for (const icon in maIcons)
+  mineadminIcons.push(`ma-icon-${icon}`.toLowerCase())
+
+function selectIcon(icon, className) {
+  currentIcon.value = icon
+  emit('update:modelValue', currentIcon.value)
+  visible.value = false
+}
+
+function handlerChange(value) {
+  selectIcon(value, '')
+}
+</script>
+
+<script>
+export default {
+  name: 'MaIcon',
+}
+</script>
+
 <template>
   <div>
     <a-input-group class="flex">
@@ -21,7 +65,7 @@
       >
         <a-optgroup label="Arco Design">
           <a-option v-for="icon in arcodesignIcons" :key="icon" :value="icon" class="w-full">
-            <div class="flex justify-between items-center w-full">
+            <div class="w-full flex items-center justify-between">
               {{ icon }}
               <component :is="icon" />
             </div>
@@ -29,7 +73,7 @@
         </a-optgroup>
         <a-optgroup label="MineAdmin">
           <a-option v-for="icon in mineadminIcons" :key="icon" :value="icon" class="w-full">
-            <div class="flex justify-between items-center w-full">
+            <div class="w-full flex items-center justify-between">
               {{ icon }}
               <component :is="icon" />
             </div>
@@ -68,50 +112,6 @@
     </a-modal>
   </div>
 </template>
-
-<script setup>
-import * as arcoIcons from '@arco-design/web-vue/es/icon'
-import * as maIcons from '@/assets/ma-icons'
-
-const props = defineProps({
-  modelValue: { type: String },
-  type: { type: String, default: 'select' },
-  preview: { type: Boolean, default: true },
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-const mineadminIcons = reactive([])
-const arcodesignIcons = reactive([])
-const visible = ref(false)
-const currentIcon = ref()
-
-onMounted(() => (currentIcon.value = props.modelValue))
-
-for (const icon in arcoIcons)
-  arcodesignIcons.push(icon)
-
-arcodesignIcons.pop()
-
-for (const icon in maIcons)
-  mineadminIcons.push(`ma-icon-${icon}`.toLowerCase())
-
-const selectIcon = (icon, className) => {
-  currentIcon.value = icon
-  emit('update:modelValue', currentIcon.value)
-  visible.value = false
-}
-
-const handlerChange = (value) => {
-  selectIcon(value, '')
-}
-</script>
-
-<script>
-export default {
-  name: 'MaIcon',
-}
-</script>
 
 <style scoped lang="less">
 .icon-container {

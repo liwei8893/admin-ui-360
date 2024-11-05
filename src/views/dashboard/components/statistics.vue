@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import ArealDistribution from '@/views/dashboard/components/components/arealDistribution/index.vue'
-import RenewalSta from '@/views/dashboard/components/components/renewalSta/index.vue'
-import RefundSta from '@/views/dashboard/components/components/refundSta/index.vue'
 import NewVipSta from '@/views/dashboard/components/components/newVipSta/index.vue'
+import RefundSta from '@/views/dashboard/components/components/refundSta/index.vue'
+import RenewalSta from '@/views/dashboard/components/components/renewalSta/index.vue'
 import Statistics from '@/views/dashboard/components/components/statistics.vue'
 
 defineOptions({ name: 'WorkPanel' })
@@ -29,7 +29,7 @@ defineOptions({ name: 'WorkPanel' })
 </template>
 
 <style scoped>
-.tabs :deep(.arco-tabs-content){
+.tabs :deep(.arco-tabs-content) {
   padding-top: 0;
 }
 </style>

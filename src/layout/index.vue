@@ -8,6 +8,18 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
+<script setup lang="ts">
+import { useAppStore } from '@/store'
+import BannerLayout from './components/banner/index.vue'
+
+import ClassicLayout from './components/classic/index.vue'
+import ColumnsLayout from './components/columns/index.vue'
+import MaButtonMenu from './components/ma-buttonMenu.vue'
+
+const appStore = useAppStore()
+const fontSize = computed(() => `${appStore.fontSize}px`)
+</script>
+
 <template>
   <a-layout-content class="main-container h-full">
     <ColumnsLayout v-if="appStore.layout === 'columns'" />
@@ -18,18 +30,6 @@
   </a-layout-content>
 </template>
 
-<script setup lang="ts">
-import BannerLayout from './components/banner/index.vue'
-import ClassicLayout from './components/classic/index.vue'
-
-import ColumnsLayout from './components/columns/index.vue'
-import MaButtonMenu from './components/ma-buttonMenu.vue'
-import { useAppStore } from '@/store'
-
-const appStore = useAppStore()
-const fontSize = computed(() => `${appStore.fontSize}px`)
-</script>
-
 <style>
 .arco-btn-size-medium,
 .arco-menu,
@@ -37,7 +37,7 @@ const fontSize = computed(() => `${appStore.fontSize}px`)
 .arco-form-item-label,
 .arco-table .arco-table-td,
 .arco-link,
-.arco-table .arco-table-th{
+.arco-table .arco-table-th {
   font-size: v-bind(fontSize);
 }
 </style>

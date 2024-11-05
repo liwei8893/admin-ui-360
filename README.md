@@ -7,6 +7,7 @@
 </p>
 
 ## 简介
+
 `MineAdmin Vue` 是一个开源免费专门适配于 `MineAdmin` 后台权限管理系统的前端中后台模板，使用了 `vue3`, `vite3`, `pinia`, `arco design`, `javascript` 等主流开发技术，未使用`Typescript`，我们选择了简单。
 
 ## 特性
@@ -25,30 +26,41 @@
 ## 安装使用
 
 - 获取代码
+
 ```
 git clone https://github.com/kanyxmo/MineAdmin-Vue.git
 ```
+
 或
+
 ```
 git clone https://gitee.com/xmo/mineadmin-vue.git
 ```
+
 - 安装依赖
+
 ```
 cd MineAdmin-Vue && yarn install
 ```
+
 - 运行
+
 ```
 yarn dev
 ```
+
 - 打包
+
 ```
 yarn build
 ```
 
 ## 免责声明
+
 本软件不得用于开发违反国家有关政策的相关软件和应用，若因使用本软件造成的一切法律责任均与 `MineAdmin Vue` 无关
 
 ## 协议说明
+
 `MineAdmin Vue` 遵循MIT开源协议发布，免费开源。
 
 版权所有Copyright © 2020-2022 by MineAdmin (http://www.mineadmin.com)
@@ -60,6 +72,7 @@ All rights reserved。
 <a href="https://www.oscs1024.com/project/oscs/kanyxmo/MineAdmin-Vue?ref=badge_large" alt="OSCS Status"><img src="https://www.oscs1024.com/platform/badge/kanyxmo/MineAdmin-Vue.svg?size=large"/></a>
 
 ## 系统截图
+
 <img src="https://s1.ax1x.com/2022/07/31/vklKzR.jpg" />
 <img src="https://s1.ax1x.com/2022/07/31/vklGdO.jpg" />
 <img src="https://s1.ax1x.com/2022/07/31/vkl8eK.jpg" />

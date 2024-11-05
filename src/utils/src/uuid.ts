@@ -4,7 +4,7 @@ let unique = 0
 for (let i = 0; i <= 15; i++)
   hexList[i] = i.toString(16)
 
-export const buildUUID = (): string => {
+export function buildUUID(): string {
   let uuid = ''
   for (let i = 1; i <= 36; i++) {
     if (i === 9 || i === 14 || i === 19 || i === 24)
@@ -19,7 +19,7 @@ export const buildUUID = (): string => {
   return uuid.replace(/-/g, '')
 }
 
-export const buildShortUUID = (prefix = ''): string => {
+export function buildShortUUID(prefix = ''): string {
   const time = Date.now()
   const random = Math.floor(Math.random() * 1000000000)
   unique++

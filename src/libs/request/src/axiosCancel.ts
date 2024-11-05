@@ -1,18 +1,19 @@
 import type { AxiosRequestConfig, Canceler } from 'axios'
-import axios from 'axios'
 import { isFunction } from '@/utils'
+import axios from 'axios'
 
 // Used to store the identification and cancellation function of each request
 let pendingMap = new Map<string, Canceler>()
 
-export const getPendingUrl = (config: AxiosRequestConfig) =>
-  [config.method, config.url].join('&')
+export function getPendingUrl(config: AxiosRequestConfig) {
+  return [config.method, config.url].join('&')
+}
 
 export class AxiosCanceler {
   /**
-     * Add request
-     * @param {Object} config
-     */
+   * Add request
+   * @param {object} config
+   */
   addPending(config: AxiosRequestConfig) {
     this.removePending(config)
     const url = getPendingUrl(config)
@@ -27,8 +28,8 @@ export class AxiosCanceler {
   }
 
   /**
-     * @description: Clear all pending
-     */
+   * @description: Clear all pending
+   */
   removeAllPending() {
     pendingMap.forEach((cancel) => {
       cancel && isFunction(cancel) && cancel()
@@ -37,9 +38,9 @@ export class AxiosCanceler {
   }
 
   /**
-     * Removal request
-     * @param {Object} config
-     */
+   * Removal request
+   * @param {object} config
+   */
   removePending(config: AxiosRequestConfig) {
     const url = getPendingUrl(config)
 
@@ -53,8 +54,8 @@ export class AxiosCanceler {
   }
 
   /**
-     * @description: reset
-     */
+   * @description: reset
+   */
   reset(): void {
     pendingMap = new Map<string, Canceler>()
   }

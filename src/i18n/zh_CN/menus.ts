@@ -86,6 +86,7 @@ export default {
   'exam': '组卷管理',
   'question:examClassify': '组卷分类',
   'question:exam': '组卷题目',
+  'question:examHistory': '试卷记录',
 
   // 订单
   'order:audit:renew': '续费审核',
@@ -121,4 +122,15 @@ export default {
   'commerce': '电商管理',
   'commerce:card': '卡片管理',
   'commerce:cardUsage': '卡片使用记录',
+
+  // 游戏管理
+  'play': '游戏管理',
+  'play:idiom': '成员接龙',
+  'play:userRecord': '用户游戏记录',
+  'play:word': '单词游戏',
+
+  // Ai精准测
+  'ai': 'Ai精准测',
+  'ai:knowsClassify': '知识点分类',
+  'ai:question': '题目管理',
 }

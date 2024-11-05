@@ -7,14 +7,9 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="p-10">
-    <a-table :data="data" :columns="columns" :pagination="false"></a-table>
-  </div>
-</template>
-
 <script setup>
-import { reactive } from 'vue';
+import { reactive } from 'vue'
+
 const columns = reactive([
   { title: '代码标识', dataIndex: 'code' },
   { title: '英文标识', dataIndex: 'label' },
@@ -37,6 +32,12 @@ const data = reactive([
   { code: 10106, label: 'API_SIGN_ERROR', remark: '签名错误' },
   { code: 10107, label: 'API_IDENTITY_MISSING', remark: '缺少身份认证信息' },
   { code: 10108, label: 'API_IDENTITY_ERROR', remark: '身份认证信息错误' },
-  { code: 10160, label: 'API_VERIFY_PASS', remark: 'API验证通过' }
+  { code: 10160, label: 'API_VERIFY_PASS', remark: 'API验证通过' },
 ])
 </script>
+
+<template>
+  <div class="p-10">
+    <a-table :data="data" :columns="columns" :pagination="false" />
+  </div>
+</template>

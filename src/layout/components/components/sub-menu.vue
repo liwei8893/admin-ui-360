@@ -7,6 +7,25 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup name="SubMenu">
+import { useTagStore } from '@/store'
+import { useRouter } from 'vue-router'
+
+defineProps({ menuInfo: Object })
+const emits = defineEmits(['go'])
+const router = useRouter()
+const tagStore = useTagStore()
+function routerPush(menu) {
+  if (menu.meta && menu.meta.type === 'L') {
+    window.open(menu.path)
+  }
+  else {
+    router.push(menu.path)
+    tagStore.addTag({ name: menu.name, title: menu.meta.title, path: menu.path })
+  }
+}
+</script>
+
 <template>
   <a-sub-menu :key="menuInfo.name">
     <template #title>
@@ -31,29 +50,12 @@
   </a-sub-menu>
 </template>
 
-<script setup name="SubMenu">
-import { useRoute, useRouter } from 'vue-router'
-import { useTagStore } from '@/store'
-defineProps({ menuInfo: Object })
-const emits = defineEmits(['go'])
-const router = useRouter()
-const tagStore = useTagStore()
-const routerPush = (menu) => {
-  if (menu.meta && menu.meta.type === 'L') {
-    window.open(menu.path)
-  }
-  else {
-    router.push(menu.path)
-    tagStore.addTag({ name: menu.name, title: menu.meta.title, path: menu.path })
-  }
-}
-</script>
-
 <style scoped>
 .arco-trigger-menu-icon .icon {
-width: 1em; height: 1em;
+  width: 1em;
+  height: 1em;
 }
-[mine-skin="mine"] .arco-menu-selected .icon {
-fill: rgb(var(--primary-6));
+[mine-skin='mine'] .arco-menu-selected .icon {
+  fill: rgb(var(--primary-6));
 }
 </style>

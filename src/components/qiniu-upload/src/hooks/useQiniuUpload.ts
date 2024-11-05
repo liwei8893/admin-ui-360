@@ -1,10 +1,10 @@
-import { upload } from 'qiniu-js'
-import type { Config, Extra } from 'qiniu-js/src/upload/base'
-import type { UploadProgress } from 'qiniu-js/esm/upload/base'
-import type { QiniuError, QiniuNetworkError, QiniuRequestError } from 'qiniu-js/esm/errors'
 import type { UploadCompleteData } from 'qiniu-js/esm/api'
-import * as Etag from 'qetag-js'
+import type { QiniuError, QiniuNetworkError, QiniuRequestError } from 'qiniu-js/esm/errors'
+import type { UploadProgress } from 'qiniu-js/esm/upload/base'
+import type { Config, Extra } from 'qiniu-js/src/upload/base'
 import { useApi } from '@/api'
+import * as Etag from 'qetag-js'
+import { upload } from 'qiniu-js'
 
 /**
  * 上传配置信息

@@ -1,3 +1,57 @@
+<script lang="ts" setup>
+import type { UserScoreChangeParams } from '@/api/users/score'
+import { useApi } from '@/api'
+import { isMobile } from '@/utils'
+import { Message } from '@arco-design/web-vue'
+import { BasicModal, useModalInner } from '@cps/modal'
+
+const emit = defineEmits(['ok', 'register'])
+
+const formRef = ref()
+const mobile = ref('')
+const userName = ref('')
+const form: UserScoreChangeParams = reactive<UserScoreChangeParams>({
+  type: 1,
+  user_id: 0,
+  channel: '管理员操作',
+  score: 0,
+})
+const scoreLabel = computed(() => form.type === 1 ? '增加积分' : '减少积分')
+
+const userInfo = ref()
+const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async (data) => {
+  setModalProps({ title: '变更积分', width: isMobile ? '100%' : '600px' })
+  userInfo.value = data.userInfo
+
+  form.user_id = data.userInfo.id
+  mobile.value = data.userInfo.mobile
+  userName.value = data.userInfo.user_name
+})
+
+async function handleOk() {
+  if (form.score === 0)
+    return Message.info('积分不能为空')
+  if (!form.channel)
+    return Message.info('详情不能为空')
+  const params = {
+    user_id: form.user_id,
+    type: form.type,
+    score: form.score,
+    channel: form.channel,
+  }
+  try {
+    changeOkLoading(true)
+    await useApi.users.score.change(params)
+    Message.success('操作成功!')
+    emit('ok')
+    closeModal()
+  }
+  finally {
+    changeOkLoading(false)
+  }
+}
+</script>
+
 <template>
   <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
     <a-form ref="formRef" :model="form" auto-label-width>
@@ -32,58 +86,5 @@
     </a-form>
   </BasicModal>
 </template>
-
-<script lang="ts" setup>
-import { BasicModal, useModalInner } from '@cps/modal'
-import { Message } from '@arco-design/web-vue'
-import type { UserScoreChangeParams } from '@/api/users/score'
-import { isMobile } from '@/utils'
-import { useApi } from '@/api'
-const emit = defineEmits(['ok', 'register'])
-
-const formRef = ref()
-const mobile = ref('')
-const userName = ref('')
-const form: UserScoreChangeParams = reactive<UserScoreChangeParams>({
-  type: 1,
-  user_id: 0,
-  channel: '管理员操作',
-  score: 0,
-})
-const scoreLabel = computed(() => form.type === 1 ? '增加积分' : '减少积分')
-
-const userInfo = ref()
-const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async (data) => {
-  setModalProps({ title: '变更积分', width: isMobile ? '100%' : '600px' })
-  userInfo.value = data.userInfo
-
-  form.user_id = data.userInfo.id
-  mobile.value = data.userInfo.mobile
-  userName.value = data.userInfo.user_name
-})
-
-const handleOk = async () => {
-  if (form.score === 0)
-    return Message.info('积分不能为空')
-  if (!form.channel)
-    return Message.info('详情不能为空')
-  const params = {
-    user_id: form.user_id,
-    type: form.type,
-    score: form.score,
-    channel: form.channel,
-  }
-  try {
-    changeOkLoading(true)
-    await useApi.users.score.change(params)
-    Message.success('操作成功!')
-    emit('ok')
-    closeModal()
-  }
-  finally {
-    changeOkLoading(false)
-  }
-}
-</script>
 
 <style scoped></style>

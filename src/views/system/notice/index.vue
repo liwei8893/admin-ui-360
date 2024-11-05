@@ -7,35 +7,7 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-      <!-- 排序列 -->
-      <template #sort="{ record }">
-        <a-input-number
-          :default-value="record.sort"
-          mode="button"
-          :min="0"
-          :max="1000"
-          @change="changeSort($event, record.id)"
-        />
-      </template>
-      <!-- 状态列 -->
-      <template #status="{ record }">
-        <a-switch
-          :checked-value="1"
-          unchecked-value="2"
-          :default-checked="record.status === 1"
-          @change="changeStatus($event, record.id)"
-        />
-      </template>
-    </ma-crud>
-  </div>
-</template>
-
 <script setup>
-import { Message } from '@arco-design/web-vue'
 import notice from '@/api/system/notice'
 
 const crudRef = ref()
@@ -97,7 +69,10 @@ const columns = reactive([
     rules: [{ required: true, message: '公告内容必填' }],
   },
   {
-    title: '备注', dataIndex: 'remark', hide: true, formType: 'textarea',
+    title: '备注',
+    dataIndex: 'remark',
+    hide: true,
+    formType: 'textarea',
   },
   {
     title: '创建时间',
@@ -114,6 +89,33 @@ const columns = reactive([
 <script>
 export default { name: 'system:post' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+      <!-- 排序列 -->
+      <template #sort="{ record }">
+        <a-input-number
+          :default-value="record.sort"
+          mode="button"
+          :min="0"
+          :max="1000"
+          @change="changeSort($event, record.id)"
+        />
+      </template>
+      <!-- 状态列 -->
+      <template #status="{ record }">
+        <a-switch
+          :checked-value="1"
+          unchecked-value="2"
+          :default-checked="record.status === 1"
+          @change="changeStatus($event, record.id)"
+        />
+      </template>
+    </ma-crud>
+  </div>
+</template>
 
 <style scoped>
 

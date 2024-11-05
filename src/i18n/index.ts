@@ -1,9 +1,9 @@
-import { createI18n } from 'vue-i18n'
 import { useAppStoreWithOut } from '@/store'
+import { createI18n } from 'vue-i18n'
 
 const setting = useAppStoreWithOut()
 
-const getLanguage = () => {
+function getLanguage() {
   const loadFile = () => {
     if (setting.language === 'en')
       return import.meta.glob('./en/*.ts', { eager: true })
@@ -15,7 +15,7 @@ const getLanguage = () => {
   const messages: Recordable = { [setting.language]: {} }
 
   Object.keys(files).forEach((key) => {
-    const name = key?.match(/([A-Za-z0-9_]+)/g)?.[1]
+    const name = key?.match(/(\w+)/g)?.[1]
     if (name && files[key].default)
       messages[setting.language][name] = files[key].default
   })

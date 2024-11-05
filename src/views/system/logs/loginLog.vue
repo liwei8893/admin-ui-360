@@ -9,8 +9,8 @@
 -->
 <script setup lang="ts">
 import type { BasicCrud } from '@cps/ma-crud/types'
-import { reactive, ref } from 'vue'
 import loginLog from '@/api/system/loginLog'
+import { reactive, ref } from 'vue'
 
 defineOptions({ name: 'system:loginLog' })
 const crudRef = ref()

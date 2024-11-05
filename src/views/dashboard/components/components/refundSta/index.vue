@@ -1,59 +1,18 @@
-<template>
-  <div class="ma-content-block px-4 pb-4">
-    <a-tabs default-active-key="2">
-      <a-tab-pane key="1" title="图表">
-        <a-spin :loading="platformLoading" tip="加载中..." class="h-[400px] w-full">
-          <NewVipStaChart v-if="!platformLoading" :data="chartData" :platform="curPlatformCode" />
-        </a-spin>
-      </a-tab-pane>
-      <a-tab-pane key="2" title="表格">
-        <NewVipStaTable :data="platformData" :loading="platformLoading" :platform="curPlatformCode" />
-      </a-tab-pane>
-      <template #extra>
-        <div class="flex flex-col justify-between lg:flex-row">
-          <a-space :fill="isMobile" :direction="isMobile ? 'vertical' : 'horizontal'">
-            <a-tooltip content="天数小于100不统计,100>=1年<=730,731>=2年<=1095,1096>=3年<=1200,以上>=1200,">
-              <span class="flex items-center font-bold">会员退费统计表<icon-question-circle /></span>
-            </a-tooltip>
-            <a-month-picker v-model="formData.dateMonth" />
-            <a-select
-              v-model="formData.platform" multiple :max-tag-count="1" placeholder="过滤平台"
-              :trigger-props="{ autoFitPopupMinWidth: true }"
-            >
-              <a-option v-for="item in platformCode" :key="item.id" :value="item.key">
-                {{ item.title }}
-              </a-option>
-            </a-select>
-            <a-button class="w-full  lg:w-auto" type="primary" html-type="submit" @click="onSubmit">
-              <icon-search />
-              提交
-            </a-button>
-            <a-button class="w-full  lg:mt-0 lg:w-auto" @click="exportAction">
-              <icon-download />
-              导出
-            </a-button>
-          </a-space>
-        </div>
-      </template>
-    </a-tabs>
-  </div>
-</template>
-
 <script lang="ts" setup>
-import { jsonToSheetXlsx } from '@cps/excel'
-import { useApi } from '@/api'
-import { cloneDeep, isMobile, isObject } from '@/utils'
 import type { StaByPlatformParams } from '@/api/order/sta'
-import NewVipStaTable from '@/views/dashboard/components/components/newVipSta/NewVipStaTable.vue'
-import NewVipStaChart from '@/views/dashboard/components/components/newVipSta/NewVipStaChart.vue'
-import { useDictStore } from '@/store'
+import { useApi } from '@/api'
 import { StaTimeClassEnum } from '@/enums/staEnum'
+import { useDictStore } from '@/store'
+import { cloneDeep, isMobile, isObject } from '@/utils'
+import NewVipStaChart from '@/views/dashboard/components/components/newVipSta/NewVipStaChart.vue'
+import NewVipStaTable from '@/views/dashboard/components/components/newVipSta/NewVipStaTable.vue'
+import { jsonToSheetXlsx } from '@cps/excel'
 
 const platformData = ref([])
 const chartData = ref([])
 const platformLoading = ref(true)
 const curPlatformCode = ref<string[]>([])
-const getPlatformData = async (params?: StaByPlatformParams) => {
+async function getPlatformData(params?: StaByPlatformParams) {
   platformLoading.value = true
   const apiParams = { ...params }
   const { data } = await useApi.orders.sta.getRefundSta(apiParams)
@@ -73,7 +32,7 @@ const getPlatformData = async (params?: StaByPlatformParams) => {
 const dictStore = useDictStore()
 const platformCode = dictStore.getPlatformDict
 
-const exportAction = () => {
+function exportAction() {
   const dataClone = cloneDeep(platformData.value)
   const data = dataClone.map((item) => {
     for (const i in item) {
@@ -111,7 +70,7 @@ const exportAction = () => {
 }
 
 const formData = reactive<StaByPlatformParams>({ dateMonth: '', platform: [] })
-const onSubmit = () => {
+function onSubmit() {
   getPlatformData(formData)
 }
 getPlatformData()
@@ -120,6 +79,47 @@ getPlatformData()
 <script lang="ts">
 export default { name: 'RefundSta' }
 </script>
+
+<template>
+  <div class="ma-content-block px-4 pb-4">
+    <a-tabs default-active-key="2">
+      <a-tab-pane key="1" title="图表">
+        <a-spin :loading="platformLoading" tip="加载中..." class="h-[400px] w-full">
+          <NewVipStaChart v-if="!platformLoading" :data="chartData" :platform="curPlatformCode" />
+        </a-spin>
+      </a-tab-pane>
+      <a-tab-pane key="2" title="表格">
+        <NewVipStaTable :data="platformData" :loading="platformLoading" :platform="curPlatformCode" />
+      </a-tab-pane>
+      <template #extra>
+        <div class="flex flex-col justify-between lg:flex-row">
+          <a-space :fill="isMobile" :direction="isMobile ? 'vertical' : 'horizontal'">
+            <a-tooltip content="天数小于100不统计,100>=1年<=730,731>=2年<=1095,1096>=3年<=1200,以上>=1200,">
+              <span class="flex items-center font-bold">会员退费统计表<icon-question-circle /></span>
+            </a-tooltip>
+            <a-month-picker v-model="formData.dateMonth" />
+            <a-select
+              v-model="formData.platform" multiple :max-tag-count="1" placeholder="过滤平台"
+              :trigger-props="{ autoFitPopupMinWidth: true }"
+            >
+              <a-option v-for="item in platformCode" :key="item.id" :value="item.key">
+                {{ item.title }}
+              </a-option>
+            </a-select>
+            <a-button class="w-full lg:w-auto" type="primary" html-type="submit" @click="onSubmit">
+              <icon-search />
+              提交
+            </a-button>
+            <a-button class="w-full lg:mt-0 lg:w-auto" @click="exportAction">
+              <icon-download />
+              导出
+            </a-button>
+          </a-space>
+        </div>
+      </template>
+    </a-tabs>
+  </div>
+</template>
 
 <style scoped>
 

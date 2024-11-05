@@ -7,32 +7,13 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <a-layout class="layout flex h-full flex-col">
-    <a-layout-header class="h-50 layout-banner-header operation-area flex justify-between">
-      <div class="logo flex justify-between md:justify-center">
-        <a-avatar class="mt-1 ml-2 md:ml-0" :size="40">
-          <img src="/logo.svg" class="bg-white" alt="">
-        </a-avatar>
-        <span class="ml-2 mt-2.5 hidden text-xl md:block">HGYKAdmin</span>
-      </div>
-      <div class="layout-banner flex w-full justify-between">
-        <ChildrenBanner v-model="userStore.routers" />
-        <MaOperation />
-      </div>
-    </a-layout-header>
-    <MaTags class="hidden lg:flex" />
-    <MaWorkerArea />
-  </a-layout>
-</template>
-
 <script setup>
-import { useRoute } from 'vue-router'
-import MaOperation from '../ma-operation.vue'
-import MaWorkerArea from '../ma-workerArea.vue'
-import MaTags from '../ma-tags.vue'
-import ChildrenBanner from '../components/children-banner.vue'
 import { useAppStore, useUserStore } from '@/store'
+import { useRoute } from 'vue-router'
+import ChildrenBanner from '../components/children-banner.vue'
+import MaOperation from '../ma-operation.vue'
+import MaTags from '../ma-tags.vue'
+import MaWorkerArea from '../ma-workerArea.vue'
 
 const route = useRoute()
 
@@ -49,6 +30,25 @@ watch(() => route, (v) => {
   actives.value = [v.name]
 }, { deep: true })
 </script>
+
+<template>
+  <a-layout class="layout h-full flex flex-col">
+    <a-layout-header class="layout-banner-header operation-area h-50 flex justify-between">
+      <div class="logo flex justify-between md:justify-center">
+        <a-avatar class="ml-2 mt-1 md:ml-0" :size="40">
+          <img src="/logo.svg" class="bg-white" alt="">
+        </a-avatar>
+        <span class="ml-2 mt-2.5 hidden text-xl md:block">HGYKAdmin</span>
+      </div>
+      <div class="layout-banner w-full flex justify-between">
+        <ChildrenBanner v-model="userStore.routers" />
+        <MaOperation />
+      </div>
+    </a-layout-header>
+    <MaTags class="hidden lg:flex" />
+    <MaWorkerArea />
+  </a-layout>
+</template>
 
 <style scoped lang="less">
 .tags {

@@ -7,84 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block block justify-between p-3 lg:flex lg:h-full lg:border-0">
-    <ul ref="msgMenuRef" class="msg-menu w-full p-2 shadow lg:w-52">
-      <li
-        v-for="(item, index) in msgType"
-        :key="item"
-        @click="getMessageList(item.key, index)"
-      >
-        <Component :is="typeIcon[item.key] ? typeIcon[item.key] : 'icon-message'" />
-        <span class="pl-3">{{ item.title }}</span>
-      </li>
-    </ul>
-    <div class="h-hull w-full pt-2 lg:ml-3 lg:mr-2">
-      <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-        <template #tableAfterButtons>
-          <a-radio-group
-            v-if="currentKey !== 'send_box'"
-            class="mt-2 lg:mt-0"
-            type="button"
-            default-value="all" @change="changeReadStatus"
-          >
-            <a-radio value="all">
-              全部
-            </a-radio>
-            <a-radio value="1">
-              未读
-            </a-radio>
-            <a-radio value="2">
-              已读
-            </a-radio>
-          </a-radio-group>
-        </template>
-
-        <template #operationBeforeExtend="{ record }">
-          <a-link
-            v-if="currentKey === 'send_box'"
-            @click="showReceiveList(record.id)"
-          >
-            <icon-user-group /> 接收用户
-          </a-link>
-
-          <a-link @click="showDetail(record)">
-            <icon-eye /> 详细
-          </a-link>
-        </template>
-      </ma-crud>
-    </div>
-
-    <a-drawer v-model:visible="detailVisible" width="1000px" :footer="false">
-      <template #title>
-        消息详情
-      </template>
-      <a-spin :loading="detailLoading" tip="数据加载中..." class="block">
-        <a-typography :style="{ marginTop: '-30px' }">
-          <a-typography-title>
-            {{ record?.title }}
-          </a-typography-title>
-          <a-typography-paragraph class="text-right" style="font-size: 13px; color: var(--color-text-3)">
-            <a-space size="large">
-              <span>创建时间：{{ record?.created_at }}</span>
-            </a-space>
-          </a-typography-paragraph>
-          <a-typography-paragraph>
-            <div v-html="record?.content" />
-          </a-typography-paragraph>
-        </a-typography>
-      </a-spin>
-    </a-drawer>
-
-    <a-modal v-model:visible="receiveListVisible" width="1000px">
-      <template #title>
-        接收用户列表
-      </template>
-      <ma-crud ref="receiveCrudRef" :crud="receiveCrud" :columns="receiveColumns" />
-    </a-modal>
-  </div>
-</template>
-
 <script setup>
 import commonApi from '@/api/common'
 import queueMessage from '@/api/system/queueMessage'
@@ -113,7 +35,8 @@ onMounted(async () => {
   const response = await commonApi.getDict('queue_msg_type')
   msgType.value = response.data
   msgType.value.unshift(...[
-    { key: 'receive_box', title: '收件箱' }, { key: 'send_box', title: '已发送' },
+    { key: 'receive_box', title: '收件箱' },
+    { key: 'send_box', title: '已发送' },
   ])
   await getMessageList('receive_box', 0)
 })
@@ -242,14 +165,96 @@ const columns = ref([
 export default { name: 'Message' }
 </script>
 
+<template>
+  <div class="ma-content-block block justify-between p-3 lg:h-full lg:flex lg:border-0">
+    <ul ref="msgMenuRef" class="msg-menu w-full p-2 shadow lg:w-52">
+      <li
+        v-for="(item, index) in msgType"
+        :key="item"
+        @click="getMessageList(item.key, index)"
+      >
+        <Component :is="typeIcon[item.key] ? typeIcon[item.key] : 'icon-message'" />
+        <span class="pl-3">{{ item.title }}</span>
+      </li>
+    </ul>
+    <div class="h-hull w-full pt-2 lg:ml-3 lg:mr-2">
+      <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+        <template #tableAfterButtons>
+          <a-radio-group
+            v-if="currentKey !== 'send_box'"
+            class="mt-2 lg:mt-0"
+            type="button"
+            default-value="all" @change="changeReadStatus"
+          >
+            <a-radio value="all">
+              全部
+            </a-radio>
+            <a-radio value="1">
+              未读
+            </a-radio>
+            <a-radio value="2">
+              已读
+            </a-radio>
+          </a-radio-group>
+        </template>
+
+        <template #operationBeforeExtend="{ record }">
+          <a-link
+            v-if="currentKey === 'send_box'"
+            @click="showReceiveList(record.id)"
+          >
+            <icon-user-group /> 接收用户
+          </a-link>
+
+          <a-link @click="showDetail(record)">
+            <icon-eye /> 详细
+          </a-link>
+        </template>
+      </ma-crud>
+    </div>
+
+    <a-drawer v-model:visible="detailVisible" width="1000px" :footer="false">
+      <template #title>
+        消息详情
+      </template>
+      <a-spin :loading="detailLoading" tip="数据加载中..." class="block">
+        <a-typography :style="{ marginTop: '-30px' }">
+          <a-typography-title>
+            {{ record?.title }}
+          </a-typography-title>
+          <a-typography-paragraph class="text-right" style="font-size: 13px; color: var(--color-text-3)">
+            <a-space size="large">
+              <span>创建时间：{{ record?.created_at }}</span>
+            </a-space>
+          </a-typography-paragraph>
+          <a-typography-paragraph>
+            <div v-html="record?.content" />
+          </a-typography-paragraph>
+        </a-typography>
+      </a-spin>
+    </a-drawer>
+
+    <a-modal v-model:visible="receiveListVisible" width="1000px">
+      <template #title>
+        接收用户列表
+      </template>
+      <ma-crud ref="receiveCrudRef" :crud="receiveCrud" :columns="receiveColumns" />
+    </a-modal>
+  </div>
+</template>
+
 <style scoped lang="less">
-.msg-menu{
+.msg-menu {
   // border-right: 1px solid var(--color-border-2);
   & li {
-    border-radius: 3px; cursor: pointer; margin-bottom: 5px;
-    padding: 10px; padding-left: 20px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-bottom: 5px;
+    padding: 10px;
+    padding-left: 20px;
   }
-  & li:hover, & li.active {
+  & li:hover,
+  & li.active {
     background: var(--color-fill-2);
     color: rgb(var(--primary-5));
   }

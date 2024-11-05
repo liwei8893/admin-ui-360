@@ -8,16 +8,16 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { h, reactive, ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
 import module from '@/api/setting/module'
+import { Message } from '@arco-design/web-vue'
+import { reactive, ref } from 'vue'
 
 const crudRef = ref()
 const name = ref()
 const visible = ref(false)
 const currentModule = ref({})
 
-const switchEnbaled = async (record) => {
+async function switchEnbaled(record) {
   if (record.name == 'System' || record.name == 'Setting') {
     Message.info(`${record.label} 是系统核心模块，不能操作`)
     return false
@@ -28,7 +28,7 @@ const switchEnbaled = async (record) => {
   crudRef.value.refresh()
 }
 
-const handleInstall = async (record) => {
+async function handleInstall(record) {
   if (record.name == 'System' || record.name == 'Setting') {
     Message.info(`${record.label} 是系统核心模块，不能操作`)
     return false
@@ -37,7 +37,7 @@ const handleInstall = async (record) => {
   response.success && Message.success(response.message)
 }
 
-const deleteModule = async (done) => {
+async function deleteModule(done) {
   if (name.value !== currentModule.value.name) {
     Message.error('输入错误，验证失败')
     done(false)
@@ -53,7 +53,7 @@ const deleteModule = async (done) => {
   }
 }
 
-const openDeleteModal = async (record) => {
+async function openDeleteModal(record) {
   if (record.name == 'System' || record.name == 'Setting') {
     Message.info(`${record.label} 是系统核心模块，不能删除`)
     return false
@@ -84,7 +84,7 @@ const columns = reactive([
       { required: true, message: '模块名称必填' },
       {
         validator: (value, callback) => {
-          if (!/^[A-Za-z]{2,}$/g.test(value))
+          if (!/^[A-Z]{2,}$/i.test(value))
             callback('模块必须是2位以上的英文')
         },
       },
@@ -107,7 +107,7 @@ const columns = reactive([
       { required: true, message: '版本号必填' },
       {
         validator: (value, callback) => {
-          if (!/^[0-9\.]{3,}$/g.test(value))
+          if (!/^[0-9.]{3,}$/.test(value))
             callback('版本号必须包含数字和小数点')
         },
       },
@@ -138,7 +138,7 @@ export default { name: 'setting:module' }
 </script>
 
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :crud="crud" :columns="columns">
       <template #operationCell="{ record }">
@@ -179,7 +179,7 @@ export default { name: 'setting:module' }
         危险操作
       </template>
       <div class="mb-2">
-        确定要删除 <span class="text-red-500 underline font-black">{{ currentModule.label }}</span> 模块吗？
+        确定要删除 <span class="text-red-500 font-black underline">{{ currentModule.label }}</span> 模块吗？
       </div>
       <div>
         此操作会删除文件和数据表，如果执行请在下面输入框输入：<span class="text-red-500">{{ currentModule.name }}</span>

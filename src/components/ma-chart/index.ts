@@ -1,5 +1,3 @@
-import { use } from 'echarts/core'
-import { CanvasRenderer } from 'echarts/renderers'
 import { BarChart, GaugeChart, LineChart, MapChart, PieChart, RadarChart } from 'echarts/charts'
 import {
   DataZoomComponent,
@@ -8,6 +6,8 @@ import {
   LegendComponent,
   TooltipComponent,
 } from 'echarts/components'
+import { use } from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
 
 use([
   MapChart,

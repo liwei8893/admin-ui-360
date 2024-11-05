@@ -7,12 +7,14 @@ const routes = [
     component: () => import('@/layout/index.vue'),
     redirect: 'dashboard',
     children: homePageRoutes,
-  }, {
+  },
+  {
     name: 'login',
     path: '/login',
     component: () => import('@/views/login.vue'),
     meta: { title: '登录' },
-  }, {
+  },
+  {
     name: 'mineDoc',
     path: '/mineDoc',
     component: () => import('@/views/mineDoc/index.vue'),

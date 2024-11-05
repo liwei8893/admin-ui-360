@@ -1,13 +1,7 @@
-<template>
-  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </BasicModal>
-</template>
-
 <script setup lang="ts">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { BasicModal, useModalInner } from '@cps/modal'
 import { useApi } from '@/api'
+import { BasicModal, useModalInner } from '@cps/modal'
 
 defineOptions({ name: 'DetailModal' })
 const emit = defineEmits(['ok', 'register'])
@@ -25,7 +19,8 @@ const columns = reactive<BasicColumn[]>([
     title: '点击量',
     formType: 'input',
     width: 130,
-  }])
+  },
+])
 const id = ref()
 const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
   setModalProps({ title: '点击量详情', fullscreen: true })
@@ -38,6 +33,12 @@ function handleOk() {
   emit('ok')
 }
 </script>
+
+<template>
+  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </BasicModal>
+</template>
 
 <style scoped>
 

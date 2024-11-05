@@ -26,9 +26,14 @@
 
 <style scoped lang="less">
 .page {
-    position: absolute; top: 50%; left: 50%; margin-top: -200px; margin-left: -195px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -200px;
+  margin-left: -195px;
 }
-.bg, .bg img{
-   width: 390px;
+.bg,
+.bg img {
+  width: 390px;
 }
 </style>

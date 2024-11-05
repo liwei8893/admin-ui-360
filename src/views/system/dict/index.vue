@@ -9,10 +9,10 @@
 -->
 <script setup lang="ts">
 import type { BasicCrud } from '@cps/ma-crud/types'
-import { computed, reactive, ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
-import DataList from './dataList.vue'
 import { dict, dictType } from '@/api/system/dict'
+import { Message } from '@arco-design/web-vue'
+import { computed, reactive, ref } from 'vue'
+import DataList from './dataList.vue'
 
 defineOptions({ name: 'system:dict' })
 const crudRef = ref()

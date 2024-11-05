@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { BasicModal, useModalInner } from '@cps/modal'
 import type { BasicColumn } from '@cps/ma-crud/types'
-import { useVModel } from '@vueuse/core'
 import Resource from '@cps/basic-select/src/components/Resource.vue'
+import { BasicModal, useModalInner } from '@cps/modal'
+import { useVModel } from '@vueuse/core'
 import BasicSelect from './BasicSelect.vue'
 
 const props = defineProps<{

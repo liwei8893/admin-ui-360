@@ -1,20 +1,14 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script setup lang="tsx">
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
+
 const { system: { tag } } = useApi
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
-const switchStatus = (statusValue, id, statusName) => {
+function switchStatus(statusValue, id, statusName) {
   tag.changeStatus({ id, statusName, statusValue }).then((res) => {
     res.success && Message.success(res.message)
   })
@@ -156,3 +150,10 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'system:tag' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>

@@ -1,50 +1,12 @@
-<template>
-  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <a-table :columns="columns" :data="tableData" :scrollbar="true" :scroll="{ x: '100%', y: '100%' }">
-      <template #columns>
-        <a-table-column
-          v-for="row in columns" :key="row.dataIndex" :width="row.width" :fixed="row.fixed" :title="row.title" :data-index="row.dataIndex"
-          align="center"
-        >
-          <template #cell="{ record, column, rowIndex }">
-            <template v-if="row.customRender">
-              <CustomRender
-                :column="column"
-                :record="record"
-                :custom-render="row.customRender"
-                :row-index="rowIndex"
-              />
-            </template>
-            <template v-else-if="row.dataIndex === 'operation'">
-              <a-link v-show="!isEdit" v-auth="['order:editRenew']" @click="edit(record, rowIndex)">
-                编辑
-              </a-link>
-              <a-link v-show="isEdit && (curRowIndex === rowIndex)" @click="cancelEdit()">
-                取消
-              </a-link>
-              <a-link v-show="isEdit && (curRowIndex === rowIndex)" :loading="loading" @click="edit(record, rowIndex)">
-                保存
-              </a-link>
-            </template>
-            <template v-else>
-              {{ record[row.dataIndex] }}
-            </template>
-          </template>
-        </a-table-column>
-      </template>
-    </a-table>
-  </BasicModal>
-</template>
-
 <script lang="tsx" setup>
-import { Message } from '@arco-design/web-vue'
 import type { TableColumnData } from '@arco-design/web-vue'
 import type { BasicColumn } from '@cps/ma-crud/types'
-import { BasicModal, useModalInner } from '@cps/modal'
-import CustomRender from '@cps/ma-crud/js/custom-render'
 import type { Ref } from 'vue'
 import { useApi } from '@/api'
 import { isMobile } from '@/utils'
+import { Message } from '@arco-design/web-vue'
+import CustomRender from '@cps/ma-crud/js/custom-render'
+import { BasicModal, useModalInner } from '@cps/modal'
 
 const emit = defineEmits(['ok', 'register'])
 
@@ -120,9 +82,9 @@ const columns: CusTableColumnData[] = reactive([
     customRender: ({ record }) => {
       const color = ['arcoblue', 'red']
       return (
-          <A-Tag color={color[record.status]} bordered>
-            {record.status === 1 ? '续费' : '修改有效期'}
-          </A-Tag>
+        <A-Tag color={color[record.status]} bordered>
+          {record.status === 1 ? '续费' : '修改有效期'}
+        </A-Tag>
       )
     },
   },
@@ -134,9 +96,9 @@ const columns: CusTableColumnData[] = reactive([
       const color = ['orange', 'arcoblue', 'red']
       const label = ['通过', '待审核', '不通过']
       return (
-          <A-Tag color={color[record.audit_status]} bordered>
-            {label[record.audit_status]}
-          </A-Tag>
+        <A-Tag color={color[record.audit_status]} bordered>
+          {label[record.audit_status]}
+        </A-Tag>
       )
     },
   },
@@ -162,5 +124,43 @@ const columns: CusTableColumnData[] = reactive([
 <script lang="tsx">
 export default { name: 'ViewUsersRenewModal' }
 </script>
+
+<template>
+  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
+    <a-table :columns="columns" :data="tableData" :scrollbar="true" :scroll="{ x: '100%', y: '100%' }">
+      <template #columns>
+        <a-table-column
+          v-for="row in columns" :key="row.dataIndex" :width="row.width" :fixed="row.fixed" :title="row.title" :data-index="row.dataIndex"
+          align="center"
+        >
+          <template #cell="{ record, column, rowIndex }">
+            <template v-if="row.customRender">
+              <CustomRender
+                :column="column"
+                :record="record"
+                :custom-render="row.customRender"
+                :row-index="rowIndex"
+              />
+            </template>
+            <template v-else-if="row.dataIndex === 'operation'">
+              <a-link v-show="!isEdit" v-auth="['order:editRenew']" @click="edit(record, rowIndex)">
+                编辑
+              </a-link>
+              <a-link v-show="isEdit && (curRowIndex === rowIndex)" @click="cancelEdit()">
+                取消
+              </a-link>
+              <a-link v-show="isEdit && (curRowIndex === rowIndex)" :loading="loading" @click="edit(record, rowIndex)">
+                保存
+              </a-link>
+            </template>
+            <template v-else>
+              {{ record[row.dataIndex] }}
+            </template>
+          </template>
+        </a-table-column>
+      </template>
+    </a-table>
+  </BasicModal>
+</template>
 
 <style scoped></style>

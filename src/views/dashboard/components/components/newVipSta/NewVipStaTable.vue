@@ -1,12 +1,3 @@
-<template>
-  <div>
-    <a-table
-      :columns="columns" :data="handleData" :loading="loading" :pagination="false" stripe
-      :bordered="{ cell: true }" :scroll="scroll"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
 import { StaTimeClassEnum } from '@/enums/staEnum'
 import { useDictStore } from '@/store'
@@ -89,6 +80,15 @@ watch(() => platform, () => {
 <script lang="ts">
 export default { name: 'NewVipStaTable' }
 </script>
+
+<template>
+  <div>
+    <a-table
+      :columns="columns" :data="handleData" :loading="loading" :pagination="false" stripe
+      :bordered="{ cell: true }" :scroll="scroll"
+    />
+  </div>
+</template>
 
 <style scoped>
 </style>

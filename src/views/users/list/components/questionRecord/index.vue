@@ -2,10 +2,10 @@
 </script>
 
 <script lang="tsx" setup>
-import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { formatToDateTime } from '@/utils'
-import { useApi } from '@/api'
 import type { UserInfoType } from '@/types/users'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
+import { formatToDateTime } from '@/utils'
 
 const props = defineProps<{ userInfo?: UserInfoType }>()
 

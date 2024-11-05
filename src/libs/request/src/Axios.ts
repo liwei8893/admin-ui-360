@@ -1,11 +1,11 @@
 import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
-import axios from 'axios'
-import qs from 'qs'
-import type { RequestOptions, RequestResult, RequestUploadFileOptions } from './types'
-import { AxiosCanceler } from './axiosCancel'
 import type { CreateAxiosOptions } from './axiosTransform'
+import type { RequestOptions, RequestResult, RequestUploadFileOptions } from './types'
 import { ContentTypeEnum, RequestEnum } from '@/enums/httpEnum'
 import { cloneDeep, isFunction } from '@/utils'
+import axios from 'axios'
+import qs from 'qs'
+import { AxiosCanceler } from './axiosCancel'
 
 export * from './axiosTransform'
 
@@ -27,8 +27,8 @@ export class VAxios {
   }
 
   /**
-     * @description: Reconfigure axios
-     */
+   * @description: Reconfigure axios
+   */
   configAxios(config: CreateAxiosOptions) {
     if (!this.axiosInstance)
       return
@@ -37,8 +37,8 @@ export class VAxios {
   }
 
   /**
-     * @description: Set general header
-     */
+   * @description: Set general header
+   */
   setHeader(headers: any): void {
     if (!this.axiosInstance)
       return
@@ -47,8 +47,8 @@ export class VAxios {
   }
 
   /**
-     * @description:  File Upload
-     */
+   * @description:  File Upload
+   */
   uploadFile<T = any>(
     config: AxiosRequestConfig,
     params: RequestUploadFileOptions,
@@ -93,10 +93,11 @@ export class VAxios {
 
     if (
       contentType !== ContentTypeEnum.FORM_URLENCODED
-            || !Reflect.has(config, 'data')
-            || config.method?.toUpperCase() === RequestEnum.GET
-    )
+      || !Reflect.has(config, 'data')
+      || config.method?.toUpperCase() === RequestEnum.GET
+    ) {
       return config
+    }
 
     return {
       ...config,
@@ -183,8 +184,8 @@ export class VAxios {
   }
 
   /**
-     * @description:  Create axios instance
-     */
+   * @description:  Create axios instance
+   */
   private createAxios(config: CreateAxiosOptions): void {
     this.axiosInstance = axios.create(config)
   }
@@ -195,8 +196,8 @@ export class VAxios {
   }
 
   /**
-     * @description: Interceptor configuration
-     */
+   * @description: Interceptor configuration
+   */
   private setupInterceptors() {
     const transform = this.getTransform()
     if (!transform)
@@ -233,11 +234,11 @@ export class VAxios {
 
     // Request interceptor error capture
     requestInterceptorsCatch
-        && isFunction(requestInterceptorsCatch)
-        && this.axiosInstance.interceptors.request.use(
-          undefined,
-          requestInterceptorsCatch,
-        )
+    && isFunction(requestInterceptorsCatch)
+    && this.axiosInstance.interceptors.request.use(
+      undefined,
+      requestInterceptorsCatch,
+    )
 
     // Response result interceptor processing
     this.axiosInstance.interceptors.response.use((res: AxiosResponse<any>) => {
@@ -250,10 +251,10 @@ export class VAxios {
 
     // Response result interceptor error capture
     responseInterceptorsCatch
-        && isFunction(responseInterceptorsCatch)
-        && this.axiosInstance.interceptors.response.use(
-          undefined,
-          responseInterceptorsCatch,
-        )
+    && isFunction(responseInterceptorsCatch)
+    && this.axiosInstance.interceptors.response.use(
+      undefined,
+      responseInterceptorsCatch,
+    )
   }
 }

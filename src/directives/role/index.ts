@@ -1,6 +1,6 @@
 import role from './role'
 
-const checkRole = (el, binding) => {
+function checkRole(el, binding) {
   const { value } = binding
 
   if (Array.isArray(value)) {

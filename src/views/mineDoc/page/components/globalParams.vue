@@ -7,18 +7,93 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import { useDocStore } from '@/store'
+import { Message } from '@arco-design/web-vue'
+import { reactive, ref } from 'vue'
+
+const docStore = useDocStore()
+const activeTab = ref('query')
+const visible = ref(false)
+const globalParams = reactive({
+  header: [],
+  query: [],
+  body: [],
+})
+
+function open() {
+  init()
+  visible.value = true
+}
+
+function add() {
+  globalParams[activeTab.value].push({ name: '', value: '' })
+}
+
+function del(idx) {
+  globalParams[activeTab.value].splice(idx, 1)
+}
+
+function save(done) {
+  const header = {}
+  const query = {}
+  const body = {}
+
+  globalParams.header.map((item) => {
+    header[item.name] = item.value
+  })
+  globalParams.query.map((item) => {
+    query[item.name] = item.value
+  })
+  globalParams.body.map((item) => {
+    body[item.name] = item.value
+  })
+  docStore.globalParams = { header, query, body }
+  Message.success('设置成功')
+  done(true)
+}
+
+function init() {
+  if (docStore.globalParams) {
+    globalParams.query = []
+    globalParams.body = []
+    globalParams.header = []
+
+    for (const name in docStore.globalParams.header) {
+      globalParams.header.push({ name, value: docStore.globalParams.header[name] })
+    }
+    for (const name in docStore.globalParams.query) {
+      globalParams.query.push({ name, value: docStore.globalParams.query[name] })
+    }
+    for (const name in docStore.globalParams.body) {
+      globalParams.body.push({ name, value: docStore.globalParams.body[name] })
+    }
+  }
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <a-modal v-model:visible="visible" :on-before-ok="save" width="700px" draggable :align-center="false" top="50">
-    <template #title>设置全局参数</template>
-    <a-tabs type="rounded" v-model:active-key="activeTab">
+    <template #title>
+      设置全局参数
+    </template>
+    <a-tabs v-model:active-key="activeTab" type="rounded">
       <a-tab-pane key="query" title="设置全局Query">
         <div class="pl-2 pr-2">
-          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
+          <a-button type="primary" class="mb-3" @click="add">
+            <icon-plus /> 新增
+          </a-button>
           <a-table :data="globalParams.query" :pagination="false">
             <template #columns>
               <a-table-column title="#">
-                <template #cell="{rowIndex}">
-                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
+                <template #cell="{ rowIndex }">
+                  <a-button type="outline" @click="del(rowIndex)">
+                    <template #icon>
+                      <icon-delete />
+                    </template>
+                  </a-button>
                 </template>
               </a-table-column>
               <a-table-column title="键名" field="name">
@@ -37,12 +112,18 @@
       </a-tab-pane>
       <a-tab-pane key="body" title="设置全局Body">
         <div class="pl-2 pr-2">
-          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
+          <a-button type="primary" class="mb-3" @click="add">
+            <icon-plus /> 新增
+          </a-button>
           <a-table :data="globalParams.body" :pagination="false">
             <template #columns>
               <a-table-column title="#">
-                <template #cell="{rowIndex}">
-                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
+                <template #cell="{ rowIndex }">
+                  <a-button type="outline" @click="del(rowIndex)">
+                    <template #icon>
+                      <icon-delete />
+                    </template>
+                  </a-button>
                 </template>
               </a-table-column>
               <a-table-column title="键名" field="name">
@@ -61,12 +142,18 @@
       </a-tab-pane>
       <a-tab-pane key="header" title="设置全局Header">
         <div class="pl-2 pr-2">
-          <a-button type="primary" class="mb-3" @click="add" ><icon-plus /> 新增</a-button>
+          <a-button type="primary" class="mb-3" @click="add">
+            <icon-plus /> 新增
+          </a-button>
           <a-table :data="globalParams.header" :pagination="false">
             <template #columns>
               <a-table-column title="#">
-                <template #cell="{rowIndex}">
-                  <a-button type="outline" @click="del(rowIndex)"><template #icon><icon-delete /></template></a-button>
+                <template #cell="{ rowIndex }">
+                  <a-button type="outline" @click="del(rowIndex)">
+                    <template #icon>
+                      <icon-delete />
+                    </template>
+                  </a-button>
                 </template>
               </a-table-column>
               <a-table-column title="键名" field="name">
@@ -86,70 +173,3 @@
     </a-tabs>
   </a-modal>
 </template>
-
-<script setup>
-import { ref, reactive } from 'vue'
-import { useDocStore } from '@/store'
-import { Message } from '@arco-design/web-vue'
-
-const docStore = useDocStore()
-const activeTab = ref('query')
-const visible = ref(false)
-const globalParams = reactive({
-  header: [],
-  query: [],
-  body: []
-})
-
-const open = () => {
-  init()
-  visible.value = true
-}
-
-const add = () => {
-  globalParams[activeTab.value].push({ name: '', value: '' })
-}
-
-const del = (idx) => {
-  globalParams[activeTab.value].splice(idx, 1)
-}
-
-const save = (done) => {
-  let header = {}
-  let query  = {}
-  let body   = {}
-
-  globalParams.header.map(item => {
-    header[item.name] = item.value
-  })
-  globalParams.query.map(item => {
-    query[item.name] = item.value
-  })
-  globalParams.body.map(item => {
-    body[item.name] = item.value
-  })
-  docStore.globalParams = { header, query, body }
-  Message.success('设置成功')
-  done(true)
-}
-
-const init = () => {
-  if (docStore.globalParams) {
-    globalParams.query = []
-    globalParams.body = []
-    globalParams.header = []
-
-    for (let name in docStore.globalParams.header) {
-      globalParams.header.push({ 'name': name, value: docStore.globalParams.header[name] })
-    }
-    for (let name in docStore.globalParams.query) {
-      globalParams.query.push({ 'name': name, value: docStore.globalParams.query[name] })
-    }
-    for (let name in docStore.globalParams.body) {
-      globalParams.body.push({ 'name': name, value: docStore.globalParams.body[name] })
-    }
-  }
-}
-
-defineExpose({ open })
-</script>

@@ -8,16 +8,16 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup lang="ts">
+import type { EditorOptions } from 'tinymce'
+import type { Ref } from 'vue'
+import { useAppStore } from '@/store'
+import { auth } from '@/utils/common'
 import { Message } from '@arco-design/web-vue'
 import Resource from '@cps/basic-select/src/components/Resource.vue'
 import { useQiniuUpload } from '@cps/qiniu-upload'
 import Editor from '@tinymce/tinymce-vue'
-import 'tinymce/tinymce'
-import type { EditorOptions } from 'tinymce'
-import type { Ref } from 'vue'
 import { initPlugins, initToolbar } from './hooks'
-import { auth } from '@/utils/common'
-import { useAppStore } from '@/store'
+import 'tinymce/tinymce'
 import 'tinymce/icons/default'
 import 'tinymce/models/dom'
 import 'tinymce/themes/silver'

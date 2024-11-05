@@ -30,6 +30,6 @@ export let context: ContextOptions = {
   apiUrl: '',
 }
 
-export const initRequest = async (_context: ContextOptions) => {
+export async function initRequest(_context: ContextOptions) {
   context = _context
 }

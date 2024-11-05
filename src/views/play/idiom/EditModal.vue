@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { CSSProperties } from 'vue'
+import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
 import { cloneDeep } from 'lodash-es'
-import { useApi } from '@/api'
 
 const emit = defineEmits<{
   (e: 'ok'): void
@@ -153,7 +153,7 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-.item-input :deep(.arco-input){
+.item-input :deep(.arco-input) {
   text-align: center;
   font-size: 16px;
 }

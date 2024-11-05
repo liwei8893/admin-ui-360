@@ -1,8 +1,8 @@
-import { Message, Modal } from '@arco-design/web-vue'
-import tool from '@/utils/tool'
 import { initRequest } from '@/libs/request'
+import tool from '@/utils/tool'
+import { Message, Modal } from '@arco-design/web-vue'
 
-const _initRequest = async () => {
+async function _initRequest() {
   const { VITE_APP_TOKEN_PREFIX, VITE_APP_BASE_URL } = import.meta.env
   await initRequest({
     apiUrl: `${VITE_APP_BASE_URL}/`,
@@ -36,6 +36,6 @@ const _initRequest = async () => {
 // 为了解耦 `packages/*` 下面各模块，不再相互依赖
 // 如果模块相互依赖严重，则需要对外提供解耦方式，由调用方去进行参数传递
 // 各个模块需要提供 `bridge` 文件作为解耦方式
-export const initPackages = async () => {
+export async function initPackages() {
   await Promise.all([_initRequest()])
 }

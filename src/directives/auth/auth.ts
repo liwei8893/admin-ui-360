@@ -1,6 +1,6 @@
 import { useUserStore } from '@/store'
 
-const auth = (name): boolean => {
+function auth(name): boolean {
   const userStore = useUserStore()
   return !!(userStore.codes && userStore.codes.includes(name)) || !!(userStore.codes && userStore.codes.includes('*'))
 }

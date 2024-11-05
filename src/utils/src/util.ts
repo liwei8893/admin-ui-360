@@ -1,6 +1,6 @@
 import { unref } from 'vue'
 // dynamic use hook props
-export const getDynamicProps = <T, U>(props: T): Partial<U> => {
+export function getDynamicProps<T, U>(props: T): Partial<U> {
   const ret: Recordable = {}
 
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -12,14 +12,11 @@ export const getDynamicProps = <T, U>(props: T): Partial<U> => {
   return ret as Partial<U>
 }
 
-export const openWindow = (
-  url: string,
-  opt?: {
-    target?: '_self' | '_blank' | string
-    noopener?: boolean
-    noreferrer?: boolean
-  },
-) => {
+export function openWindow(url: string, opt?: {
+  target?: '_self' | '_blank' | string
+  noopener?: boolean
+  noreferrer?: boolean
+}) {
   const { target = '__blank', noopener = true, noreferrer = true } = opt || {}
   const feature: string[] = []
 
@@ -39,7 +36,7 @@ export const openWindow = (
  *  setObjToUrlParams('www.baidu.com', obj)
  *  ==>www.baidu.com?a=3&b=4
  */
-export const setObjToUrlParams = (baseUrl: string, obj: any): string => {
+export function setObjToUrlParams(baseUrl: string, obj: any): string {
   let parameters = ''
   for (const key in obj)
     parameters += `${key}=${encodeURIComponent(obj[key])}&`
@@ -53,6 +50,6 @@ export const setObjToUrlParams = (baseUrl: string, obj: any): string => {
 /**
  * @description:  Set ui mount node
  */
-export const getPopupContainer = (node?: HTMLElement): HTMLElement => {
+export function getPopupContainer(node?: HTMLElement): HTMLElement {
   return (node?.parentNode as HTMLElement) ?? document.body
 }

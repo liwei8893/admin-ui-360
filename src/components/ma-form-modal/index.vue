@@ -1,23 +1,3 @@
-<template>
-  <a-modal
-    v-model:visible="modal.visible"
-    :on-before-ok="modal.submit"
-    unmount-on-close
-    @cancel="modal.cancel"
-  >
-    <template #title>
-      {{ prop.title }}
-    </template>
-    <slot name="body" />
-    <ma-form
-      ref="maFormRef"
-      v-model="form"
-      :columns="prop.column"
-      :options="{ ...options, showButtons: false }"
-    />
-  </a-modal>
-</template>
-
 <script setup>
 /**
  * 组件 - 弹窗form组件
@@ -25,6 +5,7 @@
  *  @visible(show = true|false) 显示关闭事件
  */
 import { reactive, ref, watch } from 'vue'
+
 const prop = defineProps({
   title: { type: String, default: '' }, // 弹出框标题
   column: { type: Array, default: [] }, // ma-form字段
@@ -76,5 +57,25 @@ defineExpose({
   form: maFormRef,
 })
 </script>
+
+<template>
+  <a-modal
+    v-model:visible="modal.visible"
+    :on-before-ok="modal.submit"
+    unmount-on-close
+    @cancel="modal.cancel"
+  >
+    <template #title>
+      {{ prop.title }}
+    </template>
+    <slot name="body" />
+    <ma-form
+      ref="maFormRef"
+      v-model="form"
+      :columns="prop.column"
+      :options="{ ...options, showButtons: false }"
+    />
+  </a-modal>
+</template>
 
 <style scoped></style>

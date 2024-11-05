@@ -7,6 +7,91 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+const props = defineProps({
+  modelValue: Array,
+  crud: Object,
+})
+
+const emits = defineEmits(['update:modelValue', 'update:crud'])
+
+const visible = ref(false)
+const data = ref([])
+const crud = ref([])
+const sourceScroll = ref({})
+const tableWidth = ref('100%')
+const bordered = ref('show')
+
+watch(
+  () => data.value,
+  (val) => {
+    emits('update:modelValue', val)
+  },
+)
+
+watch(
+  () => crud.value,
+  (val) => {
+    emits('update:crud', val)
+  },
+)
+
+function open() {
+  visible.value = true
+  data.value = props.modelValue
+  crud.value = props.crud
+  sourceScroll.value = Object.assign(crud.value.scroll, {})
+}
+
+function onCancel() {
+  visible.value = false
+}
+
+function changeColumn(ev, type, name) {
+  let index
+  data.value.forEach((item, idx) => {
+    if (item.dataIndex === name)
+      index = idx
+  })
+  switch (type) {
+    case 'order':
+      if (ev === 'page')
+        data.value[index].sortable = { sortDirections: ['ascend', 'descend'], sorter: false }
+      else if (ev === 'serve')
+        data.value[index].sortable = { sortDirections: ['ascend', 'descend'], sorter: true }
+      else
+        data.value[index].sortable = undefined
+
+      break
+  }
+}
+
+function changeTableWidth(val) {
+  tableWidth.value = val
+  crud.value.scroll.x = val
+}
+
+function changeBordered(v) {
+  if (v === 'hide')
+    crud.value.bordered = { wrapper: false, cell: false }
+
+  if (v === 'show')
+    crud.value.bordered = { wrapper: true, cell: true }
+
+  if (v === 'row')
+    crud.value.bordered = { wrapper: false, cell: true }
+
+  if (v === 'column')
+    crud.value.bordered = { wrapper: true, cell: false }
+}
+
+function onTableChange(_data) {
+  data.value = _data
+}
+
+defineExpose({ open })
+</script>
+
 <template>
   <a-drawer :visible="visible" unmount-on-close :footer="false" :width="900" @cancel="onCancel">
     <template #title>
@@ -125,88 +210,3 @@
     </a-table>
   </a-drawer>
 </template>
-
-<script setup>
-const props = defineProps({
-  modelValue: Array,
-  crud: Object,
-})
-
-const emits = defineEmits(['update:modelValue', 'update:crud'])
-
-const visible = ref(false)
-const data = ref([])
-const crud = ref([])
-const sourceScroll = ref({})
-const tableWidth = ref('100%')
-const bordered = ref('show')
-
-watch(
-  () => data.value,
-  (val) => {
-    emits('update:modelValue', val)
-  },
-)
-
-watch(
-  () => crud.value,
-  (val) => {
-    emits('update:crud', val)
-  },
-)
-
-const open = () => {
-  visible.value = true
-  data.value = props.modelValue
-  crud.value = props.crud
-  sourceScroll.value = Object.assign(crud.value.scroll, {})
-}
-
-const onCancel = () => {
-  visible.value = false
-}
-
-const changeColumn = (ev, type, name) => {
-  let index
-  data.value.forEach((item, idx) => {
-    if (item.dataIndex === name)
-      index = idx
-  })
-  switch (type) {
-    case 'order':
-      if (ev === 'page')
-        data.value[index].sortable = { sortDirections: ['ascend', 'descend'], sorter: false }
-      else if (ev === 'serve')
-        data.value[index].sortable = { sortDirections: ['ascend', 'descend'], sorter: true }
-      else
-        data.value[index].sortable = undefined
-
-      break
-  }
-}
-
-const changeTableWidth = (val) => {
-  tableWidth.value = val
-  crud.value.scroll.x = val
-}
-
-const changeBordered = (v) => {
-  if (v === 'hide')
-    crud.value.bordered = { wrapper: false, cell: false }
-
-  if (v === 'show')
-    crud.value.bordered = { wrapper: true, cell: true }
-
-  if (v === 'row')
-    crud.value.bordered = { wrapper: false, cell: true }
-
-  if (v === 'column')
-    crud.value.bordered = { wrapper: true, cell: false }
-}
-
-const onTableChange = (_data) => {
-  data.value = _data
-}
-
-defineExpose({ open })
-</script>

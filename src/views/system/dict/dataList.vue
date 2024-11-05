@@ -7,58 +7,30 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <a-modal v-model:visible="visible" fullscreen :footer="false">
-    <template #title>维护 {{ currentRow.name }} 字典数据</template>
-    <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef">
-      <!-- 排序列 -->
-      <template #sort="{ record }">
-        <a-input-number
-          :default-value="record.sort"
-          mode="button"
-          @change="changeSort($event, record.id)"
-          :min="0"
-          :max="1000"
-        />
-      </template>
-      <!-- 状态列 -->
-      <template #status="{ record }">
-        <a-switch
-          :checked-value="1"
-          unchecked-value="2"
-          @change="changeStatus($event, record.id)"
-          :default-checked="record.status == 1"
-        />
-      </template>
-    </ma-crud>
-  </a-modal>
-</template>
-
 <script setup>
-import { ref, reactive } from 'vue'
 import { dict } from '@/api/system/dict'
 import { Message } from '@arco-design/web-vue'
+import { reactive, ref } from 'vue'
 
 const crudRef = ref()
 const visible = ref(false)
 const currentRow = ref({ id: undefined, name: undefined })
 
-const changeStatus = async (status, id) => {
+async function changeStatus(status, id) {
   const response = await dict.changeStatus({ id, status })
   if (response.success) {
     Message.success(response.message)
   }
 }
 
-const changeSort = async (value, id) => {
+async function changeSort(value, id) {
   const response = await dict.numberOperation({ id, numberName: 'sort', numberValue: value })
   if (response.success) {
     Message.success(response.message)
   }
 }
 
-const open = row => {
+function open(row) {
   currentRow.value = row
   crudRef.value.requestData()
   visible.value = true
@@ -74,7 +46,7 @@ const crud = reactive({
   rowSelection: { showCheckedAll: true },
   operationColumn: true,
   operationWidth: 160,
-  beforeAdd: form => {
+  beforeAdd: (form) => {
     form.code = currentRow.value?.code
     form.type_id = currentRow.value?.id
   },
@@ -144,5 +116,35 @@ const columns = reactive([
 
 defineExpose({ open })
 </script>
+
+<template>
+  <a-modal v-model:visible="visible" fullscreen :footer="false">
+    <template #title>
+      维护 {{ currentRow.name }} 字典数据
+    </template>
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+      <!-- 排序列 -->
+      <template #sort="{ record }">
+        <a-input-number
+          :default-value="record.sort"
+          mode="button"
+          :min="0"
+          :max="1000"
+          @change="changeSort($event, record.id)"
+        />
+      </template>
+      <!-- 状态列 -->
+      <template #status="{ record }">
+        <a-switch
+          :checked-value="1"
+          unchecked-value="2"
+          :default-checked="record.status == 1"
+          @change="changeStatus($event, record.id)"
+        />
+      </template>
+    </ma-crud>
+  </a-modal>
+</template>
 
 <style scoped></style>

@@ -1,11 +1,11 @@
 <script setup lang="tsx">
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { useModal } from '@cps/modal'
 import { useApi } from '@/api'
 import FormModal from '@/views/order/summary/components/FormModal.vue'
 import { ListColumns, ListCrud } from '@/views/order/summary/data'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal } from '@cps/modal'
 
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 

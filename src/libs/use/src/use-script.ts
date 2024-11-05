@@ -4,7 +4,7 @@ interface ScriptOptions {
   src: string
 }
 
-export const useScript = (opts: ScriptOptions) => {
+export function useScript(opts: ScriptOptions) {
   const isLoading = ref(false)
   const error = ref(false)
   const success = ref(false)

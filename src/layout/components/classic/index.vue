@@ -9,8 +9,8 @@
 -->
 <script setup>
 import MaWorkerArea from '../ma-workerArea.vue'
-import MaClassicSider from './ma-classic-sider.vue'
 import MaClassicHeader from './ma-classic-header.vue'
+import MaClassicSider from './ma-classic-sider.vue'
 </script>
 
 <template>

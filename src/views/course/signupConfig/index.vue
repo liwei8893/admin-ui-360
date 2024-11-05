@@ -1,8 +1,8 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { isMobile } from '@/utils'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
+import { isMobile } from '@/utils'
 
 const crudRef = ref()
 

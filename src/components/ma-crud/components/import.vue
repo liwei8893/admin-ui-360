@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup lang="ts">
-import { Message } from '@arco-design/web-vue'
 import type { Ref } from 'vue'
 import commonApi from '@/api/common'
 import tool from '@/utils/tool'
+import { Message } from '@arco-design/web-vue'
 
 interface PropsType {
   modelValue: {
@@ -46,7 +46,7 @@ function upload(options) {
 function sendDownload() {
   Message.info('请求服务器下载文件中...')
   const url = props.modelValue.templateUrl
-  if (/^(http|https)/g.test(url)) {
+  if (/^(http|https)/.test(url)) {
     window.open(url)
   }
   else {
@@ -73,7 +73,7 @@ defineExpose({ open, close })
         >
           <div>
             <icon-upload class="text-5xl text-gray-400" />
-            <div class="font-bold text-red-600">
+            <div class="text-red-600 font-bold">
               导入Excel
             </div>
             将文件拖到此处，或<span style="color: #3370FF">点击上传</span>，只能上传 xls/xlsx 文件

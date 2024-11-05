@@ -2,23 +2,23 @@
 // The axios configuration can be changed according to the project, just change the file, other files can be left unchanged
 
 import type { AxiosResponse } from 'axios'
-import { context } from '../bridge'
-import type { RequestOptions, RequestResult } from './types'
 import type { AxiosTransform, CreateAxiosOptions } from './axiosTransform'
+import type { RequestOptions, RequestResult } from './types'
+import { ContentTypeEnum, RequestEnum, ResultEnum } from '@/enums/httpEnum'
 
+import { clone, deepMerge, isFunction, isString, setObjToUrlParams } from '@/utils'
+import { context } from '../bridge'
 import { VAxios } from './Axios'
 import { checkStatus } from './checkStatus'
 import { formatRequestDate, handleRequestData, joinTimestamp } from './helper'
-import { ContentTypeEnum, RequestEnum, ResultEnum } from '@/enums/httpEnum'
-import { clone, deepMerge, isFunction, isString, setObjToUrlParams } from '@/utils'
 
 /**
  * @description: 数据处理，方便区分多种处理方式
  */
 const transform: AxiosTransform = {
   /**
-     * @description: 处理请求数据。如果数据不是预期格式，可直接抛出错误
-     */
+   * @description: 处理请求数据。如果数据不是预期格式，可直接抛出错误
+   */
   transformRequestHook: (
     res: AxiosResponse<RequestResult>,
     options: RequestOptions,
@@ -112,8 +112,8 @@ const transform: AxiosTransform = {
         formatDate && formatRequestDate(params)
         if (
           Reflect.has(config, 'data')
-                    && config.data
-                    && Object.keys(config.data).length > 0
+          && config.data
+          && Object.keys(config.data).length > 0
         ) {
           config.data = data
           config.params = params
@@ -140,8 +140,8 @@ const transform: AxiosTransform = {
   },
 
   /**
-     * @description: 请求拦截器处理
-     */
+   * @description: 请求拦截器处理
+   */
   requestInterceptors: (config, options) => {
     // 请求之前处理config
     const token = context.getTokenFunction?.()
@@ -156,15 +156,15 @@ const transform: AxiosTransform = {
   },
 
   /**
-     * @description: 响应拦截器处理
-     */
+   * @description: 响应拦截器处理
+   */
   responseInterceptors: (res: AxiosResponse<any>) => {
     return res
   },
 
   /**
-     * @description: 响应错误处理
-     */
+   * @description: 响应错误处理
+   */
   responseInterceptorsCatch: (error: any) => {
     context.errorLogFunction?.(error)
     const { response, code, message, config } = error || {}

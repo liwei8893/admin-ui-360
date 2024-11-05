@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { reactive, ref } from 'vue'
 import config from '@/api/setting/config'
+import { reactive, ref } from 'vue'
 
 const visible = ref(false)
 const groupId = ref()
@@ -25,7 +25,7 @@ const inputComponent = [
   { label: '富文本编辑器', value: 'editor' },
 ]
 
-const open = (id) => {
+function open(id) {
   groupId.value = id
   visible.value = true
   crudRef.value.requestData()
@@ -43,7 +43,7 @@ const crud = reactive({
   beforeRequest: params => (params.group_id = groupId.value),
   beforeEdit: (record) => {
     if (record.config_select_data) {
-      record.config_select_data = record.config_select_data.replace(/\r|\n|\s/g, '')
+      record.config_select_data = record.config_select_data.replace(/\s/g, '')
       record.config_select_data = record.config_select_data.replace(',]', ']')
     }
   },

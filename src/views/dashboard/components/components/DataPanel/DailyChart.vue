@@ -1,15 +1,7 @@
-<template>
-  <a-space direction="vertical" fill size="large" class="mb-8">
-    <MaChart v-if="dailyData?.length" height="400px" :option="hitsChartOptions" />
-    <MaChart v-if="dailyData?.length" height="400px" :option="addUserChartOptions" />
-    <MaChart v-if="dailyData?.length" height="400px" :option="totalUserChartOptions" />
-  </a-space>
-</template>
-
 <script lang="ts" setup>
 import type { DailyListItem } from '@/api/sta'
-import { useChart } from '@/hooks/useChart'
 import { useApi } from '@/api'
+import { useChart } from '@/hooks/useChart'
 
 const dailyData = ref<DailyListItem[]>([])
 async function getDailyList() {
@@ -82,6 +74,14 @@ const totalUserChartOptions = ref({
   ],
 })
 </script>
+
+<template>
+  <a-space direction="vertical" fill size="large" class="mb-8">
+    <MaChart v-if="dailyData?.length" height="400px" :option="hitsChartOptions" />
+    <MaChart v-if="dailyData?.length" height="400px" :option="addUserChartOptions" />
+    <MaChart v-if="dailyData?.length" height="400px" :option="totalUserChartOptions" />
+  </a-space>
+</template>
 
 <style scoped>
 .arco-grid.panel {

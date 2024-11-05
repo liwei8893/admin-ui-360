@@ -8,39 +8,11 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 
-<template>
-  <div class="ma-content-block">
-    <a-space class="flex">
-      <a-button type="primary" @click="visible = true">
-        <icon-select-all /> {{ props.text }}
-      </a-button>
-      <a-tag v-if="props.isEcho" size="large" color="blue">
-        已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位
-      </a-tag>
-      <a-input-tag v-if="props.isEcho" v-model="userList" :style="{ width: '320px' }" :placeholder="`请点击前面按钮${props.text}`" :max-tag-count="3" disabled />
-    </a-space>
-
-    <a-modal v-model:visible="visible" width="1000px" draggable :on-before-ok="close" unmount-on-close>
-      <template #title>
-        {{ props.text }}
-      </template>
-
-      <MaCrud
-        ref="crudRef"
-        v-model:selected-keys="selecteds"
-        :crud="crud"
-        :columns="columns"
-        @selection-change="selectHandler"
-      />
-    </a-modal>
-  </div>
-</template>
-
 <script setup>
+import commonApi from '@/api/common'
 import { Message } from '@arco-design/web-vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { isArray, isEmpty } from 'lodash-es'
-import commonApi from '@/api/common'
 
 const props = defineProps({
   modelValue: { type: Array },
@@ -143,6 +115,34 @@ export default {
   name: 'MaUser',
 }
 </script>
+
+<template>
+  <div class="ma-content-block">
+    <a-space class="flex">
+      <a-button type="primary" @click="visible = true">
+        <icon-select-all /> {{ props.text }}
+      </a-button>
+      <a-tag v-if="props.isEcho" size="large" color="blue">
+        已选择 {{ isArray(selecteds) ? selecteds.length : 0 }} 位
+      </a-tag>
+      <a-input-tag v-if="props.isEcho" v-model="userList" :style="{ width: '320px' }" :placeholder="`请点击前面按钮${props.text}`" :max-tag-count="3" disabled />
+    </a-space>
+
+    <a-modal v-model:visible="visible" width="1000px" draggable :on-before-ok="close" unmount-on-close>
+      <template #title>
+        {{ props.text }}
+      </template>
+
+      <MaCrud
+        ref="crudRef"
+        v-model:selected-keys="selecteds"
+        :crud="crud"
+        :columns="columns"
+        @selection-change="selectHandler"
+      />
+    </a-modal>
+  </div>
+</template>
 
 <style scoped>
 :deep(.arco-tabs-nav-type-capsule .arco-tabs-nav-tab) {

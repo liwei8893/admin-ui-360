@@ -1,3 +1,58 @@
+<script lang="ts" setup>
+import { useApi } from '@/api'
+import { BasicModal, useModalInner } from '@/components/modal'
+import { useDictStore } from '@/store'
+import { isMobile } from '@/utils'
+import { Message } from '@arco-design/web-vue'
+
+const emit = defineEmits(['success', 'register'])
+
+interface FormType {
+  grade: number[]
+  subject: number[]
+  courseId?: number
+  courseTitle: string
+  type: 0 | 1 | 2
+}
+const form = ref<FormType>({ grade: [], subject: [], courseId: undefined, courseTitle: '', type: 0 })
+
+const dictStore = useDictStore()
+const orderIds = ref<number[]>([])
+const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
+  setModalProps({ width: isMobile ? undefined : '600px', fullscreen: isMobile })
+  form.value.courseTitle = data.info?.title ?? ''
+  form.value.courseId = data.info?.id ?? ''
+  orderIds.value = data.ids
+})
+
+const formRef = shallowRef()
+async function handleBeforeOk() {
+  const params = {
+    ids: orderIds.value,
+    courseId: form.value.courseId,
+    grade: form.value.grade,
+    subject: form.value.subject,
+    type: form.value.type,
+  }
+  try {
+    await useApi.course.history.batchChangeGrade(params)
+    Message.success('修改成功!')
+    return true
+  }
+  catch (e) {
+  }
+  return false
+}
+async function handleOk() {
+  closeModal()
+  emit('success')
+}
+</script>
+
+<script lang="ts">
+export default { name: 'ChangeGradeModal' }
+</script>
+
 <template>
   <BasicModal v-bind="$attrs" title="更换购买年级" :on-before-ok="handleBeforeOk" @register="registerModal" @ok="handleOk">
     <a-form ref="formRef" :model="form">
@@ -34,60 +89,5 @@
     </a-form>
   </BasicModal>
 </template>
-
-<script lang="ts" setup>
-import { Message } from '@arco-design/web-vue'
-import { BasicModal, useModalInner } from '@/components/modal'
-import { isMobile } from '@/utils'
-import { useDictStore } from '@/store'
-import { useApi } from '@/api'
-
-const emit = defineEmits(['success', 'register'])
-
-interface FormType {
-  grade: number[]
-  subject: number[]
-  courseId?: number
-  courseTitle: string
-  type: 0 | 1 | 2
-}
-const form = ref<FormType>({ grade: [], subject: [], courseId: undefined, courseTitle: '', type: 0 })
-
-const dictStore = useDictStore()
-const orderIds = ref<number[]>([])
-const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
-  setModalProps({ width: isMobile ? undefined : '600px', fullscreen: isMobile })
-  form.value.courseTitle = data.info?.title ?? ''
-  form.value.courseId = data.info?.id ?? ''
-  orderIds.value = data.ids
-})
-
-const formRef = shallowRef()
-const handleBeforeOk = async () => {
-  const params = {
-    ids: orderIds.value,
-    courseId: form.value.courseId,
-    grade: form.value.grade,
-    subject: form.value.subject,
-    type: form.value.type,
-  }
-  try {
-    await useApi.course.history.batchChangeGrade(params)
-    Message.success('修改成功!')
-    return true
-  }
-  catch (e) {
-  }
-  return false
-}
-const handleOk = async () => {
-  closeModal()
-  emit('success')
-}
-</script>
-
-<script lang="ts">
-export default { name: 'ChangeGradeModal' }
-</script>
 
 <style scoped></style>

@@ -1,6 +1,6 @@
-import { URL, fileURLToPath } from 'node:url'
-import process from 'node:process'
 import type { ConfigEnv, UserConfig } from 'vite'
+import process from 'node:process'
+import { fileURLToPath, URL } from 'node:url'
 import { loadEnv } from 'vite'
 import { createViteBuild, createVitePlugins, wrapperEnv } from './build'
 

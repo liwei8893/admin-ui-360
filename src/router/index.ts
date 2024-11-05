@@ -1,9 +1,9 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
-import NProgress from 'nprogress'
-import routes from './webRouter'
-import tool from '@/utils/tool'
-import 'nprogress/nprogress.css'
 import { useUserStore } from '@/store'
+import tool from '@/utils/tool'
+import NProgress from 'nprogress'
+import { createRouter, createWebHashHistory } from 'vue-router'
+import routes from './webRouter'
+import 'nprogress/nprogress.css'
 
 const title = import.meta.env.VITE_APP_TITLE
 const defaultRoutePath = '/'

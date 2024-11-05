@@ -9,9 +9,9 @@
 -->
 <script setup lang="ts">
 import type { BasicCrud } from '@cps/ma-crud/types'
-import { reactive, ref } from 'vue'
 import operLog from '@/api/system/operLog'
 import { formatJson } from '@/utils/common'
+import { reactive, ref } from 'vue'
 
 defineOptions({ name: 'system:operLog' })
 const crudRef = ref()
@@ -22,13 +22,13 @@ function openDetails(record) {
   currentRow.value = record
   if (record.request_data.length > 0) {
     currentRow.value.request_data
-        = !/\\\\/g.test(record.request_data)
+        = !/\\\\/.test(record.request_data)
         ? formatJson(currentRow.value.request_data)
         : currentRow.value.request_data!.replace(/,/g, ',\n')
   }
   if (record.response_data.length > 0) {
     currentRow.value.response_data
-        = !/\\\\/g.test(record.response_data)
+        = !/\\\\/.test(record.response_data)
         ? formatJson(currentRow.value.response_data)
         : currentRow.value.response_data!.replace(/,/g, '\n')
   }

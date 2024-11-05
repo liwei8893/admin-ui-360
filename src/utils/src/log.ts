@@ -1,7 +1,7 @@
-export const warn = (message: string) => {
+export function warn(message: string) {
   console.warn(`[admin warn]:${message}`)
 }
 
-export const error = (message: string): never => {
+export function error(message: string): never {
   throw new Error(`[admin error]:${message}`)
 }

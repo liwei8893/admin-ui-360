@@ -8,11 +8,11 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { reactive, ref, watch } from 'vue'
-import { Message } from '@arco-design/web-vue'
 import { useDocStore } from '@/store'
 import { formatJson } from '@/utils/common'
 import { request } from '@/utils/request'
+import { Message } from '@arco-design/web-vue'
+import { reactive, ref, watch } from 'vue'
 
 const props = defineProps({ row: Object })
 const docStore = useDocStore()
@@ -33,11 +33,11 @@ const params = reactive({
   body: [],
 })
 
-const add = () => {
+function add() {
   params[activeTab.value].push({ name: '', value: '' })
 }
 
-const del = (idx) => {
+function del(idx) {
   params[activeTab.value].splice(idx, 1)
 }
 
@@ -46,7 +46,7 @@ const form = ref({
   url: `/api/v1/${props.row?.access_name}`,
 })
 
-const requestServer = async () => {
+async function requestServer() {
   if (form.value.url === '') {
     Message.info('请输入请求地址')
     return

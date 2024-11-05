@@ -1,38 +1,14 @@
-<template>
-  <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :columns="columns" :crud="crud">
-      <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
-          报名
-        </a-link>
-      </template>
-      <template #operationAfterExtend="{ record }">
-        <div v-auth="['users:list:initUserPassword']">
-          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
-            <a-link type="primary">
-              重置密码
-            </a-link>
-          </a-popconfirm>
-        </div>
-      </template>
-    </ma-crud>
-    <DetailModal @register="registerDrawer" @success="handleSuccess" />
-    <SignupModal @register="registerModal" @success="handleSuccess" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
+import type { UserInfoType } from '@/types/users'
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import { formatToDateTime, isMobile } from '@/utils'
+import DetailModal from '@/views/users/list/components/modal/detailModal.vue'
 import { Message } from '@arco-design/web-vue'
 import { useDrawer } from '@cps/drawer'
-import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useModal } from '@cps/modal'
 import SignupModal from './components/signupModal.vue'
-import DetailModal from '@/views/users/list/components/modal/detailModal.vue'
-import { formatToDateTime, isMobile } from '@/utils'
-import { useDictStore } from '@/store'
-import type { UserInfoType } from '@/types/users'
-import { useApi } from '@/api'
 
 // modal成功回调
 function handleSuccess() {
@@ -93,15 +69,16 @@ const columns = reactive<BasicColumn[]>([
     ...!isMobile && { fixed: 'left' },
     customRender: ({ record }) => {
       return (
-                <A-Link
-                    type="primary"
-                    onClick={() => {
-                      openDrawer<{ record: UserInfoType }>(true, {
-                        record,
-                      })
-                    }}>
-                    {record.user_name}
-                </A-Link>
+        <A-Link
+          type="primary"
+          onClick={() => {
+            openDrawer<{ record: UserInfoType }>(true, {
+              record,
+            })
+          }}
+        >
+          {record.user_name}
+        </A-Link>
       )
     },
   },
@@ -117,7 +94,7 @@ const columns = reactive<BasicColumn[]>([
     },
     rules: [
       {
-        match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+        match: /^1[3-9|]\d{9}$/,
         message: '请输入正确的手机号码',
       },
       {
@@ -127,7 +104,7 @@ const columns = reactive<BasicColumn[]>([
     ],
     addRules: [
       {
-        match: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
+        match: /^1[3-9|]\d{9}$/,
         message: '请输入正确的手机号码',
       },
       {
@@ -195,9 +172,9 @@ const columns = reactive<BasicColumn[]>([
       const color = ['gray', 'purple', 'orangered', 'arcoblue']
       const label = dictStore.getVipTypeDict.find(item => +item.key === +vipType)?.title
       return (
-                <A-Tag color={color[vipType]} bordered>
-                    {label}
-                </A-Tag>
+        <A-Tag color={color[vipType]} bordered>
+          {label}
+        </A-Tag>
       )
     },
   },
@@ -228,9 +205,9 @@ const columns = reactive<BasicColumn[]>([
     customRender: ({ record }) => {
       const color = ['red', 'arcoblue']
       return (
-              <A-Tag color={color[record.status]} bordered>
-                  {record.status === '1' ? '正常' : '禁用'}
-              </A-Tag>
+        <A-Tag color={color[record.status]} bordered>
+          {record.status === '1' ? '正常' : '禁用'}
+        </A-Tag>
       )
     },
   },
@@ -263,3 +240,27 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'users:list:platformUser' }
 </script>
+
+<template>
+  <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :columns="columns" :crud="crud">
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
+          报名
+        </a-link>
+      </template>
+      <template #operationAfterExtend="{ record }">
+        <div v-auth="['users:list:initUserPassword']">
+          <a-popconfirm content="确定要重置密码吗?" position="top" @ok="initPassword(record)">
+            <a-link type="primary">
+              重置密码
+            </a-link>
+          </a-popconfirm>
+        </div>
+      </template>
+    </ma-crud>
+    <DetailModal @register="registerDrawer" @success="handleSuccess" />
+    <SignupModal @register="registerModal" @success="handleSuccess" />
+  </div>
+</template>

@@ -1,11 +1,11 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import { isArray, isMobile } from '@/utils'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { useVModel } from '@vueuse/core'
 import BasicSelect from './BasicSelect.vue'
-import { useDictStore } from '@/store'
-import { isArray, isMobile } from '@/utils'
-import { useApi } from '@/api'
 
 const props = defineProps<{
   component?: BasicColumn['component']

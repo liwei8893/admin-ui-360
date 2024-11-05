@@ -8,70 +8,86 @@ import { request } from '@/libs/request'
  * 获取黄冈密卷分页列表
  * @returns
  */
-export const getList = (params = {}) => request.get({
-  url: 'question/denseVolume/index',
-  params,
-})
+export function getList(params = {}) {
+  return request.get({
+    url: 'question/denseVolume/index',
+    params,
+  })
+}
 
 /**
  * 添加黄冈密卷
  * @returns
  */
-export const save = (data = {}) => request.post({
-  url: 'question/denseVolume/save',
-  data,
-})
+export function save(data = {}) {
+  return request.post({
+    url: 'question/denseVolume/save',
+    data,
+  })
+}
 
 /**
  * 更新黄冈密卷数据
  * @returns
  */
-export const update = (id, data = {}) => request.put({
-  url: `question/denseVolume/update/${id}`,
-  data,
-})
+export function update(id, data = {}) {
+  return request.put({
+    url: `question/denseVolume/update/${id}`,
+    data,
+  })
+}
 
 /**
  * 读取黄冈密卷
  * @returns
  */
-export const read = (data = {}) => request.get({
-  url: 'question/denseVolume/read',
-  data,
-})
+export function read(data = {}) {
+  return request.get({
+    url: 'question/denseVolume/read',
+    data,
+  })
+}
 
 /**
  * 将黄冈密卷删除，有软删除则移动到回收站
  * @returns
  */
-export const deletes = data => request.delete({
-  url: 'question/denseVolume/delete',
-  data,
-})
+export function deletes(data) {
+  return request.delete({
+    url: 'question/denseVolume/delete',
+    data,
+  })
+}
 
 /**
  * 从回收站获取黄冈密卷数据列表
  * @returns
  */
-export const getRecycleList = (params = {}) => request.get({
-  url: 'question/denseVolume/recycle',
-  params,
-})
+export function getRecycleList(params = {}) {
+  return request.get({
+    url: 'question/denseVolume/recycle',
+    params,
+  })
+}
 
 /**
  * 恢复黄冈密卷数据
  * @returns
  */
-export const recoverys = data => request.put({
-  url: 'question/denseVolume/recovery',
-  data,
-})
+export function recoverys(data) {
+  return request.put({
+    url: 'question/denseVolume/recovery',
+    data,
+  })
+}
 
 /**
  * 真实删除黄冈密卷
  * @returns
  */
-export const realDeletes = data => request.delete({
-  url: 'question/denseVolume/realDelete',
-  data,
-})
+export function realDeletes(data) {
+  return request.delete({
+    url: 'question/denseVolume/realDelete',
+    data,
+  })
+}

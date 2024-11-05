@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { BasicComponentType } from '@cps/basic-select'
-import SelectTable from './SelectTable.vue'
 import { useApi } from '@/api'
+import SelectTable from './SelectTable.vue'
 
 const { isTeacher = true, isAssistant = false } = defineProps<{
   isTeacher?: boolean

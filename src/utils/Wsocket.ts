@@ -18,21 +18,21 @@ interface ReconnectConfig {
 
 class Wsocket {
   /**
-    * websocket 连接句柄
-    * @var Websocket
-    */
+   * websocket 连接句柄
+   * @var Websocket
+   */
   ws: WebSocket | null = null
 
   /**
-    * 服务器地址
-    * @var
-    */
+   * 服务器地址
+   * @var
+   */
   serverUrl
 
   /**
-    * 心跳配置
-    * @var object
-    */
+   * 心跳配置
+   * @var object
+   */
   heartbeat: Heartbeat = {
     openHeartbeat: true, // 是否开启心跳
     interval: 10 * 1000, // 心跳发送间隔，默认10秒
@@ -40,9 +40,9 @@ class Wsocket {
   }
 
   /**
-    * 重连配置
-    * @var object
-    */
+   * 重连配置
+   * @var object
+   */
   reconnectConfig: ReconnectConfig = {
     isReconnect: true, // 是否开启短线重连
     timer: null, // 计时器对象
@@ -51,14 +51,14 @@ class Wsocket {
   }
 
   /**
-    * ws事件
-    * @var Array
-    */
+   * ws事件
+   * @var Array
+   */
   onEvent: any[] = []
 
   /**
-    * 原生 websocket 事件
-    */
+   * 原生 websocket 事件
+   */
   events = {
     onOpen: (_) => {},
     onClose: (_) => {},
@@ -66,25 +66,25 @@ class Wsocket {
   }
 
   /**
-    * 构造函数
-    * @param {string} url
-    * @param {object} events
-    */
+   * 构造函数
+   * @param {string} url
+   * @param {object} events
+   */
   constructor(url, events) {
     this.serverUrl = url
     this.events = Object.assign(this.events, events)
   }
 
   /**
-    * 绑定事件
-    */
+   * 绑定事件
+   */
   on(ev, callback) {
     this.onEvent[ev] = callback
   }
 
   /**
-    * 连接websocket
-    */
+   * 连接websocket
+   */
   connection() {
     if (this.ws) {
       this.ws.close()
@@ -99,29 +99,29 @@ class Wsocket {
   }
 
   /**
-    * 解析数据
-    *
-    * @param {Object} evt Websocket 消息
-    */
+   * 解析数据
+   *
+   * @param {object} evt Websocket 消息
+   */
   onParseData(evt) {
     return JSON.parse(evt.data)
   }
 
   /**
-    * 打开连接
-    *
-    * @param {Object} evt Websocket 消息
-    */
+   * 打开连接
+   *
+   * @param {object} evt Websocket 消息
+   */
   onOpen(evt) {
     this.events.onOpen(evt)
     this.sendHeartbeat()
   }
 
   /**
-    * 关闭连接
-    *
-    * @param {Object} evt Websocket 消息
-    */
+   * 关闭连接
+   *
+   * @param {object} evt Websocket 消息
+   */
   onClose(evt) {
     this.heartbeat.timer && clearInterval(this.heartbeat.timer)
 
@@ -132,19 +132,19 @@ class Wsocket {
   }
 
   /**
-    * 连接错误
-    *
-    * @param {Object} evt Websocket 消息
-    */
+   * 连接错误
+   *
+   * @param {object} evt Websocket 消息
+   */
   onError(evt) {
     this.events.onError(evt)
   }
 
   /**
-    * 接收消息
-    *
-    * @param {Object} evt Websocket 消息
-    */
+   * 接收消息
+   *
+   * @param {object} evt Websocket 消息
+   */
   onMessage(evt) {
     const result = this.onParseData(evt)
 
@@ -153,8 +153,8 @@ class Wsocket {
   }
 
   /**
-    * 向服务器发送心跳数据包
-    */
+   * 向服务器发送心跳数据包
+   */
   sendHeartbeat() {
     if (this.heartbeat.openHeartbeat) {
       this.heartbeat.timer = setInterval((_) => {
@@ -164,8 +164,8 @@ class Wsocket {
   }
 
   /**
-    * 短线重连
-    */
+   * 短线重连
+   */
   reconnect() {
     const reconnect = this.reconnectConfig
     if (!reconnect.isReconnect || Number(reconnect.retry) === 0)
@@ -184,17 +184,17 @@ class Wsocket {
   }
 
   /**
-    * 向服务器发送数据
-    *
-    * @param {Object} data
-    */
+   * 向服务器发送数据
+   *
+   * @param {object} data
+   */
   send(data) {
     this.ws && this.ws.send(JSON.stringify(data))
   }
 
   /**
-    * 关闭连接
-    */
+   * 关闭连接
+   */
   close() {
     this.ws?.close()
     this.ws = null

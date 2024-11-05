@@ -1,6 +1,6 @@
-import { computed, getCurrentInstance, nextTick, reactive, ref, toRaw, unref, watchEffect } from 'vue'
 import type { ModalInstance, ModalProps, ReturnMethods, UseModalInnerReturnType, UseModalReturnType } from '@cps/modal'
 import { error, isEqual, isFunction, tryOnUnmounted } from '@/utils'
+import { computed, getCurrentInstance, nextTick, reactive, ref, toRaw, unref, watchEffect } from 'vue'
 
 const dataTransferRef = reactive<any>({})
 

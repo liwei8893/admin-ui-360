@@ -7,27 +7,17 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <a-modal v-model:visible="visible" :footer="false" draggable width="600px">
-    <template #title>
-      添加配置组
-    </template>
-
-    <ma-form v-model="form" v-model:columns="columns" @submit="submit" />
-  </a-modal>
-</template>
-
 <script setup>
 import config from '@/api/setting/config'
 
 const emit = defineEmits(['success'])
 const form = ref({})
 const visible = ref(false)
-const open = () => {
+function open() {
   visible.value = true
 }
 
-const submit = async (data, done) => {
+async function submit(data, done) {
   if (data) {
     done(true)
     const response = await config.saveConfigGroup(data)
@@ -66,3 +56,13 @@ const columns = reactive([
 
 defineExpose({ open })
 </script>
+
+<template>
+  <a-modal v-model:visible="visible" :footer="false" draggable width="600px">
+    <template #title>
+      添加配置组
+    </template>
+
+    <ma-form v-model="form" v-model:columns="columns" @submit="submit" />
+  </a-modal>
+</template>

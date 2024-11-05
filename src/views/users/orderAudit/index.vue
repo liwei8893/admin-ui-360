@@ -1,43 +1,17 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" v-model:selected-keys="selected" :crud="crud" :columns="columns">
-      <template #tableBeforeButtons>
-        <a-button v-role="['noAudit']" type="primary" @click="onShowAudit">
-          审核
-        </a-button>
-      </template>
-    </MaCrud>
-    <a-modal v-model:visible="visible" title="请输入原因" modal-class="w-full md:w-[600px]">
-      <a-textarea v-model="cause" auto-size placeholder="请输入原因" />
-      <template #footer>
-        <a-button @click="onClose">
-          取消
-        </a-button>
-        <a-button type="primary" status="danger" @click="onAudit(9)">
-          拒绝
-        </a-button>
-        <a-button type="primary" @click="onAudit(7)">
-          通过
-        </a-button>
-      </template>
-    </a-modal>
-  </div>
-</template>
-
 <script lang="tsx" setup>
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { formatToDateTime } from '@/utils'
 import { useApi } from '@/api'
+import { formatToDateTime } from '@/utils'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
+
 const { audit } = useApi.orders
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
 const selected = ref([])
 const visible = ref(false)
 const cause = ref('')
-const onShowAudit = () => {
+function onShowAudit() {
   if (!selected.value.length) {
     Message.info('请选择需要审核的信息!')
     return
@@ -45,10 +19,10 @@ const onShowAudit = () => {
 
   visible.value = true
 }
-const onClose = () => {
+function onClose() {
   visible.value = false
 }
-const onAudit = async (state) => {
+async function onAudit(state) {
   const params = { ids: selected.value, pay_states: state, cause_text: cause.value }
   await audit.orderAudit(params)
   crudRef.value.refresh()
@@ -102,9 +76,9 @@ const columns = reactive<BasicColumn[]>([
       const color = { 7: 'green', 8: 'orange', 9: 'red' }
       const label = orderPayStates.find(item => item.value === record.pay_states)?.label
       return (
-          <A-Tag color={color[record.pay_states]} bordered>
-            {label}
-          </A-Tag>
+        <A-Tag color={color[record.pay_states]} bordered>
+          {label}
+        </A-Tag>
       )
     },
   },
@@ -218,6 +192,33 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" v-model:selected-keys="selected" :crud="crud" :columns="columns">
+      <template #tableBeforeButtons>
+        <a-button v-role="['noAudit']" type="primary" @click="onShowAudit">
+          审核
+        </a-button>
+      </template>
+    </MaCrud>
+    <a-modal v-model:visible="visible" title="请输入原因" modal-class="w-full md:w-[600px]">
+      <a-textarea v-model="cause" auto-size placeholder="请输入原因" />
+      <template #footer>
+        <a-button @click="onClose">
+          取消
+        </a-button>
+        <a-button type="primary" status="danger" @click="onAudit(9)">
+          拒绝
+        </a-button>
+        <a-button type="primary" @click="onAudit(7)">
+          通过
+        </a-button>
+      </template>
+    </a-modal>
+  </div>
+</template>
 
 <style scoped>
 

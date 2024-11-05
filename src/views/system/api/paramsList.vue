@@ -8,22 +8,22 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { reactive, ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
 import apiColumn from '@/api/system/apiColumn'
+import { Message } from '@arco-design/web-vue'
+import { reactive, ref } from 'vue'
 
 const crudRef = ref()
 const visible = ref(false)
 const currentType = ref('')
 const currentRow = ref({ id: undefined, name: undefined })
 
-const changeStatus = async (status, id) => {
+async function changeStatus(status, id) {
   const response = await apiColumn.changeStatus({ id, status })
   if (response.success)
     Message.success(response.message)
 }
 
-const open = (row, type) => {
+function open(row, type) {
   currentRow.value = row
   currentType.value = type
   crudRef.value.requestData()
@@ -114,13 +114,21 @@ const columns = reactive([
     },
   },
   {
-    title: '默认值', dataIndex: 'default_value', span: 24,
+    title: '默认值',
+    dataIndex: 'default_value',
+    span: 24,
   },
   {
-    title: '字段说明', dataIndex: 'description', formType: 'editor', hide: true,
+    title: '字段说明',
+    dataIndex: 'description',
+    formType: 'editor',
+    hide: true,
   },
   {
-    title: '备注', dataIndex: 'remark', hide: true, formType: 'textarea',
+    title: '备注',
+    dataIndex: 'remark',
+    hide: true,
+    formType: 'textarea',
   },
   {
     title: '创建时间',

@@ -5,17 +5,23 @@ export interface StaByPlatformParams {
   platform?: string[]
 }
 
-export const getNewVipSta = (params: StaByPlatformParams) => request.get({
-  url: 'order/sta/getNewVipSta',
-  params,
-})
+export function getNewVipSta(params: StaByPlatformParams) {
+  return request.get({
+    url: 'order/sta/getNewVipSta',
+    params,
+  })
+}
 
-export const getRenewalSta = (params: StaByPlatformParams) => request.get({
-  url: 'order/sta/getRenewalSta',
-  params,
-})
+export function getRenewalSta(params: StaByPlatformParams) {
+  return request.get({
+    url: 'order/sta/getRenewalSta',
+    params,
+  })
+}
 
-export const getRefundSta = (params: StaByPlatformParams) => request.get({
-  url: 'order/sta/getRefundSta',
-  params,
-})
+export function getRefundSta(params: StaByPlatformParams) {
+  return request.get({
+    url: 'order/sta/getRefundSta',
+    params,
+  })
+}

@@ -1,6 +1,6 @@
 import type { WorkBook } from 'xlsx'
-import * as xlsx from 'xlsx'
 import type { AoAToSheet, JsonToSheet } from './typing'
+import * as xlsx from 'xlsx'
 
 const { utils, writeFile } = xlsx
 
@@ -11,7 +11,7 @@ const DEF_FILE_NAME = 'excel-list.xlsx'
  * @param worksheet worksheet object
  * @param min min width
  */
-const setColumnWidth = (data, worksheet, min = 10) => {
+function setColumnWidth(data, worksheet, min = 10) {
   const obj = {}
   worksheet['!cols'] = []
   data.forEach((item) => {
@@ -28,13 +28,13 @@ const setColumnWidth = (data, worksheet, min = 10) => {
   })
 }
 
-export const jsonToSheetXlsx = <T = any>({
+export function jsonToSheetXlsx<T = any>({
   data,
   header,
   filename = DEF_FILE_NAME,
   json2sheetOpts = {},
   write2excelOpts = { bookType: 'xlsx' },
-}: JsonToSheet<T>) => {
+}: JsonToSheet<T>) {
   const arrData = [...data]
   if (header) {
     arrData.unshift(header)
@@ -55,12 +55,12 @@ export const jsonToSheetXlsx = <T = any>({
   /* at this point, out.xlsb will have been downloaded */
 }
 
-export const aoaToSheetXlsx = <T = any>({
+export function aoaToSheetXlsx<T = any>({
   data,
   header,
   filename = DEF_FILE_NAME,
   write2excelOpts = { bookType: 'xlsx' },
-}: AoAToSheet<T>) => {
+}: AoAToSheet<T>) {
   const arrData = [...data]
   if (header)
     arrData.unshift(header)

@@ -1,12 +1,12 @@
-import basis from './basis'
-import signupConfig from './signupConfig'
-import basisType from './basisType'
-import courseIndex from '@/api/course/courseIndex'
-import * as history from '@/api/course/history'
 import * as chapter from '@/api/course/chapter'
+import courseIndex from '@/api/course/courseIndex'
+import * as courseShop from '@/api/course/courseShop'
+import * as history from '@/api/course/history'
 import * as sun from '@/api/course/sun'
 import * as talk from '@/api/course/talk'
-import * as courseShop from '@/api/course/courseShop'
+import basis from './basis'
+import basisType from './basisType'
+import signupConfig from './signupConfig'
 
 export const course = {
   basis,

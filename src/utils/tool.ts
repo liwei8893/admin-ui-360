@@ -1,6 +1,6 @@
-import CryptoJS from 'crypto-js'
-import uploadConfig from '@/config/upload'
 import CityLinkageJson from '@/components/ma-cityLinkage/lib/city.json'
+import uploadConfig from '@/config/upload'
+import CryptoJS from 'crypto-js'
 
 function typeColor(type = 'default') {
   let color = ''
@@ -282,8 +282,8 @@ function download(res, downName = '') {
   let fileName
   if (!downName) {
     const contentDisposition = decodeURI(res.headers['content-disposition'])
-    const result = contentDisposition.match(/filename\*=utf-8\'\'(.+)/gi)
-    fileName = result?.[0].replace(/filename\*=utf-8\'\'/gi, '')
+    const result = contentDisposition.match(/filename\*=utf-8''(.+)/gi)
+    fileName = result?.[0].replace(/filename\*=utf-8''/gi, '')
   }
   else {
     fileName = downName
@@ -337,7 +337,7 @@ function getRequestParams(url) {
 }
 
 function attachUrl(path, defaultStorage = 'QINIU') {
-  if (/http/g.test(path))
+  if (/http/.test(path))
     return path
 
   return uploadConfig.storage[defaultStorage] + path

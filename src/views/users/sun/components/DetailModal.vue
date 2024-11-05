@@ -1,9 +1,3 @@
-<template>
-  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
-    <p v-html="content" />
-  </BasicModal>
-</template>
-
 <script lang="tsx" setup>
 import { BasicModal, useModalInner } from '@/components/modal'
 import { isMobile } from '@/utils'
@@ -21,6 +15,12 @@ async function handleOk() {
   emit('success')
 }
 </script>
+
+<template>
+  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
+    <p v-html="content" />
+  </BasicModal>
+</template>
 
 <style scoped>
 

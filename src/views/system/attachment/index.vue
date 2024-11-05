@@ -8,13 +8,13 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { Message, Notification } from '@arco-design/web-vue'
-import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
-import { useI18n } from 'vue-i18n'
 import commonApi from '@/api/common'
 import attachment from '@/api/system/attachment'
 import { downloadByUrl } from '@/utils'
 import tool from '@/utils/tool'
+import { Message, Notification } from '@arco-design/web-vue'
+import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
+import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 const crudRef = ref()

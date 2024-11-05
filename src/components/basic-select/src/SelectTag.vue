@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { BasicColumn } from '@cps/ma-crud/types'
-import SelectTable from './SelectTable.vue'
 import { useApi } from '@/api'
+import SelectTable from './SelectTable.vue'
 
 const props = defineProps<{
   component?: BasicColumn['component']

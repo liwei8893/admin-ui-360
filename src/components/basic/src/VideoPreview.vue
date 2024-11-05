@@ -1,14 +1,7 @@
-<template>
-  <BasicModal v-bind="$attrs" title="视频预览" @register="registerModal" @ok="handleOk">
-    <div class="flex aspect-video w-full justify-center">
-      <video :src="videoSrc" controls />
-    </div>
-  </BasicModal>
-</template>
-
 <script lang="ts" setup>
-import { BasicModal, useModalInner } from '@cps/modal'
 import { isMobile } from '@/utils'
+import { BasicModal, useModalInner } from '@cps/modal'
+
 const emit = defineEmits(['success', 'register'])
 
 const videoSrc = ref()
@@ -18,7 +11,7 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
   videoSrc.value = url
 })
 
-const handleOk = async () => {
+async function handleOk() {
   closeModal()
 }
 </script>
@@ -28,5 +21,13 @@ export default {
   name: 'VideoPreview',
 }
 </script>
+
+<template>
+  <BasicModal v-bind="$attrs" title="视频预览" @register="registerModal" @ok="handleOk">
+    <div class="aspect-video w-full flex justify-center">
+      <video :src="videoSrc" controls />
+    </div>
+  </BasicModal>
+</template>
 
 <style scoped></style>

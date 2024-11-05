@@ -7,51 +7,9 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
-      <!-- 排序列 -->
-      <template #sort="{ record }">
-        <a-input-number
-          :default-value="record.sort"
-          mode="button"
-          :min="0"
-          :max="1000"
-          @change="changeSort($event, record.id)"
-        />
-      </template>
-      <!-- 图标列 -->
-      <template #icon="{ record }">
-        <component :is="record.icon" v-if="record.icon" />
-      </template>
-      <!-- 状态列 -->
-      <template #status="{ record }">
-        <a-switch
-          :checked-value="1"
-          unchecked-value="2"
-          :default-checked="record.status === 1"
-          @change="changeStatus($event, record.id)"
-        />
-      </template>
-
-      <!-- 操作前置扩展 -->
-      <template #operationBeforeExtend="{ record }">
-        <a-link
-          v-if=" record.type === 'M' && !isRecovery "
-          v-auth="['system:menu:save']"
-          @click="openAdd(record.id)"
-        >
-          <icon-plus /> 新增
-        </a-link>
-      </template>
-    </ma-crud>
-  </div>
-</template>
-
 <script setup>
-import { Message } from '@arco-design/web-vue'
 import menu from '@/api/system/menu'
+import { Message } from '@arco-design/web-vue'
 
 const crudRef = ref()
 const currentParentId = ref()
@@ -65,18 +23,18 @@ const menuType = [
   { label: 'iFrame', value: 'I' },
 ]
 
-const changeStatus = async (status, id) => {
+async function changeStatus(status, id) {
   const response = await menu.changeStatus({ id, status })
   if (response.success)
     Message.success(response.message)
 }
 
-const openAdd = (id) => {
+function openAdd(id) {
   columns[1].addDefaultValue = id
   crudRef.value.maCrudForm.add()
 }
 
-const changeSort = async (value, id) => {
+async function changeSort(value, id) {
   const response = await menu.numberOperation({ id, numberName: 'sort', numberValue: value })
   if (response.success)
     Message.success(response.message)
@@ -120,7 +78,11 @@ const columns = reactive([
     },
   },
   {
-    title: '菜单名称', dataIndex: 'name', search: true, rules: [{ required: true, message: '菜单名称必填' }], width: 180,
+    title: '菜单名称',
+    dataIndex: 'name',
+    search: true,
+    rules: [{ required: true, message: '菜单名称必填' }],
+    width: 180,
   },
   {
     title: '菜单类型',
@@ -172,7 +134,11 @@ const columns = reactive([
   },
   { title: '图标', dataIndex: 'icon', width: 80, formType: 'icon', style: { width: '100%' } },
   {
-    title: '菜单标识', dataIndex: 'code', search: true, rules: [{ required: true, message: '菜单标识必填' }], width: 150,
+    title: '菜单标识',
+    dataIndex: 'code',
+    search: true,
+    rules: [{ required: true, message: '菜单标识必填' }],
+    width: 150,
   },
   { title: '路由地址', dataIndex: 'route', width: 150 },
   { title: '视图组件', dataIndex: 'component', width: 200 },
@@ -221,7 +187,10 @@ const columns = reactive([
     editDisplay: false,
   },
   {
-    title: '备注', dataIndex: 'remark', hide: true, formType: 'textarea',
+    title: '备注',
+    dataIndex: 'remark',
+    hide: true,
+    formType: 'textarea',
   },
   {
     title: '创建时间',
@@ -238,6 +207,48 @@ const columns = reactive([
 <script>
 export default { name: 'system:menu' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns">
+      <!-- 排序列 -->
+      <template #sort="{ record }">
+        <a-input-number
+          :default-value="record.sort"
+          mode="button"
+          :min="0"
+          :max="1000"
+          @change="changeSort($event, record.id)"
+        />
+      </template>
+      <!-- 图标列 -->
+      <template #icon="{ record }">
+        <component :is="record.icon" v-if="record.icon" />
+      </template>
+      <!-- 状态列 -->
+      <template #status="{ record }">
+        <a-switch
+          :checked-value="1"
+          unchecked-value="2"
+          :default-checked="record.status === 1"
+          @change="changeStatus($event, record.id)"
+        />
+      </template>
+
+      <!-- 操作前置扩展 -->
+      <template #operationBeforeExtend="{ record }">
+        <a-link
+          v-if=" record.type === 'M' && !isRecovery "
+          v-auth="['system:menu:save']"
+          @click="openAdd(record.id)"
+        >
+          <icon-plus /> 新增
+        </a-link>
+      </template>
+    </ma-crud>
+  </div>
+</template>
 
 <style scoped>
 .icon {

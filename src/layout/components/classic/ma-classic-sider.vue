@@ -7,6 +7,21 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import { useAppStore, useUserStore } from '@/store'
+import MaMenu from '../ma-menu.vue'
+
+const MaMenuRef = ref(null)
+const userStore = useUserStore()
+const appStore = useAppStore()
+
+onMounted(() => {
+  setTimeout((_) => {
+    MaMenuRef.value.menus = userStore.routers
+  }, 50)
+})
+</script>
+
 <template>
   <a-layout-sider
     class="layout-classic-sider hidden h-full flex-col lg:block"
@@ -21,21 +36,6 @@
     <MaMenu ref="MaMenuRef" height="calc(100% - 51px)" :class="`${appStore.menuCollapse ? 'ml-1.5' : ''};`" />
   </a-layout-sider>
 </template>
-
-<script setup>
-import MaMenu from '../ma-menu.vue'
-import { useAppStore, useUserStore } from '@/store'
-
-const MaMenuRef = ref(null)
-const userStore = useUserStore()
-const appStore = useAppStore()
-
-onMounted(() => {
-  setTimeout((_) => {
-    MaMenuRef.value.menus = userStore.routers
-  }, 50)
-})
-</script>
 
 <style>
 .logo {

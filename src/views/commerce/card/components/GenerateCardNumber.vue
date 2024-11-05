@@ -1,22 +1,9 @@
-<template>
-  <BasicModal title="生成卡号" v-bind="$attrs" @ok="handleOk" @register="registerModal">
-    <a-form :model="form">
-      <a-form-item label="关联课程">
-        <SelectCourseOne v-model="form.course_id" :component="selectCourseProps" />
-      </a-form-item>
-      <a-form-item label="生成数量">
-        <a-input-number v-model="form.num" allow-clear />
-      </a-form-item>
-    </a-form>
-  </BasicModal>
-</template>
-
 <script setup lang="ts">
+import type { BasicColumn } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
 import { jsonToSheetXlsx } from '@cps/excel'
-import type { BasicColumn } from '@cps/ma-crud/types'
 import { BasicModal, useModalInner } from '@cps/modal'
-import { useApi } from '@/api'
 
 const emit = defineEmits(['success', 'register'])
 const selectCourseProps: BasicColumn['component'] = {
@@ -51,6 +38,19 @@ async function handleOk() {
   emit('success')
 }
 </script>
+
+<template>
+  <BasicModal title="生成卡号" v-bind="$attrs" @ok="handleOk" @register="registerModal">
+    <a-form :model="form">
+      <a-form-item label="关联课程">
+        <SelectCourseOne v-model="form.course_id" :component="selectCourseProps" />
+      </a-form-item>
+      <a-form-item label="生成数量">
+        <a-input-number v-model="form.num" allow-clear />
+      </a-form-item>
+    </a-form>
+  </BasicModal>
+</template>
 
 <style scoped>
 

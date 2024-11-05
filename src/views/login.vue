@@ -7,9 +7,44 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup lang="ts">
+import { useUserStore } from '@/store'
+import { useRoute, useRouter } from 'vue-router'
+
+const router = useRouter()
+const route = useRoute()
+
+const loading = ref(false)
+const form = reactive({ username: '', password: '' })
+
+const userStore = useUserStore()
+
+const redirect = route.query.redirect ? route.query.redirect : '/'
+
+async function handleSubmit({ values, errors }) {
+  if (loading.value)
+    return
+
+  loading.value = true
+  if (!errors) {
+    const result = await userStore.login(form)
+    if (!result) {
+      loading.value = false
+      return
+    }
+    await router.push(redirect as string)
+  }
+  loading.value = false
+}
+</script>
+
+<script lang="ts">
+export default { name: 'Login' }
+</script>
+
 <template>
   <div class="login-container bg-gray-200">
-    <div class="login-width mx-auto flex h-full items-center justify-between">
+    <div class="login-width mx-auto h-full flex items-center justify-between">
       <div class="left-panel mx-auto hidden w-6/12 rounded-l bg-blue-50 px-5 md:block">
         <div class="logo">
           <img src="/logo.svg" width="45" alt=""><span>HGYKAdmin</span>
@@ -72,41 +107,6 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { useRoute, useRouter } from 'vue-router'
-import { useUserStore } from '@/store'
-
-const router = useRouter()
-const route = useRoute()
-
-const loading = ref(false)
-const form = reactive({ username: '', password: '' })
-
-const userStore = useUserStore()
-
-const redirect = route.query.redirect ? route.query.redirect : '/'
-
-const handleSubmit = async ({ values, errors }) => {
-  if (loading.value)
-    return
-
-  loading.value = true
-  if (!errors) {
-    const result = await userStore.login(form)
-    if (!result) {
-      loading.value = false
-      return
-    }
-    await router.push(redirect as string)
-  }
-  loading.value = false
-}
-</script>
-
-<script lang="ts">
-export default { name: 'Login' }
-</script>
 
 <style scoped lang="less">
 .login-container {

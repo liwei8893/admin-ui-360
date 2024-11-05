@@ -1,12 +1,12 @@
 <script lang="tsx" setup>
-import { useModal, useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import BasicModal from '@cps/modal/src/BasicModal.vue'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { Message } from '@arco-design/web-vue'
-import { formatToMinuteSecond } from '@/utils'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
+import { formatToMinuteSecond } from '@/utils'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal, useModalInner } from '@cps/modal'
+import BasicModal from '@cps/modal/src/BasicModal.vue'
 
 const dictStore = useDictStore()
 const [registerVideoPreviewModal, { openModal: openVideoPreviewModal }] = useModal()

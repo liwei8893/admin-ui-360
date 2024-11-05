@@ -1,43 +1,8 @@
-<template>
-  <div class="ma-content-block">
-    <div class="p-2">
-      <a-button type="outline" size="mini" @click="onBack">
-        返回
-      </a-button>
-    </div>
-    <div class="md:flex">
-      <div class="h-[80vh] flex-1">
-        <MaChart v-if="isInit" :option="chartOptions" @click="onClick" />
-      </div>
-      <div class="flex h-[80vh] shrink-0 flex-col items-center overflow-scroll pb-4">
-        <div class="flex font-bold">
-          <div class="w-[120px]">
-            地域
-          </div>
-          <div class="w-[80px]">
-            用户数
-          </div>
-          <div class="w-[80px]">
-            占比
-          </div>
-        </div>
-        <div v-for="(item, index) in mapData" :key="index" class="flex">
-          <div class="w-[120px]">
-            {{ item.name }}
-          </div>
-          <span class="w-[80px]">{{ item.value }}</span>
-          <span class="w-[80px]">{{ `${item.rate}%` }}</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
+import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
 import { useFetch } from '@vueuse/core'
 import * as echarts from 'echarts/core'
-import { useApi } from '@/api'
 
 interface ArealItem {
   id: number
@@ -182,6 +147,41 @@ function onBack() {
 <script lang="ts">
 export default { name: 'ArealDistribution' }
 </script>
+
+<template>
+  <div class="ma-content-block">
+    <div class="p-2">
+      <a-button type="outline" size="mini" @click="onBack">
+        返回
+      </a-button>
+    </div>
+    <div class="md:flex">
+      <div class="h-[80vh] flex-1">
+        <MaChart v-if="isInit" :option="chartOptions" @click="onClick" />
+      </div>
+      <div class="h-[80vh] flex shrink-0 flex-col items-center overflow-scroll pb-4">
+        <div class="flex font-bold">
+          <div class="w-[120px]">
+            地域
+          </div>
+          <div class="w-[80px]">
+            用户数
+          </div>
+          <div class="w-[80px]">
+            占比
+          </div>
+        </div>
+        <div v-for="(item, index) in mapData" :key="index" class="flex">
+          <div class="w-[120px]">
+            {{ item.name }}
+          </div>
+          <span class="w-[80px]">{{ item.value }}</span>
+          <span class="w-[80px]">{{ `${item.rate}%` }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
 
 <style scoped>
 

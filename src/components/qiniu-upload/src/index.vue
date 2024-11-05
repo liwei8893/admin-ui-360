@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { Message } from '@arco-design/web-vue'
 import type { FileItem } from '@arco-design/web-vue'
-import { useQiniuUpload } from '@cps/qiniu-upload'
 import { buildUUID } from '@/utils'
+import { Message } from '@arco-design/web-vue'
+import { useQiniuUpload } from '@cps/qiniu-upload'
 
 const props = defineProps({
   multiple: { type: Boolean, default: true },

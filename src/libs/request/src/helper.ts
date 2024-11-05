@@ -21,7 +21,7 @@ export function joinTimestamp(join: boolean, restful = false): string | object {
 /**
  * @description: Format request parameter time
  */
-export const formatRequestDate = (params: Recordable) => {
+export function formatRequestDate(params: Recordable) {
   if (!isObject(params))
     return
 
@@ -46,7 +46,7 @@ export const formatRequestDate = (params: Recordable) => {
   }
 }
 
-export const handleRequestData = (params: Recordable) => {
+export function handleRequestData(params: Recordable) {
   params = Object.fromEntries(Object.entries(params).filter(([_, v]) => v))
   return params
 }

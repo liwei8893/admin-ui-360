@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useDictStore } from '@/store'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
 import { dateUtil, formatToDateTime } from '@/utils'
 
 defineOptions({ name: 'order:list' })

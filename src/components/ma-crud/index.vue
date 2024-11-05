@@ -8,23 +8,23 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { isFunction } from 'lodash-es'
-import { VideoPreview } from '@cps/basic'
-import { useModal } from '@cps/modal'
-
-import { Message } from '@arco-design/web-vue'
-import MaSearch from './components/search.vue'
-import MaForm from './components/form.vue'
-import MaSetting from './components/setting.vue'
-import MaImport from './components/import.vue'
-import MaColumn from './components/column.vue'
-import checkAuth from '@/directives/auth/auth'
+import globalColumn from '@/config/column.ts'
 import config from '@/config/crud'
+import checkAuth from '@/directives/auth/auth'
+
+import { useTimeoutFn } from '@/libs/use'
+import { isArray, isMobile } from '@/utils'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
-import { isArray, isMobile } from '@/utils'
-import { useTimeoutFn } from '@/libs/use'
-import globalColumn from '@/config/column.ts'
+import { Message } from '@arco-design/web-vue'
+import { VideoPreview } from '@cps/basic'
+import { useModal } from '@cps/modal'
+import { isFunction } from 'lodash-es'
+import MaColumn from './components/column.vue'
+import MaForm from './components/form.vue'
+import MaImport from './components/import.vue'
+import MaSearch from './components/search.vue'
+import MaSetting from './components/setting.vue'
 
 const settingProps = defineProps({
   // 表格数据
@@ -913,13 +913,15 @@ defineExpose({
 
 <style scoped>
 .__search-panel {
-  transition: display 1s; overflow: hidden; width: 100%;
+  transition: display 1s;
+  overflow: hidden;
+  width: 100%;
 }
 
 ._crud-footer {
   z-index: 10;
 }
-._crud-content :deep(.arco-table-body){
-height: v-bind(tableHeight);
+._crud-content :deep(.arco-table-body) {
+  height: v-bind(tableHeight);
 }
 </style>

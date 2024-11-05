@@ -1,14 +1,7 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useDictStore } from '@/store'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
 
 const crudRef = ref()
 
@@ -150,7 +143,8 @@ const columns = reactive<BasicColumn[]>([
         {
           title: '全部',
           key: '0',
-        }, {
+        },
+        {
           title: '超级会员',
           key: '2',
         },
@@ -165,6 +159,13 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'sta:orderAdd' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>
 
 <style scoped>
 

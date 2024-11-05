@@ -6,7 +6,7 @@ export interface UserScoreChangeParams {
   score: number
   channel: string
 }
-export const change = (data: UserScoreChangeParams) => {
+export function change(data: UserScoreChangeParams) {
   return request.post({
     url: 'users/score/change',
     data,

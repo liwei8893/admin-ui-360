@@ -7,6 +7,159 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup>
+import commonApi from '@/api/common'
+import generate from '@/api/setting/generate'
+
+import dataMaintain from '@/api/system/dataMaintain'
+import { dictType } from '@/api/system/dict'
+import menuApi from '@/api/system/menu'
+import roleApi from '@/api/system/role'
+import { Message } from '@arco-design/web-vue'
+import { ref } from 'vue'
+// 接口导入
+import * as vars from '../js/vars.js'
+import SettingComponent from './settingComponent.vue'
+
+// 导入变量
+
+const record = ref({})
+const loading = ref(true)
+const visible = ref(false)
+const activeTab = ref('base_config')
+const settingComponentRef = ref()
+
+const notNeedSettingComponents = ref([
+  'text',
+  'password',
+  'textarea',
+  'formGroup',
+  'inputTag',
+  'mention',
+  'rate',
+  'userInfo',
+])
+
+const form = ref({
+  generate_menus: ['save', 'update', 'read', 'delete', 'recycle', 'changeStatus', 'numberOperation', 'import', 'export'],
+  columns: [],
+})
+
+const formRef = ref()
+
+// form扩展组
+const formOptions = ref({
+  relations: [],
+})
+// 菜单列表
+const menus = ref([])
+// 角色列表
+const roles = ref([])
+// 字典列表
+const dicts = ref([])
+// 模型列表
+const models = ref([])
+// 表列表
+const tables = ref([])
+// 模块信息
+const modules = ref([])
+
+async function open(id) {
+  visible.value = true
+  const response = await generate.readTable({ id })
+  record.value = response.data
+  init()
+  loading.value = false
+}
+
+function confrimSetting(name, value) {
+  form.value.columns.find((item, idx) => {
+    if (item.column_name == name)
+      form.value.columns[idx].options = value
+  })
+  Message.success('组件设置成功')
+}
+
+async function save(done) {
+  const validResult = await formRef.value.validate()
+  if (validResult) {
+    for (const i in validResult)
+      Message.error(validResult[i].message)
+
+    return false
+  }
+  form.value.options = formOptions.value
+  const response = await generate.update(form.value)
+  response.success && Message.success(response.message)
+  done(true)
+}
+
+// 新增关联定义
+function addRelation() {
+  formOptions.value.relations.push({
+    name: '',
+    type: 'hasOne',
+    model: '',
+    foreignKey: '',
+    localKey: '',
+    table: '',
+  })
+}
+
+// 删除关联定义
+const delRelation = idx => formOptions.value.relations.splice(idx, 1)
+
+function init() {
+  // 设置form数据
+  for (const name in record.value) {
+    if (name === 'generate_menus')
+      form.value[name] = record.value[name] ? record.value[name].split(',') : []
+    else
+      form.value[name] = record.value[name]
+  }
+
+  if (record.value.options && record.value.options.relations)
+    formOptions.value.relations = record.value.options.relations
+  else
+    formOptions.value.relations = []
+
+  // 请求表字段
+  generate.getTableColumns({ table_id: record.value.id }).then((res) => {
+    form.value.columns = []
+    res.data.map((item) => {
+      item.is_required = item.is_required === 2
+      item.is_insert = item.is_insert === 2
+      item.is_edit = item.is_edit === 2
+      item.is_list = item.is_list === 2
+      item.is_query = item.is_query === 2
+      item.is_sort = item.is_sort === 2
+      form.value.columns.push(item)
+    })
+  })
+  // 模块列表
+  commonApi.getModuleList().then(res => modules.value = res.data)
+  // 请求菜单列表
+  menuApi.tree({ onlyMenu: true }).then((res) => {
+    menus.value = res.data
+    menus.value.unshift({ id: 0, value: 0, label: '顶级菜单' })
+  })
+  // 请求角色列表
+  roleApi.getList().then(res => roles.value = res.data)
+  // 请求所有模型
+  generate.getModels().then(res => models.value = res.data)
+  // 请求所有数据表
+  dataMaintain.getPageList({ pageSize: 999 }).then(res => tables.value = res.data.items)
+  // 请求所有字典类型
+  dictType.getTypeList({ pageSize: 999 }).then(res => dicts.value = res.data.items)
+}
+
+defineExpose({ open })
+</script>
+
+<script>
+export default { name: 'setting:code:update' }
+</script>
+
 <template>
   <a-modal v-model:visible="visible" :on-before-ok="save" fullscreen unmount-on-close>
     <template #title>
@@ -73,7 +226,7 @@
                       :label="item.name"
                       :value="item.name"
                     >
-                      <div class="flex w-full justify-between">
+                      <div class="w-full flex justify-between">
                         <span>{{ item.name }}</span>
                         <span>{{ item.label }}</span>
                       </div>
@@ -232,7 +385,7 @@
                         :label="`${item.column_name} - ${item.column_comment}`"
                         :value="item.column_name"
                       >
-                        <div class="flex w-full justify-between">
+                        <div class="w-full flex justify-between">
                           <span>{{ item.column_name }}</span>
                           <span>{{ item.column_comment }}</span>
                         </div>
@@ -262,7 +415,7 @@
                         :label="`${item.column_name} - ${item.column_comment}`"
                         :value="item.column_name"
                       >
-                        <div class="flex w-full justify-between">
+                        <div class="w-full flex justify-between">
                           <span>{{ item.column_name }}</span>
                           <span>{{ item.column_comment }}</span>
                         </div>
@@ -292,7 +445,7 @@
                         :label="`${item.column_name} - ${item.column_comment}`"
                         :value="item.column_name"
                       >
-                        <div class="flex w-full justify-between">
+                        <div class="w-full flex justify-between">
                           <span>{{ item.column_name }}</span>
                           <span>{{ item.column_comment }}</span>
                         </div>
@@ -473,7 +626,7 @@
                         :label="`${item.column_name} - ${item.column_comment}`"
                         :value="item.column_name"
                       >
-                        <div class="flex w-full justify-between">
+                        <div class="w-full flex justify-between">
                           <span>{{ item.column_name }}</span>
                           <span>{{ item.column_comment }}</span>
                         </div>
@@ -505,7 +658,7 @@
                         :label="`${table.name} - ${table.comment}`"
                         :value="table.name"
                       >
-                        <div class="flex w-full justify-between">
+                        <div class="w-full flex justify-between">
                           <span>{{ table.name }}</span>
                           <span>{{ table.comment }}</span>
                         </div>
@@ -538,148 +691,6 @@
     <SettingComponent ref="settingComponentRef" @confrim="confrimSetting" />
   </a-modal>
 </template>
-
-<script setup>
-import { reactive, ref } from 'vue'
-import { Message } from '@arco-design/web-vue'
-
-// 接口导入
-import * as vars from '../js/vars.js'
-import SettingComponent from './settingComponent.vue'
-import generate from '@/api/setting/generate'
-import dataMaintain from '@/api/system/dataMaintain'
-import commonApi from '@/api/common'
-import menuApi from '@/api/system/menu'
-import roleApi from '@/api/system/role'
-import { dictType } from '@/api/system/dict'
-
-// 导入变量
-
-const record = ref({})
-const loading = ref(true)
-const visible = ref(false)
-const activeTab = ref('base_config')
-const settingComponentRef = ref()
-
-const notNeedSettingComponents = ref([
-  'text', 'password', 'textarea', 'formGroup', 'inputTag', 'mention', 'rate',
-  'userInfo',
-])
-
-const form = ref({
-  generate_menus: ['save', 'update', 'read', 'delete', 'recycle', 'changeStatus', 'numberOperation', 'import', 'export'],
-  columns: [],
-})
-
-const formRef = ref()
-
-// form扩展组
-const formOptions = ref({
-  relations: [],
-})
-// 菜单列表
-const menus = ref([])
-// 角色列表
-const roles = ref([])
-// 字典列表
-const dicts = ref([])
-// 模型列表
-const models = ref([])
-// 表列表
-const tables = ref([])
-// 模块信息
-const modules = ref([])
-
-const open = async (id) => {
-  visible.value = true
-  const response = await generate.readTable({ id })
-  record.value = response.data
-  init()
-  loading.value = false
-}
-
-const confrimSetting = (name, value) => {
-  form.value.columns.find((item, idx) => {
-    if (item.column_name == name)
-      form.value.columns[idx].options = value
-  })
-  Message.success('组件设置成功')
-}
-
-const save = async (done) => {
-  const validResult = await formRef.value.validate()
-  if (validResult) {
-    for (const i in validResult)
-      Message.error(validResult[i].message)
-
-    return false
-  }
-  form.value.options = formOptions.value
-  const response = await generate.update(form.value)
-  response.success && Message.success(response.message)
-  done(true)
-}
-
-// 新增关联定义
-const addRelation = () => {
-  formOptions.value.relations.push({
-    name: '', type: 'hasOne', model: '', foreignKey: '', localKey: '', table: '',
-  })
-}
-
-// 删除关联定义
-const delRelation = idx => formOptions.value.relations.splice(idx, 1)
-
-const init = () => {
-  // 设置form数据
-  for (const name in record.value) {
-    if (name === 'generate_menus')
-      form.value[name] = record.value[name] ? record.value[name].split(',') : []
-    else
-      form.value[name] = record.value[name]
-  }
-
-  if (record.value.options && record.value.options.relations)
-    formOptions.value.relations = record.value.options.relations
-  else
-    formOptions.value.relations = []
-
-  // 请求表字段
-  generate.getTableColumns({ table_id: record.value.id }).then((res) => {
-    form.value.columns = []
-    res.data.map((item) => {
-      item.is_required = item.is_required === 2
-      item.is_insert = item.is_insert === 2
-      item.is_edit = item.is_edit === 2
-      item.is_list = item.is_list === 2
-      item.is_query = item.is_query === 2
-      item.is_sort = item.is_sort === 2
-      form.value.columns.push(item)
-    })
-  })
-  // 模块列表
-  commonApi.getModuleList().then(res => modules.value = res.data)
-  // 请求菜单列表
-  menuApi.tree({ onlyMenu: true }).then((res) => {
-    menus.value = res.data
-    menus.value.unshift({ id: 0, value: 0, label: '顶级菜单' })
-  })
-  // 请求角色列表
-  roleApi.getList().then(res => roles.value = res.data)
-  // 请求所有模型
-  generate.getModels().then(res => models.value = res.data)
-  // 请求所有数据表
-  dataMaintain.getPageList({ pageSize: 999 }).then(res => tables.value = res.data.items)
-  // 请求所有字典类型
-  dictType.getTypeList({ pageSize: 999 }).then(res => dicts.value = res.data.items)
-}
-
-defineExpose({ open })
-</script>
-
-<script>
-export default { name: 'setting:code:update' }
-</script>
 
 <style scoped>
 :deep(.arco-select-option-content) {

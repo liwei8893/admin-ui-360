@@ -28,18 +28,15 @@ export const PeriodColumns: Readonly<BasicColumn[]> = [{
   customRender: ({ record }) => {
     return record.course_basis.title
   },
-},
-{
+}, {
   dataIndex: 'title',
   title: '章节名称',
   search: true,
   width: 130,
-},
-{
+}, {
   dataIndex: 'real_hits',
   title: '点击量',
   formType: 'input',
   search: true,
   width: 130,
-},
-]
+}]

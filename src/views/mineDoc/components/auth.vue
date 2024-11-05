@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import doc from '@/api/doc'
+import { useAppStore, useDocStore } from '@/store'
 import { nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAppStore, useDocStore } from '@/store'
-import doc from '@/api/doc'
 
 const appStore = useAppStore()
 const docStore = useDocStore()
@@ -20,7 +20,7 @@ const route = useRoute()
 const form = ref({ app_id: '', app_secret: '' })
 const formRef = ref()
 
-const submit = ({ values, errors }) => {
+function submit({ values, errors }) {
   if (errors)
     return false
   formRef.value.validate().then(() => {
@@ -28,7 +28,7 @@ const submit = ({ values, errors }) => {
   })
 }
 
-const docAuth = (data) => {
+function docAuth(data) {
   doc.login(data).then((res) => {
     if (res.success && res.code == 200) {
       docStore.appId = data.app_id
@@ -50,11 +50,11 @@ if (route.query.app_id && route.query.app_secret) {
 
 <template>
   <div
-    class="auth-container flex justify-center items-center"
+    class="auth-container flex items-center justify-center"
     :style="`background-color: ${appStore.mode == 'light' ? '#ebedf1' : '#242424'}`"
   >
     <div class="auth-panel">
-      <div class="flex text-2xl justify-center mt-5 title">
+      <div class="title mt-5 flex justify-center text-2xl">
         <img src="/logo.svg" width="56" class="mr-2">
         <div class="mt-0.5">
           Api Document
@@ -95,7 +95,8 @@ if (route.query.app_id && route.query.app_secret) {
   width: 380px;
   background: var(--color-bg-2);
   backdrop-filter: blur(10px);
-  height: 355px; border-radius: 6px;
+  height: 355px;
+  border-radius: 6px;
   padding: 10px;
   box-shadow: 0 0 5px var(--color-fill-4);
 }

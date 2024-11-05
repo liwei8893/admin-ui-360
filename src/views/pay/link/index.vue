@@ -1,24 +1,10 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #operationBeforeExtend="{ record }">
-        <a-link @click="openConfigModal(record)">
-          配置
-        </a-link>
-      </template>
-    </MaCrud>
-    <ConfigModal @register="registerModal" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import ConfigModal from '@/views/pay/link/configModal.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useModal } from '@cps/modal'
-import ConfigModal from '@/views/pay/link/configModal.vue'
-import { useDictStore } from '@/store'
-import { useApi } from '@/api'
 
 const { payLink } = useApi.pay
 const crudRef = ref<InstanceType<typeof MaCrud>>()
@@ -203,3 +189,17 @@ function openConfigModal(data) {
 <script lang="tsx">
 export default { name: 'pay:link' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationBeforeExtend="{ record }">
+        <a-link @click="openConfigModal(record)">
+          配置
+        </a-link>
+      </template>
+    </MaCrud>
+    <ConfigModal @register="registerModal" />
+  </div>
+</template>

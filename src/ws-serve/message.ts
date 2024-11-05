@@ -1,5 +1,5 @@
-import Wsocket from '@/utils/Wsocket'
 import tool from '@/utils/tool'
+import Wsocket from '@/utils/Wsocket'
 
 class Message {
   ws
@@ -10,7 +10,8 @@ class Message {
 
   constructor() {
     this.ws = new Wsocket(
-      `${import.meta.env.VITE_APP_WS_URL}?token=${tool.local.get('token')}`, {
+      `${import.meta.env.VITE_APP_WS_URL}?token=${tool.local.get('token')}`,
+      {
         // eslint-disable-next-line no-console
         onOpen: (_) => { console.log('已成功连接到消息服务器...') },
         onError: (_) => {

@@ -1,19 +1,12 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import { auth } from '@/utils/common'
+import { Message } from '@arco-design/web-vue'
 
 const crudRef = ref()
 
-const onUpdateSort = async (record) => {
+async function onUpdateSort(record) {
   const res = await useApi.score.shop.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
 }
@@ -286,3 +279,10 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'score:shop' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>

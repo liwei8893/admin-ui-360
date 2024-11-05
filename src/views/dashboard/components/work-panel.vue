@@ -9,7 +9,7 @@ defineOptions({ name: 'WorkPanel' })
 </template>
 
 <style scoped>
-.tabs :deep(.arco-tabs-content){
+.tabs :deep(.arco-tabs-content) {
   padding-top: 0;
 }
 </style>

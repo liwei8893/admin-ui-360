@@ -1,5 +1,5 @@
 // 分页响应字段结构定义
-const pageStructure = (res) => {
+function pageStructure(res) {
   return {
     rows: res.data.items, // 分析行数据字段结构
     pageInfo: res.data.pageInfo, // 分析总数字段结构
@@ -8,7 +8,7 @@ const pageStructure = (res) => {
   }
 }
 // 无分页响应字段结构定义
-const noPageStructure = (res) => {
+function noPageStructure(res) {
   return {
     rows: res.data, // 分析行数据字段结构
     message: res.message, // 分析描述字段结构

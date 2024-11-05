@@ -1,32 +1,32 @@
-import { createApp } from 'vue'
+import * as maIcons from '@/assets/ma-icons'
+import globalComponents from '@/components'
+import i18n from '@/i18n'
+
+import { initPackages } from '@/libs/init'
+import * as common from '@/utils/common'
+import tool from '@/utils/tool'
 import ArcoVue from '@arco-design/web-vue'
 import ArcoVueIcon from '@arco-design/web-vue/es/icon'
-
-// import globalComponents from '@/components'
+import { createApp } from 'vue'
 import packageJson from '../package.json'
 import App from './App.vue'
-import router from './router'
-import pinia from './store'
+
 import directives from './directives'
-import i18n from '@/i18n'
-import { initPackages } from '@/libs/init'
+
+import router from './router'
+
+import pinia from './store'
 
 // 官方样式
 import '@arco-design/web-vue/dist/arco.css'
-
 // MineAdmin样式
 // import '@arco-themes/vue-mine-admin/index.less'
 import './style/skin.less'
 
 // import './style/index.css'
 import './style/global.less'
-
 import '@unocss/reset/tailwind-compat.css'
 import 'virtual:uno.css'
-
-import * as maIcons from '@/assets/ma-icons'
-import tool from '@/utils/tool'
-import * as common from '@/utils/common'
 
 async function bootstrap() {
   const app = createApp(App)
@@ -38,6 +38,7 @@ async function bootstrap() {
 
   app.use(ArcoVue, {})
   app.use(ArcoVueIcon)
+  app.use(globalComponents)
   app.use(router)
   app.use(i18n)
   app.use(directives)

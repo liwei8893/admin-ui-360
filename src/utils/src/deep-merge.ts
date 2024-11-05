@@ -1,6 +1,6 @@
 import { isObject } from './is'
 
-export const deepMerge = <T = any>(src: any = {}, target: any = {}): T => {
+export function deepMerge<T = any>(src: any = {}, target: any = {}): T {
   let key: string
   for (key in target) {
     src[key] = isObject(src[key])

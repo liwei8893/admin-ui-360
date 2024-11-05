@@ -8,15 +8,14 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import generate from '@/api/setting/generate'
+import tool from '@/utils/tool'
 import { Message } from '@arco-design/web-vue'
 
+import { reactive, ref } from 'vue'
+import EditInfo from './components/editInfo.vue'
 import LoadTable from './components/loadTable.vue'
 import Preview from './components/preview.vue'
-import EditInfo from './components/editInfo.vue'
-import tool from '@/utils/tool'
-import generate from '@/api/setting/generate'
 
 const crudRef = ref()
 const editRef = ref()
@@ -24,23 +23,21 @@ const previewRef = ref()
 const loadTableRef = ref()
 const selections = ref([])
 
-const router = useRouter()
-
 const types = [
   { label: '单表CRUD', value: 'single' },
   { label: '树表CRUD', value: 'tree' },
 ]
 
-const selectSuccess = (result) => {
+function selectSuccess(result) {
   result && crudRef.value.refresh()
 }
 
-const sync = async (id) => {
+async function sync(id) {
   const response = await generate.sync(id)
   response.success && Message.success(response.message)
 }
 
-const generateCode = async (ids) => {
+async function generateCode(ids) {
   Message.info('代码生成下载中，请稍后')
   const response = await generate.generateCode({ ids: ids.toString().split(',') })
   if (response.message && !response.success) {
@@ -52,7 +49,7 @@ const generateCode = async (ids) => {
   }
 }
 
-const batchGenerate = () => {
+function batchGenerate() {
   if (selections.value.length === 0) {
     Message.error('至少要选择一条数据')
     return
@@ -75,6 +72,10 @@ const crud = reactive({
     api: generate.deletes,
     auth: ['setting:code:delete'],
   },
+  beforeRequest: (params) => {
+    params.orderBy = 'id'
+    params.orderType = 'desc'
+  },
 })
 
 const columns = reactive([
@@ -96,7 +97,7 @@ export default { name: 'setting:code' }
 </script>
 
 <template>
-  <div class="ma-content-block lg:flex justify-between p-4">
+  <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :crud="crud" :columns="columns" @selection-change="selectionChange">
       <!-- 表格按钮后置扩展 -->

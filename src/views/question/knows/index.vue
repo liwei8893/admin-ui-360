@@ -1,20 +1,13 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import { auth } from '@/utils/common'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
 
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
-const onUpdateSort = async (record) => {
+async function onUpdateSort(record) {
   const res = await question.knows.update(record.id, { sort: record.sort })
   res.success && Message.success(res.message)
 }
@@ -121,15 +114,15 @@ const columns = reactive<BasicColumn[]>([
     width: 125,
     customRender: ({ record }) => {
       return (
-          <A-Input-Number
-              mode="button"
-              size="mini"
-              disabled={!isUpdateAuth}
-              v-model={record.sort}
-              onBlur={() => {
-                onUpdateSort(record)
-              }}
-          />
+        <A-Input-Number
+          mode="button"
+          size="mini"
+          disabled={!isUpdateAuth}
+          v-model={record.sort}
+          onBlur={() => {
+            onUpdateSort(record)
+          }}
+        />
       )
     },
   },
@@ -259,3 +252,10 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'question:knows' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>

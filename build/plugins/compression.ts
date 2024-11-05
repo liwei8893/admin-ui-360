@@ -1,5 +1,5 @@
-import compression from 'vite-plugin-compression'
 import type { PluginOption } from 'vite'
+import compression from 'vite-plugin-compression'
 
 export function createCompression(env: ViteEnv) {
   const { VITE_BUILD_COMPRESS } = env

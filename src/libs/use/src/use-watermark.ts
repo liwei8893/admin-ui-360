@@ -1,23 +1,21 @@
 import type { Ref } from 'vue'
 import {
+  addResizeListener,
+  isDefined,
+  removeResizeListener,
+  useRafThrottle,
+} from '@/utils'
+import {
   getCurrentInstance,
   onBeforeUnmount,
   ref,
   shallowRef,
   unref,
 } from 'vue'
-import {
-  addResizeListener,
-  isDefined,
-  removeResizeListener,
-  useRafThrottle,
-} from '@/utils'
 
 const domSymbol = Symbol('watermark-dom')
 
-export const useWatermark = (
-  appendEl: Ref<HTMLElement | null> = ref(document.body) as Ref<HTMLElement>,
-) => {
+export function useWatermark(appendEl: Ref<HTMLElement | null> = ref(document.body) as Ref<HTMLElement>) {
   const func = useRafThrottle(() => {
     const el = unref(appendEl)
     if (!el)

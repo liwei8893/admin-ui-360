@@ -1,11 +1,17 @@
 import * as banner from './banner'
-import * as informationType from './informationType'
 import * as information from './information'
-import * as wxMsg from './wxMsg'
+import * as informationType from './informationType'
 import * as lottery from './lottery'
 import * as lotteryPrize from './lotteryPrize'
 import * as lotteryUser from './lotteryUser'
+import * as wxMsg from './wxMsg'
 
 export const operation = {
-  banner, informationType, information, wxMsg, lottery, lotteryPrize, lotteryUser,
+  banner,
+  informationType,
+  information,
+  wxMsg,
+  lottery,
+  lotteryPrize,
+  lotteryUser,
 }

@@ -1,10 +1,10 @@
 import type { Ref } from 'vue'
 import { onBeforeUpdate, ref } from 'vue'
 
-export const useRefs = (): [
+export function useRefs(): [
   Ref<HTMLElement[]>,
   (index: number) => (el: HTMLElement) => void,
-] => {
+] {
   const refs = ref([]) as Ref<HTMLElement[]>
 
   onBeforeUpdate(() => {

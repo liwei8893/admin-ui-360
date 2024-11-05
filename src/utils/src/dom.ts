@@ -10,7 +10,7 @@ export interface ViewportOffsetResult {
   bottomIncludeBody: number
 }
 
-export const getBoundingClientRect = (element: Element): DOMRect | number => {
+export function getBoundingClientRect(element: Element): DOMRect | number {
   if (!element || !element.getBoundingClientRect)
     return 0
 
@@ -18,7 +18,7 @@ export const getBoundingClientRect = (element: Element): DOMRect | number => {
 }
 
 /* istanbul ignore next */
-export const hasClass = (el: Element, cls: string) => {
+export function hasClass(el: Element, cls: string) {
   if (!el || !cls)
     return false
   if (cls.includes(' '))
@@ -30,7 +30,7 @@ export const hasClass = (el: Element, cls: string) => {
 }
 
 /* istanbul ignore next */
-export const addClass = (el: Element, cls: string) => {
+export function addClass(el: Element, cls: string) {
   if (!el)
     return
   let curClass = el.className
@@ -50,11 +50,12 @@ export const addClass = (el: Element, cls: string) => {
     el.className = curClass
 }
 
-const trim = (string: string) =>
-  (string || '').replace(/^[\s\uFEFF]+|[\s\uFEFF]+$/g, '')
+function trim(string: string) {
+  return (string || '').replace(/^\s+|\s+$/g, '')
+}
 
 /* istanbul ignore next */
-export const removeClass = (el: Element, cls: string) => {
+export function removeClass(el: Element, cls: string) {
   if (!el || !cls)
     return
   const classes = cls.split(' ')
@@ -85,7 +86,7 @@ export const removeClass = (el: Element, cls: string) => {
  *
  * @description:
  */
-export const getViewportOffset = (element: Element): ViewportOffsetResult => {
+export function getViewportOffset(element: Element): ViewportOffsetResult {
   const doc = document.documentElement
 
   const docScrollLeft = doc.scrollLeft
@@ -125,7 +126,7 @@ export const getViewportOffset = (element: Element): ViewportOffsetResult => {
   }
 }
 
-export const hackCss = (attr: string, value: string) => {
+export function hackCss(attr: string, value: string) {
   const prefix: string[] = ['webkit', 'Moz', 'ms', 'OT']
 
   const styleObj: any = {}
@@ -139,31 +140,19 @@ export const hackCss = (attr: string, value: string) => {
 }
 /* istanbul ignore next */
 
-export const on = (
-  element: Element | HTMLElement | Document | Window,
-  event: string,
-  handler: EventListenerOrEventListenerObject,
-) => {
+export function on(element: Element | HTMLElement | Document | Window, event: string, handler: EventListenerOrEventListenerObject) {
   if (element && event && handler)
     element.addEventListener(event, handler, false)
 }
 /* istanbul ignore next */
 
-export const off = (
-  element: Element | HTMLElement | Document | Window,
-  event: string,
-  handler: AnyFunction<any>,
-) => {
+export function off(element: Element | HTMLElement | Document | Window, event: string, handler: AnyFunction<any>) {
   if (element && event && handler)
     element.removeEventListener(event, handler, false)
 }
 /* istanbul ignore next */
 
-export const once = (
-  el: HTMLElement,
-  event: string,
-  fn: EventListener,
-): void => {
+export function once(el: HTMLElement, event: string, fn: EventListener): void {
   const listener = function (this: any, ...args: unknown[]) {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     if (fn) { // @ts-expect-error
@@ -175,7 +164,7 @@ export const once = (
   on(el, event, listener)
 }
 
-export const useRafThrottle = <T extends FunctionArgs>(fn: T): T => {
+export function useRafThrottle<T extends FunctionArgs>(fn: T): T {
   let locked = false
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-expect-error

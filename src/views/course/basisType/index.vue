@@ -1,17 +1,11 @@
-<template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
-  </div>
-</template>
-
 <script setup lang="tsx">
-import { Message } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
+import { Message } from '@arco-design/web-vue'
 
 const crudRef = ref()
 
-const switchStatus = async (value, record) => {
+async function switchStatus(value, record) {
   const res = await useApi.course.basisType.changeStatus({ id: record.id, statusName: 'states', statusValue: value })
   res.success && Message.success(res.message)
 }
@@ -86,3 +80,9 @@ const columns = reactive<BasicColumn[]>([
 <script lang="tsx">
 export default { name: 'course:basisType' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" />
+  </div>
+</template>

@@ -1,4 +1,4 @@
-import type { CSSProperties, VNodeChild, ComputedRef } from 'vue'
+import type { ComputedRef, CSSProperties, VNodeChild } from 'vue'
 
 export interface DrawerInstance {
   setDrawerProps: (props: Partial<DrawerProps>) => void

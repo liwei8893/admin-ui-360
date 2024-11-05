@@ -1,25 +1,12 @@
-<template>
-  <BasicModal v-bind="$attrs" title="购买记录" @register="registerModal" @ok="handleOk">
-    <ma-crud ref="crudRef" v-model:selected-keys="selected" :crud="crud" :columns="columns">
-      <template #tableAfterButtons>
-        <a-button v-auth="['course:history:batchChangeGrade']" type="primary" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangeGrade">
-          更换购买年级
-        </a-button>
-      </template>
-    </ma-crud>
-    <ChangeGradeModal @register="registerChangeGradeModal" @success="onChangeGradeSuccess" />
-  </BasicModal>
-</template>
-
 <script lang="tsx" setup>
-import { Message } from '@arco-design/web-vue'
-import { useModal, useModalInner } from '@cps/modal'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import BasicModal from '@cps/modal/src/BasicModal.vue'
-import { formatToDateTime } from '@/utils'
-import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
+import { formatToDateTime } from '@/utils'
+import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
+import { Message } from '@arco-design/web-vue'
+import { useModal, useModalInner } from '@cps/modal'
+import BasicModal from '@cps/modal/src/BasicModal.vue'
 
 const emit = defineEmits(['success', 'register'])
 
@@ -198,5 +185,18 @@ function onChangeGradeSuccess() {
 <script lang="tsx">
 export default { name: 'BuyRecordModal' }
 </script>
+
+<template>
+  <BasicModal v-bind="$attrs" title="购买记录" @register="registerModal" @ok="handleOk">
+    <ma-crud ref="crudRef" v-model:selected-keys="selected" :crud="crud" :columns="columns">
+      <template #tableAfterButtons>
+        <a-button v-auth="['course:history:batchChangeGrade']" type="primary" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangeGrade">
+          更换购买年级
+        </a-button>
+      </template>
+    </ma-crud>
+    <ChangeGradeModal @register="registerChangeGradeModal" @success="onChangeGradeSuccess" />
+  </BasicModal>
+</template>
 
 <style scoped></style>

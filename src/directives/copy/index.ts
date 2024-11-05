@@ -1,7 +1,7 @@
-import useClipboard from 'vue-clipboard3'
 import { Message } from '@arco-design/web-vue'
+import useClipboard from 'vue-clipboard3'
 
-const copy = (el, binding) => {
+function copy(el, binding) {
   const { value } = binding
   el.addEventListener('click', async () => {
     if (value && value !== '') {

@@ -7,13 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div>
-    <a-page-header title="添加配置项" :show-back="false" />
-    <ma-form ref="formRef" v-model="form" :columns="columns" class="mt-7" @submit="submit" />
-  </div>
-</template>
-
 <script setup>
 import config from '@/api/setting/config'
 
@@ -31,11 +24,11 @@ const inputComponent = [
   { label: '富文本编辑器', value: 'editor' },
 ]
 
-const submit = async (data, done) => {
+async function submit(data, done) {
   if (data) {
     done(true)
     if (data.config_select_data) {
-      data.config_select_data = data.config_select_data.replace(/\r|\n|\s/g, '')
+      data.config_select_data = data.config_select_data.replace(/\s/g, '')
       data.config_select_data = data.config_select_data.replace(',]', ']')
       data.config_select_data = JSON.parse(data.config_select_data)
     }
@@ -102,6 +95,13 @@ const columns = reactive([
   },
 ])
 </script>
+
+<template>
+  <div>
+    <a-page-header title="添加配置项" :show-back="false" />
+    <ma-form ref="formRef" v-model="form" :columns="columns" class="mt-7" @submit="submit" />
+  </div>
+</template>
 
 <style scoped>
 :deep(.arco-page-header) {

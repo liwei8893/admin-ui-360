@@ -1,7 +1,7 @@
 import { generate, getRgbStr } from '@arco-design/color'
 import { defineStore } from 'pinia'
 
-const storeSetup = () => {
+function storeSetup() {
   const mode = ref<'dark' | 'light'>('light')
   const tag = ref<boolean>(true)
   const menuCollapse = ref<boolean>(false)
@@ -36,7 +36,7 @@ const storeSetup = () => {
     language.value = lang
   }
   const changeColor = (colorValue: string) => {
-    if (!/^#[0-9A-Za-z]{6}/.test(colorValue))
+    if (!/^#[0-9A-Z]{6}/i.test(colorValue))
       return
     color.value = colorValue
     const list = generate(color.value, { list: true, dark: mode.value === 'dark' })

@@ -1,11 +1,7 @@
 import type { Ref } from 'vue'
 import { computed, ref, unref } from 'vue'
 
-const pagination = <T = any>(
-  list: T[],
-  pageNo: number,
-  pageSize: number,
-): T[] => {
+function pagination<T = any>(list: T[], pageNo: number, pageSize: number): T[] {
   const offset = (pageNo - 1) * Number(pageSize)
   const ret
     = offset + Number(pageSize) >= list.length
@@ -14,7 +10,7 @@ const pagination = <T = any>(
   return ret
 }
 
-export const usePagination = <T = any>(list: Ref<T[]>, pageSize: number) => {
+export function usePagination<T = any>(list: Ref<T[]>, pageSize: number) {
   const currentPage = ref(1)
   const pageSizeRef = ref(pageSize)
 

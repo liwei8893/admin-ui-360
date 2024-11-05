@@ -7,6 +7,103 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
+<script setup lang="ts">
+import { isObject } from 'lodash-es'
+import jsonData from './lib/city.json'
+
+const props = defineProps({
+  modelValue: [Number, String, Object],
+  type: { type: String, default: 'select' },
+  mode: { type: String, default: 'name' },
+})
+
+const emit = defineEmits(['update:modelValue'])
+
+interface CityOption {
+  code: string
+  name: string
+  children?: CityOption[]
+}
+
+const val = ref<number | string | {
+  province?: string
+  city?: string
+  area?: string
+}>()
+const selectData = ref({ province: '', city: '', area: '' })
+const province = ref<CityOption[]>()
+const city = ref<CityOption[]>()
+const area = ref<CityOption[]>()
+
+if (props.type === 'select') {
+  province.value = jsonData.map((item) => {
+    return { code: item.code, name: item.name }
+  })
+}
+
+function provinceChange(val) {
+  jsonData.forEach((item) => {
+    if (props.mode === 'name' && val === item.name)
+      city.value = item.children
+
+    if (props.mode === 'code' && val === item.code)
+      city.value = item.children
+  })
+}
+
+function cityChange(val) {
+  city.value?.forEach((item) => {
+    if (props.mode === 'name' && val === item.name)
+      area.value = item.children
+
+    if (props.mode === 'code' && val === item.code)
+      area.value = item.children
+  })
+}
+
+function setSelectData() {
+  if (props.type === 'select') {
+    if (val.value && isObject(val.value)) {
+      selectData.value.province = val.value.province ? val.value.province : ''
+      selectData.value.city = val.value.city ? val.value.city : ''
+      selectData.value.area = val.value.area ? val.value.area : ''
+      selectData.value.province && provinceChange(selectData.value.province)
+      selectData.value.city && selectData.value.province && cityChange(selectData.value.city)
+    }
+  }
+}
+
+val.value = props.modelValue
+
+watch(
+  () => props.modelValue,
+  vl => () => {
+    val.value = vl
+    setSelectData()
+  },
+  { deep: true },
+)
+
+watch(
+  () => val.value,
+  vl => emit('update:modelValue', vl),
+)
+
+watch(
+  () => selectData.value,
+  vl => emit('update:modelValue', vl),
+  { deep: true },
+)
+
+setSelectData()
+</script>
+
+<script lang="ts">
+export default {
+  name: 'MaCityLinkage',
+}
+</script>
+
 <template>
   <a-cascader
     v-if="props.type === 'cascader'"
@@ -56,99 +153,3 @@
     />
   </a-space>
 </template>
-
-<script setup lang="ts">
-import { isObject } from 'lodash-es'
-import jsonData from './lib/city.json'
-const props = defineProps({
-  modelValue: [Number, String, Object],
-  type: { type: String, default: 'select' },
-  mode: { type: String, default: 'name' },
-})
-
-const emit = defineEmits(['update:modelValue'])
-
-interface CityOption {
-  code: string
-  name: string
-  children?: CityOption[]
-}
-
-const val = ref<number | string | {
-  province?: string
-  city?: string
-  area?: string
-}>()
-const selectData = ref({ province: '', city: '', area: '' })
-const province = ref<CityOption[]>()
-const city = ref<CityOption[]>()
-const area = ref<CityOption[]>()
-
-if (props.type === 'select') {
-  province.value = jsonData.map((item) => {
-    return { code: item.code, name: item.name }
-  })
-}
-
-const provinceChange = (val) => {
-  jsonData.forEach((item) => {
-    if (props.mode === 'name' && val === item.name)
-      city.value = item.children
-
-    if (props.mode === 'code' && val === item.code)
-      city.value = item.children
-  })
-}
-
-const cityChange = (val) => {
-  city.value?.forEach((item) => {
-    if (props.mode === 'name' && val === item.name)
-      area.value = item.children
-
-    if (props.mode === 'code' && val === item.code)
-      area.value = item.children
-  })
-}
-
-const setSelectData = () => {
-  if (props.type === 'select') {
-    if (val.value && isObject(val.value)) {
-      selectData.value.province = val.value.province ? val.value.province : ''
-      selectData.value.city = val.value.city ? val.value.city : ''
-      selectData.value.area = val.value.area ? val.value.area : ''
-      selectData.value.province && provinceChange(selectData.value.province)
-      selectData.value.city && selectData.value.province && cityChange(selectData.value.city)
-    }
-  }
-}
-
-val.value = props.modelValue
-
-watch(
-  () => props.modelValue,
-  vl => () => {
-    val.value = vl
-    setSelectData()
-  },
-  { deep: true },
-)
-
-watch(
-  () => val.value,
-  vl => emit('update:modelValue', vl),
-)
-
-watch(
-  () => selectData.value,
-  vl => emit('update:modelValue', vl),
-  { deep: true },
-)
-
-setSelectData()
-</script>
-
-<script lang="ts">
-export default {
-  name: 'MaCityLinkage',
-}
-</script>

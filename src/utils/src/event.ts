@@ -5,7 +5,7 @@ export type ResizableElement = CustomizedHTMLElement<{
   __ro__?: ResizeObserver
 }>
 
-const resizeHandler = (entries: ResizeObserverEntry[]) => {
+function resizeHandler(entries: ResizeObserverEntry[]) {
   for (const entry of entries) {
     const listeners
       = (entry.target as ResizableElement).__resizeListeners__ || []
@@ -17,10 +17,7 @@ const resizeHandler = (entries: ResizeObserverEntry[]) => {
   }
 }
 
-export const addResizeListener = (
-  element: ResizableElement,
-  fn: (...args: unknown[]) => unknown,
-) => {
+export function addResizeListener(element: ResizableElement, fn: (...args: unknown[]) => unknown) {
   if (!isClient || !element)
     return
   if (!element.__resizeListeners__) {
@@ -31,10 +28,7 @@ export const addResizeListener = (
   element.__resizeListeners__.push(fn)
 }
 
-export const removeResizeListener = (
-  element: ResizableElement,
-  fn: (...args: unknown[]) => unknown,
-) => {
+export function removeResizeListener(element: ResizableElement, fn: (...args: unknown[]) => unknown) {
   if (!element || !element.__resizeListeners__)
     return
   element.__resizeListeners__.splice(element.__resizeListeners__.indexOf(fn), 1)
@@ -42,7 +36,7 @@ export const removeResizeListener = (
     element.__ro__?.disconnect()
 }
 
-export const triggerWindowResize = () => {
+export function triggerWindowResize() {
   const event = document.createEvent('HTMLEvents')
   event.initEvent('resize', true, true)
   ;(event as any).eventType = 'message'

@@ -1,24 +1,11 @@
-<template>
-  <div v-show="$route.meta.type === 'I'" class="h-full w-full">
-    <iframe
-      v-for="item in iframeStore.iframes"
-      v-show="item.meta.url === $route.meta.url"
-      :key="item.name"
-      :src="item.meta.url"
-      frameborder="0"
-      class="h-full w-full"
-    />
-  </div>
-</template>
-
 <script setup>
-import { useRoute } from 'vue-router'
 import { useIframeStore } from '@/store'
+import { useRoute } from 'vue-router'
 
 const iframeStore = useIframeStore()
 const route = useRoute()
 
-const pushRoute = (r) => {
+function pushRoute(r) {
   if (r.meta.type === 'I')
     iframeStore.addIframe(r)
 }
@@ -33,3 +20,16 @@ watch(
 
 pushRoute(route)
 </script>
+
+<template>
+  <div v-show="$route.meta.type === 'I'" class="h-full w-full">
+    <iframe
+      v-for="item in iframeStore.iframes"
+      v-show="item.meta.url === $route.meta.url"
+      :key="item.name"
+      :src="item.meta.url"
+      frameborder="0"
+      class="h-full w-full"
+    />
+  </div>
+</template>

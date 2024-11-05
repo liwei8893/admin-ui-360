@@ -7,17 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <a-tooltip :content="t('sys.verifyCode.switch')">
-    <canvas
-      ref="verfiyCanvas"
-      class="canvas"
-      :width="props.options.width"
-      :height="props.options.height" @click="refresh"
-    />
-  </a-tooltip>
-</template>
-
 <script setup lang="ts">
 import { Message } from '@arco-design/web-vue'
 import { useI18n } from 'vue-i18n'
@@ -39,18 +28,18 @@ const { t } = useI18n()
 const codeText = ref('')
 const verfiyCanvas = ref()
 
-const randomNum = (min, max) => {
-  return parseInt(Math.random() * (max - min) + min)
+function randomNum(min, max) {
+  return Number.parseInt(Math.random() * (max - min) + min)
 }
 
-const randomColor = (min, max) => {
+function randomColor(min, max) {
   const r = randomNum(min, max)
   const g = randomNum(min, max)
   const b = randomNum(min, max)
   return `rgb(${r},${g},${b})`
 }
 
-const generateCode = () => {
+function generateCode() {
   codeText.value = ''
   const ctx = verfiyCanvas.value?.getContext('2d')
   ctx.fillStyle = randomColor(230, 255)
@@ -87,7 +76,7 @@ const generateCode = () => {
 
   return codeText
 }
-const checkResult = (verifyCode) => {
+function checkResult(verifyCode) {
   if (!verifyCode || verifyCode.length === 0) {
     Message.error(t('sys.verifyCode.notice'))
     return false
@@ -106,15 +95,26 @@ onMounted(() => {
   generateCode()
 })
 
-const refresh = () => {
+function refresh() {
   generateCode()
 }
 
 defineExpose({ checkResult, refresh })
 </script>
 
+<template>
+  <a-tooltip :content="t('sys.verifyCode.switch')">
+    <canvas
+      ref="verfiyCanvas"
+      class="canvas"
+      :width="props.options.width"
+      :height="props.options.height" @click="refresh"
+    />
+  </a-tooltip>
+</template>
+
 <style scoped lang="less">
-:deep(.arco-input-append){
+:deep(.arco-input-append) {
   padding: 0 !important;
 }
 .canvas {

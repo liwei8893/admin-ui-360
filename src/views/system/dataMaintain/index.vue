@@ -7,43 +7,10 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="ma-content-block lg:flex justify-between p-4">
-    <!-- CRUD 组件 -->
-    <ma-crud :crud="crud" :columns="columns" ref="crudRef" @selection-change="selectChange">
-      <!-- 表格操作按钮扩展 -->
-      <template #tableButtons>
-        <a-button @click="operate('optimize')" v-auth="['system:dataMaintain:optimize']">
-          <icon-tool /> 优化表
-        </a-button>
-
-        <a-button @click="operate('clear')" v-auth="['system:dataMaintain:fragment']">
-          <icon-experiment /> 清理碎片
-        </a-button>
-      </template>
-      <!-- 操作 -->
-      <template #operationCell="{ record }">
-        <a-link @click="tableStruct(record.name)">
-          <icon-eye /> 查看
-        </a-link>
-      </template>
-    </ma-crud>
-
-    <a-modal v-model:visible="visible" width="900px" :footer="false">
-      <template #title>表结构数据</template>
-      <ma-crud ref="tableRef" :crud="tableCrud" :columns="[
-        { title: '字段名称', dataIndex: 'column_name' },
-        { title: '字段类型', dataIndex: 'column_type' },
-        { title: '字段注释', dataIndex: 'column_comment' },
-      ]" />
-    </a-modal>
-  </div>
-</template>
-
 <script setup>
-import { ref, reactive } from 'vue'
 import dataMaintain from '@/api/system/dataMaintain'
 import { Message } from '@arco-design/web-vue'
+import { reactive, ref } from 'vue'
 
 const crudRef = ref()
 const tableRef = ref()
@@ -51,9 +18,9 @@ const selecteds = ref([])
 const currentTable = ref('')
 const visible = ref(false)
 
-const selectChange = (val) => selecteds.value = val
+const selectChange = val => selecteds.value = val
 
-const operate = async (op) => {
+async function operate(op) {
   if (selecteds.value.length === 0) {
     Message.error('至少要选择一条数据')
     return
@@ -70,7 +37,7 @@ const operate = async (op) => {
   response.success && Message.success(response.message)
 }
 
-const tableStruct = (name) => {
+function tableStruct(name) {
   tableCrud.requestParams.table = name
   visible.value = true
   tableRef.value.requestData()
@@ -104,13 +71,50 @@ const tableCrud = reactive(
     requestParams: {},
     autoRequest: false,
     showTools: false,
-  }
+  },
 )
 </script>
 
 <script>
 export default { name: 'system:dataMaintain' }
 </script>
+
+<template>
+  <div class="ma-content-block justify-between p-4 lg:flex">
+    <!-- CRUD 组件 -->
+    <ma-crud ref="crudRef" :crud="crud" :columns="columns" @selection-change="selectChange">
+      <!-- 表格操作按钮扩展 -->
+      <template #tableButtons>
+        <a-button v-auth="['system:dataMaintain:optimize']" @click="operate('optimize')">
+          <icon-tool /> 优化表
+        </a-button>
+
+        <a-button v-auth="['system:dataMaintain:fragment']" @click="operate('clear')">
+          <icon-experiment /> 清理碎片
+        </a-button>
+      </template>
+      <!-- 操作 -->
+      <template #operationCell="{ record }">
+        <a-link @click="tableStruct(record.name)">
+          <icon-eye /> 查看
+        </a-link>
+      </template>
+    </ma-crud>
+
+    <a-modal v-model:visible="visible" width="900px" :footer="false">
+      <template #title>
+        表结构数据
+      </template>
+      <ma-crud
+        ref="tableRef" :crud="tableCrud" :columns="[
+          { title: '字段名称', dataIndex: 'column_name' },
+          { title: '字段类型', dataIndex: 'column_type' },
+          { title: '字段注释', dataIndex: 'column_comment' },
+        ]"
+      />
+    </a-modal>
+  </div>
+</template>
 
 <style scoped>
 </style>

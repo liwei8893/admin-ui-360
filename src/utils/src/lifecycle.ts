@@ -1,6 +1,6 @@
-import { nextTick, onMounted, onActivated } from 'vue'
+import { nextTick, onActivated, onMounted } from 'vue'
 
-export const onMountedOrActivated = (hook: AnyFunction<any>) => {
+export function onMountedOrActivated(hook: AnyFunction<any>) {
   let mounted: boolean
 
   onMounted(() => {
@@ -17,4 +17,4 @@ export const onMountedOrActivated = (hook: AnyFunction<any>) => {
   })
 }
 
-export { tryOnUnmounted, tryOnMounted } from '@vueuse/core'
+export { tryOnMounted, tryOnUnmounted } from '@vueuse/core'

@@ -1,10 +1,10 @@
 <script lang="tsx" setup>
 import type { BasicComponentType } from '@cps/basic-select'
 import type { BasicColumn } from '@cps/ma-crud/types'
-import SelectTable from './SelectTable.vue'
-import { useDictStore } from '@/store'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
 import { deepMerge } from '@/utils'
+import SelectTable from './SelectTable.vue'
 
 const props = defineProps<{
   component?: BasicColumn['component']

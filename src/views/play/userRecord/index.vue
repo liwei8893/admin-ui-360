@@ -1,9 +1,9 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { useClipboard } from '@vueuse/core'
 import { useApi } from '@/api'
 import { isMobile } from '@/utils'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useClipboard } from '@vueuse/core'
 
 const { playUserRecord } = useApi.play
 const crudRef = ref<InstanceType<typeof MaCrud>>()

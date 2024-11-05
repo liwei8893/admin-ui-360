@@ -28,7 +28,7 @@ export interface BasicCrud {
   // 一行多少列
   searchLabelCols?: number
   // 是否显示边框
-  bordered?: { wrapper?: boolean; cell?: boolean }
+  bordered?: { wrapper?: boolean, cell?: boolean }
   // 是否开启拖拽排序
   dragSort?: boolean
   // 子节点为空隐藏节点按钮

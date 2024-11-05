@@ -7,31 +7,6 @@
  - @Author X.Mo<root@imoi.cn>
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
-<template>
-  <div class="flex flex-col w-full h-full">
-    <a-input-group class="mb-2 w-full" size="mini">
-      <a-input :placeholder="props?.searchPlaceholder" allow-clear @input="changeKeyword" @clear="resetData" />
-      <a-button @click="onChangeExpand">
-        {{ isExpand ? '折叠' : '展开' }}
-      </a-button>
-    </a-input-group>
-    <a-tree
-      ref="maTree"
-      v-model:selected-keys="selectedKeys"
-      block-node
-      :data="treeData"
-      class="h-full w-full"
-      :field-names="props.fieldNames"
-      v-bind="$attrs"
-      @select="handlerSelect"
-    >
-      <template v-if="props.icon" #icon>
-        <component :is="props.icon" />
-      </template>
-    </a-tree>
-  </div>
-</template>
-
 <script setup lang="ts">
 const props = defineProps({
   modelValue: { type: Array, default: () => ([]) },
@@ -62,19 +37,19 @@ watch(
   },
 )
 
-const onChangeExpand = () => {
+function onChangeExpand() {
   isExpand.value ? maTree.value.expandAll(false) : maTree.value.expandAll(true)
-  isExpand.value = !isExpand
+  isExpand.value = !isExpand.value
 }
 
-const handlerSelect = (item, data) => {
+function handlerSelect(item, data) {
   selectedKeys.value = [item]
   emit('click', ...[item, data])
 }
 
 const resetData = () => (treeData.value = props.modelValue)
 
-const changeKeyword = (keyword) => {
+function changeKeyword(keyword) {
   if (!keyword || keyword === '') {
     treeData.value = [...props.modelValue]
     return false
@@ -82,7 +57,7 @@ const changeKeyword = (keyword) => {
   treeData.value = searchNode(keyword)
 }
 
-const searchNode = (keyword) => {
+function searchNode(keyword) {
   const loop = (data) => {
     const tree: any[] = []
     data?.map((item) => {
@@ -109,6 +84,31 @@ export default {
   name: 'MaTreeSlider',
 }
 </script>
+
+<template>
+  <div class="h-full w-full flex flex-col">
+    <a-input-group class="mb-2 w-full" size="mini">
+      <a-input :placeholder="props?.searchPlaceholder" allow-clear @input="changeKeyword" @clear="resetData" />
+      <a-button @click="onChangeExpand">
+        {{ isExpand ? '折叠' : '展开' }}
+      </a-button>
+    </a-input-group>
+    <a-tree
+      ref="maTree"
+      v-model:selected-keys="selectedKeys"
+      block-node
+      :data="treeData"
+      class="h-full w-full"
+      :field-names="props.fieldNames"
+      v-bind="$attrs"
+      @select="handlerSelect"
+    >
+      <template v-if="props.icon" #icon>
+        <component :is="props.icon" />
+      </template>
+    </a-tree>
+  </div>
+</template>
 
 <style scoped lang="less">
 :deep(.arco-tree-node:hover) {
