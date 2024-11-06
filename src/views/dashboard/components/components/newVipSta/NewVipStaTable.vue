@@ -40,6 +40,12 @@ watch(() => platform, () => {
         dataIndex: item.key,
         children: [
           {
+            title: StaTimeClassEnum.d05,
+            dataIndex: `${item.key}.d05`,
+            align: 'center',
+            width: 70,
+          },
+          {
             title: StaTimeClassEnum.d1,
             dataIndex: `${item.key}.d1`,
             align: 'center',
@@ -60,6 +66,12 @@ watch(() => platform, () => {
           {
             title: StaTimeClassEnum.d4,
             dataIndex: `${item.key}.d4`,
+            align: 'center',
+            width: 70,
+          },
+          {
+            title: StaTimeClassEnum.d5,
+            dataIndex: `${item.key}.d5`,
             align: 'center',
             width: 70,
           },
