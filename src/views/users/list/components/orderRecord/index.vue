@@ -80,6 +80,7 @@ const crud = reactive<BasicCrud>({
     tableData.forEach((item) => {
       item.created_at = formatToDateTime(item.created_at)
       item.status = String(item.status)
+      item.real_year = Number(item.real_year)
     })
   },
   operationColumn: true,

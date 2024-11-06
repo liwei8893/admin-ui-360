@@ -26,6 +26,7 @@ const crud = reactive<BasicCrud>({
   afterRequest: (data) => {
     data.forEach((item) => {
       item.app = String(item.app)
+      item.real_year = Number(item.real_year)
     })
   },
   operationColumn: true,

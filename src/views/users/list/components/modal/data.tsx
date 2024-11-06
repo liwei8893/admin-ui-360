@@ -22,6 +22,11 @@ export const SignupCrud: Readonly<BasicCrud> = {
     params.pageSize = 20
     params.type = 1
   },
+  afterRequest: (data) => {
+    data.forEach((item) => {
+      item.real_year = Number(item.real_year)
+    })
+  },
   isDbClickEdit: false,
 }
 export const SignupColumns: Readonly<BasicColumn[]> = [
