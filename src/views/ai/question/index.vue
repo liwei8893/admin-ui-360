@@ -19,14 +19,14 @@ const editRef = ref <InstanceType<typeof AiQuestionEdit>>()
 function openAdd() {
   editRef.value?.openModal()
 }
-function editAction(record) {
+function editAction(record: Recordable) {
   editRef.value?.openModal(record)
 }
 function onModalSuccess() {
   crudRef.value?.refresh()
 }
 const isUpdateAuth = auth('ai:question:update')
-async function onUpdateSort(record) {
+async function onUpdateSort(record: Recordable) {
   const res = await aiQuestion.changeSort({ id: record.id, sort: record.sort })
   res.success && Message.success(res.message)
   await crudRef.value?.refresh()
@@ -179,7 +179,7 @@ const columns = reactive<BasicColumn[]>([
     dict: { url: 'ai/knowsClassify/tree', translation: true },
     width: 120,
     customRender: ({ record }) => {
-      return record.exam_classify?.name ?? ''
+      return record.knows_classify?.name ?? ''
     },
   },
   {
