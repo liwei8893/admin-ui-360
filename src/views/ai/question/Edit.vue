@@ -88,13 +88,12 @@ async function handleOk() {
   if (err)
     return
 
-  console.log(form.value)
   if (isUpdate.value) {
-    await useApi.question.exam.update(recordId.value, form.value)
+    await useApi.ai.aiQuestion.update(recordId.value, form.value)
     Message.success('更新成功!')
   }
   else {
-    await useApi.question.exam.save(form.value)
+    await useApi.ai.aiQuestion.save(form.value)
     Message.success('新增成功!')
   }
 
