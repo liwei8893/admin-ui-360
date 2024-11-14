@@ -45,7 +45,7 @@ const initForm = {
   status: '1',
 }
 
-const form = ref({ ...initForm })
+const form = ref<Recordable>({ ...initForm })
 const dictMap = reactive({
   ques_type: dictStore.getQuestionTypeDict,
   grade_id: dictStore.getGradeDict,
@@ -74,7 +74,7 @@ function openModal(data?: Recordable) {
   if (!data)
     return
 
-  const record = { ...data.record }
+  const record: Recordable = { ...data }
   recordId.value = record.id
   if (record.ques_option)
     record.ques_option = JSON.parse(record.ques_option)
