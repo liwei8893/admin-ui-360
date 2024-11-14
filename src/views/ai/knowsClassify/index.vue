@@ -1,12 +1,25 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
 import MaCrud from '@cps/ma-crud/index.vue'
 
 defineOptions({ name: 'ai:knowsClassify' })
 
 const { aiKnowsClassify } = useApi.ai
 const crudRef = ref<InstanceType<typeof MaCrud>>()
+
+const dictStore = useDictStore()
+const dictMap = reactive({
+  grade_id: dictStore.getGradeDict,
+  subject_id: dictStore.getSubjectDict,
+  status: dictStore.getStatusDict,
+  difficulty: [
+    { title: '易', key: 1 },
+    { title: '中', key: 2 },
+    { title: '难', key: 3 },
+  ],
+})
 
 const crud = reactive<BasicCrud>({
   rowSelection: {
@@ -28,8 +41,8 @@ const crud = reactive<BasicCrud>({
     const transitionStatus = (dataRes: any[]) => {
       dataRes.forEach((item) => {
         item.status = String(item.status)
-        item.grade = String(item.grade)
-        item.subject = String(item.subject)
+        item.grade = item.grade ? String(item.grade) : undefined
+        item.subject = item.subject ? String(item.subject) : undefined
         if (item.children && item.children.length > 0)
           transitionStatus(item.children)
       })
@@ -100,7 +113,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     dict: {
-      name: 'grade',
+      data: dictMap.grade_id,
       props: {
         label: 'title',
         value: 'key',
@@ -114,7 +127,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     dict: {
-      name: 'subject',
+      data: dictMap.subject_id,
       props: {
         label: 'title',
         value: 'key',
@@ -125,7 +138,14 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '考试占比',
     dataIndex: 'ratio',
-    formType: 'input-number',
+    formType: 'input',
+    search: false,
+  },
+  {
+    title: '难度',
+    dataIndex: 'difficulty',
+    formType: 'radio',
+    dict: { data: dictMap.difficulty, props: { label: 'title', value: 'key' }, translation: true },
     search: false,
   },
   {
@@ -134,7 +154,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'radio',
     search: true,
     dict: {
-      name: 'data_status',
+      data: dictMap.status,
       props: {
         label: 'title',
         value: 'key',
