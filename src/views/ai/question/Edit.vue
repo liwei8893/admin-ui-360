@@ -76,8 +76,6 @@ function openModal(data?: Recordable) {
 
   const record: Recordable = { ...data }
   recordId.value = record.id
-  if (record.ques_option)
-    record.ques_option = JSON.parse(record.ques_option)
 
   form.value = record
 }
