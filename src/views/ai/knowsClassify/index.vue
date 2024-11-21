@@ -80,9 +80,18 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
+    title: '层级',
+    dataIndex: 'layer',
+    formType: 'input-number',
+    search: false,
+    addDisplay: false,
+    editDisplay: false,
+  },
+  {
     title: '父ID',
     dataIndex: 'parent_id',
     formType: 'tree-select',
+    hide: true,
     dict: { url: 'ai/knowsClassify/tree' },
     editDefaultValue: (record) => {
       return record.parent_id === 0 ? undefined : record.parent_id
