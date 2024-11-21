@@ -26,6 +26,7 @@ function onModalSuccess() {
   crudRef.value?.refresh()
 }
 const isUpdateAuth = auth('ai:question:update')
+const isSaveAuth = auth('ai:question:save')
 async function onUpdateSort(record: Recordable) {
   const res = await aiQuestion.changeSort({ id: record.id, sort: record.sort })
   res.success && Message.success(res.message)
@@ -38,7 +39,7 @@ const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
   pk: 'id',
   operationColumn: true,
-  operationWidth: 160,
+  operationWidth: 200,
   viewLayoutSetting: {
     layout: 'auto',
     cols: 1,
@@ -306,6 +307,14 @@ const columns = reactive<BasicColumn[]>([
     showTime: true,
   },
 ])
+
+async function handleCopyQues(record: Recordable) {
+  const data = { ...record }
+  delete data.id
+  await useApi.ai.aiQuestion.save(record)
+  Message.success('复制成功!')
+  await crudRef.value?.refresh()
+}
 </script>
 
 <template>
@@ -314,7 +323,7 @@ const columns = reactive<BasicColumn[]>([
     <MaCrud ref="crudRef" :crud="crud" :columns="columns">
       <template #tableBeforeButtons>
         <a-button
-          v-auth="['question:exam:save']"
+          v-auth="['ai:question:save']"
           type="primary"
           class="mt-2 w-full lg:mt-0 lg:w-auto"
           @click="openAdd"
@@ -324,8 +333,13 @@ const columns = reactive<BasicColumn[]>([
         </a-button>
       </template>
       <template #operationBeforeExtend="{ record }">
+        <a-popconfirm v-if="isSaveAuth" content="确定要复制该条数据吗?" position="bottom" @ok="handleCopyQues(record)">
+          <a-link type="primary">
+            <icon-copy /> 复制
+          </a-link>
+        </a-popconfirm>
         <a-link
-          v-auth="['question:exam:update']"
+          v-auth="['ai:question:update']"
           type="primary"
           @click="editAction(record)"
         >
