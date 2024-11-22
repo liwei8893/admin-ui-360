@@ -73,7 +73,8 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     addDisplay: false,
     editDisplay: false,
-    hide: true,
+    hide: false,
+    width: 170,
     rules: {
       required: true,
       message: '请输入主键',
@@ -83,8 +84,7 @@ const columns = reactive<BasicColumn[]>([
     title: '父ID',
     dataIndex: 'parent_id',
     formType: 'tree-select',
-    hide: false,
-    width: 170,
+    hide: true,
     dict: { url: 'ai/knowsClassify/tree' },
     editDefaultValue: (record) => {
       return record.parent_id === 0 ? undefined : record.parent_id
