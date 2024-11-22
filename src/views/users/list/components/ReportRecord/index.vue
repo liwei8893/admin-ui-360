@@ -75,6 +75,16 @@ const columns = reactive<BasicColumn[]>([
     hide: true,
   },
   {
+    title: '知识点名称',
+    dataIndex: 'knows_name',
+    formType: 'input',
+    hide: false,
+    width: 130,
+    customRender: ({ record }) => {
+      return record.knows_name?.join(',') ?? ''
+    },
+  },
+  {
     title: '难度',
     dataIndex: 'difficulty',
     formType: 'select',
