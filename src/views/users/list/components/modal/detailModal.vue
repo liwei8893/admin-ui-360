@@ -4,6 +4,7 @@ import type { Ref } from 'vue'
 import { BasicDrawer, useDrawerInner } from '@/components/drawer'
 import { isMobile } from '@/utils'
 import { auth } from '@/utils/common'
+import ReportRecord from '@/views/users/list/components/ReportRecord/index.vue'
 import CourseRecord from '../courseRecord/index.vue'
 import ExamRecord from '../examRecord/index.vue'
 import OrderRecord from '../orderRecord/index.vue'
@@ -56,6 +57,9 @@ export default { name: 'DetailModal' }
       </a-tab-pane>
       <a-tab-pane v-if="auth('users:userRemark:index')" key="5" title="学员备注">
         <UserRemark v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
+      </a-tab-pane>
+      <a-tab-pane key="6" title="评测报告">
+        <ReportRecord v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
       </a-tab-pane>
     </a-tabs>
   </BasicDrawer>

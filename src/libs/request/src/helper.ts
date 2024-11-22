@@ -47,6 +47,8 @@ export function formatRequestDate(params: Recordable) {
 }
 
 export function handleRequestData(params: Recordable) {
-  params = Object.fromEntries(Object.entries(params).filter(([_, v]) => v))
+  params = Object.fromEntries(Object.entries(params).filter(([_, v]) => {
+    return v !== undefined && v !== null && v !== ''
+  }))
   return params
 }
