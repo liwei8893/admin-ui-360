@@ -288,6 +288,15 @@ const columns = reactive<BasicColumn[]>([
 async function handleCopyQues(record: Recordable) {
   const data = { ...record }
   delete data.id
+  if (data.ques_option)
+    data.ques_option = JSON.parse(record.ques_option)
+
+  if (data.ques_analysis)
+    data.ques_analysis = unescape(record.ques_analysis)
+
+  if (data.tags.length)
+    data.tag = record.tags.map(item => item.id)
+
   await question.list.save(data)
   Message.success('复制成功!')
   await crudRef.value?.refresh()
