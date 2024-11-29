@@ -288,7 +288,7 @@ const columns = reactive<BasicColumn[]>([
 async function handleCopyQues(record: Recordable) {
   const data = { ...record }
   delete data.id
-  await question.list.save(record)
+  await question.list.save(data)
   Message.success('复制成功!')
   await crudRef.value?.refresh()
 }
