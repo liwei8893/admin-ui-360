@@ -188,6 +188,7 @@ export default {
   importExcel(url, data: RequestUploadFileOptions) {
     return http.uploadFile<RequestResult>({
       url,
+      timeout: 6 * 60 * 1000,
     }, data)
   },
 
