@@ -30,7 +30,7 @@ function editAction(record) {
   openModal(true, { record })
 }
 function onModalSuccess() {
-  crudRef.value.refresh()
+  crudRef.value?.refresh()
 }
 
 const crud = reactive<BasicCrud>({
@@ -40,7 +40,7 @@ const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
   pk: 'id',
   operationColumn: true,
-  operationWidth: 160,
+  operationWidth: 200,
   viewLayoutSetting: {
     layout: 'auto',
     cols: 1,
@@ -79,6 +79,8 @@ const crud = reactive<BasicCrud>({
   },
 })
 const isUpdateAuth = auth('question:list:update')
+const isSaveAuth = auth('question:list:save')
+
 const columns = reactive<BasicColumn[]>([
   {
     title: '试题ID',
@@ -282,6 +284,14 @@ const columns = reactive<BasicColumn[]>([
     hide: true,
   },
 ])
+
+async function handleCopyQues(record: Recordable) {
+  const data = { ...record }
+  delete data.id
+  await question.list.save(record)
+  Message.success('复制成功!')
+  await crudRef.value?.refresh()
+}
 </script>
 
 <template>
@@ -300,6 +310,11 @@ const columns = reactive<BasicColumn[]>([
         </a-button>
       </template>
       <template #operationBeforeExtend="{ record }">
+        <a-popconfirm v-if="isSaveAuth" content="确定要复制该条数据吗?" position="bottom" @ok="handleCopyQues(record)">
+          <a-link type="primary">
+            <icon-copy /> 复制
+          </a-link>
+        </a-popconfirm>
         <a-link
           v-auth="['question:list:update']"
           type="primary"
