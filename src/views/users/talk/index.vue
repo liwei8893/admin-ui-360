@@ -2,6 +2,8 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { formatToDateTime } from '@/utils'
+import DetailModal from '@/views/users/sun/components/DetailModal.vue'
+import TeacherCommentModal from '@/views/users/talk/components/TeacherCommentModal.vue'
 import { Message } from '@arco-design/web-vue'
 import VideoPreview from '@cps/basic/src/VideoPreview.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
@@ -11,17 +13,19 @@ const { talk } = useApi.course
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
 const [registerModal, { openModal }] = useModal()
+const [registerDetailModal, { openModal: openDetailModal }] = useModal()
+
 async function onPass(record) {
   const params = { status: 1 }
   await talk.update(record.id, params)
   Message.success('操作成功')
-  crudRef.value.refresh()
+  await crudRef.value?.refresh()
 }
 async function onReject(record) {
   const params = { status: 0 }
   await talk.update(record.id, params)
   Message.success('操作成功')
-  crudRef.value.refresh()
+  await crudRef.value?.refresh()
 }
 const crud = reactive<BasicCrud>({
   rowSelection: {
@@ -83,6 +87,15 @@ const columns = reactive<BasicColumn[]>([
     search: false,
     customRender: ({ record }) => {
       return <a-link onClick={() => openModal(true, record)}>查看详情</a-link>
+    },
+  },
+  {
+    title: '点评',
+    dataIndex: 'teacher_comment',
+    formType: 'input',
+    search: false,
+    customRender: ({ record }) => {
+      return record.teacher_comment ? <a-link onClick={() => openDetailModal(true, record.teacher_comment)}>查看详情</a-link> : <span>无内容</span>
     },
   },
   {
@@ -183,6 +196,11 @@ const columns = reactive<BasicColumn[]>([
     hide: true,
   },
 ])
+
+const teacherCommentRef = ref<InstanceType<typeof TeacherCommentModal>>()
+function onComment(record: Recordable) {
+  teacherCommentRef.value?.openModel(record)
+}
 </script>
 
 <script lang="tsx">
@@ -194,6 +212,9 @@ export default { name: 'course:talk' }
     <!-- CRUD 组件 -->
     <MaCrud ref="crudRef" :crud="crud" :columns="columns">
       <template #operationCell="{ record }">
+        <a-link @click="onComment(record)">
+          点评
+        </a-link>
         <a-link @click="onPass(record)">
           通过
         </a-link>
@@ -203,5 +224,7 @@ export default { name: 'course:talk' }
       </template>
     </MaCrud>
     <VideoPreview @register="registerModal" />
+    <DetailModal @register="registerDetailModal" />
+    <TeacherCommentModal ref="teacherCommentRef" />
   </div>
 </template>

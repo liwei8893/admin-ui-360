@@ -7,7 +7,7 @@ const emit = defineEmits(['success', 'register'])
 const content = ref('')
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
   setModalProps({ width: isMobile ? '100%' : '600px', title: '查看' })
-  content.value = data.html
+  content.value = data
 })
 
 async function handleOk() {
