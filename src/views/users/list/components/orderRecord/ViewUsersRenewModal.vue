@@ -4,6 +4,7 @@ import type { BasicColumn } from '@cps/ma-crud/types'
 import type { Ref } from 'vue'
 import { useApi } from '@/api'
 import { isMobile } from '@/utils'
+import { auth } from '@/utils/common'
 import { Message } from '@arco-design/web-vue'
 import CustomRender from '@cps/ma-crud/js/custom-render'
 import { BasicModal, useModalInner } from '@cps/modal'
@@ -15,6 +16,7 @@ const tableData: Ref<any[]> = ref([])
 const isEdit = ref(false)
 const curRowIndex = ref(0)
 const loading = ref(false)
+const isDeleteAuth = auth('order:deleteRenew')
 async function edit(record, rowIndex) {
   curRowIndex.value = rowIndex
   if (isEdit.value) {
@@ -31,6 +33,12 @@ async function edit(record, rowIndex) {
 }
 function cancelEdit() {
   isEdit.value = false
+}
+async function onDelete(record, rowIndex) {
+  const params = { id: record.id }
+  await useApi.orders.order.deleteRenew(params)
+  tableData.value.splice(rowIndex, 1)
+  Message.success('删除成功!')
 }
 
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
@@ -152,6 +160,11 @@ export default { name: 'ViewUsersRenewModal' }
               <a-link v-show="isEdit && (curRowIndex === rowIndex)" :loading="loading" @click="edit(record, rowIndex)">
                 保存
               </a-link>
+              <a-popconfirm v-if="isDeleteAuth" content="确定要删除该条数据吗?" @ok="onDelete(record, rowIndex)">
+                <a-link v-auth="['order:deleteRenew']">
+                  删除
+                </a-link>
+              </a-popconfirm>
             </template>
             <template v-else>
               {{ record[row.dataIndex] }}

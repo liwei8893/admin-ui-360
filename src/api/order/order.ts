@@ -64,6 +64,9 @@ export default {
   editRenew(data) {
     return request({ url: 'order/editRenew', method: 'post', data })
   },
+  deleteRenew(data) {
+    return request({ url: 'order/deleteRenew', method: 'delete', data })
+  },
   /**
    * 修改有效期
    * @param data
