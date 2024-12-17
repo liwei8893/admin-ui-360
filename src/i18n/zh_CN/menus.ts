@@ -110,6 +110,7 @@ export default {
   'sta:hits': '点击量统计',
   'sta:hits:course': '课程统计',
   'sta:hits:period': '章节统计',
+  'sta:quesCount': '做题数统计',
 
   // 支付配置
   'pay': '支付管理',

@@ -68,12 +68,14 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     dataIndex: 'created_at',
-    title: '做题时间',
+    title: '报名时间',
     formType: 'range',
     searchSpan: 8,
     search: true,
     width: 180,
-    hide: true,
+    customRender: ({ record }) => {
+      return record.order_created_at
+    },
   },
 ])
 </script>
