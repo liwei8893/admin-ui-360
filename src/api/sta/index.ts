@@ -97,3 +97,9 @@ export function getUsersTotal(params = {}) {
     params,
   })
 }
+export function quesCount(params = {}) {
+  return request.get({
+    url: 'sta/quesCount',
+    params,
+  })
+}
