@@ -209,7 +209,7 @@ function viewReport(record: Recordable) {
     <!-- CRUD 组件 -->
     <MaCrud ref="crudRef" :crud="crud" :columns="columns">
       <template #operationBeforeExtend="{ record }">
-        <a-link v-auth="['users:list:signup']" type="primary" @click="viewReport(record)">
+        <a-link type="primary" @click="viewReport(record)">
           查看报告
         </a-link>
       </template>
