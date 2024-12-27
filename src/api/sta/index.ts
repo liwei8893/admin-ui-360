@@ -103,3 +103,9 @@ export function quesCount(params = {}) {
     params,
   })
 }
+export function renewEarlyWarning(params = {}) {
+  return request.get({
+    url: 'sta/renewEarlyWarning',
+    params,
+  })
+}

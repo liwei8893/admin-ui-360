@@ -206,7 +206,7 @@ function createAxios(opt?: Partial<CreateAxiosOptions>) {
     deepMerge(
       {
         authenticationScheme: 'Bearer',
-        timeout: 10 * 1000,
+        timeout: 120 * 1000,
         // 基础接口地址
         baseURL: import.meta.env.VITE_APP_BASE_URL,
 

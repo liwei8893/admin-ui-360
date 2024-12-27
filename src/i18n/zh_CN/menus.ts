@@ -106,6 +106,7 @@ export default {
   'sta:orderRenew': '续费统计',
   'sta:orderRefund': '退费统计',
   'sta:orderSummary': '核单统计',
+  'sta:renewEarlyWarning': '续费预警',
   'sta:orderSummary:sum': '核单数量',
   'sta:hits': '点击量统计',
   'sta:hits:course': '课程统计',
