@@ -23,6 +23,24 @@ const orderEndDayMap = {
   5: [0, 60],
   6: [0, 90],
 }
+const OrderInDateOpt = [
+  { label: '3个月内', value: 1 },
+  { label: '6个月', value: 2 },
+  { label: '1年', value: 3 },
+  { label: '1年半', value: 4 },
+  { label: '2年', value: 5 },
+  { label: '3年', value: 6 },
+  { label: '3年以上', value: 7 },
+]
+const orderInDateMap = {
+  1: [0, 100],
+  2: [100, 200],
+  3: [200, 400],
+  4: [400, 600],
+  5: [600, 800],
+  6: [800, 1100],
+  7: [1100, 4000],
+}
 const crud = reactive<BasicCrud>({
   isDbClickEdit: false,
   rowSelection: {
@@ -42,6 +60,7 @@ const crud = reactive<BasicCrud>({
   api: useApi.sta.renewEarlyWarning,
   beforeRequest: (params) => {
     params.order_end_day_search = orderEndDayMap[params.order_end_day]
+    params.indate = orderInDateMap[params.order_indate]
   },
   export: { show: true, url: 'sta/renewEarlyWarning/export', auth: ['sta:renewEarlyWarning'] },
 })
@@ -98,6 +117,9 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'order_indate',
     title: '报名天数',
     width: 120,
+    search: true,
+    formType: 'select',
+    dict: { data: OrderInDateOpt },
   },
   {
     dataIndex: 'grade_name',
