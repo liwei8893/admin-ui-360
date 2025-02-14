@@ -14,6 +14,7 @@ const OrderEndDayOpt = [
   { label: '30天内到期', value: 4 },
   { label: '60天内到期', value: 5 },
   { label: '90天内到期', value: 6 },
+  { label: '180天内到期', value: 7 },
 ]
 const orderEndDayMap = {
   1: [-30, 0],
@@ -22,6 +23,7 @@ const orderEndDayMap = {
   4: [0, 30],
   5: [0, 60],
   6: [0, 90],
+  7: [0, 180],
 }
 const OrderInDateOpt = [
   { label: '3个月内', value: 1 },
