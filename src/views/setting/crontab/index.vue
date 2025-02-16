@@ -114,7 +114,7 @@ const columns = reactive([
   {
     title: '备注',
     dataIndex: 'remark',
-    hide: true,
+    hide: false,
     formType: 'textarea',
   },
   {
