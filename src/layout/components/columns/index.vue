@@ -8,33 +8,22 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import ResizeObserver from 'resize-observer-polyfill'
+import { useResizeObserver } from '@vueuse/core'
 
 import MaWorkerArea from '../ma-workerArea.vue'
 import MaColumnsHeader from './ma-columns-header.vue'
 import MaColumnsMenu from './ma-columns-menu.vue'
 
+const el = useTemplateRef('layoutColumnsLeftPanel')
 const containerWidth = ref(0)
-
-onMounted(() => {
-  const dom = document.getElementById('layout-columns-left-panel')
-  const robserver = new ResizeObserver((entries) => {
-    for (const entry of entries) {
-      // 可以通过 判断 entry.target得知当前改变的 Element，分别进行处理。
-      switch (entry.target) {
-        case dom :
-          containerWidth.value = entry.contentRect.width
-          break
-      }
-    }
-  })
-  robserver.observe(dom)
+useResizeObserver(el, (entries) => {
+  containerWidth.value = entries[0].contentRect.width
 })
 </script>
 
 <template>
   <a-layout-content class="layout flex justify-between">
-    <div id="layout-columns-left-panel" class="layout-columns-left-panel hidden justify-between lg:flex">
+    <div id="layout-columns-left-panel" ref="layoutColumnsLeftPanel" class="layout-columns-left-panel hidden justify-between lg:flex">
       <MaColumnsMenu />
     </div>
 

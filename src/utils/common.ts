@@ -4,9 +4,9 @@ import router from '@/router'
 import { useKeepAliveStore, useTagStore } from '@/store'
 import tool from '@/utils/tool'
 import { Message, Notification } from '@arco-design/web-vue'
+import { useClipboard } from '@vueuse/core'
 import NProgress from 'nprogress'
 import { nextTick } from 'vue'
-import useClipboard from 'vue-clipboard3'
 
 export function refreshTag() {
   const route = router.currentRoute.value
@@ -55,12 +55,13 @@ export const auth = name => checkAuth(name)
 export const role = name => checkRole(name)
 
 // 复制
-export function copy(text) {
+export async function copy(text: string) {
   try {
-    useClipboard().toClipboard(text)
+    const { copy: cp } = useClipboard({ legacy: true })
+    await cp(text)
     Message.success('已成功复制到剪切板')
   }
-  catch (e) {
+  catch {
     Message.error('复制失败')
   }
 }
@@ -218,10 +219,10 @@ export function handlerProps(allowType, item, tmpArr) {
   else {
     data = tmpArr
   }
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // eslint-disable-next-line ts/ban-ts-comment
   // @ts-expect-error
   data.tran = tran
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+  // eslint-disable-next-line ts/ban-ts-comment
   // @ts-expect-error
   data.colors = colors
   return data

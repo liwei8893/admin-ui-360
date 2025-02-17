@@ -1,17 +1,10 @@
-import { Message } from '@arco-design/web-vue'
-import useClipboard from 'vue-clipboard3'
+import { copy as cp } from '@/utils/common.js'
 
 function copy(el, binding) {
   const { value } = binding
   el.addEventListener('click', async () => {
     if (value && value !== '') {
-      try {
-        await useClipboard().toClipboard(value)
-        Message.success('已成功复制到剪切板')
-      }
-      catch (e) {
-        Message.error('复制失败')
-      }
+      await cp(value)
     }
     else {
       throw new Error('need for copy content! Like v-copy="Hello World"')

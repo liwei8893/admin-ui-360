@@ -2,7 +2,7 @@ import type { ConfigEnv, UserConfig } from 'vite'
 import process from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
 import { loadEnv } from 'vite'
-import { createViteBuild, createVitePlugins, wrapperEnv } from './build'
+import { createViteBuild, createVitePlugins, wrapperEnv } from './vite-config'
 
 export default ({ command, mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, process.cwd())

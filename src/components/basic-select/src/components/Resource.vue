@@ -3,7 +3,7 @@ import type { DictModel } from '@/store/modules/dict'
 import attachmentApi from '@/api/system/attachment'
 import { useDictStore } from '@/store'
 import tool from '@/utils/tool'
-import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
+import { QiniuUpload } from '@cps/qiniu-upload'
 
 const { returnType = 'url', modelValue, ...props } = defineProps<{
   modelValue: string

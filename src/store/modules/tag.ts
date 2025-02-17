@@ -9,6 +9,7 @@ export interface TagType {
   affix?: boolean
   customTitle?: string
   query?: any
+  fullPath?: string
 }
 interface StateType {
   tags: TagType[]

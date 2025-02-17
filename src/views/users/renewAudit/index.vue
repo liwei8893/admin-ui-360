@@ -47,11 +47,11 @@ const crud = reactive<BasicCrud>({
     viewType: 'modal',
     width: 600,
   },
-  beforeRequest: (params) => {
+  beforeRequest: () => {
   },
   api: audit.renewList,
   afterRequest: (data) => {
-    data.forEach((item) => {})
+    data.forEach(() => {})
   },
 })
 const orderPayStates = [{ label: '待审核', value: 1 }, { label: '通过', value: 0 }, { label: '不通过', value: 2 }]

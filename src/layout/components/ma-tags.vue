@@ -3,17 +3,18 @@ import type { TagType } from '@/store/modules/tag'
 import { useAppStore, useTagStore } from '@/store'
 import { addTag, closeTag, refreshTag } from '@/utils/common'
 import tool from '@/utils/tool'
-import Sortable from 'sortablejs'
+import { useDraggable } from 'vue-draggable-plus'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
 const tagStore = useTagStore()
-const tags = ref<ElRef>()
+const tags = useTemplateRef('tags')
 const tagShowPrevNext = ref(false)
 const contextMenuVisible = ref(false)
-const contextMenuItem = ref<TagType | undefined>()
+const contextMenuItem = ref<TagType>()
+
 const left = ref(0)
 const top = ref(0)
 const notAddTagList = ['login']
@@ -28,7 +29,7 @@ watch(
 )
 watch(
   () => tagStore.tags,
-  (r) => {
+  () => {
     nextTick(() => {
       tagShowPrevNext.value = (tags.value?.scrollWidth ?? 0) > (tags.value?.offsetWidth ?? 0)
     })
@@ -99,7 +100,7 @@ function openContextMenu(e, tag) {
 function contextMenuRefreshTag() {
   const tag = contextMenuItem.value
   contextMenuVisible.value = false
-  if (route.fullPath !== tag.fullPath)
+  if (route.fullPath !== tag?.fullPath && tag)
     router.push({ path: tag.path, query: tool.getRequestParams(tag.path) })
 
   refreshTag()
@@ -177,9 +178,13 @@ function handleScroll(offset) {
   const step = offset / 50
   moveSlow(distance, total, step)
 }
+const { tags: tagList } = storeToRefs(tagStore)
+useDraggable(tags, tagList, {
+  animation: 300,
+  ghostClass: 'ghost',
+})
 onMounted(() => {
   if (tags.value) {
-    Sortable.create(tags.value, { draggable: 'a', animation: 300 })
     tags.value.addEventListener('mousewheel', scrollHandler, { passive: true })
     tags.value.addEventListener('DOMMouseScroll', scrollHandler, { passive: true })
     nextTick(() => {

@@ -4,13 +4,6 @@ import type {
 } from 'vue'
 
 declare global {
-  interface ViteEnv {
-    VITE_APP_PORT: number
-    VITE_APP_ENV: string
-    VITE_APP_BASE_URL: string
-    VITE_APP_WS_URL: string
-    VITE_BUILD_COMPRESS: 'gzip' | 'brotli'
-  }
   type AnyFunction<T> = (...args: any[]) => T
   type EmitType = (event: string, ...args: any[]) => void
   type LabelValueOptions = {

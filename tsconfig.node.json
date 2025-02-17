@@ -9,7 +9,7 @@
     "vite.config.ts",
     "postcss.config.cjs",
     "tailwind.config.cjs",
-    "build",
+    "vite-config",
     "types"
   ]
 }

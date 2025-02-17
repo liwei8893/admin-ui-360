@@ -14,7 +14,7 @@ export function wrapperEnv(envConf: Recordable): ViteEnv {
       try {
         realName = JSON.parse(realName.replace(/'/g, '"'))
       }
-      catch (error) {
+      catch {
         realName = ''
       }
     }

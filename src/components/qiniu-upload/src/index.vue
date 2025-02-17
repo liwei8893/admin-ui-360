@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { FileItem } from '@arco-design/web-vue'
+import type { CompleteParams, ErrorCallbackType, ProgressCallbackType } from '@cps/qiniu-upload'
 import { buildUUID } from '@/utils'
 import { Message } from '@arco-design/web-vue'
 import { useQiniuUpload } from '@cps/qiniu-upload'
@@ -51,13 +52,13 @@ async function handleQiniuUpload(options) {
   const file = options.fileItem.file
   currentItem.value = options.fileItem
 
-  const next = (response) => {
-    currentItem.value.percent = Math.floor(response.total.percent) / 100
+  const next = (response: ProgressCallbackType) => {
+    currentItem.value.percent = Math.floor(response.percent)
   }
-  const error = (err) => {
-    Message.error(err)
+  const error = (err: ErrorCallbackType) => {
+    Message.error(err.message)
   }
-  const complete = (res) => {
+  const complete = (res: CompleteParams) => {
     currentItem.value!.status = 'done'
     emit('update:modelValue', res.url)
     emit('done', res)

@@ -21,9 +21,13 @@ interface DictState {
   courseSignupDict: DictModel[]
   courseStatusDict: DictModel[]
   courseBasisTypeDict: DictModel[]
+  questionType: DictModel[]
+  questionSubject: DictModel[]
+  attachmentType: DictModel[]
+  season: DictModel[]
+  App: DictModel[]
 }
-export const useDictStore = defineStore({
-  id: 'app-dict',
+export const useDictStore = defineStore('app-dict', {
   persist: true,
   state: (): DictState => ({
     knowDict: [],

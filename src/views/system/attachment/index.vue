@@ -11,16 +11,97 @@
 import commonApi from '@/api/common'
 import attachment from '@/api/system/attachment'
 import { downloadByUrl } from '@/utils'
+import { copy } from '@/utils/common.js'
 import tool from '@/utils/tool'
-import { Message, Notification } from '@arco-design/web-vue'
-import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
-import { useI18n } from 'vue-i18n'
+import { Message } from '@arco-design/web-vue'
+import { QiniuUpload } from '@cps/qiniu-upload'
 
-const { t } = useI18n()
 const crudRef = ref()
 const mode = ref('list')
 const sliderData = ref([])
 const selecteds = ref([])
+
+const crud = reactive({
+  api: attachment.getPageList,
+  recycleApi: attachment.getRecyclePageList,
+  requestParams: {},
+  showIndex: false,
+  searchLabelWidth: '75px',
+  pageLayout: 'fixed',
+  rowSelection: { showCheckedAll: true },
+  beforeRequest: (params) => {
+    params.orderBy = ['id']
+    params.orderType = ['desc']
+  },
+  operationColumn: true,
+  operationWidth: 200,
+  delete: {
+    show: true,
+    api: attachment.deletes,
+    auth: ['system:attachment:delete'],
+    realApi: attachment.realDeletes,
+    realAuth: ['system:attachment:realDeletes'],
+  },
+  recovery: { show: true, api: attachment.recoverys, auth: ['system:attachment:recovery'] },
+  isDbClickEdit: false,
+})
+
+const columns = reactive([
+  // { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50 },
+  {
+    title: '预览',
+    dataIndex: 'url',
+    width: 80,
+  },
+  {
+    title: 'HASH',
+    dataIndex: 'hash',
+    width: 220,
+    search: true,
+    hide: true,
+  },
+  {
+    title: '存储名称',
+    dataIndex: 'object_name',
+    width: 220,
+  },
+  {
+    title: '原文件名',
+    dataIndex: 'origin_name',
+    width: 150,
+    search: true,
+  },
+  {
+    title: '存储模式',
+    dataIndex: 'storage_mode',
+    width: 100,
+    search: true,
+    formType: 'select',
+    dict: { name: 'upload_mode', props: { label: 'title', value: 'key' }, translation: true },
+  },
+  {
+    title: '资源类型',
+    dataIndex: 'mime_type',
+    width: 130,
+  },
+  {
+    title: '存储目录',
+    dataIndex: 'storage_path',
+    width: 130,
+  },
+  {
+    title: '文件大小',
+    dataIndex: 'size_info',
+    width: 130,
+  },
+  {
+    title: '上传时间',
+    dataIndex: 'created_at',
+    width: 180,
+    search: true,
+    formType: 'range',
+  },
+])
 
 onMounted(async () => {
   const treeData = await commonApi.getDict('attachment_type')
@@ -41,20 +122,9 @@ function uploadDone() {
   crudRef.value.refresh()
 }
 
-async function copy(record) {
+async function handleCopy(record) {
   const url = tool.attachUrl(record.url)
-  if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
-    await navigator.clipboard.writeText(url)
-    Message.success('复制成功!')
-  }
-  else {
-    Notification.info({
-      title: '浏览器无法自动复制,请手动复制!',
-      content: url,
-      closable: true,
-      duration: 0,
-    })
-  }
+  await copy(url)
 }
 
 async function download(record) {
@@ -100,81 +170,6 @@ function getStoreMode(mode) {
       return 'COS'
   }
 }
-
-const crud = reactive({
-  api: attachment.getPageList,
-  recycleApi: attachment.getRecyclePageList,
-  requestParams: {},
-  showIndex: false,
-  searchLabelWidth: '75px',
-  pageLayout: 'fixed',
-  rowSelection: { showCheckedAll: true },
-  beforeRequest: (params) => {
-    params.orderBy = ['id']
-    params.orderType = ['desc']
-  },
-  operationColumn: true,
-  operationWidth: 200,
-  delete: {
-    show: true,
-    api: attachment.deletes,
-    auth: ['system:attachment:delete'],
-    realApi: attachment.realDeletes,
-    realAuth: ['system:attachment:realDeletes'],
-  },
-  recovery: { show: true, api: attachment.recoverys, auth: ['system:attachment:recovery'] },
-  isDbClickEdit: false,
-})
-
-const columns = reactive([
-  // { title: 'ID', dataIndex: 'id', addDisplay: false, editDisplay: false, width: 50 },
-  {
-    title: '预览',
-    dataIndex: 'url',
-    width: 80,
-  },
-  {
-    title: '存储名称',
-    dataIndex: 'object_name',
-    width: 220,
-  },
-  {
-    title: '原文件名',
-    dataIndex: 'origin_name',
-    width: 150,
-    search: true,
-  },
-  {
-    title: '存储模式',
-    dataIndex: 'storage_mode',
-    width: 100,
-    search: true,
-    formType: 'select',
-    dict: { name: 'upload_mode', props: { label: 'title', value: 'key' }, translation: true },
-  },
-  {
-    title: '资源类型',
-    dataIndex: 'mime_type',
-    width: 130,
-  },
-  {
-    title: '存储目录',
-    dataIndex: 'storage_path',
-    width: 130,
-  },
-  {
-    title: '文件大小',
-    dataIndex: 'size_info',
-    width: 130,
-  },
-  {
-    title: '上传时间',
-    dataIndex: 'created_at',
-    width: 180,
-    search: true,
-    formType: 'range',
-  },
-])
 </script>
 
 <script>
@@ -285,7 +280,7 @@ export default { name: 'system:attachment' }
 
         <!-- 操作列前置扩展 -->
         <template #operationBeforeExtend="{ record }">
-          <a-link @click="copy(record)">
+          <a-link @click="handleCopy(record)">
             <icon-copy /> 复制
           </a-link>
           <a-link @click="download(record)">
@@ -298,13 +293,6 @@ export default { name: 'system:attachment' }
 </template>
 
 <style scoped>
-/* :deep(.arco-image) {
-  border-radius: var(--border-radius-medium);
-}
-:deep(.arco-image-with-footer-inner .arco-image-footer) {
-  border-bottom-right-radius: var(--border-radius-medium);
-  border-bottom-left-radius: var(--border-radius-medium);
-} */
 :deep(.arco-image-img) {
   object-fit: contain;
   background-color: var(--color-fill-4);
