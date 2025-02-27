@@ -86,7 +86,7 @@ const columns = reactive<BasicColumn[]>([
     title: '年级',
     dataIndex: 'users.grade_id',
     formType: 'select',
-    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.grade, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 80,
   },

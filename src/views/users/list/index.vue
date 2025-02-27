@@ -79,9 +79,9 @@ async function initPassword(record) {
 }
 
 // 注册
-const [registerModal, { openModal }] = useModal()
+const signupRef = useTemplateRef('signupRef')
 function onSignup(record) {
-  openModal(true, { record })
+  signupRef.value?.openModal(record)
 }
 
 const crudRef = ref()
@@ -221,7 +221,7 @@ const columns = reactive<BasicColumn[]>([
     title: '年级',
     dataIndex: 'grade_id',
     formType: 'select',
-    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.grade, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 80,
     rules: [{ required: true, message: '年级必填' }, {
@@ -350,7 +350,7 @@ export default { name: 'users:list' }
       </template>
     </ma-crud>
     <DetailModal @register="registerDrawer" @success="handleSuccess" />
-    <SignupModal @register="registerModal" @success="handleSuccess" />
+    <SignupModal ref="signupRef" @success="handleSuccess" />
     <ChangeMobileModal @register="registerChangeMobileModal" @success="onChangeMobileSuccess" />
     <ChangePlatformModal @register="registerChangePlatformModal" @success="onChangePlatformSuccess" />
     <ChangeScoreModal @register="registerChangeScoreModal" @success="handleSuccess" />

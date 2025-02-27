@@ -1,37 +1,43 @@
 <script lang="tsx" setup>
+import type { SignupConfigMode } from '@/api/course/signupConfig.ts'
+import type { UserInfoType } from '@/types/users.ts'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
-import { BasicModal, useModalInner } from '@/components/modal'
 import { cloneDeep } from '@/utils'
 import { SignupColumns, SignupCrud } from '@/views/users/list/components/modal/data'
 import { Message } from '@arco-design/web-vue'
 
 const emit = defineEmits(['success', 'register'])
-const crudRef = ref()
+const showModal = ref(false)
+const crudRef = useTemplateRef('crudRef')
 const crud = reactive<BasicCrud>({ ...SignupCrud })
 
 const columns = reactive<BasicColumn[]>([...SignupColumns])
 
-const userInfo = ref()
-const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModalInner(async (data) => {
-  // setModalProps({ width: isMobile ? '100%' : '80%' })
-  setModalProps({ fullscreen: true })
-  userInfo.value = { ...data?.record }
-  crudRef.value.requestData()
+const userInfo = ref<UserInfoType>()
+function openModal(data: UserInfoType) {
+  userInfo.value = { ...data }
+  showModal.value = true
+}
+onMounted(async () => {
+  await nextTick()
+  crudRef.value?.requestData()
 })
 
-const selected = ref([])
+const selected = ref<number[]>([])
 
-async function handleOk() {
+async function handleOk(done: (closed: boolean) => void) {
   try {
-    changeOkLoading(true)
-    const tableData = cloneDeep(crudRef.value.getTableData()).filter(item => selected.value.includes(item.id as never))
+    if (!crudRef.value?.getTableData()?.length) {
+      return false
+    }
+    const tableData: Recordable = cloneDeep<SignupConfigMode[]>(crudRef.value.getTableData()).filter(item => selected.value.includes(item.id))
     if (!tableData.length) {
       Message.error('请勾选报名课程')
-      return
+      return false
     }
 
-    const params = tableData.map((item) => {
+    const params: Recordable = tableData.map((item) => {
       item.course_signup = item.course_signup.map(signup => signup.id)
       item.userId = userInfo.value?.id
       return item
@@ -40,14 +46,21 @@ async function handleOk() {
     const res = await useApi.orders.signup.adminSave(params)
     if (res.success)
       Message.success(res.message)
-    crudRef.value.tableRef.selectAll(false)
-    closeModal()
+    crudRef.value?.tableRef.selectAll(false)
+    done(true)
     emit('success')
   }
   finally {
-    changeOkLoading(false)
+    done(false)
   }
 }
+
+function handleClose() {
+  crudRef.value?.tableRef.selectAll(false)
+}
+defineExpose({
+  openModal,
+})
 </script>
 
 <script lang="tsx">
@@ -55,7 +68,7 @@ export default { name: 'SignupModal' }
 </script>
 
 <template>
-  <BasicModal title="报名课程" v-bind="$attrs" @ok="handleOk" @register="registerModal">
+  <a-modal v-model:visible="showModal" fullscreen title="报名课程" v-bind="$attrs" :on-before-ok="handleOk" @close="handleClose">
     <template #title>
       <div class="flex items-center space-x-4">
         <span>名称:{{ userInfo?.user_name }}</span>
@@ -101,7 +114,7 @@ export default { name: 'SignupModal' }
         <a-input-number v-model="record.real_year" class="w-[80px]" hide-button placeholder="年数" />
       </template>
     </ma-crud>
-  </BasicModal>
+  </a-modal>
 </template>
 
 <style scoped></style>

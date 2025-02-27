@@ -138,7 +138,7 @@ const columns = reactive<BasicColumn[]>([
     title: '课程类型',
     dataIndex: 'course_title',
     formType: 'select',
-    dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.courseBasisType, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 100,
     rules: { required: true, message: '课程类型必填' },
@@ -150,7 +150,7 @@ const columns = reactive<BasicColumn[]>([
     title: '季节',
     dataIndex: 'season',
     formType: 'select',
-    dict: { data: dictStore.getSeasonDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.season, translation: true, props: { label: 'title', value: 'key' } },
     display: false,
     search: true,
     width: 100,
@@ -160,7 +160,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'course_sub_title',
     formType: 'select',
     multiple: true,
-    dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.courseBasisType, translation: true, props: { label: 'title', value: 'key' } },
     hide: false,
     width: 120,
     customRender: ({ record }) => {
@@ -169,7 +169,7 @@ const columns = reactive<BasicColumn[]>([
       }
       const app = record.course_sub_title.split(',')
       return app.map((item: string) => {
-        const label = dictStore.getCourseBasisTypeDict.find(dict => dict.key === item)?.title
+        const label = dictStore.getDict?.courseBasisType.getTitle(item)
         return <A-Tag color="arcoblue" bordered class="ml-1">{label}</A-Tag>
       })
     },
@@ -210,7 +210,7 @@ const columns = reactive<BasicColumn[]>([
     title: '是否上架',
     dataIndex: 'states',
     formType: 'select',
-    dict: { data: dictStore.getCourseStatusDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.courseStatus, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     addDisplay: false,
     editDisplay: false,
@@ -233,7 +233,7 @@ const columns = reactive<BasicColumn[]>([
     title: '是否报名',
     dataIndex: 'is_signup',
     formType: 'select',
-    dict: { data: dictStore.getCourseSignupDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.courseSignup, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     addDisplay: false,
     editDisplay: false,
@@ -264,7 +264,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'grade',
     formType: 'select',
     multiple: true,
-    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.grade, translation: true, props: { label: 'title', value: 'key' } },
     search: true,
     width: 100,
     editDefaultValue: (record) => {
@@ -279,7 +279,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'subject_id',
     formType: 'select',
     search: true,
-    dict: { data: dictStore.getSubjectDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.subject, translation: true, props: { label: 'title', value: 'key' } },
     width: 100,
   },
   {
@@ -316,7 +316,7 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     width: 100,
     addDisplay: false,
-    dict: { data: dictStore.getVipTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.vipType, translation: true, props: { label: 'title', value: 'key' } },
   },
 ])
 </script>

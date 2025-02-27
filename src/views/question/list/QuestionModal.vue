@@ -44,13 +44,13 @@ const initForm = {
 
 const form = ref({ ...initForm })
 const dictMap = reactive({
-  ques_type: dictStore.getQuestionTypeDict,
+  ques_type: dictStore.getDict?.questionType,
   channel: [
     { title: '每日一题', key: 1 },
     { title: '测一测', key: 2 },
   ],
   knows_id: dictStore.getKnowDict,
-  classify_id: dictStore.getQuestionSubjectDict,
+  classify_id: dictStore.getDict?.questionSubject,
   ques_difficulty: [
     { title: '易', key: 1 },
     { title: '中', key: 2 },

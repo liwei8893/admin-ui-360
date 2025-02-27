@@ -156,7 +156,7 @@ const columns = reactive<BasicColumn[]>([
     rules: { required: true, message: '状态必填' },
     customRender: ({ record }) => {
       const color = ['orange', 'green', 'magenta']
-      const label = dictStore.getOrderStatusDict.find(item => item.key === record.status)?.title
+      const label = dictStore.getDict?.orderStatus.getTitle(record.status)
       return (
         <A-Tag color={color[record.status]} bordered>
           {label}

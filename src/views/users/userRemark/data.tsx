@@ -1,9 +1,10 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
 import { dateUtil, formatToDateTime } from '@/utils'
 
 const { remark } = useApi.users
-const { data } = await useApi.common.getDict('AfterSaleType')
+const dictStore = useDictStore()
 
 export const ListCrud: Readonly<BasicCrud> = {
   rowSelection: undefined,
@@ -163,7 +164,7 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'radio',
     search: true,
     dict: {
-      data,
+      data: dictStore.getDict?.AfterSaleType,
       props: {
         label: 'title',
         value: 'key',

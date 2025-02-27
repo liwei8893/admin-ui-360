@@ -1,9 +1,9 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
-import { dateUtil, formatToDateTime } from '@/utils'
+import { useDictStore } from '@/store'
 
 const { remark } = useApi.users
-const { data } = await useApi.common.getDict('AfterSaleType')
+const dictStore = useDictStore()
 export const ListCrud: Readonly<BasicCrud> = {
   rowSelection: undefined,
   searchLabelWidth: '75px',
@@ -23,12 +23,6 @@ export const ListCrud: Readonly<BasicCrud> = {
     params.orderType = ['desc']
   },
   api: remark.getList,
-  afterRequest: (data) => {
-    data.forEach((item) => {
-      item.created_at = formatToDateTime(item.created_at)
-      item.updated_at = formatToDateTime(item.updated_at)
-    })
-  },
   recycleApi: remark.getRecycleList,
   add: {
     show: true,
@@ -140,7 +134,7 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'radio',
     search: true,
     dict: {
-      data,
+      data: dictStore.getDict?.AfterSaleType,
       props: {
         label: 'title',
         value: 'key',
@@ -189,7 +183,7 @@ export const ListColumns: Readonly<BasicColumn[]> = [
   },
   {
     title: '创建人ID',
-    dataIndex: 'created_id',
+    dataIndex: 'created_by',
     formType: 'input',
     search: false,
     addDisplay: false,
@@ -217,7 +211,6 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     title: '创建时间',
     dataIndex: 'created_at',
     formType: 'range',
-    searchDefaultValue: [dateUtil().startOf('month').format('YYYY-MM-DD'), dateUtil().endOf('month').format('YYYY-MM-DD')],
     search: false,
     addDisplay: false,
     editDisplay: false,

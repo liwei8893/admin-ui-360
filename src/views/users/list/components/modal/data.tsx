@@ -118,7 +118,7 @@ export const SignupColumns: Readonly<BasicColumn[]> = [
         <A-Select v-model={record.grade} v-slots={slots} placeholder="请选择年级" multiple max-tag-count={1}>
           {['小学', '初中', '高中'].map((grade, index) => (
             <a-optgroup label={grade} key={grade}>
-              {dictStore.getGradeDict.filter(f => gradeMap[index].includes(f.key)).map(item => (
+              {dictStore.getDict?.grade.filter(f => gradeMap[index].includes(f.key)).map(item => (
                 <A-Option key={item.key} value={item.key}>{item.title}</A-Option>
               ))}
             </a-optgroup>

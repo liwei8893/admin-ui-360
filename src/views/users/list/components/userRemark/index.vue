@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { UserRemarkModel } from '@/api/users/remark.ts'
 import type { UserInfoType } from '@/types/users'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
@@ -15,9 +16,9 @@ crud.requestParams = {
   user_id: props.userInfo?.id,
 }
 
-const record = ref({})
+const record = ref<UserRemarkModel>()
 const detailVisible = ref(false)
-function showDetail(value: object) {
+function showDetail(value: UserRemarkModel) {
   record.value = value
   detailVisible.value = true
 }

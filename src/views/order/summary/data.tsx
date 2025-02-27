@@ -63,9 +63,9 @@ export const ListColumns: Readonly<BasicColumn[]> = [
     formType: 'select',
     width: 100,
     search: false,
-    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.grade, translation: true, props: { label: 'title', value: 'key' } },
     customRender: ({ record }) => {
-      const gradeMap = dictStore.getGradeDict
+      const gradeMap = dictStore.getDict?.grade
       const gradeName = gradeMap.find(item => item.key === String(record?.users?.grade_id))?.title ?? ''
       return <span>{gradeName}</span>
     },

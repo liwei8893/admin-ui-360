@@ -53,7 +53,7 @@ export interface ColumnDict {
   // url查询body数据,填写url之后生效
   body?: object
   // 直接设置字典值
-  data?: any[] | Function
+  data?: any[] | AnyFunction<any>
   // 表格列的值是否翻译为字典对应标签
   translation?: boolean
   // 表格key 和 value的props设置
@@ -152,7 +152,7 @@ export interface BasicColumn {
   // 编辑弹窗是否只读字段
   editReadonly?: boolean
   // 自定义渲染
-  customRender?: (({ record, column, rowIndex }) => VNodeChild | JSX.Element) | VNodeChild | JSX.Element
+  customRender?: (({ record, column, rowIndex }) => VNodeChild) | VNodeChild
   // 字段新增时默认值
   addDefaultValue?: any | ((record: Record<string, any>) => any)
   // 字段编辑时默认值

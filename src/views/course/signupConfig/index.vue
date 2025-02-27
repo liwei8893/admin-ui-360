@@ -83,11 +83,11 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     addDisplay: true,
     editDisplay: true,
-    dict: { data: dictStore.getAppDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.App, translation: true, props: { label: 'title', value: 'key' } },
     customRender: ({ record }) => {
       const { app } = record
       const color = { 1: 'orangered', 2: 'arcoblue', 3: 'purple' }
-      const label = dictStore.getAppDict.find(dict => dict.key === app)?.title
+      const label = dictStore.getDict?.App.getTitle(app)
       return <A-Tag color={color[app]} bordered class="ml-1">{label}</A-Tag>
     },
     addDefaultValue: '1',
@@ -146,7 +146,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     width: 170,
     multiple: true,
-    dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.grade, translation: true, props: { label: 'title', value: 'key' } },
     editDefaultValue: (record) => {
       return record?.grade_signup?.map(item => item.key) ?? []
     },

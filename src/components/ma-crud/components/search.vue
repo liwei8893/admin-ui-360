@@ -20,7 +20,7 @@ const props = defineProps({
   searchLabelAlign: { type: String, default: () => 'right' },
   searchCustomerLayout: { type: Boolean },
 })
-const emits = defineEmits(['search'])
+const emits = defineEmits(['search', 'reset'])
 const searchLoading = ref(true)
 const formDictData = ref({})
 const isShowSearch = ref(false)
@@ -111,6 +111,7 @@ function handlerSearch() {
 function reset() {
   search.value.resetFields()
   emits('search', searchForm)
+  emits('reset', searchForm)
 }
 
 // 处理联动

@@ -80,6 +80,15 @@ const columns = reactive([
     rules: [{ required: true, message: '字典键值必填' }],
   },
   {
+    title: '键值类型',
+    dataIndex: 'value_type',
+    formType: 'select',
+    dict: { data: [{ title: 'string', key: 'string' }, { title: 'int', key: 'int' }], props: { label: 'title', value: 'key' } },
+    search: false,
+    width: 220,
+    rules: [{ required: true, message: '键值类型必填' }],
+  },
+  {
     title: '排序',
     dataIndex: 'sort',
     formType: 'input-number',
@@ -139,7 +148,7 @@ defineExpose({ open })
         <a-switch
           :checked-value="1"
           unchecked-value="2"
-          :default-checked="record.status == 1"
+          :default-checked="Number(record.status) === 1"
           @change="changeStatus($event, record.id)"
         />
       </template>

@@ -3,6 +3,7 @@ import { pay } from '@/api/pay'
 import { play } from '@/api/play'
 import { system } from '@/api/system'
 import { ai } from './ai'
+import { cms } from './cms'
 import { commerce } from './commerce'
 import common from './common'
 import { course } from './course'
@@ -26,4 +27,5 @@ export const useApi = {
   commerce,
   play,
   ai,
+  cms,
 }

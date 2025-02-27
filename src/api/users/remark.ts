@@ -1,5 +1,23 @@
+import type { BasicFetchResult } from '@/types/request.ts'
 import { request } from '@/libs/request'
 
+export interface UserRemarkModel {
+  id: number
+  user_id: number
+  type: number
+  after_sale_type?: number
+  remark: string
+  has_completed: number
+  created_by: number
+  created_at: string
+  updated_at: string
+  admin_user: {
+    id: number
+    username: string
+    nickname: string
+    phone: string
+  }
+}
 /**
  * 用户备注 API JS
  */
@@ -9,7 +27,7 @@ import { request } from '@/libs/request'
  * @returns
  */
 export function getList(params = {}) {
-  return request.get({
+  return request.get<BasicFetchResult<UserRemarkModel>>({
     url: 'users/userRemark/index',
     params,
   })

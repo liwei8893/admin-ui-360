@@ -131,7 +131,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     dict: {
-      data: dictStore.getQuestionTypeDict,
+      data: dictStore.getDict?.questionType,
       props: {
         label: 'title',
         value: 'key',
@@ -160,7 +160,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     dict: {
-      data: dictStore.getQuestionSubjectDict,
+      data: dictStore.getDict?.questionSubject,
       props: {
         label: 'title',
         value: 'key',

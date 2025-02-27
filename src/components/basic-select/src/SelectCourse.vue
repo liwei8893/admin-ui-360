@@ -71,7 +71,7 @@ const columns = reactive<BasicColumn[]>([
       dataIndex: 'grade',
       formType: 'select',
       multiple: true,
-      dict: { data: dictStore.getGradeDict, translation: true, props: { label: 'title', value: 'key' } },
+      dict: { data: dictStore.getDict?.grade, translation: true, props: { label: 'title', value: 'key' } },
       search: true,
       width: 100,
       editDefaultValue: (record) => {

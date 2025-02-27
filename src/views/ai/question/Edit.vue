@@ -47,8 +47,8 @@ const initForm = {
 
 const form = ref<Recordable>({ ...initForm })
 const dictMap = reactive({
-  ques_type: dictStore.getQuestionTypeDict,
-  grade_id: dictStore.getGradeDict,
+  ques_type: dictStore.getDict?.questionType,
+  grade_id: dictStore.getDict?.grade,
   subject_id: dictStore.getSubjectDict,
   ques_difficulty: [
     { title: '易', key: 1 },

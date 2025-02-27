@@ -1,5 +1,25 @@
 import { request } from '@/utils/request'
 
+export interface SignupConfigMode {
+  id: number
+  day: number
+  price: number
+  sort: number
+  title: string
+  remark?: any
+  real_year: string
+  chapter_count_auth: number
+  app: number
+  course_signup: {
+    id: number
+    title: string
+  }[]
+  grade_signup: {
+    id: number
+    title: string
+    key: string
+  }[]
+}
 /**
  * 课程报名配置表 API JS
  */

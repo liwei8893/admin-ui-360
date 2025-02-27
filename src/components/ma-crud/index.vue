@@ -66,6 +66,7 @@ const settingProps = defineProps({
     },
   },
 })
+const emit = defineEmits(['searchReset'])
 const loading = ref(true)
 const reloadColumn = ref(true)
 const openPagination = ref(false)
@@ -663,6 +664,10 @@ function settingFixedPage(openPage = false) {
   defaultCrud.value.scroll.maxHeight = tableHeight.value
 }
 
+function handleSearchReset(e) {
+  emit('searchReset', e)
+}
+
 defineExpose({
   refresh,
   requestData,
@@ -691,6 +696,7 @@ defineExpose({
         :search-customer-layout="defaultCrud.searchCustomerLayout"
         class="__search-panel"
         @search="searchHandler"
+        @reset="handleSearchReset"
       >
         <template v-for="(slot, slotIndex) in searchSlots" :key="slotIndex" #[slot]="{ searchForm, item }">
           <slot :name="`search-${slot}`" v-bind="{ searchForm, item }" />

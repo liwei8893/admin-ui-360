@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const mimeType = ref(props.mimeType)
 const sliderData = ref<DictModel[]>([])
 const uploadFile = ref()
-const attachmentList = ref([])
+const attachmentList = ref<Recordable[]>([])
 const pageInfo = ref({
   total: 1,
   currentPage: 1,
@@ -30,7 +30,7 @@ const rl = ref()
 const activeFileId = ref<number>()
 const dictStore = useDictStore()
 onMounted(async () => {
-  sliderData.value = [{ title: '所有', key: 'all', id: 0 }, ...dictStore.getAttachmentTypeDict]
+  sliderData.value = [{ title: '所有', key: 'all', id: 0 }, ...(dictStore.getDict?.attachment_type || [])]
   await getAttachmentList()
 })
 
