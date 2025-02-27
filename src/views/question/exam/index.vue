@@ -204,7 +204,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     dict: {
-      data: dictStore.getSubjectDict,
+      data: dictStore.getDict?.subject,
       props: {
         label: 'title',
         value: 'key',

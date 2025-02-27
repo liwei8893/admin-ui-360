@@ -149,11 +149,11 @@ const columns = reactive<BasicColumn[]>([
     search: false,
     addDisplay: false,
     editDisplay: false,
-    dict: { data: dictStore.getVipTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.vipType, translation: true, props: { label: 'title', value: 'key' } },
     customRender: ({ record }) => {
       const vipType = record?.vip_type?.vipType ?? 0
       const color = ['gray', 'purple', 'orangered', 'arcoblue']
-      const label = dictStore.getVipTypeDict.find(item => +item.key === +vipType)?.title
+      const label = dictStore.getDict?.vipType.find(item => +item.key === +vipType)?.title
       return (
         <A-Tag color={color[vipType]} bordered>
           {label}
@@ -168,7 +168,7 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     addDefaultValue: '1',
-    dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.userType, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '用户类型必填' },
   },
   {
@@ -180,7 +180,7 @@ const columns = reactive<BasicColumn[]>([
     align: 'center',
     editDefaultValue: '1',
     addDefaultValue: '1',
-    dict: { data: dictStore.getStatusDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.data_status, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '状态必填' },
     customRender: ({ record }) => {
       return (

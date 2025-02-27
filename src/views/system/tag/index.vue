@@ -93,7 +93,7 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     addDefaultValue: '1',
     dict: {
-      data: dictStore.getStatusDict,
+      data: dictStore.getDict?.data_status,
       props: {
         label: 'title',
         value: 'key',

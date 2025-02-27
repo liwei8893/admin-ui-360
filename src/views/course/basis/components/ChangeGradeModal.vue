@@ -81,7 +81,7 @@ export default { name: 'ChangeGradeModal' }
       </a-form-item>
       <a-form-item label="科目" field="subject">
         <a-select v-model="form.subject" placeholder="请选择新科目" multiple>
-          <a-option v-for="item in dictStore.getSubjectDict" :key="item.key" :value="item.key">
+          <a-option v-for="item in dictStore.getDict?.subject" :key="item.key" :value="item.key">
             {{ item.title }}
           </a-option>
         </a-select>

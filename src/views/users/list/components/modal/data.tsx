@@ -136,7 +136,7 @@ export const SignupColumns: Readonly<BasicColumn[]> = [
     customRender: ({ record }) => {
       return (
         <A-Select v-model={record.subject} placeholder="请选择科目" multiple max-tag-count={1}>
-          {dictStore.getSubjectDict.map(item => (
+          {dictStore.getDict?.subject.map(item => (
             <A-Option key={item.key} value={item.key}>{item.title}</A-Option>
           ))}
         </A-Select>

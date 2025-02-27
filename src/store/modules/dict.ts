@@ -46,14 +46,6 @@ export interface DictRes {
 interface DictState {
   knowDict: DictModel[]
   platformDict: DictModel[]
-  subjectDict: DictModel[]
-  vipTypeDict: DictModel[]
-  userTypeDict: DictModel[]
-  statusDict: DictModel[]
-  orderStatusDict: DictModel[]
-  payTypeDict: DictModel[]
-  courseSignupDict: DictModel[]
-  courseStatusDict: DictModel[]
   dict?: DictRes
 }
 
@@ -65,28 +57,12 @@ export const useDictStore = defineStore('app-dict', {
   state: (): DictState => ({
     knowDict: [],
     platformDict: [],
-    subjectDict: [],
-    vipTypeDict: [],
-    userTypeDict: [],
-    statusDict: [],
-    orderStatusDict: [],
-    payTypeDict: [],
-    courseSignupDict: [],
-    courseStatusDict: [],
     dict: undefined,
   }),
   getters: {
     getDict: state => state.dict,
     getPlatformDict: (state): DictModel[] => state.platformDict,
     getKnowDict: (state): DictModel[] => state.knowDict,
-    getSubjectDict: (state): DictModel[] => state.subjectDict,
-    getVipTypeDict: (state): DictModel[] => state.vipTypeDict,
-    getUserTypeDict: (state): DictModel[] => state.userTypeDict,
-    getStatusDict: (state): DictModel[] => state.statusDict,
-    getOrderStatusDict: (state): DictModel[] => state.orderStatusDict,
-    getPayTypeDict: (state): DictModel[] => state.payTypeDict,
-    getCourseSignupDict: (state): DictModel[] => state.courseSignupDict,
-    getCourseStatusDict: (state): DictModel[] => state.courseStatusDict,
   },
   actions: {
     async setPlatformDict() {
@@ -99,14 +75,6 @@ export const useDictStore = defineStore('app-dict', {
     },
     async setAll() {
       const { data } = await commonApi.getDicts(['*'])
-      this.subjectDict = data.subject
-      this.vipTypeDict = data.vipType
-      this.userTypeDict = data.userType
-      this.statusDict = data.data_status
-      this.orderStatusDict = data.orderStatus
-      this.payTypeDict = data.payType
-      this.courseSignupDict = data.courseSignup
-      this.courseStatusDict = data.courseStatus
       Object.keys(data).forEach((code) => {
         data[code].getItem = function (key: string | number): DictModel | undefined {
           const cacheKey = `${code}-${key}`

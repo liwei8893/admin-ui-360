@@ -100,7 +100,7 @@ const columns = reactive<BasicColumn[]>([
     title: '科目',
     dataIndex: 'subject_id',
     formType: 'select',
-    dict: { data: dictStore.getSubjectDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.subject, translation: true, props: { label: 'title', value: 'key' } },
     editDefaultValue: (record) => {
       return record?.course_period?.subject_id
     },

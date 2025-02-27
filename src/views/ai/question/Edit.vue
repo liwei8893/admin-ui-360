@@ -49,14 +49,14 @@ const form = ref<Recordable>({ ...initForm })
 const dictMap = reactive({
   ques_type: dictStore.getDict?.questionType,
   grade_id: dictStore.getDict?.grade,
-  subject_id: dictStore.getSubjectDict,
+  subject_id: dictStore.getDict?.subject,
   ques_difficulty: [
     { title: '易', key: 1 },
     { title: '中', key: 2 },
     { title: '难', key: 3 },
   ],
   classify_id: [],
-  status: dictStore.getStatusDict,
+  status: dictStore.getDict?.data_status,
 })
 async function getClassifyTree() {
   const { data } = await useApi.ai.aiKnowsClassify.tree()

@@ -196,10 +196,10 @@ const columns = reactive<BasicColumn[]>([
     width: 120,
     searchSort: 88,
     searchDefaultValue: '1',
-    dict: { data: dictStore.getUserTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.userType, translation: true, props: { label: 'title', value: 'key' } },
     customRender: ({ record }) => {
       const userType = record?.users?.user_type
-      return <span>{dictStore.getUserTypeDict.find(item => +item.key === +userType)?.title ?? ''}</span>
+      return <span>{dictStore.getDict?.userType.find(item => +item.key === +userType)?.title ?? ''}</span>
     },
   },
   {

@@ -152,7 +152,7 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     editDefaultValue: '1',
     addDefaultValue: '1',
-    dict: { data: dictStore.getOrderStatusDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.orderStatus, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '状态必填' },
     customRender: ({ record }) => {
       const color = ['orange', 'green', 'magenta']
@@ -219,7 +219,7 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'pay_type',
     formType: 'select',
     width: 110,
-    dict: { data: dictStore.getPayTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+    dict: { data: dictStore.getDict?.payType, translation: true, props: { label: 'title', value: 'key' } },
     addDisplay: false,
     editDisplay: false,
   },

@@ -12,8 +12,8 @@ const crudRef = ref<InstanceType<typeof MaCrud>>()
 const dictStore = useDictStore()
 const dictMap = reactive({
   grade_id: dictStore.getDict?.grade,
-  subject_id: dictStore.getSubjectDict,
-  status: dictStore.getStatusDict,
+  subject_id: dictStore.getDict?.subject,
+  status: dictStore.getDict?.data_status,
   difficulty: [
     { title: '易', key: 1 },
     { title: '中', key: 2 },
