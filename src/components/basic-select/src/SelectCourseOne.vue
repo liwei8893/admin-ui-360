@@ -63,7 +63,7 @@ const columns = reactive<BasicColumn[]>([
       title: '课程类型',
       dataIndex: 'course_title',
       formType: 'select',
-      dict: { data: dictStore.getCourseBasisTypeDict, translation: true, props: { label: 'title', value: 'key' } },
+      dict: { data: dictStore.getDict?.courseBasisType, translation: true, props: { label: 'title', value: 'key' } },
       search: true,
       width: 100,
     },

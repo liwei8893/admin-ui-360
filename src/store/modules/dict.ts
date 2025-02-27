@@ -54,7 +54,6 @@ interface DictState {
   payTypeDict: DictModel[]
   courseSignupDict: DictModel[]
   courseStatusDict: DictModel[]
-  courseBasisTypeDict: DictModel[]
   dict?: DictRes
 }
 
@@ -74,7 +73,6 @@ export const useDictStore = defineStore('app-dict', {
     payTypeDict: [],
     courseSignupDict: [],
     courseStatusDict: [],
-    courseBasisTypeDict: [],
     dict: undefined,
   }),
   getters: {
@@ -89,7 +87,6 @@ export const useDictStore = defineStore('app-dict', {
     getPayTypeDict: (state): DictModel[] => state.payTypeDict,
     getCourseSignupDict: (state): DictModel[] => state.courseSignupDict,
     getCourseStatusDict: (state): DictModel[] => state.courseStatusDict,
-    getCourseBasisTypeDict: (state): DictModel[] => state.courseBasisTypeDict,
   },
   actions: {
     async setPlatformDict() {
@@ -110,7 +107,6 @@ export const useDictStore = defineStore('app-dict', {
       this.payTypeDict = data.payType
       this.courseSignupDict = data.courseSignup
       this.courseStatusDict = data.courseStatus
-      this.courseBasisTypeDict = data.courseBasisType
       Object.keys(data).forEach((code) => {
         data[code].getItem = function (key: string | number): DictModel | undefined {
           const cacheKey = `${code}-${key}`
