@@ -79,7 +79,7 @@ const columns: CusTableColumnData[] = reactive([
     dataIndex: 'real_year',
     width: 100,
     customRender: ({ record, rowIndex }) => {
-      const editDom = () => (<a-input-number v-model={record.real_year}>{record.real_year}</a-input-number>)
+      const editDom = () => (<a-input v-model={record.real_year}>{record.real_year}</a-input>)
       return (isEdit.value && rowIndex === curRowIndex.value) ? editDom() : record.real_year
     },
   },

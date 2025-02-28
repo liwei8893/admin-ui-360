@@ -50,7 +50,7 @@ const [registerModal, { setModalProps, closeModal, changeOkLoading }] = useModal
   form.mobile = data.userInfo.mobile
   form.shop_name = data.courseInfo.shop_name
 
-  form.real_year = data.courseInfo.real_year
+  form.real_year = +data.courseInfo.real_year
   form.actual_price = +data.courseInfo.actual_price
 })
 

@@ -143,7 +143,7 @@ async function handleOk() {
         <a-input-number v-model="form.money" placeholder="续费金额" />
       </a-form-item>
       <a-form-item v-show="showFormMoney" field="real_year" label="实际续费年数">
-        <a-input-number v-model="form.real_year" :min="0" :max="3" placeholder="实际续费年数" />
+        <a-input-number v-model="form.real_year" :min="0" placeholder="实际续费年数" />
       </a-form-item>
       <a-form-item field="remark" label="备注">
         <a-textarea v-model="form.remark" placeholder="备注" />
