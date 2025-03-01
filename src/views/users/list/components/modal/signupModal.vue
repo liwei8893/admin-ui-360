@@ -18,11 +18,8 @@ const userInfo = ref<UserInfoType>()
 function openModal(data: UserInfoType) {
   userInfo.value = { ...data }
   showModal.value = true
-}
-onMounted(async () => {
-  await nextTick()
   crudRef.value?.requestData()
-})
+}
 
 const selected = ref<number[]>([])
 
