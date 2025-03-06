@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { UserWithDetail } from '@/api/cms/typing.ts'
+import type { UserWithDetail } from '@/api/crm/typing.ts'
 import type { UserRemarkModel } from '@/api/users/remark.ts'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import RemarkEdit from '@/views/cms/userDetail/components/RemarkEdit.vue'
+import RemarkEdit from '@/views/crm/userDetail/components/RemarkEdit.vue'
 
 const { userInfo } = defineProps<{
   userInfo: UserWithDetail

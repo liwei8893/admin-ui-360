@@ -4,7 +4,7 @@ import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToDateTime, isMobile } from '@/utils'
 import { auth } from '@/utils/common.ts'
-import BatchDistro from '@/views/cms/user/components/BatchDistro.vue'
+import BatchDistro from '@/views/crm/user/components/BatchDistro.vue'
 import { Message } from '@arco-design/web-vue'
 import { trim } from 'lodash-es'
 
@@ -18,7 +18,7 @@ const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
   showIndex: false,
   pk: 'id',
-  api: useApi.cms.user.index,
+  api: useApi.crm.user.index,
   isDbClickEdit: false,
   rowSelection: {
     showCheckedAll: true,
@@ -63,7 +63,7 @@ const columns = reactive<BasicColumn[]>([
         <A-Link
           type="primary"
           onClick={() => {
-            router.push({ path: `/cms/user/detail/${record.id}` })
+            router.push({ path: `/crm/user/detail/${record.id}` })
           }}
         >
           {record.user_name}
@@ -244,7 +244,7 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 
-const isBatchDistro = auth('cms:user:batchDistro')
+const isBatchDistro = auth('crm:user:batchDistro')
 const batchDistroRef = useTemplateRef('batchDistroRef')
 function onBatchDistro() {
   if (!selected.value.length) {
@@ -259,7 +259,7 @@ async function onCancelBatchDistro() {
     Message.info('请选择需要取消分配的用户')
     return
   }
-  await useApi.cms.user.batchDistro({
+  await useApi.crm.user.batchDistro({
     adminId: 0,
     userIds: selected.value,
   })
@@ -277,7 +277,7 @@ function handleOk() {
 </script>
 
 <script lang="tsx">
-export default { name: 'cms:user' }
+export default { name: 'crm:user' }
 </script>
 
 <template>
@@ -285,11 +285,11 @@ export default { name: 'cms:user' }
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" @search-reset="handleSearchReset">
       <template #tableAfterButtons>
-        <a-button v-auth="['cms:user:batchDistro']" type="outline" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onBatchDistro">
+        <a-button v-auth="['crm:user:batchDistro']" type="outline" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onBatchDistro">
           批量分配
         </a-button>
         <a-popconfirm content="确定要取消分配吗?" position="top" @ok="onCancelBatchDistro">
-          <a-button v-auth="['cms:user:batchDistro']" type="outline" status="warning" class="mt-2 w-full lg:mt-0 lg:w-auto">
+          <a-button v-auth="['crm:user:batchDistro']" type="outline" status="warning" class="mt-2 w-full lg:mt-0 lg:w-auto">
             取消分配
           </a-button>
         </a-popconfirm>

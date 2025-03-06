@@ -16,7 +16,7 @@ const crud = reactive<BasicCrud>({
   beforeRequest: (params) => {
     params.showDept = true
   },
-  api: useApi.cms.user.systemUserIndex,
+  api: useApi.crm.user.systemUserIndex,
   showIndex: false,
   searchLabelWidth: '75px',
   pageLayout: 'normal',
@@ -136,7 +136,7 @@ async function handleOk(done: (closed: boolean) => void) {
     return false
   }
   try {
-    await useApi.cms.user.batchDistro({
+    await useApi.crm.user.batchDistro({
       adminId: selected.value[0],
       userIds: userIds.value,
     })

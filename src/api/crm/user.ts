@@ -3,30 +3,30 @@ import { request } from '@/libs/request'
 
 export function index(params = {}) {
   return request.get({
-    url: 'cms/user/index',
+    url: 'crm/user/index',
     params,
   })
 }
 export function detail(id) {
   return request.get<UserWithDetail>({
-    url: `cms/user/detail/${id}`,
+    url: `crm/user/detail/${id}`,
   })
 }
 export function systemUserIndex(params = {}) {
   return request.get({
-    url: 'cms/user/systemUserIndex',
+    url: 'crm/user/systemUserIndex',
     params,
   })
 }
 export function batchDistro(data: { userIds: number[], adminId: number }) {
   return request.post({
-    url: 'cms/user/batchDistro',
+    url: 'crm/user/batchDistro',
     data,
   })
 }
 export function saveDetail(data = {}) {
   return request.post<UserDetailModel>({
-    url: 'cms/user/saveDetail',
+    url: 'crm/user/saveDetail',
     data,
   })
 }

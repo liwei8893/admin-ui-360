@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { UserDetailModel, UserWithDetail } from '@/api/cms/typing.ts'
+import type { UserDetailModel, UserWithDetail } from '@/api/crm/typing.ts'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import Remark from '@/views/cms/userDetail/components/Remark.vue'
+import Remark from '@/views/crm/userDetail/components/Remark.vue'
 import { Message } from '@arco-design/web-vue'
 import { ref } from 'vue'
 
@@ -52,7 +52,7 @@ const localDict = {
   ],
 }
 async function handleSubmit() {
-  const { data } = await useApi.cms.user.saveDetail({
+  const { data } = await useApi.crm.user.saveDetail({
     ...form.value,
     user_id: userInfo.id,
   })

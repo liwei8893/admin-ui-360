@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { UserWithDetail } from '@/api/cms/typing.ts'
+import type { UserWithDetail } from '@/api/crm/typing.ts'
 import { useApi } from '@/api'
 import { useTagStore } from '@/store'
 import { closeTag } from '@/utils/common.ts'
-import BasicInfo from '@/views/cms/userDetail/components/BasicInfo.vue'
+import BasicInfo from '@/views/crm/userDetail/components/BasicInfo.vue'
 import { Modal } from '@arco-design/web-vue'
 
 const route = useRoute()
@@ -13,9 +13,9 @@ const userInfo = ref<UserWithDetail>()
 const basicInfoRef = useTemplateRef('basicInfoRef')
 
 async function getUserInfo() {
-  const { data } = await useApi.cms.user.detail(id.value)
+  const { data } = await useApi.crm.user.detail(id.value)
   userInfo.value = data
-  tagStore.updateTagTitle(`/cms/user/detail/${id.value}`, data.user_name)
+  tagStore.updateTagTitle(`/crm/user/detail/${id.value}`, data.user_name)
 }
 onMounted(() => {
   getUserInfo()
