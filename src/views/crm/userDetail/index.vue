@@ -4,7 +4,6 @@ import { useApi } from '@/api'
 import { useTagStore } from '@/store'
 import { closeTag } from '@/utils/common.ts'
 import BasicInfo from '@/views/crm/userDetail/components/BasicInfo.vue'
-import { Modal } from '@arco-design/web-vue'
 
 const route = useRoute()
 const id = computed(() => route.params.id)
@@ -29,23 +28,7 @@ function handleClose() {
 }
 
 function handleBack() {
-  Modal.info({
-    title: '提示',
-    content: '是否保存客户基本信息?',
-    simple: false,
-    okText: '保存并关闭',
-    cancelText: '关闭',
-    hideCancel: false,
-    onBeforeOk: async (done) => {
-      await basicInfoRef.value?.handleSubmit()
-      done(true)
-      handleClose()
-    },
-    onBeforeCancel: () => {
-      handleClose()
-      return true
-    },
-  })
+  handleClose()
 }
 function handleSaveBasicInfo() {
   basicInfoRef.value?.handleSubmit()
@@ -54,7 +37,7 @@ function handleSaveBasicInfo() {
 
 <template>
   <a-page-header
-    class="h-full bg-[var(--color-bg-2)]"
+    class="bg-[var(--color-bg-2)]"
     :title="userInfo?.user_name || ''"
     :subtitle="`客户基本信息 ${userInfo?.mobile ? `学习账号:${userInfo.mobile}` : ''}`"
     @back="handleBack"
@@ -70,14 +53,14 @@ function handleSaveBasicInfo() {
       <div class="flex-1">
         <BasicInfo v-if="userInfo" ref="basicInfoRef" :user-info="userInfo" />
       </div>
-      <a-tabs default-active-key="1" lazy-load type="card-gutter" class="mt-1 h-full">
-        <a-tab-pane key="1" title="订单">
+      <a-tabs default-active-key="1" lazy-load type="card-gutter" class="mt-1 min-h-200px">
+        <a-tab-pane key="1" title="订单" class="min-h-200px">
           订单
         </a-tab-pane>
-        <a-tab-pane key="2" title="地址信息">
+        <a-tab-pane key="2" title="地址信息" class="min-h-200px">
           地址信息
         </a-tab-pane>
-        <a-tab-pane key="3" title="沟通记录">
+        <a-tab-pane key="3" title="沟通记录" class="min-h-200px">
           沟通记录
         </a-tab-pane>
       </a-tabs>
@@ -87,11 +70,9 @@ function handleSaveBasicInfo() {
 
 <style scoped>
 :deep(.arco-page-header-content) {
-  height: calc(100% - 20px);
   padding: 20px;
 }
 :deep(.arco-tabs-content) {
   padding: 0;
-  height: calc(100% - 36px);
 }
 </style>

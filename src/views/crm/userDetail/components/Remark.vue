@@ -64,7 +64,7 @@ function handleReset() {
     </div>
     <a-list :max-height="240" :scrollbar="true" @reach-bottom="getList">
       <template #header>
-        <div class="flex items-center space-x-2">
+        <div class="flex items-center text-sm space-x-2">
           <div class="w-160px">
             创建时间
           </div>
