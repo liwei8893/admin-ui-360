@@ -139,18 +139,22 @@ const initConfig = reactive<Partial<EditorOptions>>({
   height: props.height,
   images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
     const file = new File([blobInfo.blob()], blobInfo.filename(), { type: blobInfo.blob().type })
-    const next = (response) => {
-      const percent = Math.floor(response.total.percent)
-      progress(percent)
-    }
-    const error = (err) => {
-      Message.error(err)
-      reject(err)
-    }
-    const complete = (res) => {
-      resolve(res.url)
-    }
-    useQiniuUpload({ file, next, complete, error })
+    console.log(file)
+
+    useQiniuUpload({
+      file,
+      next: (response) => {
+        const percent = Math.floor(response.percent)
+        progress(percent)
+      },
+      complete: (res) => {
+        resolve(res.url)
+      },
+      error: (err) => {
+        Message.error(err.message)
+        reject(err.message)
+      },
+    })
   }),
   language: 'zh_CN',
   language_url: '/tinymce/i18n/zh_CN.js',

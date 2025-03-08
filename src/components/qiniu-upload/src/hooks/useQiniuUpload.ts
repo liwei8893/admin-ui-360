@@ -1,5 +1,6 @@
 import type { FileData, UploadConfig, UploadTask } from 'qiniu-js'
 import { useApi } from '@/api'
+import tool from '@/utils/tool.ts'
 import { Message, Notification } from '@arco-design/web-vue'
 import * as Etag from 'qetag-js'
 import { createMultipartUploadV2Task } from 'qiniu-js'
@@ -84,6 +85,7 @@ export async function useQiniuUpload(options: QiniuUploadOptions) {
   const fileInfo = await useApi.common.getFileInfoByHash(hash)
   if (fileInfo.data?.id) {
     Notification.info({ title: '文件已存在', content: `文件已存在,请勿重复上传! 请使用Hash搜索文件:\n${fileInfo.data.hash}`, duration: 0, closable: true })
+    fileInfo.data.url = tool.attachUrl(fileInfo.data.url)
     options?.complete(fileInfo.data)
     return null
   }
