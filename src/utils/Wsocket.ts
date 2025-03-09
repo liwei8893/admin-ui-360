@@ -157,7 +157,7 @@ class Wsocket {
    */
   sendHeartbeat() {
     if (this.heartbeat.openHeartbeat) {
-      this.heartbeat.timer = setInterval((_) => {
+      this.heartbeat.timer = setInterval(() => {
         this.ws?.send('PONG')
       }, this.heartbeat.interval)
     }
@@ -175,7 +175,7 @@ class Wsocket {
 
     reconnect.timer && clearTimeout(reconnect.timer)
 
-    this.reconnectConfig.timer = setTimeout((_) => {
+    this.reconnectConfig.timer = setTimeout(() => {
       this.connection()
       this.reconnectConfig.isReconnect = true
       this.reconnectConfig.retry--

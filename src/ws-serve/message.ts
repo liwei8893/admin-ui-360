@@ -2,7 +2,7 @@ import tool from '@/utils/tool'
 import Wsocket from '@/utils/Wsocket'
 
 class Message {
-  ws
+  ws?: Wsocket
 
   timer: Nullable<IntervalHandle> = null
 
@@ -13,12 +13,12 @@ class Message {
       `${import.meta.env.VITE_APP_WS_URL}?token=${tool.local.get('token')}`,
       {
         // eslint-disable-next-line no-console
-        onOpen: (_) => { console.log('已成功连接到消息服务器...') },
-        onError: (_) => {
+        onOpen: () => { console.log('已成功连接到消息服务器...') },
+        onError: () => {
           this.ws = undefined
           console.warn('未成功连接到消息服务器...')
         },
-        onClose: (_) => {
+        onClose: () => {
           this.ws = undefined
           console.warn('与消息服务器断开...')
         },
@@ -35,7 +35,7 @@ class Message {
   }
 
   connection() {
-    this.ws.connection()
+    this.ws?.connection()
   }
 }
 
