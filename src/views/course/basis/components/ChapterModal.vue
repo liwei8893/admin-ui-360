@@ -22,7 +22,7 @@ function handleAddEditData(form) {
   form?.is_free !== undefined && (form.course_period.is_free = form.is_free)
   if (form.subject_id) {
     form.course_period.subject_id = form.subject_id
-    form.course_period.subject_name = dictStore.subjectDict.find(item => item.key === form.subject_id)?.title
+    form.course_period.subject_name = dictStore.getDict?.subject.getTitle(form.subject_id)
   }
 }
 
@@ -278,7 +278,7 @@ async function deleteAction(record) {
 }
 const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
   const { record } = data
-  setModalProps({ fullscreen: true, title: `${record.title}-章节管理` ?? '章节管理' })
+  setModalProps({ fullscreen: true, title: `${record.title}-章节管理` })
   courseBasisId.value = record.id
   crud.requestParams = {
     course_basis_id: record.id,

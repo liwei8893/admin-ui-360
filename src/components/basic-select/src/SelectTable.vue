@@ -1,6 +1,6 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { isEmpty, isMobile } from '@/utils'
+import { isMobile } from '@/utils'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { useVModel } from '@vueuse/core'
 import BasicSelect from './BasicSelect.vue'
@@ -55,12 +55,13 @@ function clear() {
 }
 
 watch(modelValue, () => {
-  if (!crudRef.value.getTableData().length && !isEmpty(modelValue.value)) {
-    initRecord()
+  if (!modelValue.value?.length)
     return
+
+  initRecord()
+  if (!crudRef.value.getTableData().length) {
+    selected.value = modelValue.value as never[]
   }
-  const tableData = crudRef.value.getTableData().filter(item => selected.value?.includes(item[getComponentProps.value?.keyField ?? 'id'] as never))
-  tagData.value = tableData.map(item => item[getComponentProps.value?.tagField ?? 'title'])
 })
 
 async function initRecord() {
