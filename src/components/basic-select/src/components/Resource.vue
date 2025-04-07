@@ -13,6 +13,7 @@ const { returnType = 'url', modelValue, ...props } = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:modelValue', returnType: string): void
+  (e: 'change', item: Recordable): void
 }>()
 const mimeType = ref(props.mimeType)
 const sliderData = ref<DictModel[]>([])
@@ -72,6 +73,7 @@ function selectFile(item, index) {
   activeFileId.value = item.id
   item.url = getRealUrl(item)
   selected.value = item[returnType]
+  emit('change', item)
 }
 
 async function changePage(page) {
@@ -120,7 +122,7 @@ export default { name: 'Resource' }
             @click="selectFile(item, index)"
           >
             <img
-              v-if="item.mime_type.indexOf('image') !== -1"
+              v-if="item.mime_type.includes('image')"
               :src="getRealUrl(item)"
               alt=""
             >

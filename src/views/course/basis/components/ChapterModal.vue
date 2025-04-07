@@ -3,12 +3,15 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToMinuteSecond } from '@/utils'
+import AddDatabase from '@/views/course/basis/components/AddDatabase.vue'
 import { Message } from '@arco-design/web-vue'
 import MaCrud from '@cps/ma-crud/index.vue'
-import { useModal, useModalInner } from '@cps/modal'
-import BasicModal from '@cps/modal/src/BasicModal.vue'
+import { useModal } from '@cps/modal'
 
 const dictStore = useDictStore()
+const showModal = ref(false)
+const title = ref('')
+
 const [registerVideoPreviewModal, { openModal: openVideoPreviewModal }] = useModal()
 const crudRef = shallowRef<InstanceType<typeof MaCrud>>()
 const { course } = useApi
@@ -276,10 +279,11 @@ async function deleteAction(record) {
   Message.success(message || '删除成功！')
   await crudRef.value?.refresh()
 }
-const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
-  const { record } = data
-  setModalProps({ fullscreen: true, title: `${record.title}-章节管理` })
+
+function openModal(record) {
+  showModal.value = true
   courseBasisId.value = record.id
+  title.value = `${record.title}-章节管理`
   crud.requestParams = {
     course_basis_id: record.id,
     withCoursePeriod: true,
@@ -289,11 +293,24 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner((data) => {
     orderType: ['asc', 'asc'],
   }
   crudRef.value?.requestData()
-})
+}
 
 async function handleOk() {
-  closeModal()
+  showModal.value = false
 }
+function handleClose() {
+  crudRef.value?.tableRef.selectAll(false)
+}
+
+const addDatabaseRef = useTemplateRef('addDatabaseRef')
+function databaseAction({ course_period }) {
+  if (!course_period?.id) {
+    return
+  }
+  addDatabaseRef.value?.openModal(course_period)
+}
+
+defineExpose({ openModal })
 </script>
 
 <script lang="tsx">
@@ -301,7 +318,7 @@ export default { name: 'ChapterModal' }
 </script>
 
 <template>
-  <BasicModal v-bind="$attrs" @register="registerModal" @ok="handleOk">
+  <a-modal v-model:visible="showModal" fullscreen :title="title" v-bind="$attrs" :on-before-ok="handleOk" @close="handleClose">
     <MaCrud ref="crudRef" :crud="crud" :columns="columns">
       <template #tableButtons>
         <a-button
@@ -330,6 +347,14 @@ export default { name: 'ChapterModal' }
         >
           <icon-edit /> 编辑
         </a-link>
+        <a-link
+          v-if="record.parent_id !== 0"
+          v-auth="['course:chapter:update']"
+          type="primary"
+          @click="databaseAction(record)"
+        >
+          <icon-edit /> 关联资料
+        </a-link>
         <a-popconfirm
           content="确定要删除该数据吗?"
           position="bottom"
@@ -345,7 +370,8 @@ export default { name: 'ChapterModal' }
       </template>
     </MaCrud>
     <VideoPreview @register="registerVideoPreviewModal" />
-  </BasicModal>
+    <AddDatabase ref="addDatabaseRef" />
+  </a-modal>
 </template>
 
 <style scoped>

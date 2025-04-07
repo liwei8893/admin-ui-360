@@ -25,11 +25,9 @@ async function onUpdateSort(record) {
   Message.success(res.message)
 }
 
-const [registerChapterModal, { openModal: openChapterModal }] = useModal()
+const chapterRef = useTemplateRef('chapterRef')
 async function onChapter(record) {
-  openChapterModal(true, {
-    record,
-  })
+  chapterRef.value?.openModal(record)
 }
 
 async function switchStatus(value, record) {
@@ -52,6 +50,9 @@ const crud = reactive<BasicCrud>({
   operationColumn: true,
   operationWidth: 280,
   operationColumnText: '操作',
+  viewLayoutSetting: {
+    width: 1200,
+  },
   beforeRequest: (params) => {
     params.orderBy = ['sort', 'id']
     params.orderType = ['desc', 'desc']
@@ -318,6 +319,13 @@ const columns = reactive<BasicColumn[]>([
     addDisplay: false,
     dict: { data: dictStore.getDict?.vipType, translation: true, props: { label: 'title', value: 'key' } },
   },
+  {
+    title: '课程详情',
+    dataIndex: 'detail',
+    formType: 'editor',
+    search: false,
+    hide: true,
+  },
 ])
 </script>
 
@@ -338,6 +346,6 @@ export default { name: 'course:basis' }
       </template>
     </MaCrud>
     <BuyRecordModal @register="registerBuyRecordModal" />
-    <ChapterModal @register="registerChapterModal" />
+    <ChapterModal ref="chapterRef" />
   </div>
 </template>

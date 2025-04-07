@@ -4,6 +4,19 @@ import { request } from '@/libs/request'
  * 课程大纲 API JS
  */
 
+export function getPeriodsFile(params = {}) {
+  return request.get({
+    url: 'course/chapter/getPeriodsFile',
+    params,
+  })
+}
+export function savePeriodsFile(params = {}) {
+  return request.post({
+    url: 'course/chapter/savePeriodsFile',
+    params,
+  })
+}
+
 /**
  * 获取课程大纲列表
  * @returns
