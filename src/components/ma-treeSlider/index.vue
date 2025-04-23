@@ -43,7 +43,7 @@ function onChangeExpand() {
 }
 
 function handlerSelect(item, data) {
-  selectedKeys.value = [item]
+  selectedKeys.value = item
   emit('click', ...[item, data])
 }
 
