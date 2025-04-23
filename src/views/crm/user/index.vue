@@ -7,12 +7,16 @@ import { auth } from '@/utils/common.ts'
 import BatchDistro from '@/views/crm/user/components/BatchDistro.vue'
 import { Message } from '@arco-design/web-vue'
 import { trim } from 'lodash-es'
+import { useDrawer } from '@cps/drawer'
+import { useModal } from '@cps/modal'
+import DetailModal from './components/modal/detailModal.vue'
 
 const crudRef = useTemplateRef('crudRef')
 const dictStore = useDictStore()
 const selected = ref<number[]>([])
 const router = useRouter()
 
+const [registerDrawer, { openDrawer }] = useDrawer()
 const crud = reactive<BasicCrud>({
   pageLayout: 'fixed',
   searchLabelWidth: '75px',
@@ -63,7 +67,10 @@ const columns = reactive<BasicColumn[]>([
         <A-Link
           type="primary"
           onClick={() => {
-            router.push({ path: `/crm/user/detail/${record.id}` })
+              openDrawer<{ record: any }>(true, {
+              record,
+            })
+            // router.push({ path: `/crm/user/detail/${record.id}` })
           }}
         >
           {record.user_name}
@@ -101,7 +108,6 @@ const columns = reactive<BasicColumn[]>([
             useApi.users.user.hasMobile(value).then((res) => {
               if (res.data.status)
                 cb('手机号已存在')
-
               resolve()
             })
           })
@@ -296,5 +302,8 @@ export default { name: 'crm:user' }
       </template>
     </ma-crud>
     <BatchDistro v-if="isBatchDistro" ref="batchDistroRef" @ok="handleOk" />
+
+     <DetailModal @register="registerDrawer"  />
+     
   </div>
 </template>
