@@ -1,32 +1,32 @@
 <script setup lang="ts">
-import type { UserDetailModel, UserWithDetail } from "@/api/crm/typing.ts";
-import { useApi } from "@/api";
-import { useDictStore } from "@/store";
-import Remark from "@/views/crm/userDetail/components/Remark.vue";
-import { Message } from "@arco-design/web-vue";
-import { ref } from "vue";
+import type { UserDetailModel, UserWithDetail } from '@/api/crm/typing.ts'
+import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import Remark from '@/views/crm/userDetail/components/Remark.vue'
+import { Message } from '@arco-design/web-vue'
+import { ref } from 'vue'
 
 const { userInfo } = defineProps<{
-  userInfo: UserWithDetail;
-}>();
+  userInfo: UserWithDetail
+}>()
 
-const dictStore = useDictStore();
+const dictStore = useDictStore()
 
-const formRef = useTemplateRef("formRef");
+const formRef = useTemplateRef('formRef')
 function initForm(): UserDetailModel {
   return {
     // 客户信息
-    customer_name: "", // 客户姓名
+    customer_name: '', // 客户姓名
     customer_identity: undefined, // 客户身份
     customer_source: undefined, // 客户来源
     customer_level: undefined, // 客户级别
-    phone1: "", // 电话1
-    phone2: "", // 电话2
+    phone1: '', // 电话1
+    phone2: '', // 电话2
     media: undefined, // 媒体
     media_product: undefined, // 媒体产品
-    address: "",
+    address: '',
     // 孩子信息
-    name: "", // 姓名
+    name: '', // 姓名
     excellent_subject: undefined, // 优学科
     poor_subject: undefined, // 差学科
     birthday: undefined, // 生日
@@ -40,35 +40,35 @@ function initForm(): UserDetailModel {
     personality: undefined, // 性格
     is_living_on_campus: undefined, // 是否住校
     no_call: undefined, // 禁止外呼
-  };
+  }
 }
-const form = ref<UserDetailModel>(initForm());
+const form = ref<UserDetailModel>(initForm())
 
 // 字典
 const localDict = {
   is_active: [
-    { id: 1, title: "是", key: 1 },
-    { id: 2, title: "否", key: 2 },
+    { id: 1, title: '是', key: 1 },
+    { id: 2, title: '否', key: 2 },
   ],
-};
+}
 async function handleSubmit() {
   const { data } = await useApi.crm.user.saveDetail({
     ...form.value,
     user_id: userInfo.id,
-  });
-  form.value = { ...data };
-  Message.success("保存成功!");
+  })
+  form.value = { ...data }
+  Message.success('保存成功!')
 }
 
 onMounted(() => {
   if (userInfo.user_detail) {
-    form.value = { ...userInfo.user_detail };
+    form.value = { ...userInfo.user_detail }
   }
-});
+})
 
 defineExpose({
   handleSubmit,
-});
+})
 </script>
 
 <template>
@@ -77,8 +77,8 @@ defineExpose({
       <a-col :span="12">
         <a-form-item label="客户姓名">
           <a-input
-           style="width:100%;"
             v-model="form.customer_name"
+            style="width:100%;"
             placeholder="请输入客户姓名"
             allow-clear
           />
@@ -87,7 +87,7 @@ defineExpose({
       <a-col :span="12">
         <a-form-item label="客户身份">
           <a-select
-         
+
             v-model="form.customer_identity"
             placeholder="请选择客户身份"
             allow-clear
@@ -237,7 +237,7 @@ defineExpose({
           </a-select>
         </a-form-item>
       </a-col>
-       <a-col :span="12">
+      <a-col :span="12">
         <a-form-item label="生日">
           <a-date-picker
             v-model="form.birthday"
@@ -248,7 +248,6 @@ defineExpose({
       </a-col>
     </a-row>
     <a-row :gutter="[24, 24]">
-     
       <a-col :span="12">
         <a-form-item label="性别">
           <a-select v-model="form.gender" placeholder="请选择性别" allow-clear>
@@ -346,7 +345,6 @@ defineExpose({
       </a-col>
     </a-row>
     <a-row :gutter="[24, 24]">
-      
       <a-col :span="12">
         <a-form-item label="家教">
           <a-select

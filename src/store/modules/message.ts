@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 
 interface StateType {
-  messageList: string[]
+  messageList: any[]
 }
 const defaultType = {
   messageList: [],
