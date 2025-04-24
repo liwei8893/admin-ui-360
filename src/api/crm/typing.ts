@@ -1,5 +1,6 @@
 import type { UserInfoType } from '@/types/users.ts'
 
+export type UserDetailKey = keyof UserDetailModel
 export interface UserDetailModel {
   id?: number
   user_id?: number // 用户Id

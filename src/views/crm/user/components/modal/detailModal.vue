@@ -2,11 +2,12 @@
 import type { UserInfoType } from '@/types/users'
 import { isMobile } from '@/utils'
 import { auth } from '@/utils/common'
-import BasicInfo from '@/views/crm/userDetail/components/BasicInfoNew.vue'
+import BasicInfo from '@/views/crm/userDetail/components/BasicInfo.vue'
 import Follow from '@/views/crm/userDetail/components/Follow.vue'
 
 const emit = defineEmits(['success', 'register'])
 const userInfo = ref<UserInfoType>()
+provide('userInfo', userInfo)
 const showModal = ref(false)
 const modalWidth = computed(() => isMobile ? '100%' : '80%')
 
@@ -110,7 +111,7 @@ defineExpose({
       <a-tab-pane key="1" title="基本信息">
         <a-row :gutter="[24, 24]">
           <a-col :span="17">
-            <BasicInfo :user-info="userInfo" />
+            <BasicInfo :key="userInfo.id" :user-info="userInfo" />
           </a-col>
           <a-col :span="7">
             <a-timeline label-position="relative" class="mr-20px mt-15px">

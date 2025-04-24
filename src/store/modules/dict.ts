@@ -41,6 +41,9 @@ export interface DictRes {
   data_status: DictEnhance
   dashboard: DictEnhance
   sex: DictEnhance
+  CustomerIdentity: DictEnhance
+  CustomerLevel: DictEnhance
+  CustomerSource: DictEnhance
 }
 
 interface DictState {
