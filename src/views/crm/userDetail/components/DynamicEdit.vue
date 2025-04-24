@@ -16,6 +16,7 @@ const userDetail = inject<Ref<UserDetailModel>>('userDetail')
 const modelValue = defineModel()
 const edit = ref(false)
 const originalValue = ref(modelValue.value)
+
 const loading = ref(false)
 
 const viewText = computed(() => {

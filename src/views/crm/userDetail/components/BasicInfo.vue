@@ -53,13 +53,18 @@ function initForm(): UserDetailModel {
     no_call: undefined, // 禁止外呼
   }
 }
-const form = ref<UserDetailModel>(initForm())
+const form = ref<UserDetailModel>()
 provide('userDetail', form)
 
+const loading = ref(false)
 async function getUserInfo() {
-  const { data } = await useApi.crm.user.detail(userInfo.id)
+  loading.value = true
+  const { data } = await useApi.crm.user.detail(userInfo.id).finally(() => loading.value = false)
   if (data?.user_detail) {
     form.value = data.user_detail
+  }
+  else {
+    form.value = initForm()
   }
 }
 onMounted(() => {
@@ -83,193 +88,195 @@ defineExpose({
 <template>
   <div class="space-y-4">
     <a-config-provider size="small">
-      <a-descriptions :column="2" bordered>
-        <template #title>
-          <div class="flex items-center px-10px">
-            <div class="mr-5px h-13px w-5px bg-blue-500" />
-            <div>基本信息</div>
-          </div>
-        </template>
-        <a-descriptions-item label="客户名称">
-          <DynamicEdit v-model="form.customer_name" form-key="customer_name">
-            <a-input v-model="form.customer_name" placeholder="请输入客户名称" allow-clear />
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="客户身份">
-          <DynamicEdit v-model="form.customer_identity" form-key="customer_identity" :dict-data="dictStore.getDict?.CustomerIdentity">
-            <a-select v-model="form.customer_identity" placeholder="请选择客户身份" allow-clear>
-              <a-option v-for="opt in dictStore.getDict?.CustomerIdentity" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="客户来源">
-          <DynamicEdit v-model="form.customer_source" form-key="customer_source" :dict-data="dictStore.getDict?.CustomerSource">
-            <a-select v-model="form.customer_source" placeholder="请选择客户来源" allow-clear>
-              <a-option v-for="opt in dictStore.getDict?.CustomerSource" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="客户级别">
-          <DynamicEdit v-model="form.customer_level" form-key="customer_level" :dict-data="dictStore.getDict?.CustomerLevel">
-            <a-select v-model="form.customer_level" placeholder="请选择客户级别" allow-clear>
-              <a-option v-for="opt in dictStore.getDict?.CustomerLevel" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="电话1">
-          <DynamicEdit v-model="form.phone1" form-key="phone1">
-            <a-input v-model="form.phone1" placeholder="请输入电话1" allow-clear />
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="电话2">
-          <DynamicEdit v-model="form.phone2" form-key="phone2">
-            <a-input v-model="form.phone2" placeholder="请输入电话2" allow-clear />
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="媒体">
-          <DynamicEdit v-model="form.media" form-key="media">
-            <a-input v-model="form.media" placeholder="请输入媒体" allow-clear />
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="媒体产品">
-          <DynamicEdit v-model="form.media_product" form-key="media_product">
-            <a-input v-model="form.media_product" placeholder="请输入媒体产品" allow-clear />
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="详细地址">
-          <DynamicEdit v-model="form.address" form-key="address">
-            <a-input v-model="form.address" placeholder="请输入详细地址" allow-clear />
-          </DynamicEdit>
-        </a-descriptions-item>
-      </a-descriptions>
-      <a-descriptions bordered>
-        <template #title>
-          <div class="flex items-center px-10px">
-            <div class="mr-5px h-13px w-5px bg-blue-500" />
-            <div>学生信息</div>
-          </div>
-        </template>
-        <a-descriptions-item label="孩子姓名">
-          <DynamicEdit v-model="form.name" form-key="name">
-            <a-input v-model="form.name" placeholder="请输入孩子姓名" />
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="优学科">
-          <DynamicEdit v-model="form.excellent_subject" form-key="excellent_subject" :dict-data="dictStore.getDict?.subject">
-            <a-select v-model="form.excellent_subject" placeholder="请选择优学科" allow-clear multiple :max-tag-count="2">
-              <a-option v-for="opt in dictStore.getDict?.subject" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="差学科">
-          <DynamicEdit v-model="form.poor_subject" form-key="poor_subject" :dict-data="dictStore.getDict?.subject">
-            <a-select v-model="form.poor_subject" placeholder="请选择差学科" allow-clear multiple :max-tag-count="2">
-              <a-option v-for="opt in dictStore.getDict?.subject" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="生日">
-          <DynamicEdit v-model="form.birthday" form-key="birthday">
-            <a-date-picker v-model="form.birthday" placeholder="请选择生日" />
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="性别">
-          <DynamicEdit v-model="form.gender" form-key="gender" :dict-data="dictStore.getDict?.sex">
-            <a-select v-model="form.gender" placeholder="请选择性别" allow-clear>
-              <a-option v-for="opt in dictStore.getDict?.sex" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="学习态度">
-          <DynamicEdit v-model="form.learning_attitude" form-key="learning_attitude" :dict-data="dictStore.getDict?.grade">
-            <a-select v-model="form.learning_attitude" placeholder="请选择学习态度" allow-clear>
-              <a-option v-for="opt in localDict.is_good" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="孩子年龄">
-          <DynamicEdit v-model="form.learning_attitude" form-key="learning_attitude">
-            <a-input-number v-model="form.age" mode="button" placeholder="请输入孩子年龄" allow-clear />
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="孩子年级">
-          <DynamicEdit v-model="form.grade" form-key="grade" :dict-data="dictStore.getDict?.grade">
-            <a-select v-model="form.grade" placeholder="请选择孩子年级" allow-clear>
-              <a-option v-for="opt in dictStore.getDict?.grade" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="是否认真">
-          <DynamicEdit v-model="form.is_serious" form-key="is_serious" :dict-data="localDict.is_active">
-            <a-select v-model="form.is_serious" placeholder="请选择是否认真" allow-clear>
-              <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="辅导班">
-          <DynamicEdit v-model="form.tutoring_class" form-key="tutoring_class" :dict-data="localDict.is_active">
-            <a-select v-model="form.tutoring_class" placeholder="请选择辅导班" allow-clear>
-              <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="家教">
-          <DynamicEdit v-model="form.private_tutor" form-key="private_tutor" :dict-data="localDict.is_active">
-            <a-select v-model="form.private_tutor" placeholder="请选择家教" allow-clear>
-              <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="性格">
-          <DynamicEdit v-model="form.personality" form-key="personality" :dict-data="localDict.is_good">
-            <a-select v-model="form.personality" placeholder="请选择性格" allow-clear>
-              <a-option v-for="opt in localDict.is_good" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="是否住校">
-          <DynamicEdit v-model="form.is_living_on_campus" form-key="is_living_on_campus" :dict-data="localDict.is_active">
-            <a-select v-model="form.is_living_on_campus" placeholder="请选择是否住校" allow-clear>
-              <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-        <a-descriptions-item label="禁止外呼">
-          <DynamicEdit v-model="form.no_call" form-key="no_call" :dict-data="localDict.is_active">
-            <a-select v-model="form.no_call" placeholder="请选择是否禁止外呼" allow-clear>
-              <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
-                {{ opt.title }}
-              </a-option>
-            </a-select>
-          </DynamicEdit>
-        </a-descriptions-item>
-      </a-descriptions>
+      <a-spin :loading="loading" class="h-full w-full">
+        <a-descriptions v-if="form" :column="4" bordered table-layout="fixed">
+          <template #title>
+            <div class="flex items-center px-10px">
+              <div class="mr-5px h-13px w-5px bg-blue-500" />
+              <div>基本信息</div>
+            </div>
+          </template>
+          <a-descriptions-item label="客户名称" :span="2">
+            <DynamicEdit v-model="form.customer_name" form-key="customer_name">
+              <a-input v-model="form.customer_name" placeholder="请输入客户名称" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="客户身份" :span="2">
+            <DynamicEdit v-model="form.customer_identity" form-key="customer_identity" :dict-data="dictStore.getDict?.CustomerIdentity">
+              <a-select v-model="form.customer_identity" placeholder="请选择客户身份" allow-clear>
+                <a-option v-for="opt in dictStore.getDict?.CustomerIdentity" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="客户来源" :span="2">
+            <DynamicEdit v-model="form.customer_source" form-key="customer_source" :dict-data="dictStore.getDict?.CustomerSource">
+              <a-select v-model="form.customer_source" placeholder="请选择客户来源" allow-clear>
+                <a-option v-for="opt in dictStore.getDict?.CustomerSource" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="客户级别" :span="2">
+            <DynamicEdit v-model="form.customer_level" form-key="customer_level" :dict-data="dictStore.getDict?.CustomerLevel">
+              <a-select v-model="form.customer_level" placeholder="请选择客户级别" allow-clear>
+                <a-option v-for="opt in dictStore.getDict?.CustomerLevel" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="电话1" :span="2">
+            <DynamicEdit v-model="form.phone1" form-key="phone1">
+              <a-input v-model="form.phone1" placeholder="请输入电话1" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="电话2" :span="2">
+            <DynamicEdit v-model="form.phone2" form-key="phone2">
+              <a-input v-model="form.phone2" placeholder="请输入电话2" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="媒体" :span="2">
+            <DynamicEdit v-model="form.media" form-key="media">
+              <a-input v-model="form.media" placeholder="请输入媒体" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="媒体产品" :span="2">
+            <DynamicEdit v-model="form.media_product" form-key="media_product">
+              <a-input v-model="form.media_product" placeholder="请输入媒体产品" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="详细地址" :span="2">
+            <DynamicEdit v-model="form.address" form-key="address">
+              <a-input v-model="form.address" placeholder="请输入详细地址" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+        </a-descriptions>
+        <a-descriptions v-if="form" bordered table-layout="fixed" :column="6">
+          <template #title>
+            <div class="flex items-center px-10px">
+              <div class="mr-5px h-13px w-5px bg-blue-500" />
+              <div>学生信息</div>
+            </div>
+          </template>
+          <a-descriptions-item label="孩子姓名" :span="2">
+            <DynamicEdit v-model="form.name" form-key="name">
+              <a-input v-model="form.name" placeholder="请输入孩子姓名" />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="优学科" :span="2">
+            <DynamicEdit v-model="form.excellent_subject" form-key="excellent_subject" :dict-data="dictStore.getDict?.subject">
+              <a-select v-model="form.excellent_subject" placeholder="请选择优学科" allow-clear multiple :max-tag-count="1">
+                <a-option v-for="opt in dictStore.getDict?.subject" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="差学科" :span="2">
+            <DynamicEdit v-model="form.poor_subject" form-key="poor_subject" :dict-data="dictStore.getDict?.subject">
+              <a-select v-model="form.poor_subject" placeholder="请选择差学科" allow-clear multiple :max-tag-count="1">
+                <a-option v-for="opt in dictStore.getDict?.subject" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="生日" :span="2">
+            <DynamicEdit v-model="form.birthday" form-key="birthday">
+              <a-date-picker v-model="form.birthday" placeholder="请选择生日" />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="性别" :span="2">
+            <DynamicEdit v-model="form.gender" form-key="gender" :dict-data="dictStore.getDict?.sex">
+              <a-select v-model="form.gender" placeholder="请选择性别" allow-clear>
+                <a-option v-for="opt in dictStore.getDict?.sex" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="学习态度" :span="2">
+            <DynamicEdit v-model="form.learning_attitude" form-key="learning_attitude" :dict-data="localDict.is_good">
+              <a-select v-model="form.learning_attitude" placeholder="请选择学习态度" allow-clear>
+                <a-option v-for="opt in localDict.is_good" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="孩子年龄" :span="2">
+            <DynamicEdit v-model="form.learning_attitude" form-key="learning_attitude">
+              <a-input-number v-model="form.age" mode="button" placeholder="请输入孩子年龄" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="孩子年级" :span="2">
+            <DynamicEdit v-model="form.grade" form-key="grade" :dict-data="dictStore.getDict?.grade">
+              <a-select v-model="form.grade" placeholder="请选择孩子年级" allow-clear>
+                <a-option v-for="opt in dictStore.getDict?.grade" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="是否认真" :span="2">
+            <DynamicEdit v-model="form.is_serious" form-key="is_serious" :dict-data="localDict.is_active">
+              <a-select v-model="form.is_serious" placeholder="请选择是否认真" allow-clear>
+                <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="辅导班" :span="2">
+            <DynamicEdit v-model="form.tutoring_class" form-key="tutoring_class" :dict-data="localDict.is_active">
+              <a-select v-model="form.tutoring_class" placeholder="请选择辅导班" allow-clear>
+                <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="家教" :span="2">
+            <DynamicEdit v-model="form.private_tutor" form-key="private_tutor" :dict-data="localDict.is_active">
+              <a-select v-model="form.private_tutor" placeholder="请选择家教" allow-clear>
+                <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="性格" :span="2">
+            <DynamicEdit v-model="form.personality" form-key="personality" :dict-data="localDict.is_good">
+              <a-select v-model="form.personality" placeholder="请选择性格" allow-clear>
+                <a-option v-for="opt in localDict.is_good" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="是否住校" :span="2">
+            <DynamicEdit v-model="form.is_living_on_campus" form-key="is_living_on_campus" :dict-data="localDict.is_active">
+              <a-select v-model="form.is_living_on_campus" placeholder="请选择是否住校" allow-clear>
+                <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item label="禁止外呼" :span="2">
+            <DynamicEdit v-model="form.no_call" form-key="no_call" :dict-data="localDict.is_active">
+              <a-select v-model="form.no_call" placeholder="请选择是否禁止外呼" allow-clear>
+                <a-option v-for="opt in localDict.is_active" :key="opt.id" :value="Number(opt.key)">
+                  {{ opt.title }}
+                </a-option>
+              </a-select>
+            </DynamicEdit>
+          </a-descriptions-item>
+        </a-descriptions>
+      </a-spin>
     </a-config-provider>
     <Remark :user-info="userInfo" />
   </div>
