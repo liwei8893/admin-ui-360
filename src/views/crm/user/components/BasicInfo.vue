@@ -4,8 +4,8 @@ import type { DictModel } from '@/store/modules/dict.ts'
 import type { UserInfoType } from '@/types/users.ts'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import DynamicEdit from '@/views/crm/userDetail/components/DynamicEdit.vue'
-import Remark from '@/views/crm/userDetail/components/Remark.vue'
+import DynamicEdit from '@/views/crm/user/components/DynamicEdit.vue'
+import Remark from '@/views/crm/user/components/Remark.vue'
 import { Message } from '@arco-design/web-vue'
 import { ref } from 'vue'
 
@@ -88,7 +88,7 @@ defineExpose({
 <template>
   <div class="space-y-4">
     <a-config-provider size="small">
-      <a-spin :loading="loading" class="h-full w-full">
+      <a-spin :loading="loading" class="h-full w-full space-y-4">
         <a-descriptions v-if="form" :column="4" bordered table-layout="fixed">
           <template #title>
             <div class="flex items-center px-10px">

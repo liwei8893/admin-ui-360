@@ -2,8 +2,8 @@
 import type { UserInfoType } from '@/types/users'
 import { isMobile } from '@/utils'
 import { auth } from '@/utils/common'
-import BasicInfo from '@/views/crm/userDetail/components/BasicInfo.vue'
-import Follow from '@/views/crm/userDetail/components/Follow.vue'
+import BasicInfo from '@/views/crm/user/components/BasicInfo.vue'
+import Follow from '@/views/crm/user/components/Follow.vue'
 
 const emit = defineEmits(['success', 'register'])
 const userInfo = ref<UserInfoType>()
@@ -36,6 +36,27 @@ const items = reactive<any[]>([
     title: '第四次沟通',
   },
 ])
+
+const followRef = useTemplateRef('followRef')
+const callLoading = ref(false)
+async function handleCall() {
+  const mobile = userInfo.value?.mobile
+  if (!mobile) {
+    return
+  }
+  key.value = '2'
+  await nextTick()
+  if (!followRef.value) {
+    return
+  }
+  try {
+    callLoading.value = true
+    await followRef.value.call(mobile)
+  }
+  finally {
+    callLoading.value = false
+  }
+}
 
 function open(info: UserInfoType) {
   userInfo.value = info
@@ -72,7 +93,7 @@ defineExpose({
           <div class="flex-center">
             <span>手机号：</span>
             <span class="text-#666">{{ userInfo?.mobile }} </span>
-            <icon-phone class="icon-phone" @click="key = '2'" />
+            <icon-phone class="icon-phone" @click="handleCall" />
           </div>
           <div class="flex-center">
             <span>备注：</span>
@@ -144,7 +165,7 @@ defineExpose({
         </a-row>
       </a-tab-pane>
       <a-tab-pane key="2" title="跟进记录">
-        <Follow />
+        <Follow ref="followRef" />
       </a-tab-pane>
       <a-tab-pane key="3" title="订单记录">
         <!-- <OrderRecord :key="userInfo?.id" :user-info="userInfo" /> -->

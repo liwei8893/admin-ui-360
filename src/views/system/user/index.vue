@@ -233,6 +233,16 @@ const columns = reactive<BasicColumn[]>([
     dict: { name: 'data_status', props: { label: 'title', value: 'key' } },
     addDefaultValue: '1',
     labelWidth: '86px',
+    span: 12,
+  },
+  {
+    title: '分机号',
+    dataIndex: 'call_number',
+    width: 100,
+    search: true,
+    formType: 'input',
+    labelWidth: '86px',
+    span: 12,
   },
   {
     title: '备注',

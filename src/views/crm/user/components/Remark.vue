@@ -3,7 +3,7 @@ import type { UserWithDetail } from '@/api/crm/typing.ts'
 import type { UserRemarkModel } from '@/api/users/remark.ts'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import RemarkEdit from '@/views/crm/userDetail/components/RemarkEdit.vue'
+import RemarkEdit from '@/views/crm/user/components/RemarkEdit.vue'
 
 const { userInfo } = defineProps<{
   userInfo: UserWithDetail

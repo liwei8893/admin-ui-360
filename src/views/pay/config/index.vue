@@ -75,19 +75,19 @@ const columns = reactive<BasicColumn[]>([
     title: 'APP_APPID',
     dataIndex: 'app_id',
     formType: 'input',
-    search: true,
+    search: false,
   },
   {
     title: '公众号APPID',
     dataIndex: 'mp_app_id',
     formType: 'input',
-    search: true,
+    search: false,
   },
   {
     title: '小程序APPID',
     dataIndex: 'mini_app_id',
     formType: 'input',
-    search: true,
+    search: false,
   },
   {
     title: '商户号',
@@ -103,7 +103,7 @@ const columns = reactive<BasicColumn[]>([
     title: '商户秘钥v2',
     dataIndex: 'key',
     formType: 'input',
-    search: true,
+    search: false,
     rules: {
       required: true,
       message: '请输入v2商户秘钥',
@@ -113,7 +113,7 @@ const columns = reactive<BasicColumn[]>([
     title: '商户秘钥v3',
     dataIndex: 'mch_secret_key',
     formType: 'input',
-    search: true,
+    search: false,
     rules: {
       required: true,
       message: '请输入商户秘钥 API v3 密钥',
@@ -123,7 +123,7 @@ const columns = reactive<BasicColumn[]>([
     title: '商户私钥API证书',
     dataIndex: 'mch_secret_cert',
     formType: 'input',
-    search: true,
+    search: false,
     rules: {
       required: true,
       message: '请输入商户私钥API证书 PRIVATE KEY',
@@ -133,7 +133,7 @@ const columns = reactive<BasicColumn[]>([
     title: '商户公钥证书路径',
     dataIndex: 'mch_public_cert_path',
     formType: 'input',
-    search: true,
+    search: false,
     rules: {
       required: true,
       message: '请输入商户公钥证书路径API证书 CERTIFICATE',

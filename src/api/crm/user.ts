@@ -1,4 +1,4 @@
-import type { UserDetailModel, UserWithDetail } from '@/api/cms/typing.ts'
+import type { UserDetailModel, UserWithDetail } from '@/api/crm/typing.ts'
 import { request } from '@/libs/request'
 
 export function index(params = {}) {
@@ -7,7 +7,7 @@ export function index(params = {}) {
     params,
   })
 }
-export function detail(id) {
+export function detail(id: string | number) {
   return request.get<UserWithDetail>({
     url: `crm/user/detail/${id}`,
   })

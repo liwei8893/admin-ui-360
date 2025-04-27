@@ -2,12 +2,12 @@
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import ConfigModal from '@/views/pay/link/configModal.vue'
+import ConfigModal from '@/views/pay/link/ConfigModal.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
-import { useModal } from '@cps/modal'
 
 const { payLink } = useApi.pay
 const crudRef = ref<InstanceType<typeof MaCrud>>()
+const configModal = useTemplateRef('configModal')
 
 const crud = reactive<BasicCrud>({
   pageLayout: 'fixed',
@@ -116,43 +116,11 @@ const columns = reactive<BasicColumn[]>([
     width: 130,
   },
   {
-    title: '关联课程',
-    dataIndex: 'course_id',
-    formType: 'SelectCourseOne',
-    width: 180,
-    editDefaultValue: (record) => {
-      return record.course?.id ?? 0
-    },
-    customRender: ({ record }) => {
-      return record?.course?.title ?? ''
-    },
-    rules: [{ required: true, message: '请关联课程' }],
-  },
-  {
     title: '付款金额',
     dataIndex: 'price',
     formType: 'input-number',
     width: 120,
     rules: [{ required: true, message: '请输入付款金额' }],
-  },
-  {
-    title: '有效期(天)',
-    dataIndex: 'indate',
-    formType: 'input-number',
-    width: 120,
-    rules: [{ required: true, message: '请输入有效期' }],
-  },
-  {
-    title: '关联图片',
-    dataIndex: 'image',
-    formType: 'SelectResource',
-    component: { props: { mimeType: 'image' } },
-    search: false,
-    rules: {
-      required: true,
-      message: '请选择关联图片',
-    },
-    width: 120,
   },
   {
     title: '创建时间',
@@ -180,9 +148,8 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 
-const [registerModal, { openModal }] = useModal()
-function openConfigModal(data) {
-  openModal(true, data)
+function openConfigModal(data: Recordable) {
+  configModal.value?.open(data)
 }
 </script>
 
@@ -200,6 +167,6 @@ export default { name: 'pay:link' }
         </a-link>
       </template>
     </MaCrud>
-    <ConfigModal @register="registerModal" />
+    <ConfigModal ref="configModal" />
   </div>
 </template>
