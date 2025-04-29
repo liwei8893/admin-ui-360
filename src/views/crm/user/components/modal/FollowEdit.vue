@@ -31,6 +31,7 @@ async function handleOk(done: (closed: boolean) => void) {
   }
 }
 function handleClose() {
+  emit('success')
 }
 defineExpose({
   open,

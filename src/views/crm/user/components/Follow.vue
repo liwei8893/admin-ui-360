@@ -7,7 +7,6 @@ import { formatToDateTime } from '@/utils'
 import FollowEdit from '@/views/crm/user/components/modal/FollowEdit.vue'
 
 const userInfo = inject <Ref<UserInfoType>>('userInfo')
-const formRef = useTemplateRef('formRef')
 const crudRef = useTemplateRef('crudRef')
 const selected = ref<number[]>([])
 const editRef = useTemplateRef('editRef')
@@ -27,11 +26,6 @@ const crud = reactive<BasicCrud>({
   afterRequest: () => {
   },
   operationColumn: true,
-  edit: {
-    show: true,
-    api: useApi.crm.callRecord.update,
-    auth: ['crm:callRecord:update'],
-  },
   operationWidth: 120,
 })
 
@@ -56,6 +50,14 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'followup_type',
     formType: 'select',
     width: 100,
+    customRender: ({ record }) => {
+      const typeMap = {
+        1: '日常维护',
+        2: '产品问题',
+        3: '其他',
+      }
+      return typeMap[record.followup_type]
+    },
   },
   {
     title: '跟进内容',
@@ -71,10 +73,10 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '沟通语音',
     dataIndex: 'record_url',
-    width: 120,
+    width: 300,
     customRender: ({ record }) => {
       return (
-        <audio ref="audioRef" src={record.record_url} preload="auto"></audio>
+        <audio ref="audioRef" src={record.record_url} controls></audio>
       )
     },
   },
@@ -88,7 +90,7 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '通话时长(秒)',
     dataIndex: 'duration',
-    width: 100,
+    width: 110,
   },
 ])
 
@@ -108,11 +110,6 @@ function refresh() {
 function handleEdit(record: CallRecord) {
   editRef.value?.open(record)
 }
-
-// 表单
-const form = reactive<any>({
-
-})
 
 defineExpose({
   call,
