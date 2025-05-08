@@ -9,6 +9,13 @@ const { userInfo } = defineProps<{
   userInfo: UserWithDetail
 }>()
 
+const container = useTemplateRef<HTMLDivElement>('container')
+const containerHeight = computed(() => {
+  if (!container.value) {
+    return 0
+  }
+  return container.value.clientHeight - 30
+})
 const dictStore = useDictStore()
 const bottom = ref(false)
 const page = ref(0)
@@ -56,13 +63,13 @@ function handleReset() {
 </script>
 
 <template>
-  <div>
+  <div ref="container">
     <div class="flex justify-end pb-2 pr-4">
       <a-button size="small" type="primary" @click="handleEdit()">
         添加备注
       </a-button>
     </div>
-    <a-list :max-height="240" :scrollbar="true" @reach-bottom="getList">
+    <a-list :max-height="containerHeight" :scrollbar="true" @reach-bottom="getList">
       <template #header>
         <div class="flex items-center text-sm space-x-2">
           <div class="w-160px">

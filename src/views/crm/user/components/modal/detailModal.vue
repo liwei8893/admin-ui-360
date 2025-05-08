@@ -1,16 +1,27 @@
 <script lang="ts" setup>
 import type { UserInfoType } from '@/types/users'
 import { isMobile } from '@/utils'
-import { auth } from '@/utils/common'
 import BasicInfo from '@/views/crm/user/components/BasicInfo.vue'
 import Follow from '@/views/crm/user/components/Follow.vue'
+import CrmUserShopOrder from '@/views/crm/user/components/ShopOrder/index.vue'
+import TimeLine from '@/views/crm/user/components/TimeLine.vue'
+import UserAddress from '@/views/crm/user/components/UserAddress/index.vue'
+import CourseRecord from '@/views/users/list/components/courseRecord/index.vue'
+import ExamRecord from '@/views/users/list/components/examRecord/index.vue'
+import OrderRecord from '@/views/users/list/components/orderRecord/index.vue'
+import QuestionRecord from '@/views/users/list/components/questionRecord/index.vue'
+import ReportRecord from '@/views/users/list/components/ReportRecord/index.vue'
 
 const emit = defineEmits(['success', 'register'])
 const userInfo = ref<UserInfoType>()
 provide('userInfo', userInfo)
 const showModal = ref(false)
 const modalWidth = computed(() => isMobile ? '100%' : '80%')
-
+const tabHeight = computed(() => {
+  // 获取当前屏幕的高度
+  const screenHeight = window.innerHeight
+  return `${screenHeight - 210}px`
+})
 const key = ref('1')
 
 async function handleSubmit() {
@@ -62,6 +73,10 @@ function open(info: UserInfoType) {
   userInfo.value = info
   showModal.value = true
 }
+function handleClose() {
+  key.value = '1'
+  userInfo.value = undefined
+}
 defineExpose({
   open,
 })
@@ -75,6 +90,7 @@ defineExpose({
     title="学员详情"
     :footer="false"
     @ok="handleSubmit"
+    @close="handleClose"
   >
     <template #header>
       <div class="w-full flex items-center justify-between">
@@ -129,65 +145,39 @@ defineExpose({
       type="card-gutter"
       lazy-load
     >
-      <a-tab-pane key="1" title="基本信息">
+      <a-tab-pane key="1" title="基本信息" :style="{ height: tabHeight }">
         <a-row :gutter="[24, 24]">
-          <a-col :span="17">
+          <a-col :span="17" class="overflow-y-scroll" :style="{ height: tabHeight }">
             <BasicInfo :key="userInfo.id" :user-info="userInfo" />
           </a-col>
-          <a-col :span="7">
-            <a-timeline label-position="relative" class="mr-20px mt-15px">
-              <a-timeline-item label="2012-08-07">
-                <div class="mb-12px">
-                  <b>admin</b>
-                  <div class="text-12px text-#999">
-                    主管【李总】分配
-                  </div>
-                </div>
-              </a-timeline-item>
-              <a-timeline-item label="2012-07-05">
-                <div class="mb-12px">
-                  <b>admin（首次电话联系）</b>
-                  <div class="text-12px text-#999">
-                    客户说孩子自律性低121客户说孩子自律性低121
-                  </div>
-                </div>
-              </a-timeline-item>
-              <a-timeline-item label="2012-07-05">
-                <div class="mb-12px">
-                  <b>张三（首次下单）</b>
-                  <div class="text-12px text-#999">
-                    客户在9点30分购买了7年级语文
-                  </div>
-                </div>
-              </a-timeline-item>
-            </a-timeline>
+          <a-col :span="7" class="overflow-y-scroll" :style="{ height: tabHeight }">
+            <TimeLine :key="userInfo.id" :user-info="userInfo" />
           </a-col>
         </a-row>
       </a-tab-pane>
       <a-tab-pane key="2" title="跟进记录">
         <Follow ref="followRef" />
       </a-tab-pane>
-      <a-tab-pane key="3" title="订单记录">
-        <!-- <OrderRecord :key="userInfo?.id" :user-info="userInfo" /> -->
+      <a-tab-pane key="3" title="地址信息">
+        <UserAddress :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="4" title="听课记录">
-        <!-- <CourseRecord :key="userInfo?.id" :user-info="userInfo" /> -->
+      <a-tab-pane key="4" title="大单订单">
+        <CrmUserShopOrder :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="5" title="优课做题记录">
-        <!-- <QuestionRecord :key="userInfo?.id" :user-info="userInfo" /> -->
+      <a-tab-pane key="5" title="优课订单记录">
+        <OrderRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="6" title="红番茄做题记录">
-        <!-- <ExamRecord :key="userInfo?.id" :user-info="userInfo" /> -->
+      <a-tab-pane key="6" title="优课听课记录">
+        <CourseRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane
-        v-if="auth('users:userRemark:index')"
-        key="7"
-        title="学员备注"
-      >
-        <!-- <UserRemark v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" /> -->
+      <a-tab-pane key="7" title="优课做题记录">
+        <QuestionRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="8" title="评测报告">
-        <!-- <ReportRecord v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" /> -->
+      <a-tab-pane key="8" title="红番茄做题记录">
+        <ExamRecord :key="userInfo?.id" :user-info="userInfo" />
+      </a-tab-pane>
+      <a-tab-pane key="9" title="评测报告">
+        <ReportRecord v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
       </a-tab-pane>
     </a-tabs>
   </a-drawer>

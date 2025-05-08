@@ -86,9 +86,9 @@ defineExpose({
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="h-full flex flex-col pl-4 space-y-4">
     <a-config-provider size="small">
-      <a-spin :loading="loading" class="h-full w-full space-y-4">
+      <a-spin :loading="loading" class="space-y-4">
         <a-descriptions v-if="form" :column="4" bordered table-layout="fixed">
           <template #title>
             <div class="flex items-center px-10px">
@@ -278,7 +278,7 @@ defineExpose({
         </a-descriptions>
       </a-spin>
     </a-config-provider>
-    <Remark :user-info="userInfo" />
+    <Remark v-if="form" :user-info="userInfo" class="flex-1" />
   </div>
 </template>
 

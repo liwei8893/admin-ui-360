@@ -9,6 +9,10 @@ import { Message } from '@arco-design/web-vue'
 import { trim } from 'lodash-es'
 import DetailModal from './components/modal/detailModal.vue'
 
+defineOptions({
+  name: 'crm:user',
+})
+
 const crudRef = useTemplateRef('crudRef')
 const dictStore = useDictStore()
 const selected = ref<number[]>([])
@@ -40,6 +44,11 @@ const crud = reactive<BasicCrud>({
   },
   operationColumn: false,
   operationWidth: 280,
+  add: {
+    show: true,
+    api: useApi.users.user.save,
+    auth: ['users:list:save'],
+  },
   export: { show: true, url: 'users/list/export', auth: ['users:list:export'] },
 })
 
@@ -168,6 +177,8 @@ const columns = reactive<BasicColumn[]>([
     formType: 'select',
     search: true,
     addDefaultValue: '1',
+    addDisplay: false,
+    editDisplay: false,
     dict: { data: dictStore.getDict?.userType, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '用户类型必填' },
   },
@@ -180,6 +191,8 @@ const columns = reactive<BasicColumn[]>([
     align: 'center',
     editDefaultValue: '1',
     addDefaultValue: '1',
+    addDisplay: false,
+    editDisplay: false,
     dict: { data: dictStore.getDict?.data_status, translation: true, props: { label: 'title', value: 'key' } },
     rules: { required: true, message: '状态必填' },
     customRender: ({ record }) => {
@@ -199,6 +212,8 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     width: 140,
     hide: false,
+    addDisplay: false,
+    editDisplay: false,
     customRender: ({ record }) => {
       const color = record.created_by === 0 ? 'red' : 'arcoblue'
       const label = record.created_by === 0 ? '未分配' : record.created_name
@@ -213,6 +228,8 @@ const columns = reactive<BasicColumn[]>([
     title: '是否分配',
     dataIndex: 'has_created_by',
     formType: 'select',
+    addDisplay: false,
+    editDisplay: false,
     dict: { data: [{ title: '未分配', key: 1 }, { title: '已分配', key: 2 }], translation: true, props: { label: 'title', value: 'key' } },
     width: 140,
     search: true,
@@ -274,10 +291,6 @@ function handleSearchReset() {
 function handleOk() {
   crudRef.value?.refresh()
 }
-</script>
-
-<script lang="tsx">
-export default { name: 'crm:user' }
 </script>
 
 <template>

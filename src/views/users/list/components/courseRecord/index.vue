@@ -4,6 +4,10 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { formatToDateTime } from '@/utils'
 
+defineOptions({
+  name: 'CourseRecord',
+})
+
 const props = defineProps<{ userInfo?: UserInfoType }>()
 
 const crudRef = ref()
@@ -90,10 +94,6 @@ const columns = reactive<BasicColumn[]>([
     width: 180,
   },
 ])
-</script>
-
-<script lang="tsx">
-export default { name: 'CourseRecord' }
 </script>
 
 <template>

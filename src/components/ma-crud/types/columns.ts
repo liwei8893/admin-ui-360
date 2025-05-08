@@ -180,4 +180,6 @@ export interface BasicColumn {
   step?: number
   // 字段交互控制
   control?: (val, form) => any
+  // city-linkage组件控制返回字段
+  mode?: string
 }

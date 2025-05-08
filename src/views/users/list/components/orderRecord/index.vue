@@ -11,6 +11,10 @@ import ChangeEndData from './ChangeEndDataModal.vue'
 import ChangeStatusModal from './ChangeStatusModal.vue'
 import ViewUsersRenew from './ViewUsersRenewModal.vue'
 
+defineOptions({
+  name: 'OrderRecord',
+})
+
 const props = defineProps<{ userInfo?: UserInfoType }>()
 const [registerModal, { openModal }] = useModal()
 const [registerRenewModal, { openModal: openViewRenew }] = useModal()
@@ -251,10 +255,6 @@ function onChangeGrade(record) {
     info: courseInfo,
   })
 }
-</script>
-
-<script lang="tsx">
-export default { name: 'OrderRecord' }
 </script>
 
 <template>

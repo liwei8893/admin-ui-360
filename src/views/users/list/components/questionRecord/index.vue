@@ -1,11 +1,12 @@
-<script lang="tsx">
-</script>
-
 <script lang="tsx" setup>
 import type { UserInfoType } from '@/types/users'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { formatToDateTime } from '@/utils'
+
+defineOptions({
+  name: 'QuestionRecord',
+})
 
 const props = defineProps<{ userInfo?: UserInfoType }>()
 
