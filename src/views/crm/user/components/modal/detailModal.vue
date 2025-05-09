@@ -116,14 +116,7 @@ defineExpose({
             <span class="text-#666">{{ userInfo?.remark }}</span>
           </div>
         </div>
-        <div>
-          <a-button size="small" type="primary">
-            <template #icon>
-              <icon-share-internal />
-            </template>
-            转移
-          </a-button>
-        </div>
+        <div />
       </div>
     </template>
     <div class="h-80px w-full">

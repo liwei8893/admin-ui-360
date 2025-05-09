@@ -4,11 +4,28 @@ import { request } from '@/libs/request'
  * 用户地址信息 API JS
  */
 
-/**
- * 获取用户地址信息分页列表
- * @returns
- */
-export function getList(params = {}) {
+export interface CrmUserAddressItem {
+  id: number
+  user_id: number
+  consignee: string
+  phone: string
+  province: string
+  city: string
+  area: string
+  detail_address: string
+  postal_code: string
+  is_default: number
+  created_at: string
+  updated_at: string
+}
+export function list(params?: Partial<CrmUserAddressItem>) {
+  return request.get<CrmUserAddressItem[]>({
+    url: 'crm/userAddress/list',
+    params,
+  })
+}
+
+export function getList(params?: Partial<CrmUserAddressItem>) {
   return request.get({
     url: 'crm/userAddress/index',
     params,

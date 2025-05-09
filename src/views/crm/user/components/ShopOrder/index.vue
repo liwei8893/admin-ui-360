@@ -2,6 +2,7 @@
 import type { UserInfoType } from '@/types/users.ts'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
+import Edit from '@/views/crm/user/components/ShopOrder/Edit.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 
 defineOptions({ name: 'CrmUserShopOrder' })
@@ -22,11 +23,18 @@ const crud = reactive<BasicCrud>({
   },
   beforeRequest: (params) => {
     params.user_id = userInfo.id
+    params.withAddress = true
+    params.withShop = true
+    params.withAdmin = true
   },
   api: crmShopOrder.getList,
-  afterRequest: (data) => { data.forEach((item) => {}) },
+  afterRequest: (data) => {
+    data.forEach((item) => {
+      item.amount = Number(item.amount)
+    })
+  },
   add: {
-    show: true,
+    show: false,
     api: crmShopOrder.save,
     auth: ['crm:shopOrder:save'],
   },
@@ -47,42 +55,26 @@ const columns = reactive<BasicColumn[]>([
     title: '订单ID',
     dataIndex: 'id',
     formType: 'input',
-    addDisplay: false,
-    editDisplay: false,
     hide: true,
   },
   {
     title: '商品',
-    dataIndex: 'shop_id',
+    dataIndex: 'shop.shop_name',
     formType: 'select',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入商品 ID，关联商品表',
-    },
-    dict: { url: '/crm/shop/list', props: { label: 'shop_name', value: 'id' }, translation: true },
   },
   {
     title: '订单编号',
     dataIndex: 'order_number',
     formType: 'input',
     search: true,
-    addDisplay: false,
-    editDisplay: false,
-    rules: {
-      required: true,
-      message: '请输入订单编号，唯一标识',
-    },
+    width: 150,
   },
   {
     title: '订单金额',
     dataIndex: 'amount',
     formType: 'input-number',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入订单金额',
-    },
     precision: 2,
     min: 0,
   },
@@ -91,12 +83,8 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'order_status',
     formType: 'select',
     search: true,
-    rules: {
-      required: true,
-      message: '请输入订单状态，0 - 待付款，1 - 已付款，2 - 已发货，3 - 已完成，4 - 已取消',
-    },
     dict: {
-      name: 'orderStatus',
+      name: 'CRMOrderStatus',
       props: {
         label: 'title',
         value: 'key',
@@ -118,11 +106,11 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: '虚拟订单',
-          value: '1',
+          value: 1,
         },
         {
           label: '实体订单',
-          value: '2',
+          value: 2,
         },
       ],
       translation: true,
@@ -133,31 +121,28 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'address_id',
     formType: 'select',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入地址信息',
+    customRender: ({ record }) => {
+      return (
+        <div class="select-all">
+          {record.address?.province}
+          {record.address?.city}
+          {record.address?.area}
+          {record.address?.detail_address}
+        </div>
+      )
     },
-    dict: { url: '/crm/userAddress/list', params: { user_id: userInfo.id }, props: { label: 'shop_name', value: 'id' }, translation: true },
   },
   {
     title: '物流公司',
     dataIndex: 'logistics_company',
     formType: 'input',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入物流公司',
-    },
   },
   {
     title: '物流单号',
     dataIndex: 'tracking_number',
     formType: 'input',
     search: true,
-    rules: {
-      required: true,
-      message: '请输入物流单号',
-    },
   },
   {
     title: '订单备注',
@@ -168,15 +153,9 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '创建人',
-    dataIndex: 'created_id',
+    dataIndex: 'admin.nickname',
     formType: 'input',
     search: false,
-    addDisplay: false,
-    editDisplay: false,
-    rules: {
-      required: true,
-      message: '请输入创建人',
-    },
   },
   {
     title: '订单创建时间',
@@ -206,11 +185,45 @@ const columns = reactive<BasicColumn[]>([
     showTime: true,
   },
 ])
+
+const editRef = useTemplateRef('editRef')
+function handleAdd() {
+  editRef.value?.open()
+}
+function handleEdit(record: any) {
+  editRef.value?.open(record)
+}
+function handleRefresh() {
+  crudRef.value?.refresh()
+}
 </script>
 
 <template>
   <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #tableBeforeButtons>
+        <a-button
+          v-auth="['crm:shopOrder:save']"
+          type="primary"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
+          @click="handleAdd"
+        >
+          <icon-plus />
+          新增
+        </a-button>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-button
+          v-auth="['crm:shopOrder:update']"
+          type="text"
+          @click="handleEdit(record)"
+        >
+          <icon-edit />
+          编辑
+        </a-button>
+      </template>
+    </MaCrud>
+    <Edit ref="editRef" @refresh="handleRefresh" />
   </div>
 </template>

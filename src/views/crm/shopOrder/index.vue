@@ -19,9 +19,17 @@ const crud = reactive<BasicCrud>({
     viewType: 'modal',
     width: 600,
   },
-  beforeRequest: (params) => {},
+  beforeRequest: (params) => {
+    params.withAddress = true
+    params.withShop = true
+    params.withAdmin = true
+  },
   api: crmShopOrder.getList,
-  afterRequest: (data) => { data.forEach((item) => {}) },
+  afterRequest: (data) => {
+    data.forEach((item) => {
+      item.amount = Number(item.amount)
+    })
+  },
   add: {
     show: false,
     api: crmShopOrder.save,
@@ -44,39 +52,26 @@ const columns = reactive<BasicColumn[]>([
     title: '订单ID',
     dataIndex: 'id',
     formType: 'input',
-    addDisplay: false,
-    editDisplay: false,
     hide: true,
   },
   {
-    title: '商品ID',
-    dataIndex: 'shop_id',
+    title: '商品',
+    dataIndex: 'shop.shop_name',
     formType: 'select',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入商品 ID，关联商品表',
-    },
   },
   {
     title: '订单编号',
     dataIndex: 'order_number',
     formType: 'input',
     search: true,
-    rules: {
-      required: true,
-      message: '请输入订单编号，唯一标识',
-    },
+    width: 150,
   },
   {
     title: '订单金额',
     dataIndex: 'amount',
     formType: 'input-number',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入订单金额',
-    },
     precision: 2,
     min: 0,
   },
@@ -85,12 +80,8 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'order_status',
     formType: 'select',
     search: true,
-    rules: {
-      required: true,
-      message: '请输入订单状态，0 - 待付款，1 - 已付款，2 - 已发货，3 - 已完成，4 - 已取消',
-    },
     dict: {
-      name: 'orderStatus',
+      name: 'CRMOrderStatus',
       props: {
         label: 'title',
         value: 'key',
@@ -112,11 +103,11 @@ const columns = reactive<BasicColumn[]>([
       data: [
         {
           label: '虚拟订单',
-          value: '1',
+          value: 1,
         },
         {
           label: '实体订单',
-          value: '2',
+          value: 2,
         },
       ],
       translation: true,
@@ -127,9 +118,15 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'address_id',
     formType: 'select',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入地址信息',
+    customRender: ({ record }) => {
+      return (
+        <div class="select-all">
+          {record.address?.province}
+          {record.address?.city}
+          {record.address?.area}
+          {record.address?.detail_address}
+        </div>
+      )
     },
   },
   {
@@ -137,20 +134,12 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'logistics_company',
     formType: 'input',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入物流公司',
-    },
   },
   {
     title: '物流单号',
     dataIndex: 'tracking_number',
     formType: 'input',
     search: true,
-    rules: {
-      required: true,
-      message: '请输入物流单号',
-    },
   },
   {
     title: '订单备注',
@@ -161,13 +150,9 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '创建人',
-    dataIndex: 'created_id',
+    dataIndex: 'admin.nickname',
     formType: 'input',
     search: false,
-    rules: {
-      required: true,
-      message: '请输入创建人',
-    },
   },
   {
     title: '订单创建时间',

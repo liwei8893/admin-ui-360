@@ -1,3 +1,4 @@
+import type { SelectOptionData } from '@arco-design/web-vue'
 import commonApi from '@/api/common'
 import { defineStore } from 'pinia'
 
@@ -10,6 +11,7 @@ export type DictResult = DictModel[]
 export interface DictEnhance extends DictResult {
   getItem: (key: string | number) => DictModel | undefined
   getTitle: (key: string | number) => string
+  toOption: () => SelectOptionData[]
 }
 export interface DictRes {
   upload_mode: DictEnhance
@@ -44,6 +46,8 @@ export interface DictRes {
   CustomerIdentity: DictEnhance
   CustomerLevel: DictEnhance
   CustomerSource: DictEnhance
+  CRMShopCategory: DictEnhance
+  CRMOrderStatus: DictEnhance
 }
 
 interface DictState {
@@ -92,6 +96,12 @@ export const useDictStore = defineStore('app-dict', {
         }
         data[code].getTitle = function (key: string | number) {
           return this.getItem(key)?.title ?? ''
+        }
+        data[code].toOption = function () {
+          return this.map(item => ({
+            label: item.title,
+            value: item.key,
+          }))
         }
       })
       this.dict = data

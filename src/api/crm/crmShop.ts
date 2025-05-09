@@ -1,13 +1,20 @@
 import { request } from '@/libs/request'
 
-/**
- * 商品管理 API JS
- */
-
-/**
- * 获取商品管理分页列表
- * @returns
- */
+export interface CrmShopItem {
+  id: number
+  shop_name: string
+  category_id: number
+  price: string
+  description: string
+  status: number
+  created_at: string
+  updated_at: string
+}
+export function list() {
+  return request.get<CrmShopItem[]>({
+    url: 'crm/shop/list',
+  })
+}
 export function getList(params = {}) {
   return request.get({
     url: 'crm/shop/index',
