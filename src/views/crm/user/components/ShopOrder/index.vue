@@ -4,7 +4,7 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import Edit from '@/views/crm/user/components/ShopOrder/Edit.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
-
+import OnlineSchool from '@/views/crm/user/components/ShopOrder/OnlineSchool.vue'
 defineOptions({ name: 'CrmUserShopOrder' })
 const { userInfo } = defineProps<{ userInfo: UserInfoType }>()
 const { crmShopOrder } = useApi.crm
@@ -50,13 +50,15 @@ const crud = reactive<BasicCrud>({
   },
 })
 
+
+const serachForm=ref({});//查询表单对象
 const columns = reactive<BasicColumn[]>([
-  {
-    title: '订单ID',
-    dataIndex: 'id',
-    formType: 'input',
-    hide: true,
-  },
+  // {
+  //   title: '订单ID',
+  //   dataIndex: 'id',
+  //   formType: 'input',
+  //   hide: true,
+  // },
   {
     title: '商品',
     dataIndex: 'shop.shop_name',
@@ -116,34 +118,34 @@ const columns = reactive<BasicColumn[]>([
       translation: true,
     },
   },
-  {
-    title: '地址信息',
-    dataIndex: 'address_id',
-    formType: 'select',
-    search: false,
-    customRender: ({ record }) => {
-      return (
-        <div class="select-all">
-          {record.address?.province}
-          {record.address?.city}
-          {record.address?.area}
-          {record.address?.detail_address}
-        </div>
-      )
-    },
-  },
-  {
-    title: '物流公司',
-    dataIndex: 'logistics_company',
-    formType: 'input',
-    search: false,
-  },
-  {
-    title: '物流单号',
-    dataIndex: 'tracking_number',
-    formType: 'input',
-    search: true,
-  },
+  // {
+  //   title: '地址信息',
+  //   dataIndex: 'address_id',
+  //   formType: 'select',
+  //   search: false,
+  //   customRender: ({ record }) => {
+  //     return (
+  //       <div class="select-all">
+  //         {record.address?.province}
+  //         {record.address?.city}
+  //         {record.address?.area}
+  //         {record.address?.detail_address}
+  //       </div>
+  //     )
+  //   },
+  // },
+  // {
+  //   title: '物流公司',
+  //   dataIndex: 'logistics_company',
+  //   formType: 'input',
+  //   search: false,
+  // },
+  // {
+  //   title: '物流单号',
+  //   dataIndex: 'tracking_number',
+  //   formType: 'input',
+  //   search: true,
+  // },
   {
     title: '订单备注',
     dataIndex: 'order_note',
@@ -158,7 +160,7 @@ const columns = reactive<BasicColumn[]>([
     search: false,
   },
   {
-    title: '订单创建时间',
+    title: '创建时间',
     dataIndex: 'created_at',
     formType: 'date',
     addDisplay: false,
@@ -166,17 +168,17 @@ const columns = reactive<BasicColumn[]>([
     hide: true,
     showTime: true,
   },
+  // {
+  //   title: '更新时间',
+  //   dataIndex: 'updated_at',
+  //   formType: 'date',
+  //   addDisplay: false,
+  //   editDisplay: false,
+  //   hide: true,
+  //   showTime: true,
+  // },
   {
-    title: '订单信息更新时间',
-    dataIndex: 'updated_at',
-    formType: 'date',
-    addDisplay: false,
-    editDisplay: false,
-    hide: true,
-    showTime: true,
-  },
-  {
-    title: '订单删除时间',
+    title: '删除时间',
     dataIndex: 'deleted_at',
     formType: 'date',
     addDisplay: false,
@@ -199,9 +201,67 @@ function handleRefresh() {
 </script>
 
 <template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+  <div class="ma-content-block justify-between p-4">
+    <!-- 查询条件-->
+    <div>
+      <a-form
+        :style="{ width: '100%', height: '50px' }"
+        direction="vertical"
+        auto-label-width
+      >
+        <a-row>
+          <a-col :span="5">
+            <a-form-item field="name" label="商品名称">
+              <a-input v-model="serachForm.name" placeholder="" />
+            </a-form-item>
+          </a-col>
+          &nbsp;
+          <a-col :span="8">
+            <a-form-item field="name" label="下单日期">
+              <a-range-picker
+                style="width: 360px; margin: 0 24px 24px 0"
+                show-time
+                :time-picker-props="{ defaultValue: ['00:00:00', '09:09:06'] }"
+                format="YYYY-MM-DD"
+              />
+            </a-form-item>
+          </a-col>
+
+          <a-col :span="10" style="margin-left: auto">
+            <a-button
+              >清空
+              <template #icon>
+                <icon-delete />
+              </template>
+            </a-button>
+            <a-button type="primary"
+              >查询
+              <template #icon>
+                <icon-search />
+              </template>
+            </a-button>
+            &nbsp;
+            <a-button type="primary" @click="handleAdd"
+              >新增
+              <template #icon>
+                <icon-plus />
+              </template>
+            </a-button>
+          </a-col>
+        </a-row>
+      </a-form>
+    </div>
+    <!-- 表格-->
+    <div class="table-line">
+      <a-table
+        :columns="columns"
+        :data="data"
+        :bordered="{ wrapper: true, cell: true }"
+        :virtual-list-props="{ height: 200 }"
+      />
+    </div>
+    <OnlineSchool></OnlineSchool>
+    <!-- <MaCrud ref="crudRef" :crud="crud" :columns="columns">
       <template #tableBeforeButtons>
         <a-button
           v-auth="['crm:shopOrder:save']"
@@ -223,7 +283,14 @@ function handleRefresh() {
           编辑
         </a-button>
       </template>
-    </MaCrud>
+    </MaCrud> -->
     <Edit ref="editRef" @refresh="handleRefresh" />
   </div>
 </template>
+<style scoped>
+.table-line
+{
+  padding-bottom: 50px;;
+  border-bottom: 8px solid #F8F8F8;
+}
+</style>
