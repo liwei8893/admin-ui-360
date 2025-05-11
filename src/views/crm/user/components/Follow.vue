@@ -25,17 +25,17 @@ const crud = reactive<BasicCrud>({
   },
   afterRequest: () => {
   },
-  operationColumn: true,
+  operationColumn: false,
   operationWidth: 120,
 })
 
 const columns = reactive<BasicColumn[]>([
-  {
-    title: 'ID',
-    dataIndex: 'id',
-    formType: 'input',
-    width: 80,
-  },
+  // {
+  //   title: 'ID',
+  //   dataIndex: 'id',
+  //   formType: 'input',
+  //   width: 80,
+  // },
   {
     title: '跟进日期',
     dataIndex: 'api_date',
@@ -125,11 +125,11 @@ defineExpose({
       :crud="crud"
       @search-reset="handleSearchReset"
     >
-      <template #operationBeforeExtend="{ record }">
+      <!-- <template #operationBeforeExtend="{ record }">
         <a-button type="text" @click="handleEdit(record)">
           编辑
         </a-button>
-      </template>
+      </template> -->
     </ma-crud>
     <FollowEdit ref="editRef" @success="refresh" />
   </div>

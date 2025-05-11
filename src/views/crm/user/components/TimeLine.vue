@@ -30,15 +30,33 @@ watchEffect(async () => {
       <a-timeline-item v-for="item in list" :key="item.id" :label="item.created_at">
         <div class="mb-12px">
           <b>{{ item.event }}</b>
-          <div class="text-12px text-#999">
+          <div class="text-12px text-#999 block">
             {{ item.event_detail }}
           </div>
         </div>
+
+      </a-timeline-item>
+       <a-timeline-item v-for="item in list" :key="item.id" :label="item.created_at">
+        <div class="mb-12px">
+          <b>{{ item.event }}</b>
+          <div class="text-12px text-#999 block">
+            {{ item.event_detail }}
+          </div>
+        </div>
+        
       </a-timeline-item>
     </a-timeline>
   </a-spin>
 </template>
 
 <style scoped>
-
+ .block
+ {
+  background: #F8F8F8;
+  min-height: 40px;
+  display: flex;
+  margin-top:5px;
+  padding:0px 10px;
+  align-items: center;
+ }
 </style>
