@@ -211,14 +211,17 @@ defineExpose({ open })
         </a-col>
       </a-row>
     </a-form>
-    <a-divider orientation="center">设置跟进进度 <a-button size="mini" type="primary">导入
-      
-         <template #icon>
-      <icon-import />
-      </template>
-      </a-button></a-divider>
+    <a-divider orientation="center"
+      >设置跟进进度 &nbsp;
+      <a-button size="mini" type="primary"
+        >导入
+
+        <template #icon>
+          <icon-import />
+        </template> </a-button
+    ></a-divider>
     <div>
-      <div class="flexcenter" :key="item.id" v-for="(item,k) in stepList">
+      <div class="flexcenter" :key="item.id" v-for="(item, k) in stepList">
         <a-input-group>
           <a-input :style="{ width: '300px' }" placeholder="标题" />
           <a-date-picker
@@ -229,7 +232,7 @@ defineExpose({ open })
           />
 
           <a-popconfirm content="确认删除?" @ok="delLine(k)">
-            <a-button status="danger"  :disabled="stepList.length<=1">
+            <a-button status="danger" :disabled="stepList.length <= 1">
               <template #icon>
                 <icon-close />
               </template>
