@@ -295,6 +295,7 @@ function handleOk() {
 
 <template>
   <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
+
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" @search-reset="handleSearchReset">
       <template #tableAfterButtons>
