@@ -3,7 +3,12 @@ import { request } from '@/libs/request'
 /**
  * 公众号配置 API JS
  */
-
+export function getSelect(params = {}) {
+  return request.get({
+    url: 'pay/auth/getSelect',
+    params,
+  })
+}
 /**
  * 获取公众号配置分页列表
  * @returns

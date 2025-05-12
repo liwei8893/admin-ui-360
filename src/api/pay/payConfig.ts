@@ -3,7 +3,12 @@ import { request } from '@/libs/request'
 /**
  * 商户配置 API JS
  */
-
+export function getSelect(params = {}) {
+  return request.get({
+    url: 'pay/config/getSelect',
+    params,
+  })
+}
 /**
  * 获取商户配置分页列表
  * @returns

@@ -2,6 +2,7 @@
 import type { PayLink } from '@/api/pay/typing.ts'
 import { useApi } from '@/api'
 import BasicConfig from '@/views/pay/link/BasicConfig.vue'
+import MobileView from '@/views/pay/link/MobileView.vue'
 import ViewConfig from '@/views/pay/link/ViewConfig.vue'
 
 const emit = defineEmits<{
@@ -66,9 +67,32 @@ defineExpose({
 
 <template>
   <a-modal v-model:visible="showModal" v-bind="$attrs" fullscreen title="配置链接" :on-before-ok="handleOk" @close="handleClose">
-    <div>
-      <BasicConfig v-model:form="form" />
-      <ViewConfig />
+    <div class="flex space-x-8">
+      <div class="w-1000px flex justify-between">
+        <div class="w-500px">
+          <a-divider orientation="left">
+            基础配置
+          </a-divider>
+          <BasicConfig v-model:form="form" />
+          <a-divider orientation="left">
+            课程配置
+          </a-divider>
+        </div>
+        <div class="w-450px">
+          <a-divider orientation="left">
+            界面配置
+          </a-divider>
+          <ViewConfig v-if="form.view_config" v-model:form="form.view_config" />
+        </div>
+      </div>
+      <div class="flex-1">
+        <a-divider orientation="left">
+          预览
+        </a-divider>
+        <div class="w-full flex-center">
+          <MobileView v-model:form="form" />
+        </div>
+      </div>
     </div>
   </a-modal>
 </template>
