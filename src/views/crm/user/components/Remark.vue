@@ -72,21 +72,12 @@ function handleReset() {
     <a-list :max-height="containerHeight" :scrollbar="true" @reach-bottom="getList">
       <template #header>
         <div class="flex items-center text-sm space-x-2">
-          <div class="w-120px">
+          <div class="w-160px">
             创建时间
           </div>
           <div class="w-120px flex-center">
             创建人
           </div>
-          <!-- <div class="w-80px flex-center">
-            备注类型
-          </div> -->
-          <div class="w-100px flex-center">
-            售后类型
-          </div>
-          <!-- <div class="w-80px">
-            售后状态
-          </div> -->
           <div class="w-160px">
             备注
           </div>
@@ -106,19 +97,6 @@ function handleReset() {
           <div class="w-120px flex-center">
             {{ item.admin_user.nickname }}
           </div>
-          <div class="w-80px flex-center">
-            <A-Tag :color="item.type === 1 ? 'arcoblue' : 'red'" bordered>
-              {{ item.type === 1 ? '常规' : '售后' }}
-            </A-Tag>
-          </div>
-          <div class="w-160px flex-center">
-            {{ item.after_sale_type ? dictStore.getDict?.AfterSaleType?.getItem(item.after_sale_type)?.title : '' }}
-          </div>
-          <!-- <div class="w-80px">
-            <A-Tag v-if="item.type === 2" :color="item.has_completed === 1 ? 'arcoblue' : 'red'" bordered>
-              {{ item.has_completed === 1 ? '已完成' : '未完成' }}
-            </A-Tag>
-          </div> -->
           <div class="max-h-100px w-160px">
             <div v-html="item.remark" />
           </div>
