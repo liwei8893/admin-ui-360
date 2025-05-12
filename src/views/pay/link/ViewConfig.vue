@@ -3,27 +3,15 @@ import type { ViewConfig } from '@/api/pay/typing.ts'
 import { ColorPicker } from 'vue-color-kit'
 
 const formRef = shallowRef()
-
-const form = ref<ViewConfig>({
-  countdown: 600,
-  btnColor: '#fa2e30',
-  btnAlign: 'right',
-  btnText: '立即购买',
-  showMobile: true,
-  showGrade: false,
-  showUserName: false,
-  showSmsCode: false,
-  showProtocol: true,
-  grade: [],
-})
-
+const form = defineModel<ViewConfig>('form')
 function changeColor(color) {
-  form.value.btnColor = color.hex
+  if (form.value)
+    form.value.btnColor = color.hex
 }
 </script>
 
 <template>
-  <a-form ref="formRef" :model="form">
+  <a-form v-if="form" ref="formRef" :model="form">
     <a-form-item label="手机号">
       <a-switch v-model="form.showMobile" />
     </a-form-item>
