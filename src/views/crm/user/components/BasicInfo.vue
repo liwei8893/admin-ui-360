@@ -1,43 +1,43 @@
 <script setup lang="ts">
-import type { UserDetailModel } from "@/api/crm/typing.ts";
-import type { DictModel } from "@/store/modules/dict.ts";
-import type { UserInfoType } from "@/types/users.ts";
-import { useApi } from "@/api";
-import { useDictStore } from "@/store";
-import DynamicEdit from "@/views/crm/user/components/DynamicEdit.vue";
-import Remark from "@/views/crm/user/components/Remark.vue";
-import { Message } from "@arco-design/web-vue";
-import { ref } from "vue";
+import type { UserDetailModel } from '@/api/crm/typing.ts'
+import type { DictModel } from '@/store/modules/dict.ts'
+import type { UserInfoType } from '@/types/users.ts'
+import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import DynamicEdit from '@/views/crm/user/components/DynamicEdit.vue'
+import Remark from '@/views/crm/user/components/Remark.vue'
+import { Message } from '@arco-design/web-vue'
+import { ref } from 'vue'
 
 const { userInfo } = defineProps<{
-  userInfo: UserInfoType;
-}>();
-const dictStore = useDictStore();
+  userInfo: UserInfoType
+}>()
+const dictStore = useDictStore()
 // 字典
 const localDict: Recordable<DictModel[]> = {
   is_active: [
-    { id: 1, title: "是", key: "1" },
-    { id: 2, title: "否", key: "2" },
+    { id: 1, title: '是', key: '1' },
+    { id: 2, title: '否', key: '2' },
   ],
   is_good: [
-    { id: 1, title: "好", key: "1" },
-    { id: 2, title: "不好", key: "2" },
+    { id: 1, title: '好', key: '1' },
+    { id: 2, title: '不好', key: '2' },
   ],
-};
+}
 function initForm(): UserDetailModel {
   return {
     // 客户信息
-    customer_name: "", // 客户姓名
+    customer_name: '', // 客户姓名
     customer_identity: undefined, // 客户身份
     customer_source: undefined, // 客户来源
     customer_level: undefined, // 客户级别
-    phone1: "", // 电话1
-    phone2: "", // 电话2
+    phone1: '', // 电话1
+    phone2: '', // 电话2
     media: undefined, // 媒体
     media_product: undefined, // 媒体产品
-    address: "",
+    address: '',
     // 孩子信息
-    name: "", // 姓名
+    name: '', // 姓名
     excellent_subject: undefined, // 优学科
     poor_subject: undefined, // 差学科
     birthday: undefined, // 生日
@@ -51,44 +51,45 @@ function initForm(): UserDetailModel {
     personality: undefined, // 性格
     is_living_on_campus: undefined, // 是否住校
     no_call: undefined, // 禁止外呼
-  };
+  }
 }
 
-const expandBasic = ref(true); //基本信息展开
-const expandStudent = ref(false); //学生信息展开
+const expandBasic = ref(true) // 基本信息展开
+const expandStudent = ref(false) // 学生信息展开
 
-const expandStudentTag = ref(true); //学生标签默认展开
-const form = ref<UserDetailModel>();
-provide("userDetail", form);
+const expandStudentTag = ref(true) // 学生标签默认展开
+const form = ref<UserDetailModel>()
+provide('userDetail', form)
 
-const loading = ref(false);
+const loading = ref(false)
 async function getUserInfo() {
-  loading.value = true;
+  loading.value = true
   const { data } = await useApi.crm.user
     .detail(userInfo.id)
-    .finally(() => (loading.value = false));
+    .finally(() => (loading.value = false))
   if (data?.user_detail) {
-    form.value = data.user_detail;
-  } else {
-    form.value = initForm();
+    form.value = data.user_detail
+  }
+  else {
+    form.value = initForm()
   }
 }
 onMounted(() => {
-  getUserInfo();
-});
+  getUserInfo()
+})
 
 async function handleSubmit() {
   const { data } = await useApi.crm.user.saveDetail({
     ...form.value,
     user_id: userInfo.id,
-  });
-  form.value = { ...data };
-  Message.success("保存成功!");
+  })
+  form.value = { ...data }
+  Message.success('保存成功!')
 }
 
 defineExpose({
   handleSubmit,
-});
+})
 </script>
 
 <template>
@@ -110,7 +111,7 @@ defineExpose({
               </div>
             </div>
           </template>
-          <a-descriptions-item label="客户名称" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="客户名称" :span="2">
             <DynamicEdit v-model="form.customer_name" form-key="customer_name">
               <a-input
                 v-model="form.customer_name"
@@ -119,7 +120,7 @@ defineExpose({
               />
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="客户身份" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="客户身份" :span="2">
             <DynamicEdit
               v-model="form.customer_identity"
               form-key="customer_identity"
@@ -140,7 +141,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="客户来源" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="客户来源" :span="2">
             <DynamicEdit
               v-model="form.customer_source"
               form-key="customer_source"
@@ -161,7 +162,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="客户级别" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="客户级别" :span="2">
             <DynamicEdit
               v-model="form.customer_level"
               form-key="customer_level"
@@ -182,7 +183,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="电话1" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="电话1" :span="2">
             <DynamicEdit v-model="form.phone1" form-key="phone1">
               <a-input
                 v-model="form.phone1"
@@ -191,7 +192,7 @@ defineExpose({
               />
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="电话2" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="电话2" :span="2">
             <DynamicEdit v-model="form.phone2" form-key="phone2">
               <a-input
                 v-model="form.phone2"
@@ -200,7 +201,7 @@ defineExpose({
               />
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="媒体" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="媒体" :span="2">
             <DynamicEdit v-model="form.media" form-key="media">
               <a-input
                 v-model="form.media"
@@ -209,7 +210,7 @@ defineExpose({
               />
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="媒体产品" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="媒体产品" :span="2">
             <DynamicEdit v-model="form.media_product" form-key="media_product">
               <a-input
                 v-model="form.media_product"
@@ -225,21 +226,29 @@ defineExpose({
             <div class="flex">
               <div><b>学生标签</b></div>
               <div class="expend" @click="expandStudentTag = !expandStudentTag">
-                <icon-edit v-if="expandStudentTag"/>
-                <a-button v-if="!expandStudentTag" @click="expandStudentTag =false">取消</a-button>
-                 <a-button type="primary" v-if="!expandStudentTag">保存</a-button>
+                <icon-edit v-if="expandStudentTag" />
+                <a-button v-if="!expandStudentTag" @click="expandStudentTag = false">
+                  取消
+                </a-button>
+                <a-button v-if="!expandStudentTag" type="primary">
+                  保存
+                </a-button>
               </div>
             </div>
           </div>
-         
-          <div class="px-20px " style="margin-top:10px;" v-if="expandStudentTag">
+
+          <div v-if="expandStudentTag" class="px-20px" style="margin-top:10px;">
             <a-space wrap class="mr-5px">
-              <a-tag color="orangered" closable> 调皮 </a-tag>
-              <a-tag color="orangered" closable> 聪明 </a-tag>
+              <a-tag color="orangered" closable>
+                调皮
+              </a-tag>
+              <a-tag color="orangered" closable>
+                聪明
+              </a-tag>
             </a-space>
           </div>
-          <div class="px-20px" style="margin:15px 0px;" v-else>
-           <a-input></a-input>
+          <div v-else class="px-20px" style="margin:15px 0px;">
+            <a-input />
           </div>
         </div>
         <a-descriptions v-if="form" table-layout="fixed" :column="2">
@@ -258,7 +267,7 @@ defineExpose({
             </div>
           </template>
 
-          <a-descriptions-item label="详细地址" :span="2" v-if="expandBasic">
+          <a-descriptions-item v-if="expandBasic" label="详细地址" :span="2">
             <DynamicEdit v-model="form.address" form-key="address">
               <a-input
                 v-model="form.address"
@@ -267,12 +276,12 @@ defineExpose({
               />
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="孩子姓名" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="孩子姓名" :span="2">
             <DynamicEdit v-model="form.name" form-key="name">
               <a-input v-model="form.name" placeholder="请输入孩子姓名" />
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="优学科" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="优学科" :span="2">
             <DynamicEdit
               v-model="form.excellent_subject"
               form-key="excellent_subject"
@@ -295,7 +304,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="差学科" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="差学科" :span="2">
             <DynamicEdit
               v-model="form.poor_subject"
               form-key="poor_subject"
@@ -318,12 +327,12 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="生日" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="生日" :span="2">
             <DynamicEdit v-model="form.birthday" form-key="birthday">
               <a-date-picker v-model="form.birthday" placeholder="请选择生日" />
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="性别" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="性别" :span="2">
             <DynamicEdit
               v-model="form.gender"
               form-key="gender"
@@ -344,7 +353,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="学习态度" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="学习态度" :span="2">
             <DynamicEdit
               v-model="form.learning_attitude"
               form-key="learning_attitude"
@@ -365,7 +374,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="孩子年龄" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="孩子年龄" :span="2">
             <DynamicEdit
               v-model="form.learning_attitude"
               form-key="learning_attitude"
@@ -378,7 +387,7 @@ defineExpose({
               />
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="孩子年级" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="孩子年级" :span="2">
             <DynamicEdit
               v-model="form.grade"
               form-key="grade"
@@ -399,7 +408,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="是否认真" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="是否认真" :span="2">
             <DynamicEdit
               v-model="form.is_serious"
               form-key="is_serious"
@@ -420,7 +429,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="辅导班" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="辅导班" :span="2">
             <DynamicEdit
               v-model="form.tutoring_class"
               form-key="tutoring_class"
@@ -441,7 +450,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="家教" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="家教" :span="2">
             <DynamicEdit
               v-model="form.private_tutor"
               form-key="private_tutor"
@@ -462,7 +471,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="性格" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="性格" :span="2">
             <DynamicEdit
               v-model="form.personality"
               form-key="personality"
@@ -483,7 +492,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="是否住校" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="是否住校" :span="2">
             <DynamicEdit
               v-model="form.is_living_on_campus"
               form-key="is_living_on_campus"
@@ -504,7 +513,7 @@ defineExpose({
               </a-select>
             </DynamicEdit>
           </a-descriptions-item>
-          <a-descriptions-item label="禁止外呼" :span="2" v-if="expandStudent">
+          <a-descriptions-item v-if="expandStudent" label="禁止外呼" :span="2">
             <DynamicEdit
               v-model="form.no_call"
               form-key="no_call"

@@ -131,7 +131,7 @@ defineExpose({
         </a-step>
       </a-steps>
     </div>
-     
+
     <a-tabs
       v-if="userInfo?.id"
       :key="key"
@@ -145,12 +145,6 @@ defineExpose({
             <BasicInfo :key="userInfo.id" :user-info="userInfo" />
           </a-col>
           <a-col :span="12" class="overflow-y-scroll" :style="{ height: tabHeight }">
-             <div class="flex items-center px-10px">
-              <div class="mr-10px h-13px w-5px bg-blue-500" />
-              <div class="flex">
-                <div><b>入校轨迹</b></div>
-              </div>
-            </div>
             <TimeLine :key="userInfo.id" :user-info="userInfo" />
           </a-col>
         </a-row>

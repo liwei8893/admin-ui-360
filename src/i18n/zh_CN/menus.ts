@@ -135,4 +135,11 @@ export default {
   'ai': 'Ai精准测',
   'ai:knowsClassify': '知识点分类',
   'ai:question': '题目管理',
+
+  // CRM
+  'crm': 'CRM',
+  'crm:user': '用户中心',
+  'crm:shop': '商品管理',
+  'crm:shopOrder': '订单管理',
+  'crm:transform': '转化统计',
 }
