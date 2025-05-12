@@ -142,7 +142,7 @@ defineExpose({
       <a-tab-pane key="1" title="基本信息" :style="{ height: tabHeight }">
         <a-row :gutter="[24, 24]">
           <a-col :span="12" class="overflow-y-scroll" style="border-right:5px solid #eee;" :style="{ height: tabHeight }">
-            <BasicInfo :key="userInfo.id" :user-info="userInfo" />
+            <BasicInfo :key="userInfo.id" v-model:user-info="userInfo" />
           </a-col>
           <a-col :span="12" class="overflow-y-scroll" :style="{ height: tabHeight }">
             <TimeLine :key="userInfo.id" :user-info="userInfo" />

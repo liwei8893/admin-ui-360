@@ -6,9 +6,10 @@ import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
 import { isArray } from 'lodash-es'
 
-const { formKey, dictData } = defineProps<{
-  formKey: UserDetailKey
+const { formKey, dictData, model = 'users_detail' } = defineProps<{
+  formKey: UserDetailKey | 'grade_id' | 'user_name'
   dictData?: DictModel[]
+  model?: 'users' | 'users_detail'
 }>()
 const userInfo = inject<Ref<UserInfoType>>('userInfo')
 const userDetail = inject<Ref<UserDetailModel>>('userDetail')
@@ -42,11 +43,18 @@ async function handleSave() {
   }
   try {
     loading.value = true
-    await useApi.crm.user.saveDetail({
-      [formKey]: modelValue.value,
-      user_id: userInfo.value.id,
-      id: userDetail?.value?.id,
-    })
+    if (model === 'users') {
+      await useApi.users.user.update(userInfo.value.id, {
+        [formKey]: modelValue.value,
+      })
+    }
+    else {
+      await useApi.crm.user.saveDetail({
+        [formKey]: modelValue.value,
+        user_id: userInfo.value.id,
+        id: userDetail?.value?.id,
+      })
+    }
     Message.success('保存成功!')
     originalValue.value = modelValue.value
     edit.value = false
@@ -64,8 +72,10 @@ function handleReset() {
 <template>
   <div>
     <div v-if="!edit" class="w-full">
-      <span>{{ viewText }}</span>
-      <icon-edit class="cursor-pointer opacity-10 hover:opacity-100" @click="edit = true" />
+      <slot name="view">
+        <span>{{ viewText }}</span>
+      </slot>
+      <icon-edit class="ml-1 cursor-pointer opacity-15 hover:opacity-100" @click="edit = true" />
     </div>
     <a-spin v-else class="flex items-center px-10px space-x-2" :loading="loading">
       <slot />

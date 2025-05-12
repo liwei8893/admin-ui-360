@@ -7,11 +7,10 @@ import { useDictStore } from '@/store'
 import DynamicEdit from '@/views/crm/user/components/DynamicEdit.vue'
 import Remark from '@/views/crm/user/components/Remark.vue'
 import { Message } from '@arco-design/web-vue'
+import { useToggle } from '@vueuse/core'
 import { ref } from 'vue'
 
-const { userInfo } = defineProps<{
-  userInfo: UserInfoType
-}>()
+const userInfo = defineModel<UserInfoType>('userInfo', { required: true })
 const dictStore = useDictStore()
 // 字典
 const localDict: Recordable<DictModel[]> = {
@@ -54,17 +53,18 @@ function initForm(): UserDetailModel {
   }
 }
 
+const expandAccountInfo = ref(true) // 账号信息展开
+const toggleExpandAccountInfo = useToggle(expandAccountInfo)
 const expandBasic = ref(true) // 基本信息展开
 const expandStudent = ref(false) // 学生信息展开
 
-const expandStudentTag = ref(true) // 学生标签默认展开
 const form = ref<UserDetailModel>()
 provide('userDetail', form)
 
 const loading = ref(false)
 async function getUserInfo() {
   loading.value = true
-  const { data } = await useApi.crm.user.detail(userInfo.id).finally(() => (loading.value = false))
+  const { data } = await useApi.crm.user.detail(userInfo.value.id).finally(() => (loading.value = false))
   if (data?.user_detail) {
     form.value = data.user_detail
   }
@@ -79,7 +79,7 @@ onMounted(() => {
 async function handleSubmit() {
   const { data } = await useApi.crm.user.saveDetail({
     ...form.value,
-    user_id: userInfo.id,
+    user_id: userInfo.value.id,
   })
   form.value = { ...data }
   Message.success('保存成功!')
@@ -94,6 +94,34 @@ defineExpose({
   <div class="h-full flex flex-col pl-4 space-y-4">
     <a-config-provider size="small">
       <a-spin :loading="loading" class="space-y-4">
+        <a-descriptions v-if="form" :column="2" table-layout="fixed">
+          <template #title>
+            <div class="flex items-center justify-between px-10px">
+              <div class="flex items-center text-sm">
+                <div class="mr-10px h-13px w-5px bg-blue-500" />
+                <div><b>账号信息</b></div>
+              </div>
+              <div class="expend" @click="toggleExpandAccountInfo()">
+                {{ expandAccountInfo ? "收缩" : "展开" }}
+                <icon-double-down v-if="!expandAccountInfo" />
+                <icon-double-up v-if="expandAccountInfo" />
+              </div>
+            </div>
+          </template>
+          <a-descriptions-item v-if="expandAccountInfo" label="登录账号" :span="2">
+            <span>{{ userInfo.mobile }}</span>
+          </a-descriptions-item>
+          <a-descriptions-item v-if="expandAccountInfo" label="账号昵称" :span="2">
+            <DynamicEdit v-model="userInfo.user_name" form-key="user_name" model="users">
+              <a-input v-model="userInfo.user_name" placeholder="请输入客户名称" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+          <a-descriptions-item v-if="expandAccountInfo" label="年级" :span="2">
+            <DynamicEdit v-model="userInfo.grade_id" form-key="grade_id" :dict-data="dictStore.getDict?.grade" model="users">
+              <a-select v-model="userInfo.grade_id" :options="dictStore.getDict?.grade.toOption()" placeholder="请选择孩子年级" allow-clear />
+            </DynamicEdit>
+          </a-descriptions-item>
+        </a-descriptions>
         <a-descriptions v-if="form" :column="2" table-layout="fixed">
           <template #title>
             <div class="flex items-center justify-between px-10px">
@@ -165,31 +193,25 @@ defineExpose({
           <div class="flex items-center justify-between px-10px">
             <div class="flex items-center text-sm">
               <div class="mr-10px h-13px w-5px bg-blue-500" />
-              <div><b>学生标签</b></div>
-            </div>
-            <div class="expend" @click="expandStudentTag = !expandStudentTag">
-              <icon-edit v-if="expandStudentTag" />
-              <a-button v-if="!expandStudentTag" @click="expandStudentTag = false">
-                取消
-              </a-button>
-              <a-button v-if="!expandStudentTag" type="primary">
-                保存
-              </a-button>
+              <div>
+                <b>学生标签</b>
+                <a-tooltip content="编辑标签按回车键确认">
+                  <icon-question-circle class="ml-2 text-red" />
+                </a-tooltip>
+              </div>
             </div>
           </div>
-
-          <div v-if="expandStudentTag" class="px-20px" style="margin-top:10px;">
-            <a-space wrap class="mr-5px">
-              <a-tag color="orangered" closable>
-                调皮
-              </a-tag>
-              <a-tag color="orangered" closable>
-                聪明
-              </a-tag>
-            </a-space>
-          </div>
-          <div v-else class="px-20px" style="margin:15px 0px;">
-            <a-input />
+          <div class="mt-10px px-20px">
+            <DynamicEdit v-if="form" v-model="form.tags" form-key="tags">
+              <template #view>
+                <a-space wrap>
+                  <a-tag v-for="tag in form.tags" :key="tag" color="orangered">
+                    {{ tag }}
+                  </a-tag>
+                </a-space>
+              </template>
+              <a-input-tag v-model="form.tags" placeholder="请输入标签" allow-clear />
+            </DynamicEdit>
           </div>
         </div>
         <a-descriptions v-if="form" table-layout="fixed" :column="2">
@@ -261,15 +283,6 @@ defineExpose({
           <a-descriptions-item v-if="expandStudent" label="孩子年龄" :span="2">
             <DynamicEdit v-model="form.learning_attitude" form-key="learning_attitude">
               <a-input-number v-model="form.age" mode="button" placeholder="请输入孩子年龄" allow-clear />
-            </DynamicEdit>
-          </a-descriptions-item>
-          <a-descriptions-item v-if="expandStudent" label="孩子年级" :span="2">
-            <DynamicEdit v-model="form.grade" form-key="grade" :dict-data="dictStore.getDict?.grade">
-              <a-select v-model="form.grade" placeholder="请选择孩子年级" allow-clear>
-                <a-option v-for="opt in dictStore.getDict?.grade" :key="opt.id" :value="Number(opt.key)">
-                  {{ opt.title }}
-                </a-option>
-              </a-select>
             </DynamicEdit>
           </a-descriptions-item>
           <a-descriptions-item v-if="expandStudent" label="是否认真" :span="2">
