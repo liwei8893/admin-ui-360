@@ -225,7 +225,7 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
-    title: '是否分配',
+    title: '购买产品',
     dataIndex: 'has_created_by',
     formType: 'select',
     addDisplay: false,
@@ -307,6 +307,7 @@ function handleOk() {
             取消分配
           </a-button>
         </a-popconfirm>
+        
       </template>
     </ma-crud>
     <BatchDistro v-if="isBatchDistro" ref="batchDistroRef" @ok="handleOk" />

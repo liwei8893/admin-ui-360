@@ -213,7 +213,7 @@ defineExpose({ open })
       </a-row>
     </a-form>
     <a-divider orientation="center"
-      >设置跟进进度 &nbsp;
+      >设置课表 &nbsp;
       <a-button size="mini" type="primary"
         >导入
 
