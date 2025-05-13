@@ -1,10 +1,11 @@
 <script setup lang="tsx">
 import type { UserInfoType } from '@/types/users.ts'
+import type MaCrud from '@cps/ma-crud/index.vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import Edit from '@/views/crm/user/components/ShopOrder/Edit.vue'
-import MaCrud from '@cps/ma-crud/index.vue'
 import OnlineSchool from '@/views/crm/user/components/ShopOrder/OnlineSchool.vue'
+
 defineOptions({ name: 'CrmUserShopOrder' })
 const { userInfo } = defineProps<{ userInfo: UserInfoType }>()
 const { crmShopOrder } = useApi.crm
@@ -50,8 +51,7 @@ const crud = reactive<BasicCrud>({
   },
 })
 
-
-const serachForm=ref({});//查询表单对象
+const serachForm = ref({})// 查询表单对象
 const columns = reactive<BasicColumn[]>([
   // {
   //   title: '订单ID',
@@ -202,7 +202,7 @@ function handleRefresh() {
 
 <template>
   <div class="ma-content-block justify-between p-4">
-    <!-- 查询条件-->
+    <!-- 查询条件 -->
     <div>
       <a-form
         :style="{ width: '100%', height: '50px' }"
@@ -228,21 +228,21 @@ function handleRefresh() {
           </a-col>
 
           <a-col :span="10" style="margin-left: auto">
-            <a-button
-              >清空
+            <a-button>
+              清空
               <template #icon>
                 <icon-delete />
               </template>
             </a-button>
-            <a-button type="primary"
-              >查询
+            <a-button type="primary">
+              查询
               <template #icon>
                 <icon-search />
               </template>
             </a-button>
             &nbsp;
-            <a-button type="primary" @click="handleAdd"
-              >新增
+            <a-button type="primary" @click="handleAdd">
+              新增
               <template #icon>
                 <icon-plus />
               </template>
@@ -251,7 +251,7 @@ function handleRefresh() {
         </a-row>
       </a-form>
     </div>
-    <!-- 表格-->
+    <!-- 表格 -->
     <div class="table-line">
       <a-table
         :columns="columns"
@@ -260,7 +260,7 @@ function handleRefresh() {
         :virtual-list-props="{ height: 200 }"
       />
     </div>
-    <OnlineSchool></OnlineSchool>
+    <OnlineSchool />
     <!-- <MaCrud ref="crudRef" :crud="crud" :columns="columns">
       <template #tableBeforeButtons>
         <a-button
@@ -287,10 +287,10 @@ function handleRefresh() {
     <Edit ref="editRef" @refresh="handleRefresh" />
   </div>
 </template>
+
 <style scoped>
-.table-line
-{
-  padding-bottom: 50px;;
-  border-bottom: 8px solid #F8F8F8;
+.table-line {
+  padding-bottom: 50px;
+  border-bottom: 8px solid #f8f8f8;
 }
 </style>

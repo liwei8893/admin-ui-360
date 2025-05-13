@@ -18,6 +18,7 @@ export interface UserDetailModel {
   name: string // 姓名
   excellent_subject?: number[] // 优学科
   poor_subject?: number[] // 差学科
+  tags?: string[] // 标签
   birthday?: string // 生日
   gender?: number // 性别
   learning_attitude?: number // 学习态度

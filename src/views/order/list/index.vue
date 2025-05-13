@@ -55,14 +55,6 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '课程名称',
-    dataIndex: 'shop_name',
-    formType: 'input',
-    width: 200,
-    search: false,
-    searchSort: 96,
-  },
-  {
-    title: '课程名称',
     dataIndex: 'shop_id',
     formType: 'select',
     dict: { url: '/course/basis/list', translation: true, props: { label: 'title', value: 'id' } },

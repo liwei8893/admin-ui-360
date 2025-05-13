@@ -12,12 +12,9 @@ const dictStore = useDictStore()
 const showModal = ref(false)
 function initForm(): Partial<UserRemarkModel> {
   return {
-    created_at: '',
-    created_by: undefined,
     has_completed: undefined,
     id: undefined,
-    type: undefined,
-    updated_at: '',
+    type: 1,
     user_id: undefined,
     remark: '',
   }
@@ -27,9 +24,9 @@ const formData = ref<Partial<UserRemarkModel>>(initForm())
 const isEdit = computed(() => !!formData.value.id)
 const title = computed(() => formData.value?.id ? '编辑备注' : '新增备注')
 
-function openModal(data?: Partial<UserRemarkModel>) {
+function openModal(data: Partial<UserRemarkModel>) {
   if (data) {
-    formData.value = data
+    formData.value = { ...initForm(), ...data }
   }
   showModal.value = true
 }
@@ -66,16 +63,6 @@ defineExpose({
 <template>
   <a-modal v-model:visible="showModal" :title="title" :on-before-ok="handleSubmit" width="80%" @close="handleClose">
     <a-form ref="formRef" :model="formData">
-      <a-form-item label="备注类型" required field="type" :rules="[{ required: true, message: '请选择备注类型' }]">
-        <a-radio-group v-model="formData.type">
-          <a-radio placeholder="请选择备注类型" :value="1">
-            常规
-          </a-radio>
-          <a-radio placeholder="请选择备注类型" :value="2">
-            售后
-          </a-radio>
-        </a-radio-group>
-      </a-form-item>
       <a-form-item v-if="formData.type === 2" label="售后类型" required field="after_sale_type" :rules="[{ required: true, message: '请选择售后类型' }]">
         <a-radio-group v-model="formData.after_sale_type">
           <a-radio v-for="item in dictStore.getDict?.AfterSaleType" :key="item.key" placeholder="请选择售后类型" :value="item.key">
