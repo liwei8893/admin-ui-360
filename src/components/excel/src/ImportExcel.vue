@@ -3,10 +3,13 @@ import type { ExcelData } from '@cps/excel'
 import { dateUtil } from '@/utils'
 import * as XLSX from 'xlsx'
 
+defineOptions({
+  name: 'ImportExcel',
+})
 const { timeZone = 8, isReturnFile = false, dateFormat = '' } = defineProps<{
-  dateFormat: string
-  timeZone: number
-  isReturnFile: boolean
+  dateFormat?: string
+  timeZone?: number
+  isReturnFile?: boolean
 }>()
 const emit = defineEmits(['success', 'error'])
 
@@ -133,10 +136,6 @@ function handleUpload() {
   const inputRefDom = unref(inputRef)
   inputRefDom && inputRefDom.click()
 }
-</script>
-
-<script lang="ts">
-export default { name: 'ImportExcel' }
 </script>
 
 <template>

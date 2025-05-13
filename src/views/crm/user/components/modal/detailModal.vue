@@ -156,7 +156,7 @@ defineExpose({
         <UserAddress :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
       <a-tab-pane key="4" title="大单订单">
-        <CrmUserShopOrder :key="userInfo?.id" :user-info="userInfo" />
+        <CrmUserShopOrder v-if="userInfo" :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
       <a-tab-pane key="5" title="优课订单记录">
         <OrderRecord :key="userInfo?.id" :user-info="userInfo" />

@@ -1,11 +1,13 @@
 <script setup lang="tsx">
+import type { CrmShopCourse } from '@/api/crm/crmShop.ts'
 import type { ShopOrderItem } from '@/api/crm/crmShopOrder.ts'
 import type { UserInfoType } from '@/types/users.ts'
 import type { SelectOptionData } from '@arco-design/web-vue'
+import type { ExcelData } from '@cps/excel'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store' // 假设已导出订单API
 import { Message } from '@arco-design/web-vue'
-
+import ImportExcel from '@cps/excel/src/ImportExcel.vue'
 
 const emit = defineEmits<{
   (e: 'refresh'): void
@@ -27,23 +29,31 @@ const defaultForm: Partial<ShopOrderItem> = {
   order_number: '',
   amount: undefined,
   order_status: 7,
-  order_type: 1,
+  task_type: 1,
   address_id: undefined,
   logistics_company: '',
   tracking_number: '',
   order_note: '',
+  course: [],
 }
 
-const stepList=ref();//进度集合
 // 表单ref和验证规则
 const formRef = useTemplateRef('formRef')
-const form = ref<Partial<ShopOrderItem>>({ ...defaultForm })
+const { form, reset, send } = useForm((form) => {
+  if (isEdit.value && form.id) {
+    return crmShopOrder.update(form.id, { ...form })
+  }
+  return crmShopOrder.save({ ...form })
+}, {
+  initialForm: defaultForm,
+})
 
 const shopOptions = ref<SelectOptionData>()
 async function getShopOptions() {
   const { data } = await crmShop.list()
-  shopOptions.value = data.map((item: any) => ({
-    label: item.shop_name,
+  shopOptions.value = data.map(item => ({
+    ...item,
+    label: `${item.shop_name}-${item.price}元`,
     value: item.id,
   }))
 }
@@ -63,14 +73,8 @@ async function handleSubmit(done: (closed: boolean) => void) {
     return
   }
   await formRef.value?.validate()
-  console.log(form)
   try {
-    if (isEdit.value) {
-      await crmShopOrder.update(form.value.id, { ...form.value })
-    }
-    else {
-      await crmShopOrder.save({ ...form.value })
-    }
+    await send()
     emitRefresh()
     done(true)
   }
@@ -79,43 +83,50 @@ async function handleSubmit(done: (closed: boolean) => void) {
   }
 }
 
-//添加行
-function addLine()
-{
- stepList.value.push({title:'',ts:'',id:new Date().getTime()});
+// 添加行
+function addCourseItem() {
+  if (!form.value.course)
+    return
+  form.value.course.push({ course_name: '', course_time: '' })
 }
 
-//删除行
-function delLine(index)
-{
- stepList.value.splice(index,1);
+// 删除行
+function removeCourseItem(index: number) {
+  if (!form.value.course)
+    return
+  form.value.course.splice(index, 1)
 }
 
-// 订单类型选项（与index.vue保持一致）
-const orderTypeOptions = [
-  { label: '虚拟订单', value: 1 },
-  { label: '实体订单', value: 2 },
-]
+function handleExcel(data: ExcelData<CrmShopCourse>[]) {
+  const results = data[0]?.results
+  form.value.course = results?.map(item => ({
+    course_name: item.course_name,
+    course_time: item.course_time,
+  }))
+}
+
+function handleShopChange(idx: number) {
+  const item = shopOptions.value?.find((i: any) => i.value === idx)
+  if (item && item.course) {
+    form.value.course = [...item.course]
+  }
+}
 
 function open(record?: ShopOrderItem) {
-
-  //初始化
+  // 初始化
   isEdit.value = !!record
   if (record) {
     form.value = {
       ...record,
+      amount: Number(record.amount),
     }
-  }else
-  {
-    
-    stepList.value=[{title:'',ts:'',id:new Date().getTime()}];
   }
   getShopOptions()
   getAddressOptions()
   showModal.value = true
 }
 function handleClose() {
-  form.value = { ...defaultForm }
+  reset()
 }
 defineExpose({ open })
 </script>
@@ -129,131 +140,92 @@ defineExpose({ open })
     :on-before-ok="handleSubmit"
     @close="handleClose"
   >
-    <a-form ref="formRef" :model="form" label-width="120px">
-      <a-row>
+    <a-form ref="formRef" :model="form" auto-label-width>
+      <a-row :gutter="12">
         <a-col :span="12">
-          <a-form-item
-            label="商品"
-            field="shop_id"
-            :rules="[{ required: true, message: '请选择商品' }]"
-          >
-            <a-select
-              v-model="form.shop_id"
-              :options="shopOptions"
-              placeholder="请选择商品"
-            />
+          <a-form-item label="商品" field="shop_id" :rules="[{ required: true, message: '请选择商品' }]">
+            <a-select v-model="form.shop_id" :options="shopOptions" placeholder="请选择商品" @change="handleShopChange" />
           </a-form-item>
         </a-col>
         <a-col :span="12">
-          <a-form-item
-            label="订单金额"
-            field="amount"
-            :rules="[{ required: true, message: '请输入订单金额' }]"
-          >
-            <a-input-number
-              v-model="form.amount"
-              placeholder="请输入订单金额"
-              :min="0"
-              :precision="2"
-            />
+          <a-form-item label="订单金额" field="amount" :rules="[{ required: true, message: '请输入订单金额' }]">
+            <a-input-number v-model="form.amount" placeholder="请输入订单金额" :min="0" :precision="2" />
           </a-form-item>
         </a-col>
         <a-col :span="12">
-          <a-form-item label="订单状态" field="order_status">
-            <a-select
-              v-model="form.order_status"
-              :options="dictStore.getDict?.CRMOrderStatus.toOption()"
-              placeholder="请选择订单状态"
-            />
-          </a-form-item>
-        </a-col>
-        <a-col :span="12">
-          <a-form-item label="订单类型" field="order_type">
-            <a-select
-              v-model="form.order_type"
-              :options="orderTypeOptions"
-              placeholder="请选择订单类型"
-            />
+          <a-form-item label="任务类型" field="order_status" :rules="[{ required: true, message: '请选择任务类型' }]">
+            <a-select v-model="form.task_type" :options="dictStore.getDict?.CRMTaskType.toOption()" placeholder="请选择订单状态" />
           </a-form-item>
         </a-col>
         <a-col :span="12">
           <a-form-item label="地址" field="address_id">
-            <a-select
-              v-model="form.address_id"
-              :options="addressOptions"
-              placeholder="请选择地址"
-            />
+            <a-select v-model="form.address_id" :options="addressOptions" placeholder="请选择地址" />
           </a-form-item>
         </a-col>
         <a-col :span="12">
           <a-form-item label="物流公司" field="logistics_company">
-            <a-input
-              v-model="form.logistics_company"
-              placeholder="请输入物流公司"
-            />
+            <a-input v-model="form.logistics_company" placeholder="请输入物流公司" />
           </a-form-item>
         </a-col>
         <a-col :span="12">
           <a-form-item label="物流单号" field="tracking_number">
-            <a-input
-              v-model="form.tracking_number"
-              placeholder="请输入物流单号"
-            />
+            <a-input v-model="form.tracking_number" placeholder="请输入物流单号" />
           </a-form-item>
         </a-col>
-        <a-col :span="12">
+        <a-col :span="24">
           <a-form-item label="订单备注" field="order_note">
-            <a-textarea
-              v-model="form.order_note"
-              placeholder="请输入订单备注"
-              rows="3"
-            />
+            <a-textarea v-model="form.order_note" placeholder="请输入订单备注" rows="3" />
           </a-form-item>
         </a-col>
       </a-row>
-    </a-form>
-    <a-divider orientation="center"
-      >设置课表 &nbsp;
-      <a-button size="mini" type="primary"
-        >导入
-
-        <template #icon>
-          <icon-import />
-        </template> </a-button
-    ></a-divider>
-    <div>
-      <div class="flexcenter" :key="item.id" v-for="(item, k) in stepList">
-        <a-input-group>
-          <a-input :style="{ width: '300px' }" placeholder="标题" />
-          <a-date-picker
-            style="width: 350px"
-            show-time
-            :time-picker-props="{ defaultValue: '09:09:06' }"
-            format="YYYY-MM-DD HH:mm:ss"
-          />
-
-          <a-popconfirm content="确认删除?" @ok="delLine(k)">
-            <a-button status="danger" :disabled="stepList.length <= 1">
+      <div>
+        <a-divider orientation="center">
+          <div class="flex items-center space-x-2">
+            <span>设置跟进进度</span>
+            <ImportExcel date-format="YYYY-MM-DD HH:mm:ss" @success="handleExcel">
+              <a-button size="mini" type="primary">
+                <span>导入</span>
+                <template #icon>
+                  <icon-import />
+                </template>
+              </a-button>
+            </ImportExcel>
+            <div>
+              <a-button size="mini" type="primary" @click="addCourseItem">
+                <span>添加</span>
+                <template #icon>
+                  <icon-plus />
+                </template>
+              </a-button>
+            </div>
+          </div>
+        </a-divider>
+        <div v-for="(item, k) in form.course" :key="k" class="my-4 flex-center">
+          <a-form-item v-if="item" hide-label label="课程标题" :field="`course[${k}].course_name`" no-style :rules="[{ required: true, message: '请输入课程标题' }]">
+            <a-input v-model="item.course_name" class="!w-300px" placeholder="请输入课程时间" />
+          </a-form-item>
+          <a-form-item v-if="item" hide-label label="课程时间" :field="`course[${k}].course_time`" no-style :rules="[{ required: true, message: '请选择课程时间' }]">
+            <a-date-picker
+              v-model="item.course_time"
+              show-time
+              class="!w-350px"
+              :time-picker-props="{ defaultValue: '00:00:00' }"
+              format="YYYY-MM-DD HH:mm:ss"
+              placeholder="请选择课程时间"
+            />
+          </a-form-item>
+          <a-popconfirm content="确认删除?" @ok="removeCourseItem(k)">
+            <a-button status="danger" :disabled="!form.course?.length">
               <template #icon>
                 <icon-close />
               </template>
             </a-button>
           </a-popconfirm>
-
-          <a-button type="primary" @click="addLine">
-            <template #icon>
-              <icon-plus />
-            </template>
-          </a-button>
-        </a-input-group>
+        </div>
       </div>
-    </div>
+    </a-form>
   </a-modal>
 </template>
+
 <style scoped>
-.flexcenter {
-  display: flex;
-  justify-content: center;
-  margin: 15px 0px;
-}
 </style>

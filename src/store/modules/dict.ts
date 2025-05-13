@@ -48,6 +48,7 @@ export interface DictRes {
   CustomerSource: DictEnhance
   CRMShopCategory: DictEnhance
   CRMOrderStatus: DictEnhance
+  CRMTaskType: DictEnhance
 }
 
 interface DictState {
@@ -107,7 +108,6 @@ export const useDictStore = defineStore('app-dict', {
       this.dict = data
     },
     setAllDict() {
-      this.setAll().then()
       this.setPlatformDict().then()
       this.setKnowDict().then()
     },

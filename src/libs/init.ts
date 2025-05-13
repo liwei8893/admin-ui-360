@@ -33,9 +33,14 @@ async function _initRequest() {
   })
 }
 
+async function initDict() {
+  const dictStore = useDictStore()
+  await dictStore.setAll()
+}
+
 // 为了解耦 `packages/*` 下面各模块，不再相互依赖
 // 如果模块相互依赖严重，则需要对外提供解耦方式，由调用方去进行参数传递
 // 各个模块需要提供 `bridge` 文件作为解耦方式
 export async function initPackages() {
-  await Promise.all([_initRequest()])
+  await Promise.all([_initRequest(), initDict()])
 }

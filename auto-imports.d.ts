@@ -6,6 +6,7 @@
 // biome-ignore lint: disable
 export {}
 declare global {
+  const Apis: typeof import('./src/composables/index')['Apis']
   const EffectScope: typeof import('vue')['EffectScope']
   const acceptHMRUpdate: typeof import('pinia')['acceptHMRUpdate']
   const computed: typeof import('vue')['computed']
@@ -58,6 +59,7 @@ declare global {
   const shallowReactive: typeof import('vue')['shallowReactive']
   const shallowReadonly: typeof import('vue')['shallowReadonly']
   const shallowRef: typeof import('vue')['shallowRef']
+  const store: typeof import('./src/store/index')['default']
   const storeToRefs: typeof import('pinia')['storeToRefs']
   const toRaw: typeof import('vue')['toRaw']
   const toRef: typeof import('vue')['toRef']
@@ -65,16 +67,32 @@ declare global {
   const toValue: typeof import('vue')['toValue']
   const triggerRef: typeof import('vue')['triggerRef']
   const unref: typeof import('vue')['unref']
+  const useAppStore: typeof import('./src/store/index')['useAppStore']
+  const useAppStoreWithOut: typeof import('./src/store/index')['useAppStoreWithOut']
   const useAttrs: typeof import('vue')['useAttrs']
+  const useCaptcha: typeof import('alova/client')['useCaptcha']
+  const useConfigStore: typeof import('./src/store/index')['useConfigStore']
   const useCssModule: typeof import('vue')['useCssModule']
   const useCssVars: typeof import('vue')['useCssVars']
+  const useDictStore: typeof import('./src/store/index')['useDictStore']
+  const useDocStore: typeof import('./src/store/index')['useDocStore']
+  const useForm: typeof import('alova/client')['useForm']
+  const useHttp: typeof import('./src/composables/useHttp')['useHttp']
   const useId: typeof import('vue')['useId']
+  const useIframeStore: typeof import('./src/store/index')['useIframeStore']
+  const useKeepAliveStore: typeof import('./src/store/index')['useKeepAliveStore']
   const useLink: typeof import('vue-router')['useLink']
+  const useMessageStore: typeof import('./src/store/index')['useMessageStore']
   const useModel: typeof import('vue')['useModel']
+  const usePagination: typeof import('alova/client')['usePagination']
+  const useRequest: typeof import('alova/client')['useRequest']
   const useRoute: typeof import('vue-router')['useRoute']
   const useRouter: typeof import('vue-router')['useRouter']
   const useSlots: typeof import('vue')['useSlots']
+  const useTagStore: typeof import('./src/store/index')['useTagStore']
   const useTemplateRef: typeof import('vue')['useTemplateRef']
+  const useUserStore: typeof import('./src/store/index')['useUserStore']
+  const useWatcher: typeof import('alova/client')['useWatcher']
   const watch: typeof import('vue')['watch']
   const watchEffect: typeof import('vue')['watchEffect']
   const watchPostEffect: typeof import('vue')['watchPostEffect']
@@ -85,4 +103,7 @@ declare global {
   // @ts-ignore
   export type { Component, Slot, Slots, ComponentPublicInstance, ComputedRef, DirectiveBinding, ExtractDefaultPropTypes, ExtractPropTypes, ExtractPublicPropTypes, InjectionKey, PropType, Ref, MaybeRef, MaybeRefOrGetter, VNode, WritableComputedRef } from 'vue'
   import('vue')
+  // @ts-ignore
+  export type { ResOptions } from './src/composables/useHttp'
+  import('./src/composables/useHttp')
 }

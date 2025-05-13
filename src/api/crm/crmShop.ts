@@ -1,67 +1,49 @@
-import { request } from '@/libs/request'
-
+export interface CrmShopCourse {
+  course_name: string
+  course_time: string
+}
 export interface CrmShopItem {
   id: number
   shop_name: string
   category_id: number
-  price: string
+  price: number
   description: string
   status: number
   created_at: string
   updated_at: string
+  course?: CrmShopCourse[]
 }
 export function list() {
-  return request.get<CrmShopItem[]>({
-    url: 'crm/shop/list',
-  })
+  return useHttp.Get<ResOptions<CrmShopItem[]>>('crm/shop/list')
 }
-export function getList(params = {}) {
-  return request.get({
-    url: 'crm/shop/index',
-    params,
-  })
+export function getList(params?: Partial<CrmShopItem>) {
+  return useHttp.Get('crm/shop/index', { params })
 }
 
 /**
  * 添加商品管理
- * @returns
  */
-export function save(data = {}) {
-  return request.post({
-    url: 'crm/shop/save',
-    data,
-  })
+export function save(data: Partial<CrmShopItem>) {
+  return useHttp.Post('crm/shop/save', data)
 }
 
 /**
  * 更新商品管理数据
- * @returns
  */
-export function update(id, data = {}) {
-  return request.put({
-    url: `crm/shop/update/${id}`,
-    data,
-  })
+export function update(id: number, data: Partial<CrmShopItem>) {
+  return useHttp.Put(`crm/shop/update/${id}`, data)
 }
 
 /**
  * 读取商品管理
- * @returns
  */
-export function read(data = {}) {
-  return request.get({
-    url: 'crm/shop/read',
-    data,
-  })
+export function read(id: number) {
+  return useHttp.Get(`crm/shop/read/${id}`)
 }
 
 /**
  * 将商品管理删除，有软删除则移动到回收站
- * @returns
  */
-export function deletes(data) {
-  return request.delete({
-    url: 'crm/shop/delete',
-    data,
-  })
+export function deletes(data: any) {
+  return useHttp.Delete('crm/shop/delete', data)
 }

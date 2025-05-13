@@ -1,13 +1,16 @@
 <script setup lang="tsx">
+import type { CrmShopItem } from '@/api/crm/crmShop.ts'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
+import { useDictStore } from '@/store'
+import CrmShopEdit from '@/views/crm/shop/Edit.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 
 defineOptions({ name: 'crm:shop' })
 
 const { crmShop } = useApi.crm
 const crudRef = ref<InstanceType<typeof MaCrud>>()
-
+const dictStore = useDictStore()
 const crud = reactive<BasicCrud>({
   rowSelection: {
     showCheckedAll: true,
@@ -29,16 +32,16 @@ const crud = reactive<BasicCrud>({
   api: crmShop.getList,
   afterRequest: (data) => {
     data.forEach((item) => {
-      item.status = String(item.status)
+      item.price = Number(item.price)
     })
   },
   add: {
-    show: true,
+    show: false,
     api: crmShop.save,
     auth: ['crm:shop:save'],
   },
   edit: {
-    show: true,
+    show: false,
     api: crmShop.update,
     auth: ['crm:shop:update'],
   },
@@ -82,7 +85,7 @@ const columns = reactive<BasicColumn[]>([
       message: '请输入商品分类',
     },
     dict: {
-      name: 'CRMShopCategory',
+      data: dictStore.getDict?.CRMShopCategory,
       props: {
         label: 'title',
         value: 'key',
@@ -118,7 +121,7 @@ const columns = reactive<BasicColumn[]>([
       message: '请输入商品状态',
     },
     dict: {
-      name: 'data_status',
+      data: dictStore.getDict?.data_status,
       props: {
         label: 'title',
         value: 'key',
@@ -155,11 +158,41 @@ const columns = reactive<BasicColumn[]>([
     showTime: true,
   },
 ])
+
+const editRef = useTemplateRef('editRef')
+function openAdd(record?: CrmShopItem) {
+  editRef.value?.open(record)
+}
+function handleRefresh() {
+  crudRef.value?.refresh()
+}
 </script>
 
 <template>
   <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #tableBeforeButtons>
+        <a-button
+          v-auth="['crm:shop:save']"
+          type="primary"
+          class="mt-2 w-full lg:mt-0 lg:w-auto"
+          @click="openAdd()"
+        >
+          <icon-plus />
+          新增
+        </a-button>
+      </template>
+      <template #operationBeforeExtend="{ record }">
+        <a-link
+          v-auth="['crm:shop:update']"
+          type="primary"
+          @click="openAdd(record)"
+        >
+          <icon-edit /> 编辑
+        </a-link>
+      </template>
+    </MaCrud>
+    <CrmShopEdit ref="editRef" @refresh="handleRefresh" />
   </div>
 </template>

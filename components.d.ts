@@ -19,6 +19,8 @@ declare module 'vue' {
     FormTable: typeof import('./src/components/ma-form/formTable.vue')['default']
     Import: typeof import('./src/components/ma-crud/components/import.vue')['default']
     ImportExcel: typeof import('./src/components/excel/src/ImportExcel.vue')['default']
+    ImportModal: typeof import('./src/components/import/ImportModal.vue')['default']
+    InportModal: typeof import('./src/components/import/src/inportModal.vue')['default']
     MaChart: typeof import('./src/components/ma-chart/index.vue')['default']
     MaCityLinkage: typeof import('./src/components/ma-cityLinkage/index.vue')['default']
     MaCodeEditor: typeof import('./src/components/ma-codeEditor/index.vue')['default']

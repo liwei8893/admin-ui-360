@@ -48,6 +48,7 @@ declare global {
     path?: EventTarget[]
   }
   interface ImportMetaEnv extends ViteEnv {
+    VITE_APP_BASE_URL: string
     __: unknown
   }
 

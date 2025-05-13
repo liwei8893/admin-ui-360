@@ -2,7 +2,18 @@ import AutoImport from 'unplugin-auto-import/vite'
 
 export function createAutoImport() {
   return AutoImport({
-    imports: ['vue', 'vue-router', 'pinia'],
+    imports: [
+      'vue',
+      'vue-router',
+      'pinia',
+      {
+        'alova/client': ['useCaptcha', 'useWatcher', 'useRequest', 'usePagination', 'useForm'],
+      },
+    ],
+    dirs: [
+      'src/composables',
+      'src/store',
+    ],
     dts: true,
   })
 }
