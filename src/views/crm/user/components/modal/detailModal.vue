@@ -170,9 +170,12 @@ defineExpose({
       <a-tab-pane key="8" title="红番茄做题记录">
         <ExamRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="9" title="评测报告">
-        <ReportRecord v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
+       <a-tab-pane key="9" title="一对一">
+        <!-- <BiuniQue v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" /> -->
       </a-tab-pane>
+      <!-- <a-tab-pane key="9" title="评测报告">
+        <ReportRecord v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
+      </a-tab-pane> -->
     </a-tabs>
   </a-drawer>
 </template>
