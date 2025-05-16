@@ -1,40 +1,23 @@
-import { request } from '@/utils/request'
+/**
+ * 登录接口文档
+ * @param data
+ */
+export function login(data: any) {
+  return useHttp.Post<ResOptions>('apiDoc/login', data)
+}
 
 /**
- * 接口文档
+ * 获取app信息和接口列表
+ * @param appId
  */
-export default {
-  /**
-   * 登录接口文档
-   * @returns
-   */
-  login(data = {}) {
-    return request({
-      url: 'apiDoc/login',
-      method: 'post',
-      data,
-    })
-  },
+export function getAppAndInterfaceList(appId: number | null) {
+  return useHttp.Get<ResOptions>(`apiDoc/getAppAndInterfaceList/${appId}`)
+}
 
-  /**
-   * 获取app信息和接口列表
-   * @returns
-   */
-  getAppAndInterfaceList(appId = null) {
-    return request({
-      url: `apiDoc/getAppAndInterfaceList/${appId}`,
-      method: 'get',
-    })
-  },
-
-  /**
-   * 获取字段列表
-   * @returns
-   */
-  getColumnList(apiId = null) {
-    return request({
-      url: `apiDoc/getColumnList/${apiId}`,
-      method: 'get',
-    })
-  },
+/**
+ * 获取字段列表
+ * @param apiId
+ */
+export function getColumnList(apiId: number | null) {
+  return useHttp.Get<ResOptions>(`apiDoc/getColumnList/${apiId}`)
 }

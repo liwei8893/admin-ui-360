@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { ShopOrderItem } from '@/api/crm/crmShopOrder.ts'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import MaCrud from '@cps/ma-crud/index.vue'
@@ -6,6 +7,7 @@ import MaCrud from '@cps/ma-crud/index.vue'
 defineOptions({ name: 'crm:shopOrder' })
 
 const { crmShopOrder } = useApi.crm
+const dictStore = useDictStore()
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
 const crud = reactive<BasicCrud>({
@@ -23,6 +25,7 @@ const crud = reactive<BasicCrud>({
     params.withAddress = true
     params.withShop = true
     params.withAdmin = true
+    params.withUser = true
   },
   api: crmShopOrder.getList,
   afterRequest: (data) => {
@@ -48,6 +51,19 @@ const crud = reactive<BasicCrud>({
 })
 
 const columns = reactive<BasicColumn[]>([
+  {
+    title: '用户名称',
+    dataIndex: 'user.user_name',
+  },
+  {
+    title: '手机号',
+    dataIndex: 'user.mobile',
+    width: 120,
+  },
+  {
+    title: '平台编号',
+    dataIndex: 'user.platform',
+  },
   {
     title: '订单ID',
     dataIndex: 'id',
@@ -80,38 +96,16 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'order_status',
     formType: 'select',
     search: true,
-    dict: {
-      name: 'CRMOrderStatus',
-      props: {
-        label: 'title',
-        value: 'key',
-      },
-      translation: true,
-    },
+    dict: { name: 'CRMOrderStatus', props: { label: 'title', value: 'key' }, translation: true },
   },
   {
-    title: '订单类型',
-    dataIndex: 'order_type',
+    title: '任务类型',
+    dataIndex: 'task_type',
     formType: 'select',
     search: true,
-    rules: {
-      required: true,
-      message: '请输入订单类型',
-    },
+    rules: { required: true, message: '请输入订单类型' },
     multiple: false,
-    dict: {
-      data: [
-        {
-          label: '虚拟订单',
-          value: 1,
-        },
-        {
-          label: '实体订单',
-          value: 2,
-        },
-      ],
-      translation: true,
-    },
+    dict: { data: dictStore.getDict?.CRMTaskType, props: { label: 'title', value: 'key' }, translation: true },
   },
   {
     title: '地址信息',
@@ -182,11 +176,64 @@ const columns = reactive<BasicColumn[]>([
     showTime: true,
   },
 ])
+
+const auditVisible = ref(false)
+const audit_comment = ref('')
+const currentRecord = ref<ShopOrderItem>()
+const loading = ref(false)
+function handleAuditOpen(record: ShopOrderItem) {
+  currentRecord.value = record
+  auditVisible.value = true
+}
+function handleAuditClose() {
+  auditVisible.value = false
+}
+async function handleAudit(status: number) {
+  if (!currentRecord.value)
+    return
+  if (status === 9 && !audit_comment.value) {
+    Message.info('请输入拒绝原因!')
+    return
+  }
+  loading.value = true
+  try {
+    await crmShopOrder.audit(currentRecord.value.id, {
+      order_status: status,
+      audit_comment: audit_comment.value,
+    })
+    Message.success('审核成功!')
+    auditVisible.value = false
+    await crudRef.value?.refresh()
+  }
+  finally {
+    loading.value = false
+  }
+}
 </script>
 
 <template>
   <div class="ma-content-block justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns" />
+    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+      <template #operationBeforeExtend="{ record }">
+        <a-link v-if="record.order_status === 8" v-auth="['crm:shopOrder:audit']" @click="handleAuditOpen(record)">
+          审核
+        </a-link>
+      </template>
+    </MaCrud>
+    <a-modal v-model:visible="auditVisible" title="请输入原因" modal-class="w-full md:w-[600px]">
+      <a-textarea v-model="audit_comment" auto-size placeholder="请输入原因" />
+      <template #footer>
+        <a-button @click="handleAuditClose">
+          取消
+        </a-button>
+        <a-button type="primary" status="danger" :loading="loading" @click="handleAudit(9)">
+          拒绝
+        </a-button>
+        <a-button type="primary" :loading="loading" @click="handleAudit(7)">
+          通过
+        </a-button>
+      </template>
+    </a-modal>
   </div>
 </template>

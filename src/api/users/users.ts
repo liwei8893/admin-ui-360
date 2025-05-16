@@ -138,3 +138,7 @@ export function initUserPassword(id) {
     url: `users/list/initUserPassword/${id}`,
   })
 }
+
+export function idListByMobiles(mobiles: string[]) {
+  return useHttp.Get<ResOptions>('users/list/idListByMobiles', { params: { mobiles } })
+}

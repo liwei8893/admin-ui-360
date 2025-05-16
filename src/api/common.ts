@@ -195,8 +195,8 @@ export default {
   /**
    * 下载通用方法
    */
-  download(url, method = 'post') {
-    return request({ url, method, responseType: 'blob' })
+  download(url: string) {
+    return useHttp.Post(url)
   },
 
   /**

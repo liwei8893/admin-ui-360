@@ -1,8 +1,10 @@
 <script lang="ts" setup>
-import type { UserInfoType } from '@/types/users'
+import type { UserInfoType } from '@/types/users.ts'
 import { isMobile } from '@/utils'
 import BasicInfo from '@/views/crm/user/components/BasicInfo.vue'
-import Follow from '@/views/crm/user/components/Follow.vue'
+import BiuniQue from '@/views/crm/user/components/BiuniQue/index.vue'
+import CommTimeline from '@/views/crm/user/components/CommTimeline.vue'
+import Follow from '@/views/crm/user/components/Follow/Follow.vue'
 import CrmUserShopOrder from '@/views/crm/user/components/ShopOrder/index.vue'
 import TimeLine from '@/views/crm/user/components/TimeLine.vue'
 import UserAddress from '@/views/crm/user/components/UserAddress/index.vue'
@@ -10,9 +12,6 @@ import CourseRecord from '@/views/users/list/components/courseRecord/index.vue'
 import ExamRecord from '@/views/users/list/components/examRecord/index.vue'
 import OrderRecord from '@/views/users/list/components/orderRecord/index.vue'
 import QuestionRecord from '@/views/users/list/components/questionRecord/index.vue'
-import ReportRecord from '@/views/users/list/components/ReportRecord/index.vue'
-import BiuniQue from '@/views/crm/BiuniQue/index.vue'
-
 
 const emit = defineEmits(['success', 'register'])
 const userInfo = ref<UserInfoType>()
@@ -30,25 +29,6 @@ async function handleSubmit() {
   showModal.value = false
   emit('success')
 }
-
-const items = reactive<any[]>([
-  {
-    description: '2024-05-10 10:30',
-    title: '第一次沟通',
-  },
-  {
-    description: '2024-05-10 10:30',
-    title: '第二次沟通',
-  },
-  {
-    description: '2024-05-10 10:30',
-    title: '第三次沟通',
-  },
-  {
-    description: '2024-05-10 10:30',
-    title: '第四次沟通',
-  },
-])
 
 const followRef = useTemplateRef('followRef')
 const callLoading = ref(false)
@@ -121,19 +101,7 @@ defineExpose({
         <div />
       </div>
     </template>
-    <div class="h-80px w-full">
-      <a-steps type="arrow" :current="3">
-        <a-step
-          v-for="(item, k) in items"
-          :key="k"
-          :description="item.description"
-        >
-          <icon-phone />
-          {{ item.title }}
-        </a-step>
-      </a-steps>
-    </div>
-
+    <CommTimeline v-if="userInfo" :key="userInfo?.id" :user-info="userInfo" />
     <a-tabs
       v-if="userInfo?.id"
       :key="key"
@@ -157,7 +125,7 @@ defineExpose({
       <a-tab-pane key="3" title="地址信息">
         <UserAddress :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="4" title="大单订单">
+      <a-tab-pane key="4" title="订单记录">
         <CrmUserShopOrder v-if="userInfo" :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
       <a-tab-pane key="5" title="优课订单记录">
@@ -172,7 +140,7 @@ defineExpose({
       <a-tab-pane key="8" title="红番茄做题记录">
         <ExamRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-       <a-tab-pane key="9" title="一对一">
+      <a-tab-pane key="9" title="一对一">
         <BiuniQue v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
       </a-tab-pane>
       <!-- <a-tab-pane key="9" title="评测报告">

@@ -1,32 +1,23 @@
 import type { UserDetailModel, UserWithDetail } from '@/api/crm/typing.ts'
-import { request } from '@/libs/request'
+import type { BasicFetchResult } from '@/types/request.ts'
+import { useHttp } from '@/composables/useHttp'
 
-export function index(params = {}) {
-  return request.get({
-    url: 'crm/user/index',
-    params,
-  })
+export function index(params?: Record<string, any>) {
+  return useHttp.Get<ResOptions<BasicFetchResult<Record<string, any>>>>('crm/user/index', { params })
 }
+
 export function detail(id: string | number) {
-  return request.get<UserWithDetail>({
-    url: `crm/user/detail/${id}`,
-  })
+  return useHttp.Get<ResOptions<UserWithDetail>>(`crm/user/detail/${id}`)
 }
-export function systemUserIndex(params = {}) {
-  return request.get({
-    url: 'crm/user/systemUserIndex',
-    params,
-  })
+
+export function systemUserIndex(params?: Record<string, any>) {
+  return useHttp.Get<ResOptions<BasicFetchResult<Record<string, any>>>>('crm/user/systemUserIndex', { params })
 }
+
 export function batchDistro(data: { userIds: number[], adminId: number }) {
-  return request.post({
-    url: 'crm/user/batchDistro',
-    data,
-  })
+  return useHttp.Post<ResOptions>('crm/user/batchDistro', data)
 }
-export function saveDetail(data = {}) {
-  return request.post<UserDetailModel>({
-    url: 'crm/user/saveDetail',
-    data,
-  })
+
+export function saveDetail(data: UserDetailModel) {
+  return useHttp.Post<ResOptions<UserDetailModel>>('crm/user/saveDetail', data)
 }

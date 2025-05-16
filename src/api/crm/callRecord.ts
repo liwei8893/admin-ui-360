@@ -1,4 +1,4 @@
-import { request } from '@/libs/request'
+import type { BasicFetchResult } from '@/types/request.ts'
 
 export interface CallRecord {
   id: number
@@ -17,52 +17,33 @@ export interface CallRecord {
   next_followup_date?: string
 }
 export function call(data: { callee: string }) {
-  return request.post<CallRecord>({
-    url: 'crm/callRecord/call',
-    data,
-  })
+  return useHttp.Post<ResOptions<CallRecord>>('crm/callRecord/call', data)
 }
 
 /**
  * 获取话单记录分页列表
- * @returns
  */
 export function getList(params = {}) {
-  return request.get({
-    url: 'crm/callRecord/index',
-    params,
-  })
+  return useHttp.Get<ResOptions<BasicFetchResult<CallRecord[]>>>(`crm/callRecord/index`, { params })
 }
 
 /**
  * 添加话单记录
- * @returns
  */
 export function save(data = {}) {
-  return request.post({
-    url: 'crm/callRecord/save',
-    data,
-  })
+  return useHttp.Post<ResOptions>(`crm/callRecord/save`, data)
 }
 
 /**
  * 更新话单记录数据
- * @returns
  */
 export function update(id: number, data: Partial<CallRecord>) {
-  return request.put({
-    url: `crm/callRecord/update/${id}`,
-    data,
-  })
+  return useHttp.Put<ResOptions>(`crm/callRecord/update/${id}`, data)
 }
 
 /**
  * 读取话单记录
- * @returns
  */
 export function read(data = {}) {
-  return request.get({
-    url: 'crm/callRecord/read',
-    data,
-  })
+  return useHttp.Get<ResOptions<CallRecord>>(`crm/callRecord/read`, data)
 }

@@ -65,6 +65,16 @@ const columns: TableColumnData[] = [
     dataIndex: 'order_status',
     render: ({ record }) => {
       const status = dictStore.getDict?.CRMOrderStatus.getTitle(record.order_status)
+      if (record.order_status === 9) {
+        return (
+          <div>
+            <span>{status}</span>
+            <a-tooltip content={record.audit_comment}>
+              <icon-question-circle ml-2 text-red cursor-pointer />
+            </a-tooltip>
+          </div>
+        )
+      }
       return <span>{status}</span>
     },
   },

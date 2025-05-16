@@ -1,8 +1,7 @@
-import { request } from '@/libs/request'
-
 /**
  * 用户地址信息 API JS
  */
+import type { BasicFetchResult } from '@/types/request.ts'
 
 export interface CrmUserAddressItem {
   id: number
@@ -19,59 +18,37 @@ export interface CrmUserAddressItem {
   updated_at: string
 }
 export function list(params?: Partial<CrmUserAddressItem>) {
-  return request.get<CrmUserAddressItem[]>({
-    url: 'crm/userAddress/list',
-    params,
-  })
+  return useHttp.Get<ResOptions<CrmUserAddressItem[]>>(`crm/userAddress/list`, { params })
 }
 
 export function getList(params?: Partial<CrmUserAddressItem>) {
-  return request.get({
-    url: 'crm/userAddress/index',
-    params,
-  })
+  return useHttp.Get<ResOptions<BasicFetchResult<CrmUserAddressItem>>>(`crm/userAddress/index`, { params })
 }
 
 /**
  * 添加用户地址信息
- * @returns
  */
 export function save(data = {}) {
-  return request.post({
-    url: 'crm/userAddress/save',
-    data,
-  })
+  return useHttp.Post<ResOptions>(`crm/userAddress/save`, data)
 }
 
 /**
  * 更新用户地址信息数据
- * @returns
  */
 export function update(id, data = {}) {
-  return request.put({
-    url: `crm/userAddress/update/${id}`,
-    data,
-  })
+  return useHttp.Put<ResOptions>(`crm/userAddress/update/${id}`, data)
 }
 
 /**
  * 读取用户地址信息
- * @returns
  */
-export function read(data = {}) {
-  return request.get({
-    url: 'crm/userAddress/read',
-    data,
-  })
+export function read(params = {}) {
+  return useHttp.Get<ResOptions<CrmUserAddressItem>>(`crm/userAddress/read`, { params })
 }
 
 /**
  * 将用户地址信息删除，有软删除则移动到回收站
- * @returns
  */
 export function deletes(data) {
-  return request.delete({
-    url: 'crm/userAddress/delete',
-    data,
-  })
+  return useHttp.Delete<ResOptions>(`crm/userAddress/delete`, data)
 }

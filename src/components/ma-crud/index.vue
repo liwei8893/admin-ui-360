@@ -1,12 +1,3 @@
-<!--
- - MineAdmin is committed to providing solutions for quickly building web applications
- - Please view the LICENSE file that was distributed with this source code,
- - For the full copyright and license information.
- - Thank you very much for using MineAdmin.
- -
- - @Author X.Mo<root@imoi.cn>
- - @Link   https://gitee.com/xmo/mineadmin-vue
--->
 <script setup>
 import globalColumn from '@/config/column.ts'
 import config from '@/config/crud'
@@ -14,7 +5,6 @@ import checkAuth from '@/directives/auth/auth'
 
 import { useTimeoutFn } from '@/libs/use'
 import { isArray, isMobile } from '@/utils'
-import { request } from '@/utils/request'
 import tool from '@/utils/tool'
 import { Message } from '@arco-design/web-vue'
 import { VideoPreview } from '@cps/basic'
@@ -538,16 +528,17 @@ function exportAction() {
   const data = settingProps.crud.requestParamsLabel
     ? requestParams.value[settingProps.crud.requestParamsLabel]
     : requestParams.value
-  const download = url => request({ url, data, method: 'post', timeout: 6 * 60 * 1000, responseType: 'blob' })
+  const download = url => useHttp.Post(url, data, { timeout: 6 * 60 * 1000 })
 
   exportLoading.value = true
   download(defaultCrud.value.export.url)
     .then((res) => {
-      tool.download(res)
+      tool.downloadByResponse(res)
       Message.success('请求成功，文件开始下载')
       exportLoading.value = false
     })
-    .catch(() => {
+    .catch((e) => {
+      console.error(e.message)
       Message.error('请求服务器错误，下载失败')
       exportLoading.value = false
     })
@@ -618,31 +609,6 @@ function handlerSort(name, type) {
 
 function getTableData() {
   return tableData.value
-}
-
-function __summary({ data }) {
-  if (defaultCrud.value.showSummary && isArray(defaultCrud.value.summary)) {
-    const summary = defaultCrud.value.summary
-    const summaryData = {}
-    const length = data.length || 0
-    summary.forEach((item) => {
-      summaryData[item.dataIndex] = 0
-      data.forEach((record) => {
-        if (record[item.dataIndex]) {
-          if (item.action && item.action === 'sum')
-            summaryData[item.dataIndex] += Number.parseFloat(record[item.dataIndex])
-
-          if (item.action && item.action === 'avg')
-            summaryData[item.dataIndex] += Number.parseFloat(record[item.dataIndex]) / length
-        }
-      })
-    })
-
-    for (const i in summaryData)
-      summaryData[i] = tool.groupSeparator(summaryData[i].toFixed(2))
-
-    return [summaryData]
-  }
 }
 
 if (typeof settingProps.crud.autoRequest == 'undefined' || settingProps.crud.autoRequest) {

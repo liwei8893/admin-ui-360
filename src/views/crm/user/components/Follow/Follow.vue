@@ -4,7 +4,7 @@ import type { UserInfoType } from '@/types/users.ts'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { formatToDateTime } from '@/utils'
-import FollowEdit from '@/views/crm/user/components/modal/FollowEdit.vue'
+import FollowEdit from '@/views/crm/user/components/Follow/FollowEdit.vue'
 
 const userInfo = inject <Ref<UserInfoType>>('userInfo')
 const crudRef = useTemplateRef('crudRef')
@@ -117,7 +117,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
+  <div class="p-4">
     <ma-crud
       ref="crudRef"
       v-model:selected-keys="selected"

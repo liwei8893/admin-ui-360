@@ -7,7 +7,7 @@ import { auth } from '@/utils/common.ts'
 import BatchDistro from '@/views/crm/user/components/BatchDistro.vue'
 import { Message } from '@arco-design/web-vue'
 import { trim } from 'lodash-es'
-import DetailModal from './components/modal/detailModal.vue'
+import DetailModal from './components/DetailModal.vue'
 
 defineOptions({
   name: 'crm:user',
@@ -295,7 +295,6 @@ function handleOk() {
 
 <template>
   <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
-
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" @search-reset="handleSearchReset">
       <template #tableAfterButtons>
@@ -307,7 +306,6 @@ function handleOk() {
             取消分配
           </a-button>
         </a-popconfirm>
-        
       </template>
     </ma-crud>
     <BatchDistro v-if="isBatchDistro" ref="batchDistroRef" @ok="handleOk" />

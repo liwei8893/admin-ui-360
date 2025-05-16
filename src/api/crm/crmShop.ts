@@ -1,4 +1,7 @@
+import type { BasicFetchResult } from '@/types/request.ts'
+
 export interface CrmShopCourse {
+  teacher_name: string
   course_name: string
   course_time: string
 }
@@ -17,7 +20,7 @@ export function list() {
   return useHttp.Get<ResOptions<CrmShopItem[]>>('crm/shop/list')
 }
 export function getList(params?: Partial<CrmShopItem>) {
-  return useHttp.Get('crm/shop/index', { params })
+  return useHttp.Get<ResOptions<BasicFetchResult<CrmShopItem>>>('crm/shop/index', { params })
 }
 
 /**
@@ -38,12 +41,12 @@ export function update(id: number, data: Partial<CrmShopItem>) {
  * 读取商品管理
  */
 export function read(id: number) {
-  return useHttp.Get(`crm/shop/read/${id}`)
+  return useHttp.Get<ResOptions>(`crm/shop/read/${id}`)
 }
 
 /**
  * 将商品管理删除，有软删除则移动到回收站
  */
-export function deletes(data: any) {
+export function deletes(data: { ids: number[] }) {
   return useHttp.Delete('crm/shop/delete', data)
 }

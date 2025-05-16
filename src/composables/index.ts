@@ -1,5 +1,5 @@
-import Apis from '@/apis'
+import { useApi } from '@/api'
 
 export {
-  Apis,
+  useApi,
 }

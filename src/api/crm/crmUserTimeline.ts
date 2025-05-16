@@ -1,4 +1,4 @@
-import { request } from '@/libs/request'
+import type { BasicFetchResult } from '@/types/request.ts'
 
 export interface UserTimeLineItem {
   id: number
@@ -16,41 +16,26 @@ export type UserTimeLineListParams = Partial<UserTimeLineItem> & {
  */
 
 export function getList(params?: UserTimeLineListParams) {
-  return request.get<UserTimeLineItem[]>({
-    url: 'crm/userTimeline/list',
-    params,
-  })
+  return useHttp.Get<ResOptions<UserTimeLineItem[]>>(`crm/userTimeline/list`, { params })
 }
 
 /**
  * 获取用户时间线记录表分页列表
- * @returns
  */
 export function getPageList(params = {}) {
-  return request.get({
-    url: 'crm/userTimeline/index',
-    params,
-  })
+  return useHttp.Get<ResOptions<BasicFetchResult<UserTimeLineItem>>>(`crm/userTimeline/index`, { params })
 }
 
 /**
  * 添加用户时间线记录表
- * @returns
  */
 export function save(data = {}) {
-  return request.post({
-    url: 'crm/userTimeline/save',
-    data,
-  })
+  return useHttp.Post<ResOptions>(`crm/userTimeline/save`, data)
 }
 
 /**
  * 读取用户时间线记录表
- * @returns
  */
-export function read(data = {}) {
-  return request.get({
-    url: 'crm/userTimeline/read',
-    data,
-  })
+export function read(params = {}) {
+  return useHttp.Get<ResOptions<UserTimeLineItem>>(`crm/userTimeline/read`, { params })
 }

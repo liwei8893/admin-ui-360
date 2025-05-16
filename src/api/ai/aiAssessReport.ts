@@ -1,127 +1,82 @@
-import { request } from '@/libs/request'
-
 /**
  * 评测报告 API JS
  */
 
+import type { BasicFetchResult } from '@/types/request.ts'
+
 /**
  * 获取评测报告分页列表
- * @returns
  */
-export function getList(params = {}) {
-  return request.get({
-    url: 'ai/assessReport/index',
-    params,
-  })
+export function getList(params?: Recordable) {
+  return useHttp.Get<ResOptions<BasicFetchResult<Recordable>>>('ai/assessReport/index', { params })
 }
 
 /**
  * 添加评测报告
- * @returns
  */
-export function save(data = {}) {
-  return request.post({
-    url: 'ai/assessReport/save',
-    data,
-  })
+export function save(data: any) {
+  return useHttp.Post<ResOptions>('ai/assessReport/save', data)
 }
 
 /**
  * 更新评测报告数据
- * @returns
  */
-export function update(id, data = {}) {
-  return request.put({
-    url: `ai/assessReport/update/${id}`,
-    data,
-  })
+export function update(id: number, data: any) {
+  return useHttp.Put<ResOptions>(`ai/assessReport/update/${id}`, data)
 }
 
 /**
  * 读取评测报告
- * @returns
  */
-export function read(data = {}) {
-  return request.get({
-    url: 'ai/assessReport/read',
-    data,
-  })
+export function read(params?: any) {
+  return useHttp.Get<ResOptions<any>>('ai/assessReport/read', { params })
 }
 
 /**
  * 将评测报告删除，有软删除则移动到回收站
- * @returns
  */
-export function deletes(data) {
-  return request.delete({
-    url: 'ai/assessReport/delete',
-    data,
-  })
+export function deletes(data: { ids: number[] }) {
+  return useHttp.Delete<ResOptions>('ai/assessReport/delete', data)
 }
 
 /**
  * 评测报告导入
- * @returns
  */
-export function importExcel(data = {}) {
-  return request.post({
-    url: 'ai/assessReport/import',
-    data,
-  })
+export function importExcel(data?: any) {
+  return useHttp.Post('ai/assessReport/import', data)
 }
 
 /**
  * 评测报告下载模板
- * @returns
  */
 export function downloadTemplate() {
-  return request.post({
-    url: 'ai/assessReport/downloadTemplate',
-    responseType: 'blob',
-  })
+  return useHttp.Post<ResOptions>('ai/assessReport/downloadTemplate')
 }
 
 /**
  * 评测报告导出
- * @returns
  */
-export function exportExcel(params = {}) {
-  return request.post({
-    url: 'ai/assessReport/export',
-    responseType: 'blob',
-    params,
-  })
+export function exportExcel(data?: any) {
+  return useHttp.Post<ResOptions>('ai/assessReport/export', data)
 }
 
 /**
  * 从回收站获取评测报告数据列表
- * @returns
  */
-export function getRecycleList(params = {}) {
-  return request.get({
-    url: 'ai/assessReport/recycle',
-    params,
-  })
+export function getRecycleList(params?: any) {
+  return useHttp.Get<ResOptions<BasicFetchResult<any>>>('ai/assessReport/recycle', { params })
 }
 
 /**
  * 恢复评测报告数据
- * @returns
  */
-export function recoverys(data) {
-  return request.put({
-    url: 'ai/assessReport/recovery',
-    data,
-  })
+export function recoverys(data?: any) {
+  return useHttp.Put<ResOptions>('ai/assessReport/recovery', data)
 }
 
 /**
  * 真实删除评测报告
- * @returns
  */
-export function realDeletes(data) {
-  return request.delete({
-    url: 'ai/assessReport/realDelete',
-    data,
-  })
+export function realDeletes(data: { ids: number[] }) {
+  return useHttp.Delete<ResOptions>('ai/assessReport/realDelete', data)
 }

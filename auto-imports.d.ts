@@ -8,6 +8,7 @@ export {}
 declare global {
   const Apis: typeof import('./src/composables/index')['Apis']
   const EffectScope: typeof import('vue')['EffectScope']
+  const Message: typeof import('@arco-design/web-vue')['Message']
   const acceptHMRUpdate: typeof import('pinia')['acceptHMRUpdate']
   const computed: typeof import('vue')['computed']
   const createApp: typeof import('vue')['createApp']
@@ -67,6 +68,7 @@ declare global {
   const toValue: typeof import('vue')['toValue']
   const triggerRef: typeof import('vue')['triggerRef']
   const unref: typeof import('vue')['unref']
+  const useApi: typeof import('./src/composables/index')['useApi']
   const useAppStore: typeof import('./src/store/index')['useAppStore']
   const useAppStoreWithOut: typeof import('./src/store/index')['useAppStoreWithOut']
   const useAttrs: typeof import('vue')['useAttrs']

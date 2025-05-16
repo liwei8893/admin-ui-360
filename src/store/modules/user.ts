@@ -2,7 +2,7 @@ import type { LoginParams } from '@/api/login'
 import type { AppRouteRecordRaw } from '@/router/types'
 import type { AdminLoginInfoResult } from '@/types/users'
 import type { RouteRecordRaw } from 'vue-router'
-import loginApi from '@/api/login'
+import * as loginApi from '@/api/login'
 import router from '@/router'
 import { homePage } from '@/router/homePageRoutes'
 import webRouter from '@/router/webRouter'
@@ -137,7 +137,7 @@ const useUserStore = defineStore('user', {
         this.setDict()
         return response
       }
-      catch (e) {
+      catch {
         this.clearToken()
         await router.push({ name: 'login' })
       }
@@ -150,7 +150,7 @@ const useUserStore = defineStore('user', {
         await this.requestUserInfo()
         return true
       }
-      catch (e) {
+      catch {
         return false
       }
     },

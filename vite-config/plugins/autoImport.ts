@@ -8,6 +8,7 @@ export function createAutoImport() {
       'pinia',
       {
         'alova/client': ['useCaptcha', 'useWatcher', 'useRequest', 'usePagination', 'useForm'],
+        '@arco-design/web-vue': ['Message'],
       },
     ],
     dirs: [

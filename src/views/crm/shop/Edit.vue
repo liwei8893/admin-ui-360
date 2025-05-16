@@ -71,7 +71,7 @@ async function handleSubmit(done: (closed: boolean) => void) {
 function addCourseItem() {
   if (!form.value.course)
     return
-  form.value.course.push({ course_name: '', course_time: '' })
+  form.value.course.push({ course_name: '', course_time: '', teacher_name: '' })
 }
 
 // 删除行
@@ -84,8 +84,9 @@ function removeCourseItem(index: number) {
 function handleExcel(data: ExcelData<CrmShopCourse>[]) {
   const results = data[0]?.results
   form.value.course = results?.map(item => ({
-    course_name: item.course_name,
-    course_time: item.course_time,
+    teacher_name: item['主讲老师'],
+    course_name: item['课次名称'],
+    course_time: item['上课时间'],
   }))
 }
 function open(record?: CrmShopItem) {
@@ -165,8 +166,11 @@ defineExpose({ open })
           </div>
         </a-divider>
         <div v-for="(item, k) in form.course" :key="k" class="my-4 flex-center">
+          <a-form-item v-if="item" hide-label label="主讲老师" :field="`course[${k}].teacher_name`" no-style :rules="[{ required: true, message: '请输入主讲老师' }]">
+            <a-input v-model="item.teacher_name" class="w-120px" placeholder="主讲老师" />
+          </a-form-item>
           <a-form-item v-if="item" hide-label label="课程标题" :field="`course[${k}].course_name`" no-style :rules="[{ required: true, message: '请输入课程标题' }]">
-            <a-input v-model="item.course_name" class="!w-300px" placeholder="请输入课程时间" />
+            <a-input v-model="item.course_name" class="w-300px" placeholder="请输入课程时间" />
           </a-form-item>
           <a-form-item v-if="item" hide-label label="课程时间" :field="`course[${k}].course_time`" no-style :rules="[{ required: true, message: '请选择课程时间' }]">
             <a-date-picker
@@ -178,13 +182,11 @@ defineExpose({ open })
               placeholder="请选择课程时间"
             />
           </a-form-item>
-          <a-popconfirm content="确认删除?" @ok="removeCourseItem(k)">
-            <a-button status="danger" :disabled="!form.course?.length">
-              <template #icon>
-                <icon-close />
-              </template>
-            </a-button>
-          </a-popconfirm>
+          <a-button status="danger" :disabled="!form.course?.length" @click="removeCourseItem(k)">
+            <template #icon>
+              <icon-close />
+            </template>
+          </a-button>
         </div>
       </div>
     </a-form>

@@ -1,5 +1,5 @@
 <script setup lang="tsx">
-import LearnRecord from '@/views/crm/user/components/LearnRecord.vue'
+import LearnRecord from '@/views/crm/user/components/ShopOrder/LearnRecord.vue'
 </script>
 
 <template>

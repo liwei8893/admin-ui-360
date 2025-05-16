@@ -79,6 +79,9 @@ export const useHttp = createAlova({
       method.config.headers.Authorization = `Bearer ${token}`
   },
   responded: async (res) => {
+    if (res.headers.has('content-disposition')) {
+      return res
+    }
     const json = await res.json() as ResOptions
     if (!json.success || json.code !== 200) {
       await handleError(json)

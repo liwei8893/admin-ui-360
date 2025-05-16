@@ -42,7 +42,7 @@ const local = {
 
       return JSON.parse(data)
     }
-    catch (err) {
+    catch {
       return undefined
     }
   },
@@ -70,7 +70,7 @@ const session = {
 
       return JSON.parse(data)
     }
-    catch (err) {
+    catch {
       return undefined
     }
   },
@@ -170,7 +170,7 @@ function cityToCode(province, city = undefined, area = undefined, split = ' / ')
 
     return [provinceData.name, cityData.name, areaData.name].join(split)
   }
-  catch (e) {
+  catch {
     return ''
   }
 }
@@ -199,12 +199,16 @@ function dateFormat(date, fmt = 'yyyy-MM-dd hh:mm:ss', isDefault = '-') {
     'q+': Math.floor((date.getMonth() + 3) / 3), // 季度
     'S': date.getMilliseconds(), // 毫秒
   }
-  if (/(y+)/.test(fmt))
-    fmt = fmt.replace(RegExp.$1, (`${date.getFullYear()}`).substr(4 - RegExp.$1.length))
+  // 定义一个正则表达式对象，用于匹配年份格式
+  // 移除不必要的捕获组，因为原代码仅需匹配，无需捕获
+  const yearRegex = /y+/
+  if (yearRegex.test(fmt))
+  // 使用 replace 方法的回调函数来避免使用 RegExp.$1 静态属性
+    fmt = fmt.replace(yearRegex, match => (`${date.getFullYear()}`).slice(4 - match.length))
 
   for (const k in o) {
     if (new RegExp(`(${k})`).test(fmt))
-      fmt = fmt.replace(RegExp.$1, RegExp.$1.length === 1 ? o[k] : (`00${o[k]}`).substr((`${o[k]}`).length))
+      fmt = fmt.replace(new RegExp(`(${k})`), match => match.length === 1 ? o[k] : (`00${o[k]}`).slice((`${o[k]}`).length))
   }
   return fmt
 }
@@ -298,6 +302,50 @@ function download(res, downName = '') {
 }
 
 /**
+ * 下载fetch响应的文件（直接接收response对象）
+ * @param response fetch返回的response对象
+ * @param defaultName 备用文件名（当content-disposition未提供时使用）
+ */
+async function downloadByResponse(response: Response, defaultName = '下载文件') {
+  // 创建a标签用于触发下载
+  const aLink = document.createElement('a')
+
+  // 从response中提取Blob数据
+  const blob = await response.blob()
+
+  // 创建对象URL
+  const objectUrl = URL.createObjectURL(blob)
+  aLink.href = objectUrl
+
+  // 解析content-disposition头获取文件名（处理UTF-8编码）
+  const contentDisposition = response.headers.get('content-disposition')
+  let fileName = defaultName
+  if (contentDisposition) {
+    // 匹配UTF-8编码的文件名（格式：filename*=UTF-8''文件名）
+    const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i)
+    if (utf8Match) {
+      fileName = decodeURIComponent(utf8Match[1])
+    }
+    else {
+      // 兼容普通格式（filename=文件名）
+      const normalMatch = contentDisposition.match(/filename=([^;]+)/i)
+      if (normalMatch) {
+        fileName = normalMatch[1].replace(/^"|"$/g, '') // 去除可能的引号
+      }
+    }
+  }
+
+  // 设置下载属性并触发点击
+  aLink.setAttribute('download', fileName)
+  document.body.appendChild(aLink)
+  aLink.click()
+
+  // 清理资源
+  document.body.removeChild(aLink)
+  URL.revokeObjectURL(objectUrl)
+}
+
+/**
  * 对象转url参数
  * @param {*} data
  * @param {*} isPrefix
@@ -384,4 +432,5 @@ export default {
   arrSum,
   getRequestParams,
   cityToCode,
+  downloadByResponse,
 }

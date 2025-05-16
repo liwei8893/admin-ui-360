@@ -4,6 +4,7 @@ import {
   presetAttributify,
   presetIcons,
   presetWind3,
+  transformerAttributifyJsx,
   transformerDirectives,
   transformerVariantGroup,
 } from 'unocss'
@@ -27,5 +28,6 @@ export default defineConfig({
   transformers: [
     transformerVariantGroup(),
     transformerDirectives(),
+    transformerAttributifyJsx(),
   ],
 })
