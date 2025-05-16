@@ -11,6 +11,8 @@ import ExamRecord from '@/views/users/list/components/examRecord/index.vue'
 import OrderRecord from '@/views/users/list/components/orderRecord/index.vue'
 import QuestionRecord from '@/views/users/list/components/questionRecord/index.vue'
 import ReportRecord from '@/views/users/list/components/ReportRecord/index.vue'
+import BiuniQue from '@/views/crm/BiuniQue/index.vue'
+
 
 const emit = defineEmits(['success', 'register'])
 const userInfo = ref<UserInfoType>()
@@ -171,7 +173,7 @@ defineExpose({
         <ExamRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
        <a-tab-pane key="9" title="一对一">
-        <!-- <BiuniQue v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" /> -->
+        <BiuniQue v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
       </a-tab-pane>
       <!-- <a-tab-pane key="9" title="评测报告">
         <ReportRecord v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
