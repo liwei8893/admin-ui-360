@@ -1,6 +1,7 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
+import StaByCourse from '@/views/crm/studyRecord/StaByCourse.vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 import Import from './Import.vue'
 
@@ -23,21 +24,24 @@ const crud = reactive<BasicCrud>({
     viewType: 'modal',
     width: 600,
   },
-  beforeRequest: (params) => {},
+  beforeRequest: (params) => {
+    params.orderBy = ['enter_class_time']
+    params.orderType = ['desc']
+  },
   api: crmStudyRecord.getList,
-  afterRequest: (data) => { data.forEach((item) => {}) },
+  afterRequest: (data) => { data.forEach(() => {}) },
   add: {
-    show: true,
+    show: false,
     api: crmStudyRecord.save,
     auth: ['crm:studyRecord:save'],
   },
   edit: {
-    show: true,
+    show: false,
     api: crmStudyRecord.update,
     auth: ['crm:studyRecord:update'],
   },
   delete: {
-    show: true,
+    show: false,
     api: crmStudyRecord.deletes,
     auth: ['crm:studyRecord:delete'],
   },
@@ -114,13 +118,6 @@ const columns = reactive<BasicColumn[]>([
     width: 130,
   },
   {
-    title: '备注',
-    dataIndex: 'remark',
-    formType: 'input',
-    search: false,
-    width: 120,
-  },
-  {
     title: '课程名称',
     dataIndex: 'course_name',
     formType: 'input',
@@ -166,25 +163,49 @@ const columns = reactive<BasicColumn[]>([
     formType: 'input',
     search: false,
   },
+  {
+    title: '备注',
+    dataIndex: 'remark',
+    formType: 'input',
+    search: false,
+    width: 120,
+  },
 ])
 
 const importRef = useTemplateRef('importRef')
 function handleOpenImport() {
   importRef.value?.open()
 }
+
+const selectedKeys = ref(['0'])
 </script>
 
 <template>
-  <div class="ma-content-block justify-between p-4 lg:flex">
-    <!-- CRUD 组件 -->
-    <MaCrud ref="crudRef" :crud="crud" :columns="columns">
-      <template #tableAfterButtons>
-        <a-button v-auth="['crm:studyRecord:import']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="handleOpenImport">
-          <icon-upload />
-          导入
-        </a-button>
-      </template>
-    </MaCrud>
+  <div class="ma-content-block flex justify-between p-4">
+    <div class="h-full w-2/12 p-2 shadow divide-y">
+      <div class="flex-center pb-2 text-lg font-500">
+        统计维度
+      </div>
+      <a-menu v-model:selected-keys="selectedKeys" mode="vertical">
+        <a-menu-item key="0">
+          <span>学员列表</span>
+        </a-menu-item>
+        <a-menu-item key="1">
+          指定课程统计
+        </a-menu-item>
+      </a-menu>
+    </div>
+    <div class="ml-4 w-10/12">
+      <MaCrud v-if="selectedKeys.includes('0')" ref="crudRef" :crud="crud" :columns="columns">
+        <template #tableAfterButtons>
+          <a-button v-auth="['crm:studyRecord:import']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="handleOpenImport">
+            <icon-upload />
+            导入
+          </a-button>
+        </template>
+      </MaCrud>
+      <StaByCourse v-if="selectedKeys.includes('1')" />
+    </div>
     <Import ref="importRef" />
   </div>
 </template>

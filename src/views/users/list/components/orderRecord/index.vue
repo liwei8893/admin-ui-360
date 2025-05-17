@@ -127,7 +127,7 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
-    title: '下单时间',
+    title: '报名时间',
     dataIndex: 'created_at',
     formType: 'range',
     search: true,

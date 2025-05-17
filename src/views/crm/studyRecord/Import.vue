@@ -34,7 +34,7 @@ async function handleExcel(data: ExcelData<Recordable>[]) {
     return
   }
   const { data: userData } = await useApi.users.user.idListByMobiles(mobiles)
-  console.log(userData)
+
   const importData = results?.map(item => ({
     user_id: userData?.find((user: any) => user.mobile === item['手机号']?.replace(/[\u200B-\u200D\uFEFF]/g, ''))?.id,
     name: item['学生姓名']?.replace(/[\u200B-\u200D\uFEFF]/g, ''),
@@ -76,13 +76,16 @@ async function handleImport(done: (closed: boolean) => void) {
 function open() {
   showModal.value = true
 }
+function handleClose() {
+  tableData.value = []
+}
 defineExpose({
   open,
 })
 </script>
 
 <template>
-  <a-modal v-model:visible="showModal" title="导入" fullscreen ok-text="确认导入" :on-before-ok="handleImport">
+  <a-modal v-model:visible="showModal" title="导入" fullscreen ok-text="确认导入" :on-before-ok="handleImport" @close="handleClose">
     <div>
       <div class="flex items-center justify-between pb-2">
         <div>

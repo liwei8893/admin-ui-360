@@ -46,6 +46,9 @@ function handleReset() {
   reset()
   send()
 }
+function handlePageChange(value: number) {
+  page.value = value
+}
 const columns: TableColumnData[] = [
   {
     title: '商品',
@@ -175,6 +178,7 @@ function handleRefresh() {
         :bordered="{ wrapper: true, cell: true }"
         :virtual-list-props="{ height: 200 }"
         :pagination="{ current: page, total }"
+        @page-change="handlePageChange"
       />
     </div>
     <OnlineSchool />

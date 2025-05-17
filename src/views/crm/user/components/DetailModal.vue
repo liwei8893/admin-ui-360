@@ -18,11 +18,14 @@ const userInfo = ref<UserInfoType>()
 provide('userInfo', userInfo)
 const showModal = ref(false)
 const modalWidth = computed(() => isMobile ? '100%' : '80%')
-const tabHeight = computed(() => {
+const contentHeight = computed(() => {
   // 获取当前屏幕的高度
   const screenHeight = window.innerHeight
-  return `${screenHeight - 210}px`
+  return screenHeight - 210
 })
+const tabHeight = computed(() => `${contentHeight.value}px`)
+provide('crmUserDetailModalHeight', contentHeight)
+
 const key = ref('1')
 
 async function handleSubmit() {
@@ -119,28 +122,28 @@ defineExpose({
           </a-col>
         </a-row>
       </a-tab-pane>
-      <a-tab-pane key="2" title="跟进记录">
+      <a-tab-pane key="2" title="跟进记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <Follow ref="followRef" />
       </a-tab-pane>
-      <a-tab-pane key="3" title="地址信息">
+      <a-tab-pane key="3" title="地址信息" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <UserAddress :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="4" title="订单记录">
+      <a-tab-pane key="4" title="订单记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <CrmUserShopOrder v-if="userInfo" :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="5" title="优课订单记录">
+      <a-tab-pane key="5" title="优课订单记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <OrderRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="6" title="优课听课记录">
+      <a-tab-pane key="6" title="优课听课记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <CourseRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="7" title="优课做题记录">
+      <a-tab-pane key="7" title="优课做题记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <QuestionRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="8" title="红番茄做题记录">
+      <a-tab-pane key="8" title="红番茄做题记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <ExamRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="9" title="一对一">
+      <a-tab-pane key="9" title="一对一" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <BiuniQue v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
       </a-tab-pane>
       <!-- <a-tab-pane key="9" title="评测报告">
