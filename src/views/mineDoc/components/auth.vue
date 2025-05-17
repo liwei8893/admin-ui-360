@@ -8,7 +8,7 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import doc from '@/api/doc'
+import * as doc from '@/api/doc'
 import { useAppStore, useDocStore } from '@/store'
 import { nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -30,7 +30,7 @@ function submit({ values, errors }) {
 
 function docAuth(data) {
   doc.login(data).then((res) => {
-    if (res.success && res.code == 200) {
+    if (res.success && res.code === 200) {
       docStore.appId = data.app_id
       docStore.appSecret = data.app_secret
       docStore.auth = true
@@ -51,7 +51,7 @@ if (route.query.app_id && route.query.app_secret) {
 <template>
   <div
     class="auth-container flex items-center justify-center"
-    :style="`background-color: ${appStore.mode == 'light' ? '#ebedf1' : '#242424'}`"
+    :style="`background-color: ${appStore.mode === 'light' ? '#ebedf1' : '#242424'}`"
   >
     <div class="auth-panel">
       <div class="title mt-5 flex justify-center text-2xl">

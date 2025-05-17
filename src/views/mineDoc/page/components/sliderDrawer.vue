@@ -9,7 +9,7 @@
 -->
 <script setup>
 import commonApi from '@/api/common'
-import doc from '@/api/doc'
+import * as doc from '@/api/doc'
 import { reactive, ref } from 'vue'
 import SimRequest from './simRequest.vue'
 

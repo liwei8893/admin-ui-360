@@ -8,7 +8,7 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import doc from '@/api/doc'
+import * as doc from '@/api/doc'
 import { useDocStore } from '@/store'
 import { copy } from '@/utils/common'
 import { request } from '@/utils/request'

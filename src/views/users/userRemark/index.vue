@@ -10,7 +10,7 @@ const crud = reactive<BasicCrud>({ ...ListCrud })
 
 const columns = reactive<BasicColumn[]>([...ListColumns])
 
-const record = ref({})
+const record = ref<Recordable>({})
 const detailVisible = ref(false)
 function showDetail(value: object) {
   record.value = value
