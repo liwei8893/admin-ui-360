@@ -70,18 +70,14 @@ function handleSearch() {
 <template>
   <div>
     <div>
-      <a-form
-        direction="inline"
-        auto-label-width
-        :model="form"
-      >
+      <a-form :model="form">
         <a-row :gutter="12">
           <a-col :span="6">
-            <a-form-item field="name" label="课程名称">
+            <a-form-item field="name" label="课程名称" label-col-flex="90px">
               <a-input v-model="form.course_name" placeholder="" />
             </a-form-item>
           </a-col>
-          <a-col :span="10">
+          <a-col :span="6">
             <a-button @click="handleReset">
               清空
               <template #icon>

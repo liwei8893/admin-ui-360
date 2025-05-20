@@ -20,6 +20,7 @@
     "@tinymce/tinymce-vue": "^6.1.0",
     "@unocss/reset": "^66.1.0",
     "@vueuse/core": "^13.1.0",
+    "@vueuse/router": "^13.2.0",
     "alova": "^3.2.10",
     "axios": "^1.9.0",
     "crypto-js": "^4.2.0",

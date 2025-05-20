@@ -1,0 +1,22 @@
+interface CrmStaDateRange {
+  startDate: string
+  endDate: string
+}
+export interface BriefingBoardModel {
+  newCustomerNum: number
+  totalCustomerNum: number
+  followUpNum: number
+  renewalNum: number
+  orderAmount: string
+}
+export function getBriefingBoard(params: CrmStaDateRange) {
+  return useHttp.Get<ResOptions<BriefingBoardModel>>('crm/sta/getBriefingBoard', { params })
+}
+
+export interface FollowUpNumByDate {
+  date: string
+  count: number
+}
+export function getFollowUpNumByDate(params: CrmStaDateRange) {
+  return useHttp.Get<ResOptions<FollowUpNumByDate[]>>('crm/sta/getFollowUpNumByDate', { params })
+}

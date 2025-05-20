@@ -5,6 +5,7 @@ import * as crmStudyRecord from './crmStudyRecord.ts'
 import * as crmUserAddress from './crmUserAddress.ts'
 import * as crmUserCommTimeline from './crmUserCommTimeline.ts'
 import * as userTimeLine from './crmUserTimeline.ts'
+import * as sta from './sta.ts'
 import * as user from './user.ts'
 
 export const crm = {
@@ -16,4 +17,5 @@ export const crm = {
   crmShopOrder,
   crmUserCommTimeline,
   crmStudyRecord,
+  sta,
 }

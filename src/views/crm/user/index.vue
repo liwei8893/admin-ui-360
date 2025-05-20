@@ -12,6 +12,7 @@ import DetailModal from './components/DetailModal.vue'
 defineOptions({
   name: 'crm:user',
 })
+const searchMobile = useRouteQuery<string | undefined>('mobile')
 
 const crudRef = useTemplateRef('crudRef')
 const dictStore = useDictStore()
@@ -29,6 +30,9 @@ const crud = reactive<BasicCrud>({
     showCheckedAll: true,
   },
   beforeRequest: (params) => {
+    if (searchMobile.value) {
+      params.mobile = searchMobile.value
+    }
     if (params.mobile)
       params.mobile = trim(params.mobile)
     params.withVipType = true
@@ -41,6 +45,9 @@ const crud = reactive<BasicCrud>({
       item.grade_id = String(item.grade_id)
       item.status = String(item.status)
     })
+    if (searchMobile.value && tableData[0]) {
+      detailModal.value?.open(tableData[0])
+    }
   },
   operationColumn: false,
   operationWidth: 280,
@@ -286,6 +293,7 @@ async function onCancelBatchDistro() {
 
 function handleSearchReset() {
   selected.value = []
+  searchMobile.value = undefined
 }
 
 function handleOk() {
