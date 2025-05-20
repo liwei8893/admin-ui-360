@@ -20,7 +20,7 @@ export function login(data: LoginParams) {
 /**
  * 退出登录
  */
-export const logout = () => useHttp.Get<ResOptions>('system/logout')
+export const logout = () => useHttp.Post<ResOptions>('system/logout')
 
 /**
  * 获取登录用户信息
