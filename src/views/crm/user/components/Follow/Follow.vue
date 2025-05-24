@@ -95,7 +95,11 @@ const columns = reactive<BasicColumn[]>([
 ])
 
 async function call(mobile: string) {
-  const { data } = await useApi.crm.callRecord.call({ callee: mobile })
+  if (!userInfo?.value?.id) {
+    Message.warning('未获取到用户ID,请刷新页面之后重试!')
+    return
+  }
+  const { data } = await useApi.crm.callRecord.call({ callee: mobile, user_id: userInfo.value.id })
   refresh()
   editRef.value?.open(data)
 }

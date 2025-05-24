@@ -49,6 +49,7 @@ export interface DictRes {
   CRMShopCategory: DictEnhance
   CRMOrderStatus: DictEnhance
   CRMTaskType: DictEnhance
+  CRMUserGroup: DictEnhance
 }
 
 interface DictState {

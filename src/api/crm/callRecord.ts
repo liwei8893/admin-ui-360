@@ -16,7 +16,7 @@ export interface CallRecord {
   followup_content?: string
   next_followup_date?: string
 }
-export function call(data: { callee: string }) {
+export function call(data: { callee: string, user_id: number }) {
   return useHttp.Post<ResOptions<CallRecord>>('crm/callRecord/call', data)
 }
 

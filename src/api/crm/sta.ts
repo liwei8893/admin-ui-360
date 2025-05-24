@@ -20,3 +20,7 @@ export interface FollowUpNumByDate {
 export function getFollowUpNumByDate(params: CrmStaDateRange) {
   return useHttp.Get<ResOptions<FollowUpNumByDate[]>>('crm/sta/getFollowUpNumByDate', { params })
 }
+
+export function getConversionStaByPersonal(params: any) {
+  return useHttp.Get<ResOptions>('crm/sta/getConversionStaByPersonal', { params })
+}
