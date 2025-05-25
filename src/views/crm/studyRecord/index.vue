@@ -181,7 +181,7 @@ const selectedKeys = ref(['0'])
 </script>
 
 <template>
-  <div class="ma-content-block flex justify-between p-4">
+  <div class="ma-content-block h-full flex justify-between p-4">
     <div class="h-full w-2/12 p-2 shadow divide-y">
       <div class="flex-center pb-2 text-lg font-500">
         统计维度

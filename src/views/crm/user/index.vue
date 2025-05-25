@@ -35,6 +35,7 @@ const crud = reactive<BasicCrud>({
     }
     if (params.mobile)
       params.mobile = trim(params.mobile)
+
     params.withVipType = true
   },
   afterRequest: (tableData) => {
@@ -178,16 +179,21 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
-    title: '用户类型',
-    dataIndex: 'user_type',
+    title: '搜索类型',
+    dataIndex: 'search_type',
     width: 100,
     formType: 'select',
     search: true,
-    addDefaultValue: '1',
     addDisplay: false,
     editDisplay: false,
-    dict: { data: dictStore.getDict?.userType, translation: true, props: { label: 'title', value: 'key' } },
-    rules: { required: true, message: '用户类型必填' },
+    dict: {
+      data: [
+        { label: '今日新数据', value: 1 },
+        { label: '本周新数据', value: 2 },
+        { label: '今日跟进', value: 3 },
+        { label: '本周跟进', value: 4 },
+      ],
+    },
   },
   {
     title: '状态',
@@ -232,7 +238,7 @@ const columns = reactive<BasicColumn[]>([
     },
   },
   {
-    title: '购买产品',
+    title: '是否分配',
     dataIndex: 'has_created_by',
     formType: 'select',
     addDisplay: false,
