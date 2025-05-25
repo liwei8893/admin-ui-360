@@ -24,3 +24,10 @@ export function getFollowUpNumByDate(params: CrmStaDateRange) {
 export function getConversionStaByPersonal(params: any) {
   return useHttp.Get<ResOptions>('crm/sta/getConversionStaByPersonal', { params })
 }
+
+export function getConversionStaByGroup(params: any) {
+  return useHttp.Get<ResOptions>('crm/sta/getConversionStaByGroup', { params })
+}
+export function getConversionStaByPlatform(params: any) {
+  return useHttp.Get<ResOptions>('crm/sta/getConversionStaByPlatform', { params })
+}
