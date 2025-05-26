@@ -1,6 +1,6 @@
 <script setup lang="tsx">
-import type { CrmShopOrderGetListParams } from '@/api/crm/crmShopOrder.ts'
 import type { TableColumnData } from '@arco-design/web-vue'
+import type { CrmShopOrderGetListParams } from '@/api/crm/crmShopOrder.ts'
 import { useApi } from '@/api'
 
 const { crmShopOrder } = useApi.crm

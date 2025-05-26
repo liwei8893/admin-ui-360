@@ -1,10 +1,10 @@
 <script setup lang="tsx">
-import type { CrmShopItem } from '@/api/crm/crmShop.ts'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { CrmShopItem } from '@/api/crm/crmShop.ts'
+import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import CrmShopEdit from '@/views/crm/shop/Edit.vue'
-import MaCrud from '@cps/ma-crud/index.vue'
 
 defineOptions({ name: 'crm:shop' })
 

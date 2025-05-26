@@ -2,13 +2,13 @@
 import type { UserDetailModel } from '@/api/crm/typing.ts'
 import type { DictModel } from '@/store/modules/dict.ts'
 import type { UserInfoType } from '@/types/users.ts'
+import { Message } from '@arco-design/web-vue'
+import { useToggle } from '@vueuse/core'
+import { ref } from 'vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import DynamicEdit from '@/views/crm/user/components/DynamicEdit.vue'
 import Remark from '@/views/crm/user/components/Remark.vue'
-import { Message } from '@arco-design/web-vue'
-import { useToggle } from '@vueuse/core'
-import { ref } from 'vue'
 
 const userInfo = defineModel<UserInfoType>('userInfo', { required: true })
 const dictStore = useDictStore()

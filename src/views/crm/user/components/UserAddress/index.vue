@@ -1,8 +1,8 @@
 <script setup lang="tsx">
-import type { UserInfoType } from '@/types/users.ts'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
+import type { UserInfoType } from '@/types/users.ts'
 import MaCrud from '@cps/ma-crud/index.vue'
+import { useApi } from '@/api'
 
 defineOptions({ name: 'UserAddress' })
 const { userInfo } = defineProps<{ userInfo: UserInfoType }>()

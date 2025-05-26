@@ -2,9 +2,9 @@
 import type { UserDetailKey, UserDetailModel } from '@/api/crm/typing.ts'
 import type { DictModel } from '@/store/modules/dict.ts'
 import type { UserInfoType } from '@/types/users.ts'
-import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
 import { isArray } from 'lodash-es'
+import { useApi } from '@/api'
 
 const { formKey, dictData, model = 'users_detail' } = defineProps<{
   formKey: UserDetailKey | 'grade_id' | 'user_name'

@@ -1,12 +1,12 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { Message } from '@arco-design/web-vue'
+import { trim } from 'lodash-es'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToDateTime, isMobile } from '@/utils'
 import { auth } from '@/utils/common.ts'
 import BatchDistro from '@/views/crm/user/components/BatchDistro.vue'
-import { Message } from '@arco-design/web-vue'
-import { trim } from 'lodash-es'
 import DetailModal from './components/DetailModal.vue'
 
 defineOptions({

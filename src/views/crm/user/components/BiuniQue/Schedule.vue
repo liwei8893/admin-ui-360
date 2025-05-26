@@ -1,13 +1,12 @@
 <script setup lang="tsx">
-import type { CrmShopOrderGetListParams } from "@/api/crm/crmShopOrder.ts";
-import type { UserInfoType } from "@/types/users.ts";
-import type { TableColumnData } from "@arco-design/web-vue";
-import { useApi } from "@/api";
+import type { TableColumnData } from '@arco-design/web-vue'
+import type { CrmShopOrderGetListParams } from '@/api/crm/crmShopOrder.ts'
+import { useApi } from '@/api'
 
-defineOptions({ name: "Schedule" });
- 
-const { crmShopOrder } = useApi.crm;
-const dictStore = useDictStore();
+defineOptions({ name: 'Schedule' })
+
+const { crmShopOrder } = useApi.crm
+const dictStore = useDictStore()
 
 const initForm: CrmShopOrderGetListParams = {
   user_id: '',
@@ -16,12 +15,12 @@ const initForm: CrmShopOrderGetListParams = {
   withAdmin: true,
   page: 1,
   pageSize: 10,
-  orderBy: ["id"],
-  orderType: ["desc"],
-};
-const { form, reset } = useForm((form) => crmShopOrder.getList(form), {
+  orderBy: ['id'],
+  orderType: ['desc'],
+}
+const { form, reset } = useForm(form => crmShopOrder.getList(form), {
   initialForm: initForm,
-});
+})
 const { data, page, total, send } = usePagination(
   (page, pageSize) =>
     crmShopOrder.getList({
@@ -38,60 +37,60 @@ const { data, page, total, send } = usePagination(
         },
       },
     },
-    total: (response) => response.data.pageInfo.total,
-    data: (response) => response.data.items,
+    total: response => response.data.pageInfo.total,
+    data: response => response.data.items,
     initialPage: 1,
     initialPageSize: 10,
-  }
-);
+  },
+)
 function handleReset() {
-  reset();
-  send();
+  reset()
+  send()
 }
 const columns: TableColumnData[] = [
   {
-    title: "上课方式",
-    dataIndex: "shop.shop_name",
+    title: '上课方式',
+    dataIndex: 'shop.shop_name',
   },
   {
-    title: "年级",
-    dataIndex: "order_number",
-    width: 160,
-  },
-   {
-    title: "班级",
-    dataIndex: "order_number",
+    title: '年级',
+    dataIndex: 'order_number',
     width: 160,
   },
   {
-    title: "教师姓名",
-    dataIndex: "amount",
+    title: '班级',
+    dataIndex: 'order_number',
+    width: 160,
   },
   {
-    title: "课程名称",
-    dataIndex: "amount",
+    title: '教师姓名',
+    dataIndex: 'amount',
+  },
+  {
+    title: '课程名称',
+    dataIndex: 'amount',
   },
 
   {
-    title: "上课时间",
-    dataIndex: "order_note",
+    title: '上课时间',
+    dataIndex: 'order_note',
   },
   {
-    title: "确认状态",
-    dataIndex: "order_note",
+    title: '确认状态',
+    dataIndex: 'order_note',
   },
 
   {
-    title: "创建时间",
-    dataIndex: "created_at",
+    title: '创建时间',
+    dataIndex: 'created_at',
   },
-];
-const editRef = useTemplateRef("editRef");
+]
+const editRef = useTemplateRef('editRef')
 function handleAdd() {
-  editRef.value?.open();
+  editRef.value?.open()
 }
 function handleEdit(record: any) {
-  editRef.value?.open(record);
+  editRef.value?.open(record)
 }
 </script>
 
@@ -105,7 +104,7 @@ function handleEdit(record: any) {
             <a-form-item field="name" label="排课日期">
               <a-range-picker
                 v-model="form.created_at"
-               
+
                 :time-picker-props="{ defaultValue: ['00:00:00', '09:09:06'] }"
                 format="YYYY-MM-DD"
               />

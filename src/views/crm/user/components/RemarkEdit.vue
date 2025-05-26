@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { UserRemarkModel } from '@/api/users/remark.ts'
+import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import { Message } from '@arco-design/web-vue'
 
 const emit = defineEmits<{
   (type: 'submit'): void

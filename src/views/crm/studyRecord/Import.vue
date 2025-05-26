@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { CrmStudyRecordItem } from '@/api/crm/crmStudyRecord.ts'
 import type { TableColumnData } from '@arco-design/web-vue'
 import type { ExcelData } from '@cps/excel'
+import type { CrmStudyRecordItem } from '@/api/crm/crmStudyRecord.ts'
+import ImportExcel from '@cps/excel/src/ImportExcel.vue'
 import { useApi } from '@/api'
 import { dateUtil } from '@/utils'
-import ImportExcel from '@cps/excel/src/ImportExcel.vue'
 
 const showModal = ref(false)
 const columns: TableColumnData = [

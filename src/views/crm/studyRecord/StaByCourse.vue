@@ -1,8 +1,8 @@
 <script setup lang="tsx">
-import type { CrmStudyRecordItem } from '@/api/crm/crmStudyRecord.ts'
 import type { TableColumnData } from '@arco-design/web-vue'
-import { useApi } from '@/api'
+import type { CrmStudyRecordItem } from '@/api/crm/crmStudyRecord.ts'
 import { groupBy } from 'lodash-es'
+import { useApi } from '@/api'
 
 const columns: TableColumnData[] = reactive([
   { title: '姓名', dataIndex: 'name', width: 110 },
@@ -16,7 +16,7 @@ const columns: TableColumnData[] = reactive([
 ])
 
 const initForm = {
-  course_name: '世界记忆冠军班46期（高）',
+  course_name: '',
 }
 const { form, reset } = useForm(form => useApi.crm.crmStudyRecord.getList(form), {
   initialForm: initForm,

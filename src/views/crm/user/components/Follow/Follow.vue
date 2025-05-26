@@ -1,7 +1,7 @@
 <script lang="tsx" setup>
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import type { CallRecord } from '@/api/crm/callRecord.ts'
 import type { UserInfoType } from '@/types/users.ts'
-import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { useApi } from '@/api'
 import { formatToDateTime } from '@/utils'
 import FollowEdit from '@/views/crm/user/components/Follow/FollowEdit.vue'

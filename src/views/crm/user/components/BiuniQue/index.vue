@@ -1,7 +1,7 @@
 <script setup lang="tsx">
+import type { TableColumnData } from '@arco-design/web-vue'
 import type { CrmShopOrderGetListParams } from '@/api/crm/crmShopOrder.ts'
 import type { UserInfoType } from '@/types/users.ts'
-import type { TableColumnData } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import OnlineSchool from '@/views/crm/user/components/BiuniQue/OnlineSchool.vue'
 import Edit from '@/views/crm/user/components/ShopOrder/Edit.vue'

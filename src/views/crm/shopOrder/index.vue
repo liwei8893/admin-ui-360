@@ -1,8 +1,8 @@
 <script setup lang="tsx">
-import type { ShopOrderItem } from '@/api/crm/crmShopOrder.ts'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
+import type { ShopOrderItem } from '@/api/crm/crmShopOrder.ts'
 import MaCrud from '@cps/ma-crud/index.vue'
+import { useApi } from '@/api'
 
 defineOptions({ name: 'crm:shopOrder' })
 

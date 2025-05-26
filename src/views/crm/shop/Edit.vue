@@ -1,10 +1,10 @@
 <script setup lang="tsx">
-import type { CrmShopCourse, CrmShopItem } from '@/api/crm/crmShop.ts'
 import type { ExcelData } from '@cps/excel'
-import { useApi } from '@/api'
-import { useDictStore } from '@/store'
+import type { CrmShopCourse, CrmShopItem } from '@/api/crm/crmShop.ts'
 import { Message } from '@arco-design/web-vue'
 import ImportExcel from '@cps/excel/src/ImportExcel.vue'
+import { useApi } from '@/api'
+import { useDictStore } from '@/store'
 
 defineOptions({ name: 'CrmShopEdit' })
 
@@ -166,7 +166,7 @@ defineExpose({ open })
           </div>
         </a-divider>
         <div v-for="(item, k) in form.course" :key="k" class="my-4 flex-center">
-          <a-form-item v-if="item" hide-label label="主讲老师" :field="`course[${k}].teacher_name`" no-style :rules="[{ required: true, message: '请输入主讲老师' }]">
+          <a-form-item v-if="item" label="主讲老师" :field="`course[${k}].teacher_name`" no-style hide-label :rules="[{ required: true, message: '请输入主讲老师' }]">
             <a-input v-model="item.teacher_name" class="w-120px" placeholder="主讲老师" />
           </a-form-item>
           <a-form-item v-if="item" hide-label label="课程标题" :field="`course[${k}].course_name`" no-style :rules="[{ required: true, message: '请输入课程标题' }]">
