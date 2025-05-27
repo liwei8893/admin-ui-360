@@ -8,9 +8,9 @@ import Follow from '@/views/crm/user/components/Follow/Follow.vue'
 import CrmUserShopOrder from '@/views/crm/user/components/ShopOrder/index.vue'
 import TimeLine from '@/views/crm/user/components/TimeLine.vue'
 import UserAddress from '@/views/crm/user/components/UserAddress/index.vue'
+import YKOrderRecord from '@/views/crm/user/components/YKOrderRecord/index.vue'
 import CourseRecord from '@/views/users/list/components/courseRecord/index.vue'
 import ExamRecord from '@/views/users/list/components/examRecord/index.vue'
-import OrderRecord from '@/views/users/list/components/orderRecord/index.vue'
 import QuestionRecord from '@/views/users/list/components/questionRecord/index.vue'
 
 const emit = defineEmits(['success', 'register'])
@@ -132,7 +132,7 @@ defineExpose({
         <CrmUserShopOrder v-if="userInfo" :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
       <a-tab-pane key="5" title="优课订单记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
-        <OrderRecord :key="userInfo?.id" :user-info="userInfo" />
+        <YKOrderRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
       <a-tab-pane key="6" title="优课听课记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <CourseRecord :key="userInfo?.id" :user-info="userInfo" />

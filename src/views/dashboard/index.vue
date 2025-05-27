@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import { useUserStore } from '@/store'
 import Statistics from '@/views/dashboard/components/statistics.vue'
-import WorkPanel from './components/work-panel.vue'
+import WorkPanel from './components/WorkPanel/index.vue'
 
 defineOptions({ name: 'Dashboard' })
 
