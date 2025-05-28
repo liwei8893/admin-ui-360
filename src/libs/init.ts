@@ -1,6 +1,6 @@
+import { Message, Modal } from '@arco-design/web-vue'
 import { initRequest } from '@/libs/request'
 import tool from '@/utils/tool'
-import { Message, Modal } from '@arco-design/web-vue'
 
 async function _initRequest() {
   const { VITE_APP_TOKEN_PREFIX, VITE_APP_BASE_URL } = import.meta.env
@@ -34,8 +34,12 @@ async function _initRequest() {
 }
 
 async function initDict() {
-  const dictStore = useDictStore()
-  await dictStore.setAll()
+  try {
+    const dictStore = useDictStore()
+    await dictStore.setAll()
+  }
+  catch {
+  }
 }
 
 // 为了解耦 `packages/*` 下面各模块，不再相互依赖

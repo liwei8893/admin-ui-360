@@ -50,7 +50,7 @@ function getStoreMode(mode: 1 | 2 | 3 | 4 = 4) {
 }
 
 async function getAttachmentList(params = {}) {
-  const requestParams = { ...{ pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'], mime_type: mimeType.value, ...filename.value && { origin_name: filename.value } }, ...params }
+  const requestParams = {  pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'], mime_type: mimeType.value, ...filename.value && { origin_name: filename.value }, ...params }
   resourceLoading.value = true
   const response = await attachmentApi.getPageList(requestParams)
   pageInfo.value = response?.data?.pageInfo

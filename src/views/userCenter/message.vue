@@ -1,12 +1,3 @@
-<!--
- - MineAdmin is committed to providing solutions for quickly building web applications
- - Please view the LICENSE file that was distributed with this source code,
- - For the full copyright and license information.
- - Thank you very much for using MineAdmin.
- -
- - @Author X.Mo<root@imoi.cn>
- - @Link   https://gitee.com/xmo/mineadmin-vue
--->
 <script setup>
 import commonApi from '@/api/common'
 import queueMessage from '@/api/system/queueMessage'
@@ -34,10 +25,7 @@ const record = ref({})
 onMounted(async () => {
   const response = await commonApi.getDict('queue_msg_type')
   msgType.value = response.data
-  msgType.value.unshift(...[
-    { key: 'receive_box', title: '收件箱' },
-    { key: 'send_box', title: '已发送' },
-  ])
+  msgType.value.unshift({ key: 'receive_box', title: '收件箱' }, { key: 'send_box', title: '已发送' })
   await getMessageList('receive_box', 0)
 })
 

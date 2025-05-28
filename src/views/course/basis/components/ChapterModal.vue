@@ -1,12 +1,12 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
+import { useModal } from '@cps/modal'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToMinuteSecond } from '@/utils'
 import AddDatabase from '@/views/course/basis/components/AddDatabase.vue'
-import { Message } from '@arco-design/web-vue'
-import MaCrud from '@cps/ma-crud/index.vue'
-import { useModal } from '@cps/modal'
 
 const dictStore = useDictStore()
 const showModal = ref(false)
@@ -158,8 +158,8 @@ const columns = reactive<BasicColumn[]>([
     },
     customRender: ({ record }) => {
       const { course_period } = record
-      const tagNames = course_period?.tags?.map(item => item.name)
-      return <a-input-tag max-tag-count={3} readonly v-model={tagNames} />
+      const tagNames = ref(course_period?.tags?.map(item => item.name))
+      return <a-input-tag max-tag-count={3} readonly v-model={tagNames.value} />
     },
     search: false,
     width: 180,

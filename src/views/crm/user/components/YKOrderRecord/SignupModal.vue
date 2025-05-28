@@ -41,10 +41,9 @@ const columns = reactive<BasicColumn[]>([{
   search: false,
   width: 110,
 }, {
-  title: '有效期',
+  title: '有效期(天)',
   dataIndex: 'day',
   search: false,
-  width: 320,
 }, {
   title: '报名年数',
   dataIndex: 'real_year',
@@ -101,22 +100,7 @@ export default { name: 'SignupModal' }
         <span>平台:{{ userInfo?.platform }}</span>
       </div>
     </template>
-    <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud">
-      <template #day="{ record }">
-        <a-radio-group v-model="record.day" disabled>
-          <a-radio :value="365" class="w-[40px]">
-            一年
-          </a-radio>
-          <a-radio :value="731" class="w-[40px]">
-            二年
-          </a-radio>
-          <a-radio :value="1095" class="w-[40px]">
-            三年
-          </a-radio>
-          <span class="ml-2">{{ record.day }}天</span>
-        </a-radio-group>
-      </template>
-    </ma-crud>
+    <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" />
   </a-modal>
 </template>
 

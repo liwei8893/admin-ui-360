@@ -44,7 +44,7 @@ function onChangeExpand() {
 
 function handlerSelect(item, data) {
   selectedKeys.value = item
-  emit('click', ...[item, data])
+  emit('click', item, data)
 }
 
 const resetData = () => (treeData.value = props.modelValue)

@@ -107,7 +107,7 @@ const chartOptions = ref({
   dataZoom: {
     type: 'inside',
   },
-  series: [...platform.map(() => ({
+  series: platform.map(() => ({
     type: 'line',
     smooth: true,
     symbolSize: 12,
@@ -134,7 +134,7 @@ const chartOptions = ref({
         },
       ]),
     },
-  }))],
+  })),
 })
 </script>
 
