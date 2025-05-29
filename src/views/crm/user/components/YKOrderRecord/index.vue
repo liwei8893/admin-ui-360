@@ -74,7 +74,7 @@ const crud = reactive<BasicCrud>({
   autoRequest: true,
   beforeRequest: (params) => {
     params.user_id = props.userInfo?.id
-    params.noDeleteOrder = true
+    // params.noDeleteOrder = true
     params.withRenew = true
     params.withOrderGrade = true
     params.withOrderSubject = true
@@ -147,6 +147,24 @@ const columns = reactive<BasicColumn[]>([
     customRender: ({ record }) => {
       const color = dateUtil().isBefore(dateUtil(record.course_end_time)) ? '' : 'red'
       return <span style={{ color }}>{record.course_end_time}</span>
+    },
+  },
+  {
+    title: '支付状态',
+    dataIndex: 'pay_states',
+    formType: 'select',
+    width: 100,
+    search: false,
+    dict: { data: dictStore.getDict?.CRMOrderStatus, translation: true, props: { label: 'title', value: 'key' } },
+    rules: { required: true, message: '状态必填' },
+    customRender: ({ record }) => {
+      const color = ['orange', 'magenta', 'orange', 'orange', 'orange', 'orange', 'orange', 'green', 'orange', 'red']
+      const label = dictStore.getDict?.CRMOrderStatus.getTitle(record.pay_states)
+      return (
+        <A-Tag color={color[record.pay_states]} bordered>
+          {label}
+        </A-Tag>
+      )
     },
   },
   {
@@ -260,7 +278,7 @@ function onChangeGrade(record) {
 const signupModal = useTemplateRef('signupModal')
 function onSignup() {
   if (props.userInfo)
-    signupModal.value?.open(props.userInfo)
+    signupModal.value?.openModal(props.userInfo)
 }
 </script>
 
