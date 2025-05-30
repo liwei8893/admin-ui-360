@@ -53,7 +53,7 @@ async function handleSave() {
         [formKey]: modelValue.value,
         user_id: userInfo.value.id,
         id: userDetail?.value?.id,
-      })
+      } as unknown as UserDetailModel)
     }
     Message.success('保存成功!')
     originalValue.value = modelValue.value

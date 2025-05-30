@@ -3,12 +3,13 @@ import type { UserDetailModel } from '@/api/crm/typing.ts'
 import type { DictModel } from '@/store/modules/dict.ts'
 import type { UserInfoType } from '@/types/users.ts'
 import { Message } from '@arco-design/web-vue'
-import { useToggle } from '@vueuse/core'
 import { ref } from 'vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import DynamicEdit from '@/views/crm/user/components/DynamicEdit.vue'
-import Remark from '@/views/crm/user/components/Remark.vue'
+import DynamicEdit from '@/views/crm/user/components/BasicInfo/DynamicEdit.vue'
+import Remark from '@/views/crm/user/components/BasicInfo/Remark.vue'
+import StudyInfo from '@/views/crm/user/components/BasicInfo/StudyInfo.vue'
+import TitleInfo from '@/views/crm/user/components/BasicInfo/TitleInfo.vue'
 
 const userInfo = defineModel<UserInfoType>('userInfo', { required: true })
 const dictStore = useDictStore()
@@ -54,7 +55,6 @@ function initForm(): UserDetailModel {
 }
 
 const expandAccountInfo = ref(true) // 账号信息展开
-const toggleExpandAccountInfo = useToggle(expandAccountInfo)
 const expandBasic = ref(true) // 基本信息展开
 const expandStudent = ref(false) // 学生信息展开
 
@@ -77,6 +77,9 @@ onMounted(() => {
 })
 
 async function handleSubmit() {
+  if (!form.value) {
+    return
+  }
   const { data } = await useApi.crm.user.saveDetail({
     ...form.value,
     user_id: userInfo.value.id,
@@ -96,17 +99,7 @@ defineExpose({
       <a-spin :loading="loading" class="space-y-4">
         <a-descriptions v-if="form" :column="2" table-layout="fixed">
           <template #title>
-            <div class="flex items-center justify-between px-10px">
-              <div class="flex items-center text-sm">
-                <div class="mr-10px h-13px w-5px bg-blue-500" />
-                <div><b>账号信息</b></div>
-              </div>
-              <div class="expend" @click="toggleExpandAccountInfo()">
-                {{ expandAccountInfo ? "收缩" : "展开" }}
-                <icon-double-down v-if="!expandAccountInfo" />
-                <icon-double-up v-if="expandAccountInfo" />
-              </div>
-            </div>
+            <TitleInfo v-model="expandAccountInfo" title="账号信息" />
           </template>
           <a-descriptions-item v-if="expandAccountInfo" label="登录账号" :span="2">
             <span>{{ userInfo.mobile }}</span>
@@ -124,17 +117,7 @@ defineExpose({
         </a-descriptions>
         <a-descriptions v-if="form" :column="2" table-layout="fixed">
           <template #title>
-            <div class="flex items-center justify-between px-10px">
-              <div class="flex items-center text-sm">
-                <div class="mr-10px h-13px w-5px bg-blue-500" />
-                <div><b>基本信息</b></div>
-              </div>
-              <div class="expend" @click="expandBasic = !expandBasic">
-                {{ expandBasic ? "收缩" : "展开" }}
-                <icon-double-down v-if="!expandBasic" />
-                <icon-double-up v-if="expandBasic" />
-              </div>
-            </div>
+            <TitleInfo v-model="expandBasic" title="基本信息" />
           </template>
           <a-descriptions-item v-if="expandBasic" label="客户名称" :span="2">
             <DynamicEdit v-model="form.customer_name" form-key="customer_name">
@@ -216,17 +199,7 @@ defineExpose({
         </div>
         <a-descriptions v-if="form" table-layout="fixed" :column="2">
           <template #title>
-            <div class="flex items-center justify-between px-10px">
-              <div class="flex items-center text-sm">
-                <div class="mr-10px h-13px w-5px bg-blue-500" />
-                <div><b>学生信息</b></div>
-              </div>
-              <div class="expend" @click="expandStudent = !expandStudent">
-                {{ expandStudent ? "收缩" : "展开" }}
-                <icon-double-down v-if="!expandStudent" />
-                <icon-double-up v-if="expandStudent" />
-              </div>
-            </div>
+            <TitleInfo v-model="expandStudent" title="学生信息" />
           </template>
 
           <a-descriptions-item v-if="expandStudent" label="详细地址" :span="2">
@@ -342,6 +315,7 @@ defineExpose({
         </a-descriptions>
       </a-spin>
     </a-config-provider>
+    <StudyInfo />
     <Remark v-if="form" :user-info="userInfo" class="flex-1" />
   </div>
 </template>
@@ -354,11 +328,5 @@ defineExpose({
 :deep(.arco-descriptions-body) .arco-descriptions-row {
   height: 30px;
   line-height: 30px;
-}
-
-.expend {
-  cursor: pointer;
-  color: #3b82f6;
-  font-size: 13px;
 }
 </style>

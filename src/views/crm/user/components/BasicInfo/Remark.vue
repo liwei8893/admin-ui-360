@@ -2,8 +2,7 @@
 import type { UserWithDetail } from '@/api/crm/typing.ts'
 import type { UserRemarkModel } from '@/api/users/remark.ts'
 import { useApi } from '@/api'
-import { useDictStore } from '@/store'
-import RemarkEdit from '@/views/crm/user/components/RemarkEdit.vue'
+import RemarkEdit from '@/views/crm/user/components/BasicInfo/RemarkEdit.vue'
 
 const { userInfo } = defineProps<{
   userInfo: UserWithDetail
@@ -16,7 +15,6 @@ const containerHeight = computed(() => {
   }
   return container.value.clientHeight - 30
 })
-const dictStore = useDictStore()
 const bottom = ref(false)
 const page = ref(0)
 const pageInfo = ref({

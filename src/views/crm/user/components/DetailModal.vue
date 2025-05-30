@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import type { UserInfoType } from '@/types/users.ts'
 import { isMobile } from '@/utils'
-import BasicInfo from '@/views/crm/user/components/BasicInfo.vue'
+import BasicInfo from '@/views/crm/user/components/BasicInfo/index.vue'
 import BiuniQue from '@/views/crm/user/components/BiuniQue/index.vue'
 import CommTimeline from '@/views/crm/user/components/CommTimeline.vue'
 import Follow from '@/views/crm/user/components/Follow/Follow.vue'
 import CrmUserShopOrder from '@/views/crm/user/components/ShopOrder/index.vue'
-import TimeLine from '@/views/crm/user/components/TimeLine.vue'
 import UserAddress from '@/views/crm/user/components/UserAddress/index.vue'
 import YKOrderRecord from '@/views/crm/user/components/YKOrderRecord/index.vue'
 import CourseRecord from '@/views/users/list/components/courseRecord/index.vue'
@@ -112,15 +111,8 @@ defineExpose({
       type="card-gutter"
       lazy-load
     >
-      <a-tab-pane key="1" title="基本信息" :style="{ height: tabHeight }">
-        <a-row :gutter="[24, 24]">
-          <a-col :span="12" class="overflow-y-scroll" style="border-right:5px solid #eee;" :style="{ height: tabHeight }">
-            <BasicInfo :key="userInfo.id" v-model:user-info="userInfo" />
-          </a-col>
-          <a-col :span="12" class="overflow-y-scroll" :style="{ height: tabHeight }">
-            <TimeLine :key="userInfo.id" :user-info="userInfo" />
-          </a-col>
-        </a-row>
+      <a-tab-pane key="1" title="基本信息" :style="{ height: tabHeight }" class="!overflow-y-scroll">
+        <BasicInfo v-model:user-info="userInfo" />
       </a-tab-pane>
       <a-tab-pane key="2" title="跟进记录" :style="{ height: tabHeight }" class="!overflow-y-scroll">
         <Follow ref="followRef" />
