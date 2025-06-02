@@ -12,7 +12,7 @@ const toggleExpand = useToggle(expand)
       <div class="mr-10px h-13px w-5px bg-blue-500" />
       <div><b>{{ title }}</b></div>
     </div>
-    <div class="cursor-pointer text-12px text-#3b82f6 font-500" @click="toggleExpand()">
+    <div class="cursor-pointer select-none text-12px text-#3b82f6 font-500" @click="toggleExpand()">
       {{ expand ? "收缩" : "展开" }}
       <icon-double-down v-if="!expand" />
       <icon-double-up v-if="expand" />
