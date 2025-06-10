@@ -8,11 +8,6 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import commonApi from '@/api/common'
-import MaFormGroup from '@/components/ma-form/formGroup.vue'
-import MaFormTable from '@/components/ma-form/formTable.vue'
-import { isMobile } from '@/utils'
-import { request } from '@/utils/request'
 import { Message } from '@arco-design/web-vue'
 import {
   SelectCourse,
@@ -31,8 +26,13 @@ import MaResourceButton from '@cps/ma-resource/button.vue'
 import MaUpload from '@cps/ma-upload/index.vue'
 import MaUser from '@cps/ma-user/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
-import { QiniuUpload } from '@cps/qiniu-upload'
+import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
 import { concat, get, isArray, isFunction } from 'lodash-es'
+import commonApi from '@/api/common'
+import MaFormGroup from '@/components/ma-form/formGroup.vue'
+import MaFormTable from '@/components/ma-form/formTable.vue'
+import { isMobile } from '@/utils'
+import { request } from '@/utils/request'
 import { handlerProps } from '../js/common'
 
 const props = defineProps({

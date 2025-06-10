@@ -1,4 +1,4 @@
-import { QiniuUpload } from '@cps/qiniu-upload'
+import QiniuUpload from '@cps/qiniu-upload/src/index.vue'
 import MaChart from './ma-chart/index.vue'
 import MaCityLinkage from './ma-cityLinkage/index.vue'
 import MaCodeEditor from './ma-codeEditor/index.vue'

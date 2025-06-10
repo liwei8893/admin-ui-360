@@ -8,13 +8,12 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import { Message } from '@arco-design/web-vue'
 import commonApi from '@/api/common'
 import attachment from '@/api/system/attachment'
 import { downloadByUrl } from '@/utils'
 import { copy } from '@/utils/common.js'
 import tool from '@/utils/tool'
-import { Message } from '@arco-design/web-vue'
-import { QiniuUpload } from '@cps/qiniu-upload'
 
 const crudRef = ref()
 const mode = ref('list')

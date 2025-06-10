@@ -1,101 +1,147 @@
-<script setup lang="ts">
+<script setup lang="tsx">
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
-import tool from '@/utils/tool.ts'
-import { Message } from '@arco-design/web-vue'
-import BasicSelect from '@cps/basic-select/src/BasicSelect.vue'
-import Resource from '@cps/basic-select/src/components/Resource.vue'
+import EditDatabase from '@/views/course/basis/components/EditDatabase.vue'
 
-interface DataItem {
-  id: number
-  url: string
-  origin_name?: string
-}
+const { coursePeriodsFile } = useApi.course
+const crudRef = ref<InstanceType<typeof MaCrud>>()
+
+const editRef = useTemplateRef('editRef')
 const showModal = ref(false)
-const formData = ref<DataItem[]>([])
 const periodId = ref()
 
-async function getFileList() {
-  const { data } = await useApi.course.chapter.getPeriodsFile({ id: periodId.value })
-  formData.value = data.map(item => ({ id: item.id, url: tool.attachUrl(item.url), origin_name: item.origin_name }))
-}
+const crud = reactive<BasicCrud>({
+  autoRequest: false,
+  rowSelection: {
+    showCheckedAll: true,
+  },
+  searchLabelWidth: '75px',
+  pk: 'id',
+  operationColumn: true,
+  operationWidth: 160,
+  viewLayoutSetting: {
+    layout: 'auto',
+    cols: 1,
+    viewType: 'modal',
+    width: 600,
+  },
+  beforeRequest: (params) => {
+    params.periods_id = periodId.value
+    params.orderBy = ['sort', 'id']
+    params.orderType = ['desc', 'asc']
+  },
+  api: coursePeriodsFile.getList,
+  delete: {
+    show: true,
+    api: coursePeriodsFile.deletes,
+  },
+})
 
-async function handleOk(done: (closed: boolean) => void) {
-  if (!periodId.value) {
-    return
-  }
-  const params = {
-    id: periodId.value,
-    fileIds: formData.value.map(item => item.id),
-  }
-  await useApi.course.chapter.savePeriodsFile(params)
-  Message.success('保存成功')
-  done(true)
-}
-
-function handleClose() {
-  formData.value = [] // 关闭时重置表单
-}
+const columns = reactive<BasicColumn[]>([
+  {
+    title: 'ID',
+    dataIndex: 'id',
+    formType: 'input',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '章节ID',
+    dataIndex: 'periods_id',
+    formType: 'input',
+    search: false,
+    editDisplay: false,
+    hide: true,
+  },
+  {
+    title: '文件名称',
+    dataIndex: 'file_name',
+    formType: 'input',
+    search: true,
+  },
+  {
+    title: '原始文件名',
+    dataIndex: 'file.origin_name',
+    formType: 'input',
+    search: false,
+  },
+  {
+    title: '文件地址',
+    dataIndex: 'file.url',
+    formType: 'input',
+    search: false,
+  },
+  {
+    title: '排序',
+    dataIndex: 'sort',
+    formType: 'input-number',
+    search: false,
+  },
+  {
+    title: '创建时间',
+    dataIndex: 'created_at',
+    formType: 'date',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+    showTime: true,
+  },
+  {
+    title: '更新时间',
+    dataIndex: 'updated_at',
+    formType: 'date',
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+    showTime: true,
+  },
+])
 
 function openModal(data) {
   periodId.value = data.id
-  getFileList()
   showModal.value = true
+  crudRef.value?.requestData()
 }
 
-function addItem() {
-  formData.value.push({ id: 0, url: '' }) // 添加新项
+function handleAdd() {
+  editRef.value?.open(periodId.value)
+}
+function handleEdit(record: Recordable) {
+  editRef.value?.open(periodId.value, record)
 }
 
-function removeItem(index: number) {
-  formData.value.splice(index, 1) // 删除指定项
+function handleRefresh() {
+  crudRef.value?.refresh()
 }
 
-const showResourceModal = ref(false)
-const selectResourceUrl = ref('')
-const selectResource = ref()
-function openResourceModal() {
-  showResourceModal.value = true
-}
-function handleResourceClose() {
-  showResourceModal.value = false
-}
-function handleResourceOk(idx: number) {
-  formData.value[idx] = selectResource.value
-}
-function handleResourceChange(data) {
-  selectResource.value = data
-}
 defineExpose({
   openModal,
 })
 </script>
 
 <template>
-  <a-modal v-model:visible="showModal" title="关联资料" width="800px" v-bind="$attrs" :on-before-ok="handleOk" @close="handleClose">
-    <div v-for="(data, index) in formData" :key="index" class="form-item-wrapper">
-      <a-form-item :label="data.origin_name || `资料${index + 1}`">
-        <div class="w-full">
-          <BasicSelect v-model="data.url" type="input" :readonly="false" @on-open="openResourceModal" />
-          <a-modal v-model:visible="showResourceModal" title="选择资料" fullscreen @ok="handleResourceOk(index)" @close="handleResourceClose">
-            <Resource v-if="showResourceModal" v-model="selectResourceUrl" mime-type="text" @change="handleResourceChange" />
-          </a-modal>
-        </div>
-        <a-button v-if="formData.length > 1" type="outline" status="danger" class="ml-2" @click="removeItem(index)">
-          <template #icon>
-            <icon-delete />
-          </template>
-          删除
-        </a-button>
-      </a-form-item>
-    </div>
-    <div class="flex justify-end">
-      <a-button type="outline" @click="addItem">
-        <template #icon>
-          <icon-plus />
+  <a-modal v-model:visible="showModal" title="关联资料" fullscreen v-bind="$attrs">
+    <div class="ma-content-block justify-between p-4 lg:flex">
+      <!-- CRUD 组件 -->
+      <MaCrud ref="crudRef" :crud="crud" :columns="columns">
+        <template #tableBeforeButtons>
+          <a-button type="primary" @click="handleAdd">
+            新增
+          </a-button>
         </template>
-        添加资料
-      </a-button>
+        <template #operationBeforeExtend="{ record }">
+          <a-link
+            type="primary"
+            @click="handleEdit(record)"
+          >
+            <icon-edit /> 编辑
+          </a-link>
+        </template>
+      </MaCrud>
     </div>
+    <EditDatabase ref="editRef" @refresh="handleRefresh" />
   </a-modal>
 </template>
 

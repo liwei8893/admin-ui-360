@@ -6,6 +6,7 @@ import * as sun from '@/api/course/sun'
 import * as talk from '@/api/course/talk'
 import basis from './basis'
 import basisType from './basisType'
+import * as coursePeriodsFile from './coursePeriodsFile'
 import signupConfig from './signupConfig'
 
 export const course = {
@@ -18,4 +19,5 @@ export const course = {
   sun,
   talk,
   courseShop,
+  coursePeriodsFile,
 }
