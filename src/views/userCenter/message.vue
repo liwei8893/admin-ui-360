@@ -1,15 +1,16 @@
 <script setup>
+import { IconCalendar, IconCopy, IconEmail, IconMessage, IconMobile, IconNotification, IconSend } from '@arco-design/web-vue/es/icon'
 import commonApi from '@/api/common'
 import queueMessage from '@/api/system/queueMessage'
 
-const typeIcon = ref({
-  send_box: 'icon-send',
-  receive_box: 'icon-email',
-  carbon_copy_mine: 'icon-copy',
-  todo: 'icon-calendar',
-  announcement: 'icon-mobile',
-  notice: 'icon-notification',
-  private_message: 'icon-message',
+const typeIcon = shallowRef({
+  send_box: IconSend,
+  receive_box: IconEmail,
+  carbon_copy_mine: IconCopy,
+  todo: IconCalendar,
+  announcement: IconMobile,
+  notice: IconNotification,
+  private_message: IconMessage,
 })
 
 const msgType = ref([])

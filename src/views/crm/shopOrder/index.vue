@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import type { SelectOptionData } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import type { ShopOrderItem } from '@/api/crm/crmShopOrder.ts'
 import MaCrud from '@cps/ma-crud/index.vue'
@@ -9,6 +10,19 @@ defineOptions({ name: 'crm:shopOrder' })
 const { crmShopOrder } = useApi.crm
 const dictStore = useDictStore()
 const crudRef = ref<InstanceType<typeof MaCrud>>()
+
+const shopOptions = ref<SelectOptionData>([])
+async function getShopOptions() {
+  const { data } = await useApi.crm.crmShop.list()
+  shopOptions.value = data.map(item => ({
+    ...item,
+    label: `${item.shop_name}-${item.price}元`,
+    value: item.id,
+  }))
+}
+onMounted(() => {
+  getShopOptions()
+})
 
 const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
@@ -72,15 +86,25 @@ const columns = reactive<BasicColumn[]>([
   },
   {
     title: '商品',
-    dataIndex: 'shop.shop_name',
+    dataIndex: 'shop_id',
     formType: 'select',
-    search: false,
+    search: true,
+    dict: {
+      data: shopOptions,
+      props: { label: 'label', value: 'value' },
+      translation: true,
+    },
+    customRender: ({ record }) => {
+      return (
+        <span>{record.shop?.shop_name}</span>
+      )
+    },
   },
   {
     title: '订单编号',
     dataIndex: 'order_number',
     formType: 'input',
-    search: true,
+    search: false,
     width: 150,
   },
   {
@@ -174,6 +198,13 @@ const columns = reactive<BasicColumn[]>([
     editDisplay: false,
     hide: true,
     showTime: true,
+  },
+  {
+    title: '客户级别',
+    dataIndex: 'customer_level',
+    formType: 'select',
+    search: true,
+    dict: { data: dictStore.getDict?.CustomerLevel, props: { label: 'title', value: 'key' }, translation: true },
   },
 ])
 

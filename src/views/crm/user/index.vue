@@ -93,7 +93,7 @@ const columns = reactive<BasicColumn[]>([
     title: '手机号',
     dataIndex: 'mobile',
     formType: 'input',
-    search: true,
+    search: false,
     width: 130,
     editReadonly: true,
     customRender: ({ record }) => {
@@ -125,6 +125,16 @@ const columns = reactive<BasicColumn[]>([
         },
       },
     ],
+  },
+  {
+    title: '客户级别',
+    dataIndex: 'customer_level',
+    formType: 'select',
+    search: true,
+    addDisplay: false,
+    editDisplay: false,
+    hide: true,
+    dict: { data: dictStore.getDict?.CustomerLevel, props: { label: 'title', value: 'key' }, translation: true },
   },
   {
     title: '所属平台',
@@ -186,6 +196,7 @@ const columns = reactive<BasicColumn[]>([
     search: true,
     addDisplay: false,
     editDisplay: false,
+    hide: true,
     dict: {
       data: [
         { label: '今日新数据', value: 1 },
@@ -194,6 +205,7 @@ const columns = reactive<BasicColumn[]>([
         { label: '本周跟进', value: 4 },
       ],
     },
+    searchDefaultValue: 1,
   },
   {
     title: '状态',
