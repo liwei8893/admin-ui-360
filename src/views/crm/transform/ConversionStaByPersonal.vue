@@ -26,7 +26,7 @@ const columns: TableColumnData[] = reactive([
   { title: '下单金额', dataIndex: 'order_amount' },
   { title: '通过单', dataIndex: 'pass_count' },
   { title: '通过金额', dataIndex: 'pass_amount' },
-  { title: '下单率', dataIndex: 'pass_rate' },
+  { title: '下单率', dataIndex: 'pass_rate', render: ({ record }) => `${(record.pass_rate * 100)}%` },
 ])
 const initForm = {
   created_at: [],

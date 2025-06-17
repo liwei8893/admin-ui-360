@@ -31,3 +31,7 @@ export function getConversionStaByGroup(params: any) {
 export function getConversionStaByPlatform(params: any) {
   return useHttp.Get<ResOptions>('crm/sta/getConversionStaByPlatform', { params })
 }
+
+export function getConversionStaByCallDuration(params: any) {
+  return useHttp.Get<ResOptions>('crm/sta/getConversionStaByCallDuration', { params })
+}

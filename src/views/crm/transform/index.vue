@@ -1,4 +1,5 @@
 <script setup lang="tsx">
+import ConversionStaByCallDuration from '@/views/crm/transform/ConversionStaByCallDuration.vue'
 import ConversionStaByGroup from '@/views/crm/transform/ConversionStaByGroup.vue'
 import ConversionStaByPersonal from '@/views/crm/transform/ConversionStaByPersonal.vue'
 import ConversionStaByPlatform from '@/views/crm/transform/ConversionStaByPlatform.vue'
@@ -11,6 +12,7 @@ const reportTypeOptions = ref([
   { label: '总个人统计', value: '1' },
   { label: '总小组统计', value: '2' },
   { label: '总平台统计', value: '3' },
+  { label: '通话时长统计', value: '4' },
 ])
 </script>
 
@@ -30,6 +32,7 @@ const reportTypeOptions = ref([
       <ConversionStaByPersonal v-if="selectedKeys.includes('1')" />
       <ConversionStaByGroup v-else-if="selectedKeys.includes('2')" />
       <ConversionStaByPlatform v-else-if="selectedKeys.includes('3')" />
+      <ConversionStaByCallDuration v-else-if="selectedKeys.includes('4')" />
     </Transition>
   </div>
 </template>
