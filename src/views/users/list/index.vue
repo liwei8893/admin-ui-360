@@ -203,7 +203,7 @@ const columns = reactive<BasicColumn[]>([
     title: '所属平台',
     dataIndex: 'platform',
     formType: 'select',
-    multiple: true,
+    multiple: false,
     search: true,
     align: 'center',
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
