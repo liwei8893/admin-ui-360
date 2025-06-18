@@ -1,17 +1,17 @@
 <script lang="tsx" setup>
-import type { UserInfoType } from '@/types/users'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { UserInfoType } from '@/types/users'
+import { Message } from '@arco-design/web-vue'
+import BatchResult from '@cps/batch-result/src/BatchResult.vue'
+import { useDrawer } from '@cps/drawer'
+import { useModal } from '@cps/modal'
+import { trim } from 'lodash-es'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToDateTime, isMobile } from '@/utils'
 import { auth } from '@/utils/common'
 import BatchSignupModal from '@/views/users/list/components/modal/BatchSignupModal.vue'
 import ChangeScoreModal from '@/views/users/list/components/modal/changeScoreModal.vue'
-import { Message } from '@arco-design/web-vue'
-import BatchResult from '@cps/batch-result/src/BatchResult.vue'
-import { useDrawer } from '@cps/drawer'
-import { useModal } from '@cps/modal'
-import { trim } from 'lodash-es'
 import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
@@ -203,6 +203,7 @@ const columns = reactive<BasicColumn[]>([
     title: '所属平台',
     dataIndex: 'platform',
     formType: 'select',
+    multiple: true,
     search: true,
     align: 'center',
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
