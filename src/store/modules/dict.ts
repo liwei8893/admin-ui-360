@@ -1,6 +1,6 @@
 import type { SelectOptionData } from '@arco-design/web-vue'
-import commonApi from '@/api/common'
 import { defineStore } from 'pinia'
+import commonApi from '@/api/common'
 
 export interface DictModel {
   id: number

@@ -6,6 +6,7 @@ export interface ChangeMobileParams {
   mobile: string
   userId: number
 }
+
 export function changeMobile(data: ChangeMobileParams) {
   return request.post({
     url: 'users/changeMobile',
@@ -47,17 +48,23 @@ export function getPlatformUserList(params?: GetListParams) {
     params,
   })
 }
-export function save(data = {}) {
-  return request.post({
-    url: 'users/list/save',
-    data,
-  })
+
+export interface UserSaveParams {
+  id?: number
+  mobile: string
+  user_name: string
+  platform: string
+  grade_id: string
+  user_type: string
+  status: string
+  remark: string
 }
-export function update(id, data = {}) {
-  return request.put({
-    url: `users/list/update/${id}`,
-    data,
-  })
+export function save(data: UserSaveParams) {
+  return useHttp.Post<ResOptions>('users/list/save', data)
+}
+
+export function update(id: number, data: UserSaveParams) {
+  return useHttp.Put<ResOptions>(`users/list/update/${id}`, data)
 }
 
 export function read(id) {

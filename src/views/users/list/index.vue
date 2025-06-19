@@ -12,6 +12,7 @@ import { formatToDateTime, isMobile } from '@/utils'
 import { auth } from '@/utils/common'
 import BatchSignupModal from '@/views/users/list/components/modal/BatchSignupModal.vue'
 import ChangeScoreModal from '@/views/users/list/components/modal/changeScoreModal.vue'
+import Edit from './components/edit/index.vue'
 import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
@@ -110,12 +111,12 @@ const crud = reactive<BasicCrud>({
   operationColumn: true,
   operationWidth: 280,
   add: {
-    show: true,
+    show: false,
     api: useApi.users.user.save,
     auth: ['users:list:save'],
   },
   edit: {
-    show: true,
+    show: false,
     api: useApi.users.user.update,
     auth: ['users:list:update'],
   },
@@ -203,7 +204,7 @@ const columns = reactive<BasicColumn[]>([
     title: '所属平台',
     dataIndex: 'platform',
     formType: 'select',
-    multiple: false,
+    multiple: true,
     search: true,
     align: 'center',
     dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
@@ -311,6 +312,14 @@ const columns = reactive<BasicColumn[]>([
     width: 180,
   },
 ])
+
+const editRef = useTemplateRef('editRef')
+function handleEdit(record: Recordable) {
+  editRef.value?.openModal(record)
+}
+function handleAdd() {
+  editRef.value?.openModal()
+}
 </script>
 
 <script lang="tsx">
@@ -321,6 +330,12 @@ export default { name: 'users:list' }
   <div class="ma-content-block min-h-full justify-between p-4 lg:flex">
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" :columns="columns" :crud="crud">
+      <template #tableBeforeButtons>
+        <a-button v-auth="['users:list:save']" type="primary" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="handleAdd">
+          <icon-plus />
+          新增
+        </a-button>
+      </template>
       <template #tableAfterButtons>
         <a-button v-auth="['users:batchChangePlatform']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangePlatform">
           更换平台
@@ -332,6 +347,9 @@ export default { name: 'users:list' }
       <template #operationBeforeExtend="{ record }">
         <a-link v-auth="['users:list:signup']" type="primary" @click="onSignup(record)">
           报名
+        </a-link>
+        <a-link v-auth="['users:list:update']" type="primary" @click="handleEdit(record)">
+          编辑
         </a-link>
       </template>
       <template #operationAfterExtend="{ record }">
@@ -357,5 +375,6 @@ export default { name: 'users:list' }
     <ChangeScoreModal @register="registerChangeScoreModal" @success="handleSuccess" />
     <BatchResult @register="registerBatchResultModal" />
     <BatchSignupModal @register="registerBatchSignupModal" />
+    <Edit ref="editRef" @ok="handleSuccess" />
   </div>
 </template>
