@@ -8,7 +8,7 @@ const columns: TableColumnData[] = reactive([
   { title: '组', dataIndex: 'user_group', render: ({ record }) => dictStore.getDict?.CRMUserGroup.getTitle(record.user_group) },
   { title: '员工', dataIndex: 'nickname' },
   { title: '任务数量', dataIndex: 'user_count' },
-  { title: '通话时长', dataIndex: 'call_duration', render: ({ record }) => `${record.call_duration / 60}分钟` },
+  { title: '通话时长(秒)', dataIndex: 'call_duration' },
   { title: '下单数', dataIndex: 'order_count' },
   { title: '下单金额', dataIndex: 'order_amount' },
   { title: '通过单', dataIndex: 'pass_count' },
