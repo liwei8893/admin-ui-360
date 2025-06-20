@@ -1,17 +1,20 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 import type { ExcelData } from '@cps/excel'
-import { dateUtil } from '@/utils'
 import * as XLSX from 'xlsx'
+import { dateUtil } from '@/utils'
 
 defineOptions({
   name: 'ImportExcel',
 })
-const { timeZone = 8, isReturnFile = false, dateFormat = '' } = defineProps<{
+const { timeZone = 8, dateFormat = '', beforeSelectFile } = defineProps<{
   dateFormat?: string
   timeZone?: number
-  isReturnFile?: boolean
+  beforeSelectFile?: () => boolean | Promise<boolean>
 }>()
-const emit = defineEmits(['success', 'error'])
+const emit = defineEmits<{
+  (e: 'success', data: ExcelData[]): void
+  (e: 'error'): void
+}>()
 
 const inputRef = ref<HTMLInputElement | null>(null)
 const loadingRef = ref<boolean>(false)
@@ -122,17 +125,19 @@ function handleInputClick(e: Event) {
   const rawFile = files && files[0] // only setting files[0]
   if (!rawFile)
     return
-  if (isReturnFile) {
-    emit('success', rawFile)
-    return
-  }
   upload(rawFile)
 }
 
 /**
  * @description: 点击上传按钮
  */
-function handleUpload() {
+async function handleUpload() {
+  if (beforeSelectFile) {
+    const result = await beforeSelectFile()
+    if (!result) {
+      return
+    }
+  }
   const inputRefDom = unref(inputRef)
   inputRefDom && inputRefDom.click()
 }

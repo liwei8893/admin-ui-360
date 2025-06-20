@@ -8,10 +8,12 @@ import { formatToDateTime, isMobile } from '@/utils'
 import { auth } from '@/utils/common.ts'
 import BatchDistro from '@/views/crm/user/components/BatchDistro.vue'
 import DetailModal from './components/DetailModal.vue'
+import Import from './components/Import.vue'
 
 defineOptions({
   name: 'crm:user',
 })
+
 const searchMobile = useRouteQuery<string | undefined>('mobile')
 
 const crudRef = useTemplateRef('crudRef')
@@ -317,6 +319,11 @@ function handleSearchReset() {
 function handleOk() {
   crudRef.value?.refresh()
 }
+
+const importRef = useTemplateRef('importRef')
+function handleImport() {
+  importRef.value?.open()
+}
 </script>
 
 <template>
@@ -324,6 +331,10 @@ function handleOk() {
     <!-- CRUD 组件 -->
     <ma-crud ref="crudRef" v-model:selected-keys="selected" :columns="columns" :crud="crud" @search-reset="handleSearchReset">
       <template #tableAfterButtons>
+        <a-button v-auth="['users:list:save']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="handleImport">
+          <icon-import />
+          导入
+        </a-button>
         <a-button v-auth="['crm:user:batchDistro']" type="outline" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onBatchDistro">
           批量分配
         </a-button>
@@ -337,5 +348,6 @@ function handleOk() {
     <BatchDistro v-if="isBatchDistro" ref="batchDistroRef" @ok="handleOk" />
 
     <DetailModal ref="detailModal" />
+    <Import ref="importRef" @ok="handleOk" />
   </div>
 </template>

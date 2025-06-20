@@ -63,6 +63,10 @@ export function save(data: UserSaveParams) {
   return useHttp.Post<ResOptions>('users/list/save', data)
 }
 
+export function batchSave(data: UserSaveParams[]) {
+  return useHttp.Post<ResOptions>('users/list/batchSave', data)
+}
+
 export function update(id: number, data: UserSaveParams) {
   return useHttp.Put<ResOptions>(`users/list/update/${id}`, data)
 }
