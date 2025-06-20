@@ -1,9 +1,9 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
-import { formatToDateTime } from '@/utils'
 import { Message } from '@arco-design/web-vue'
 import MaCrud from '@cps/ma-crud/index.vue'
+import { useApi } from '@/api'
+import { formatToDateTime } from '@/utils'
 
 const { audit } = useApi.orders
 const crudRef = ref<InstanceType<typeof MaCrud>>()
@@ -27,7 +27,7 @@ async function onAudit(state) {
   passLoading.value = true
   const params = { ids: selected.value, audit_status: state, cause_text: cause.value }
   await audit.auditRenew(params).finally(() => passLoading.value = false)
-  crudRef.value.refresh()
+  crudRef.value?.refresh()
   Message.success('审核成功!')
   visible.value = false
 }

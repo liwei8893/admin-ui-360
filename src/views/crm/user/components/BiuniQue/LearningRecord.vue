@@ -6,7 +6,7 @@ import { useApi } from '@/api'
 const { crmShopOrder } = useApi.crm
 
 const initForm: CrmShopOrderGetListParams = {
-  user_id: '',
+  user_id: undefined,
   withAddress: true,
   withShop: true,
   withAdmin: true,

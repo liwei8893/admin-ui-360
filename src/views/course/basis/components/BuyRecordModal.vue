@@ -1,12 +1,12 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { Message } from '@arco-design/web-vue'
+import { useModal, useModalInner } from '@cps/modal'
+import BasicModal from '@cps/modal/src/BasicModal.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToDateTime } from '@/utils'
 import ChangeGradeModal from '@/views/course/basis/components/ChangeGradeModal.vue'
-import { Message } from '@arco-design/web-vue'
-import { useModal, useModalInner } from '@cps/modal'
-import BasicModal from '@cps/modal/src/BasicModal.vue'
 
 const emit = defineEmits(['success', 'register'])
 
@@ -153,7 +153,7 @@ const courseInfo = ref()
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
   const { record } = data
   courseInfo.value = record
-  setModalProps({ fullscreen: true, title: `${record.title}-购买记录` ?? '购买记录' })
+  setModalProps({ fullscreen: true, title: record.title ? `${record.title}-购买记录` : '购买记录' })
   crud.requestParams = {
     shop_id: record.id,
     page: 1,

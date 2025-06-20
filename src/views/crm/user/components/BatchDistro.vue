@@ -3,6 +3,7 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import dept from '@/api/system/dept.ts'
+import user from '@/api/system/user'
 
 const emit = defineEmits<{
   (e: 'ok'): void

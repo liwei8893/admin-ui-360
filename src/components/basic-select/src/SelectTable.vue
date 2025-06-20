@@ -1,8 +1,8 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { isMobile } from '@/utils'
 import { BasicModal, useModalInner } from '@cps/modal'
 import { useVModel } from '@vueuse/core'
+import { isMobile } from '@/utils'
 import BasicSelect from './BasicSelect.vue'
 
 const props = defineProps<{

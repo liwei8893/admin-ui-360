@@ -87,7 +87,7 @@ async function handleSubmit(done: (closed: boolean) => void) {
 function addCourseItem() {
   if (!form.value.course)
     return
-  form.value.course.push({ course_name: '', course_time: '' })
+  form.value.course.push({ course_name: '', course_time: '', teacher_name: '' })
 }
 
 // 删除行
@@ -100,6 +100,7 @@ function removeCourseItem(index: number) {
 function handleExcel(data: ExcelData<CrmShopCourse>[]) {
   const results = data[0]?.results
   form.value.course = results?.map(item => ({
+    teacher_name: item.teacher_name,
     course_name: item.course_name,
     course_time: item.course_time,
   }))

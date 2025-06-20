@@ -1,6 +1,4 @@
 import type { Arg } from 'alova'
-import { ContentTypeEnum } from '@/enums/httpEnum.ts'
-import tool from '@/utils/tool.ts'
 import { Message } from '@arco-design/web-vue'
 import { useThrottleFn } from '@vueuse/core'
 import { createAlova } from 'alova'
@@ -8,6 +6,8 @@ import fetchAdapter from 'alova/fetch'
 import VueHook from 'alova/vue'
 import { cloneDeep, isObject } from 'lodash-es'
 import { toRaw } from 'vue'
+import { ContentTypeEnum } from '@/enums/httpEnum.ts'
+import tool from '@/utils/tool.ts'
 
 export interface ResOptions<T = any> {
   data: T
@@ -72,8 +72,10 @@ export const useHttp = createAlova({
     if (method.data && isObject(method.data)) {
       method.data = filterNonNull(method.data)
     }
-    // 处理params
-    method.config.params = paramsSerializer(method.config.params)
+    // 处理params,params不为string才处理
+    if (typeof method.config.params !== 'string') {
+      method.config.params = paramsSerializer(method.config.params)
+    }
     const token = tool.local.get(import.meta.env.VITE_APP_TOKEN_PREFIX)
     if (token)
       method.config.headers.Authorization = `Bearer ${token}`

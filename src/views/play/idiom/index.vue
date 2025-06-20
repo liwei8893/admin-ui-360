@@ -1,8 +1,8 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
 import EditModal from '@/views/play/idiom/EditModal.vue'
-import MaCrud from '@cps/ma-crud/index.vue'
 
 const { playIdiom } = useApi.play
 const crudRef = ref<InstanceType<typeof MaCrud>>()
@@ -113,7 +113,7 @@ function refresh() {
 
 const editRef = ref<InstanceType<typeof EditModal>>()
 
-function editAction(record?: any, isEdit?: boolean) {
+function editAction(record: any, isEdit: boolean) {
   editRef.value?.open(record, isEdit)
 }
 </script>

@@ -4,10 +4,10 @@ import { useMessageStore } from '@/store'
 
 const messageStore = useMessageStore()
 
-const row = ref({})
+const row = ref<Recordable>({})
 const detailVisible = ref(false)
 
-async function viewMessage(record) {
+async function viewMessage(record: Recordable) {
   row.value = record
   await queueMessage.updateReadStatus({ ids: [record.id] })
   messageStore.messageList.forEach((item, idx) => {

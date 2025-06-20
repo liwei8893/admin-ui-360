@@ -1,10 +1,10 @@
 import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { CreateAxiosOptions } from './axiosTransform'
 import type { RequestOptions, RequestResult, RequestUploadFileOptions } from './types'
-import { ContentTypeEnum, RequestEnum } from '@/enums/httpEnum'
-import { cloneDeep, isFunction } from '@/utils'
 import axios from 'axios'
 import qs from 'qs'
+import { ContentTypeEnum, RequestEnum } from '@/enums/httpEnum'
+import { cloneDeep, isFunction } from '@/utils'
 import { AxiosCanceler } from './axiosCancel'
 
 export * from './axiosTransform'
@@ -214,8 +214,10 @@ export class VAxios {
 
     // 请求拦截器配置处理
     this.axiosInstance.interceptors.request.use(
+      // eslint-disable-next-line ts/ban-ts-comment
+      // @ts-expect-error
       (config: AxiosRequestConfig) => {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // eslint-disable-next-line ts/ban-ts-comment
         // @ts-expect-error
         const { ignoreCancelToken } = config.requestOptions
         const ignoreCancel

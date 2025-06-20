@@ -55,31 +55,31 @@ export default {
         <span>{{ user?.dept_id }}</span>
       </div>
     </a-option>
-    <a-option :value="user.username" label="用户账户名" class="w-full">
+    <a-option :value="user?.username" label="用户账户名" class="w-full">
       <div class="w-full flex justify-between">
         <span>用户账户名</span>
         <span>{{ user?.username }}</span>
       </div>
     </a-option>
-    <a-option :value="user.nickname" label="用户昵称" class="w-full">
+    <a-option :value="user?.nickname" label="用户昵称" class="w-full">
       <div class="w-full flex justify-between">
         <span>用户昵称</span>
         <span>{{ user?.nickname }}</span>
       </div>
     </a-option>
-    <a-option :value="user.email" label="用户邮箱" class="w-full">
+    <a-option :value="user?.email" label="用户邮箱" class="w-full">
       <div class="w-full flex justify-between">
         <span>用户邮箱</span>
         <span>{{ user?.email }}</span>
       </div>
     </a-option>
-    <a-option :value="user.phone" label="用户手机" class="w-full">
+    <a-option :value="user?.phone" label="用户手机" class="w-full">
       <div class="w-full flex justify-between">
         <span>用户手机</span>
         <span>{{ user?.phone }}</span>
       </div>
     </a-option>
-    <a-option :value="user.created_at" label="用户创建时间" class="w-full">
+    <a-option :value="user?.created_at" label="用户创建时间" class="w-full">
       <div class="w-full flex justify-between">
         <span>用户创建时间</span>
         <span>{{ user?.created_at }}</span>
