@@ -81,7 +81,17 @@ async function handleOk(done: (status: boolean) => void) {
 
 function openModal(data?: Recordable) {
   showModal.value = true
-  form.value = { ...initForm, ...data }
+  form.value = {
+    ...initForm,
+    id: data?.id,
+    mobile: data?.mobile,
+    user_name: data?.user_name,
+    platform: data?.platform,
+    grade_id: data?.grade_id,
+    user_type: data?.user_type,
+    status: data?.status,
+    remark: data?.remark,
+  }
 }
 
 function handleClose() {
