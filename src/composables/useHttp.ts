@@ -45,7 +45,7 @@ async function handleError(json: ResOptions) {
 }
 function filterNonNull(obj: Arg) {
   return Object.fromEntries(Object.entries(obj).filter(([_, v]) => {
-    return v !== undefined && v !== null && v !== ''
+    return v !== undefined && v !== null
   }))
 }
 function paramsSerializer(params: Arg) {
