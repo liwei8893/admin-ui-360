@@ -1,6 +1,6 @@
+import CryptoJS from 'crypto-js'
 import CityLinkageJson from '@/components/ma-cityLinkage/lib/city.json'
 import uploadConfig from '@/config/upload'
-import CryptoJS from 'crypto-js'
 
 function typeColor(type = 'default') {
   let color = ''
@@ -279,13 +279,13 @@ function formatSize(size) {
   return Math.round(size) + units[index]
 }
 
-function download(res, downName = '') {
+async function download(res: Response, downName = '') {
   const aLink = document.createElement('a')
-  const blob = new Blob([res.data], { type: res.headers['content-type'].replace(';charset=utf8', '') })
+  const blob = await res.blob()
 
   let fileName
   if (!downName) {
-    const contentDisposition = decodeURI(res.headers['content-disposition'])
+    const contentDisposition = decodeURI(res.headers.get('content-disposition') ?? '')
     const result = contentDisposition.match(/filename\*=utf-8''(.+)/gi)
     fileName = result?.[0].replace(/filename\*=utf-8''/gi, '')
   }

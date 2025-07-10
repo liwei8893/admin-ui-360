@@ -20,8 +20,8 @@ export default function createVitePlugins(_: ViteEnv, isBuild = false) {
     // 自动导入api
     createAutoImport(),
     Unocss(),
+    // gzip压缩插件
+    isBuild && createCompression(),
   ]
-  // gzip压缩插件
-  isBuild && createCompression()
   return vitePlugins
 }
