@@ -13,6 +13,7 @@ import { auth } from '@/utils/common'
 import BatchSignupModal from '@/views/users/list/components/modal/BatchSignupModal.vue'
 import ChangeScoreModal from '@/views/users/list/components/modal/changeScoreModal.vue'
 import Edit from './components/edit/index.vue'
+import Import from './components/Import/index.vue'
 import ChangeMobileModal from './components/modal/changeMobileModal.vue'
 import ChangePlatformModal from './components/modal/changePlatformModal.vue'
 import DetailModal from './components/modal/detailModal.vue'
@@ -121,7 +122,7 @@ const crud = reactive<BasicCrud>({
     auth: ['users:list:update'],
   },
   import: {
-    show: true,
+    show: false,
     url: 'users/list/import',
     templateUrl: 'users/list/downloadTemplate',
     auth: ['users:list:import'],
@@ -320,6 +321,11 @@ function handleEdit(record: Recordable) {
 function handleAdd() {
   editRef.value?.openModal()
 }
+
+const importRef = useTemplateRef('importRef')
+function handleImport() {
+  importRef.value?.open()
+}
 </script>
 
 <script lang="tsx">
@@ -337,6 +343,10 @@ export default { name: 'users:list' }
         </a-button>
       </template>
       <template #tableAfterButtons>
+        <a-button v-auth="['users:list:save']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="handleImport">
+          <icon-import />
+          导入
+        </a-button>
         <a-button v-auth="['users:batchChangePlatform']" class="mt-2 w-full lg:mt-0 lg:w-auto" @click="onChangePlatform">
           更换平台
         </a-button>
@@ -376,5 +386,6 @@ export default { name: 'users:list' }
     <BatchResult @register="registerBatchResultModal" />
     <BatchSignupModal @register="registerBatchSignupModal" />
     <Edit ref="editRef" @ok="handleSuccess" />
+    <Import ref="importRef" @ok="handleSuccess" />
   </div>
 </template>

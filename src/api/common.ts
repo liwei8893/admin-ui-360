@@ -196,7 +196,7 @@ export default {
    * 下载通用方法
    */
   download(url: string) {
-    return useHttp.Post(url)
+    return useHttp.Post<Response>(url)
   },
 
   /**
