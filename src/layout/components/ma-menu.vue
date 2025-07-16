@@ -1,8 +1,8 @@
 <script setup>
-import { useAppStore, useUserStore } from '@/store'
 import { useI18n } from 'vue-i18n'
-
 import { useRoute, useRouter } from 'vue-router'
+
+import { useAppStore, useUserStore } from '@/store'
 
 import ChildrenMenu from './components/children-menu.vue'
 

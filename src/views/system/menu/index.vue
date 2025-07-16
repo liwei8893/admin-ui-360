@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import menu from '@/api/system/menu'
 import { Message } from '@arco-design/web-vue'
+import menu from '@/api/system/menu'
 
 const crudRef = ref()
 const currentParentId = ref()

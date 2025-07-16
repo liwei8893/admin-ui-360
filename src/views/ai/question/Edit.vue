@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import GapFilling from '@/views/question/list/components/GapFilling.vue'
 import MultipleChoice from '@/views/question/list/components/MultipleChoice.vue'
-import { Message } from '@arco-design/web-vue'
 
 defineOptions({ name: 'AiQuestionEdit' })
 

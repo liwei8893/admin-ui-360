@@ -1,9 +1,9 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
-import DetailModal from '@/views/sta/hits/course/DetailModal.vue'
-
 import { useModal } from '@cps/modal'
+import { useApi } from '@/api'
+
+import DetailModal from '@/views/sta/hits/course/DetailModal.vue'
 
 defineOptions({ name: 'sta:hits:course' })
 const crudRef = ref()

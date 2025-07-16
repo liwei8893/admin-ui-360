@@ -9,9 +9,9 @@
 -->
 <script setup lang="ts">
 import type { BasicCrud } from '@cps/ma-crud/types'
+import { reactive, ref } from 'vue'
 import operLog from '@/api/system/operLog'
 import { formatJson } from '@/utils/common'
-import { reactive, ref } from 'vue'
 
 defineOptions({ name: 'system:operLog' })
 const crudRef = ref()

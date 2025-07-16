@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { DictModel } from '@/store/modules/dict'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { DictModel } from '@/store/modules/dict'
+import { Message, Modal } from '@arco-design/web-vue'
 import commonApi from '@/api/common'
 import dept from '@/api/system/dept'
 import user from '@/api/system/user'
-import { Message, Modal } from '@arco-design/web-vue'
 
 const depts = ref<any[]>([])
 const homePageList = ref<DictModel[]>([])

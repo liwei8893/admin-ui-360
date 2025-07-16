@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import config from '@/api/setting/config'
 import { reactive, ref } from 'vue'
+import config from '@/api/setting/config'
 
 const visible = ref(false)
 const groupId = ref()

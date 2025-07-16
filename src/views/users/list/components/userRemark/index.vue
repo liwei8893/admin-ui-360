@@ -1,7 +1,7 @@
 <script setup lang="tsx">
+import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import type { UserRemarkModel } from '@/api/users/remark.ts'
 import type { UserInfoType } from '@/types/users'
-import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { ListColumns, ListCrud } from './data'
 

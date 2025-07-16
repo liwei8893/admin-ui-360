@@ -9,11 +9,11 @@
 -->
 
 <script setup>
+import { Message } from '@arco-design/web-vue'
+import { useI18n } from 'vue-i18n'
 import commonApi from '@/api/common'
 import attachmentApi from '@/api/system/attachment'
 import tool from '@/utils/tool'
-import { Message } from '@arco-design/web-vue'
-import { useI18n } from 'vue-i18n'
 
 const props = defineProps({
   modelValue: { type: [String, Array] },
@@ -218,7 +218,7 @@ export default {
             @click="selectFile(item, index)"
           >
             <img
-              v-if="item.mime_type.indexOf('image') !== -1"
+              v-if="item.mime_type.includes('image')"
               :src="
                 !/^(http|https)/g.test(item.url) ? $tool.attachUrl(item.url, getStoreMode(item.storage_mode)) : item.url
               "

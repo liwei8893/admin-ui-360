@@ -1,9 +1,9 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
-import { auth } from '@/utils/common'
 import { Message } from '@arco-design/web-vue'
 import MaCrud from '@cps/ma-crud/index.vue'
+import { useApi } from '@/api'
+import { auth } from '@/utils/common'
 
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 

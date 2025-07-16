@@ -1,5 +1,5 @@
-import { useAppStoreWithOut } from '@/store'
 import { createI18n } from 'vue-i18n'
+import { useAppStoreWithOut } from '@/store'
 
 const setting = useAppStoreWithOut()
 

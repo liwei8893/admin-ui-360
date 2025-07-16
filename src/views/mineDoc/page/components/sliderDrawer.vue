@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import { reactive, ref } from 'vue'
 import commonApi from '@/api/common'
 import * as doc from '@/api/doc'
-import { reactive, ref } from 'vue'
 import SimRequest from './simRequest.vue'
 
 const visible = ref(false)

@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import { Message } from '@arco-design/web-vue'
 import user from '@/api/system/user'
 import { useUserStore } from '@/store'
-import { Message } from '@arco-design/web-vue'
 
 const userStore = useUserStore()
 

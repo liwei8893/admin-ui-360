@@ -4,12 +4,12 @@ import { fileURLToPath, URL } from 'node:url'
 import { loadEnv } from 'vite'
 import { createViteBuild, createVitePlugins, wrapperEnv } from './vite-config'
 
-export default ({ command, mode }: ConfigEnv): UserConfig => {
+export default ({ mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, process.cwd())
   const viteEnv = wrapperEnv(env)
   const { VITE_APP_PORT } = viteEnv
   return {
-    plugins: createVitePlugins(viteEnv, command === 'build'),
+    plugins: createVitePlugins(),
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

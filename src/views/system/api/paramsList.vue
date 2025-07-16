@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import apiColumn from '@/api/system/apiColumn'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import apiColumn from '@/api/system/apiColumn'
 
 const crudRef = ref()
 const visible = ref(false)

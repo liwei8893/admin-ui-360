@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import crontab from '@/api/setting/crontab'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import crontab from '@/api/setting/crontab'
 import LogList from './logList.vue'
 
 const crudRef = ref()

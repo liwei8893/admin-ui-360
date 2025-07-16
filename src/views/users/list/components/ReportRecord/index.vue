@@ -1,9 +1,9 @@
 <script setup lang="tsx">
-import type { UserInfoType } from '@/types/users'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { UserInfoType } from '@/types/users'
+import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import MaCrud from '@cps/ma-crud/index.vue'
 
 defineOptions({ name: 'ReportRecord' })
 

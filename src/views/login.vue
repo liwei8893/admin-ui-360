@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup lang="ts">
-import { useUserStore } from '@/store'
 import { useRoute, useRouter } from 'vue-router'
+import { useUserStore } from '@/store'
 
 const router = useRouter()
 const route = useRoute()

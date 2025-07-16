@@ -9,11 +9,9 @@
 -->
 
 <script setup>
-import commonApi from '@/api/common'
-import { request } from '@/utils/request'
-
 import { Message } from '@arco-design/web-vue'
 import { SelectCourse, SelectResource, SelectTag } from '@cps/basic-select/index.ts'
+
 import MaCityLinkage from '@cps/ma-cityLinkage/index.vue'
 import MaCodeEditor from '@cps/ma-codeEditor/index.vue'
 import MaEditor from '@cps/ma-editor/index.vue'
@@ -23,6 +21,8 @@ import MaUpload from '@cps/ma-upload/index.vue'
 import MaUser from '@cps/ma-user/index.vue'
 import MaUserInfo from '@cps/ma-userInfo/index.vue'
 import { concat, isArray, isFunction } from 'lodash-es'
+import commonApi from '@/api/common'
+import { request } from '@/utils/request'
 import MaFormGroup from './formGroup.vue'
 import MaFormTable from './formTable.vue'
 

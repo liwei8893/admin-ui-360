@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import { Message } from '@arco-design/web-vue'
 import user from '@/api/system/user'
 import tool from '@/utils/tool'
-import { Message } from '@arco-design/web-vue'
 
 const password = reactive({
   oldPassword: '',

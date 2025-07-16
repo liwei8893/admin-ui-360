@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import monitor from '@/api/system/monitor'
 import MaChart from '@cps/ma-chart/index.vue'
 import { ref } from 'vue'
+import monitor from '@/api/system/monitor'
 
 const cpuOptions = ref({})
 const memoryOptions = ref({})

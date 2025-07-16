@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import { reactive, ref } from 'vue'
 import queueLog from '@/api/system/queueLog'
 import { formatJson } from '@/utils/common'
-import { reactive, ref } from 'vue'
 
 const crudRef = ref()
 const visible = ref(false)

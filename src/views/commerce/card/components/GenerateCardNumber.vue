@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { BasicColumn } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
 import { jsonToSheetXlsx } from '@cps/excel'
 import { BasicModal, useModalInner } from '@cps/modal'
+import { useApi } from '@/api'
 
 const emit = defineEmits(['success', 'register'])
 const selectCourseProps: BasicColumn['component'] = {

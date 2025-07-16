@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import role from '@/api/system/role'
 import { Message } from '@arco-design/web-vue'
 import { computed, reactive, ref } from 'vue'
+import role from '@/api/system/role'
 import DataPermission from './components/dataPermission.vue'
 import MenuPermission from './components/menuPermission.vue'
 

@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import config from '@/api/setting/config'
-import { auth } from '@/utils/common'
 import { Message } from '@arco-design/web-vue'
 import { nextTick, ref } from 'vue'
+import config from '@/api/setting/config'
+import { auth } from '@/utils/common'
 import AddConfig from './components/addConfig.vue'
 import AddGroup from './components/addGroup.vue'
 import ManageConfig from './components/manageConfig.vue'

@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup lang="jsx">
-import commonApi from '@/api/common'
-import { request } from '@/utils/request'
 import { Message } from '@arco-design/web-vue'
 import { concat, isArray, isFunction } from 'lodash-es'
+import commonApi from '@/api/common'
+import { request } from '@/utils/request'
 import { handlerProps } from '../js/common'
 
 const props = defineProps({

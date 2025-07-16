@@ -8,11 +8,11 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import monitor from '@/api/system/monitor'
-import { refreshTag } from '@/utils/common'
 import { Message } from '@arco-design/web-vue'
 import MaChart from '@cps/ma-chart/index.vue'
 import { reactive, ref } from 'vue'
+import monitor from '@/api/system/monitor'
+import { refreshTag } from '@/utils/common'
 
 const options = ref({})
 const server = ref({})

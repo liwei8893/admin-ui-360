@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import type { StaByPlatformParams } from '@/api/order/sta'
+import { jsonToSheetXlsx } from '@cps/excel'
 import { useApi } from '@/api'
 import { StaTimeClassEnum } from '@/enums/staEnum'
 import { useDictStore } from '@/store'
 import { cloneDeep, isMobile, isObject } from '@/utils'
 import NewVipStaChart from '@/views/dashboard/components/components/newVipSta/NewVipStaChart.vue'
 import NewVipStaTable from '@/views/dashboard/components/components/newVipSta/NewVipStaTable.vue'
-import { jsonToSheetXlsx } from '@cps/excel'
 
 const platformData = ref([])
 const chartData = ref([])

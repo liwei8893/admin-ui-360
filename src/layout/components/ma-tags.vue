@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { TagType } from '@/store/modules/tag'
+import { useDraggable } from 'vue-draggable-plus'
+import { useRoute, useRouter } from 'vue-router'
 import { useAppStore, useTagStore } from '@/store'
 import { addTag, closeTag, refreshTag } from '@/utils/common'
 import tool from '@/utils/tool'
-import { useDraggable } from 'vue-draggable-plus'
-import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()

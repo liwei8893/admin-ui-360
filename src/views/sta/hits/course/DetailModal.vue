@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
 import { BasicModal, useModalInner } from '@cps/modal'
+import { useApi } from '@/api'
 
 defineOptions({ name: 'DetailModal' })
 const emit = defineEmits(['ok', 'register'])

@@ -9,8 +9,8 @@
 -->
 
 <script setup>
-import { useAppStore, useUserStore } from '@/store'
 import { useRoute, useRouter } from 'vue-router'
+import { useAppStore, useUserStore } from '@/store'
 
 import MaMenu from '../ma-menu.vue'
 

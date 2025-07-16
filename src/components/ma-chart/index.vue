@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup lang="ts">
-import { useAppStore } from '@/store'
 import VCharts from 'vue-echarts'
+import { useAppStore } from '@/store'
 
 // import '@cps/ma-chart/index'
 

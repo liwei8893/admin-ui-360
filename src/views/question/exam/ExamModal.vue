@@ -1,10 +1,10 @@
 <script lang="ts" setup>
+import { Message } from '@arco-design/web-vue'
+import { BasicModal, useModalInner } from '@cps/modal'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import GapFilling from '@/views/question/list/components/GapFilling.vue'
 import MultipleChoice from '@/views/question/list/components/MultipleChoice.vue'
-import { Message } from '@arco-design/web-vue'
-import { BasicModal, useModalInner } from '@cps/modal'
 
 defineOptions({ name: 'ExamModal' })
 

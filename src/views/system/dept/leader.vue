@@ -1,6 +1,6 @@
 <script setup>
-import dept from '@/api/system/dept'
 import { reactive, ref } from 'vue'
+import dept from '@/api/system/dept'
 
 const visible = ref(false)
 const crudRef = ref()

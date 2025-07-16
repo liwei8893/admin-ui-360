@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import type { ChangeMobileParams } from '@/api/users/users'
 import type { Ref } from 'vue'
+import type { ChangeMobileParams } from '@/api/users/users'
+import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { isMobile } from '@/utils'
-import { Message } from '@arco-design/web-vue'
 
 const emit = defineEmits(['success', 'register'])
 

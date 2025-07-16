@@ -1,17 +1,17 @@
 import type { Ref } from 'vue'
 import {
-  addResizeListener,
-  isDefined,
-  removeResizeListener,
-  useRafThrottle,
-} from '@/utils'
-import {
   getCurrentInstance,
   onBeforeUnmount,
   ref,
   shallowRef,
   unref,
 } from 'vue'
+import {
+  addResizeListener,
+  isDefined,
+  removeResizeListener,
+  useRafThrottle,
+} from '@/utils'
 
 const domSymbol = Symbol('watermark-dom')
 

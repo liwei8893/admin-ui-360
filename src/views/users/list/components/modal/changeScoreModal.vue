@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { UserScoreChangeParams } from '@/api/users/score'
-import { useApi } from '@/api'
-import { isMobile } from '@/utils'
 import { Message } from '@arco-design/web-vue'
 import { BasicModal, useModalInner } from '@cps/modal'
+import { useApi } from '@/api'
+import { isMobile } from '@/utils'
 
 const emit = defineEmits(['ok', 'register'])
 

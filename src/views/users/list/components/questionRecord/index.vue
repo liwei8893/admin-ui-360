@@ -1,6 +1,6 @@
 <script lang="tsx" setup>
-import type { UserInfoType } from '@/types/users'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { UserInfoType } from '@/types/users'
 import { useApi } from '@/api'
 import { formatToDateTime } from '@/utils'
 

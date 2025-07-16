@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { dict } from '@/api/system/dict'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import { dict } from '@/api/system/dict'
 
 const crudRef = ref()
 const visible = ref(false)

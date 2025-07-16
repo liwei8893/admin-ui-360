@@ -1,7 +1,7 @@
 <script setup>
+import { isArray, isFunction } from 'lodash-es'
 import commonApi from '@/api/common'
 import { request } from '@/utils/request'
-import { isArray, isFunction } from 'lodash-es'
 
 const props = defineProps({
   modelValue: { type: Object },

@@ -1,9 +1,9 @@
 <script setup>
+import { Message } from '@arco-design/web-vue'
+import { get, isFunction } from 'lodash-es'
 import commonApi from '@/api/common'
 import config from '@/config/crud'
 import tool from '@/utils/tool'
-import { Message } from '@arco-design/web-vue'
-import { get, isFunction } from 'lodash-es'
 import CustomRender from '../js/custom-render'
 
 const props = defineProps({
@@ -236,7 +236,7 @@ function refresh() {
                 <icon-image /> 查看图片
               </a-link>
             </template>
-            <template v-else-if="row.dataIndex && row.dataIndex.indexOf('.') !== -1">
+            <template v-else-if="row.dataIndex && row.dataIndex.includes('.')">
               {{ get(record, row.dataIndex) }}
             </template>
             <template v-else>

@@ -1,8 +1,8 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
 import EditModal from '@/views/play/word/EditModal.vue'
-import MaCrud from '@cps/ma-crud/index.vue'
 
 const { playWord } = useApi.play
 const crudRef = ref<InstanceType<typeof MaCrud>>()

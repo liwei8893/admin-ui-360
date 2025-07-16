@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
 import { useFetch } from '@vueuse/core'
 import * as echarts from 'echarts/core'
+import { useApi } from '@/api'
 
 interface ArealItem {
   id: number

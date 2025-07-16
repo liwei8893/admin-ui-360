@@ -1,12 +1,12 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { Message } from '@arco-design/web-vue'
+import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToDateTime } from '@/utils'
 import { auth } from '@/utils/common'
 import AiQuestionEdit from '@/views/ai/question/Edit.vue'
-import { Message } from '@arco-design/web-vue'
-import MaCrud from '@cps/ma-crud/index.vue'
 
 defineOptions({ name: 'ai:question' })
 

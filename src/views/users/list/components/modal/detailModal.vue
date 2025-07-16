@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { UserInfoType } from '@/types/users'
 import type { Ref } from 'vue'
+import type { UserInfoType } from '@/types/users'
 import { BasicDrawer, useDrawerInner } from '@/components/drawer'
 import { isMobile } from '@/utils'
 import { auth } from '@/utils/common'

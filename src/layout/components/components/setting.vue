@@ -9,12 +9,12 @@
 -->
 
 <script setup>
-import user from '@/api/system/user'
-import skins from '@/config/skins'
-import { useAppStore, useUserStore } from '@/store'
 import { Message } from '@arco-design/web-vue'
 import { ColorPicker } from 'vue-color-kit'
 import { useI18n } from 'vue-i18n'
+import user from '@/api/system/user'
+import skins from '@/config/skins'
+import { useAppStore, useUserStore } from '@/store'
 import Skin from './skin.vue'
 import 'vue-color-kit/dist/vue-color-kit.css'
 

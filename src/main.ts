@@ -1,13 +1,13 @@
-import * as maIcons from '@/assets/ma-icons'
-import globalComponents from '@/components'
-import i18n from '@/i18n'
-
-import { initPackages } from '@/libs/init'
-import * as common from '@/utils/common'
-import tool from '@/utils/tool'
 import ArcoVue from '@arco-design/web-vue'
 import ArcoVueIcon from '@arco-design/web-vue/es/icon'
 import { createApp } from 'vue'
+
+import * as maIcons from '@/assets/ma-icons'
+import globalComponents from '@/components'
+import i18n from '@/i18n'
+import { initPackages } from '@/libs/init'
+import * as common from '@/utils/common'
+import tool from '@/utils/tool'
 import packageJson from '../package.json'
 import App from './App.vue'
 

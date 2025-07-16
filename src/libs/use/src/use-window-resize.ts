@@ -1,5 +1,5 @@
-import { tryOnMounted, tryOnUnmounted } from '@/utils'
 import { useDebounceFn } from '@vueuse/core'
+import { tryOnMounted, tryOnUnmounted } from '@/utils'
 
 interface WindowSizeOptions {
   once?: boolean

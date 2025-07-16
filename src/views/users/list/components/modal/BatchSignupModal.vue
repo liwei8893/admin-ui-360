@@ -1,10 +1,10 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { cloneDeep } from '@/utils'
 import { SignupColumns, SignupCrud } from '@/views/users/list/components/modal/data'
-import { Message } from '@arco-design/web-vue'
 
 const emit = defineEmits(['success', 'register'])
 const crudRef = ref()

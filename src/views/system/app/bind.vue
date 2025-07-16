@@ -8,11 +8,11 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import apiGroup from '@/api/system/apiGroup'
-import app from '@/api/system/app'
 import { Message } from '@arco-design/web-vue'
 import { uniq } from 'lodash-es'
 import { ref } from 'vue'
+import apiGroup from '@/api/system/apiGroup'
+import app from '@/api/system/app'
 
 const visible = ref(false)
 const loading = ref(true)

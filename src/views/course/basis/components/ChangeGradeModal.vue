@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import { Message } from '@arco-design/web-vue'
 import { useApi } from '@/api'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { useDictStore } from '@/store'
 import { isMobile } from '@/utils'
-import { Message } from '@arco-design/web-vue'
 
 const emit = defineEmits(['success', 'register'])
 

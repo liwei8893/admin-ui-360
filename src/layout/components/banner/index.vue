@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { useAppStore, useUserStore } from '@/store'
 import { useRoute } from 'vue-router'
+import { useAppStore, useUserStore } from '@/store'
 import ChildrenBanner from '../components/children-banner.vue'
 import MaOperation from '../ma-operation.vue'
 import MaTags from '../ma-tags.vue'

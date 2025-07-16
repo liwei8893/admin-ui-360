@@ -1,7 +1,8 @@
+import type { RouteRecordRaw } from 'vue-router'
 import type { LoginParams } from '@/api/login'
 import type { AppRouteRecordRaw } from '@/router/types'
 import type { AdminLoginInfoResult } from '@/types/users'
-import type { RouteRecordRaw } from 'vue-router'
+import { defineStore } from 'pinia'
 import * as loginApi from '@/api/login'
 import router from '@/router'
 import { homePage } from '@/router/homePageRoutes'
@@ -9,7 +10,6 @@ import webRouter from '@/router/webRouter'
 import { useAppStore, useDictStore } from '@/store'
 import { isObject } from '@/utils'
 import tool from '@/utils/tool'
-import { defineStore } from 'pinia'
 
 // 路由扁平化
 function flatAsyncRoutes(routes: AppRouteRecordRaw[], breadcrumb: AppRouteRecordRaw[] = []) {

@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { useUserStore } from '@/store'
 import dayjs from 'dayjs'
 import { onMounted, ref } from 'vue'
+import { useUserStore } from '@/store'
 
 const userStore = useUserStore()
 const visible = ref(false)

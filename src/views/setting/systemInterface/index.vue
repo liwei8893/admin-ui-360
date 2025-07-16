@@ -1,6 +1,4 @@
 <script setup>
-import { ref } from 'vue'
-
 const url = ref('https://swagger.mineadmin.com/swagger')
 </script>
 

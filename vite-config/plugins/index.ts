@@ -6,13 +6,9 @@ import { createAutoImport } from './autoImport'
 import { createComponents } from './components'
 import { createCompression } from './compression'
 
-export default function createVitePlugins(_: ViteEnv, isBuild = false) {
+export default function createVitePlugins() {
   const vitePlugins: (PluginOption | PluginOption[])[] = [
-    vue({
-      script: {
-        propsDestructure: true,
-      },
-    }),
+    vue(),
     // jsx支持
     vueJsx(),
     // 自动导入组件
@@ -21,7 +17,7 @@ export default function createVitePlugins(_: ViteEnv, isBuild = false) {
     createAutoImport(),
     Unocss(),
     // gzip压缩插件
-    isBuild && createCompression(),
+    createCompression(),
   ]
   return vitePlugins
 }

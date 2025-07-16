@@ -17,7 +17,7 @@ const keepStore = useKeepAliveStore()
 
 <template>
   <a-layout-content class="customer-scrollbar work-area relative">
-    <div :class="{ 'p-3': $route.path.indexOf('maIframe') === -1 }" class="h-full">
+    <div :class="{ 'p-3': !$route.path.includes('maIframe') }" class="h-full">
       <router-view v-slot="{ Component }">
         <transition :name="appStore.animation" mode="out-in">
           <keep-alive :include="keepStore.keepAlives">

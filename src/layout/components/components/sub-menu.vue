@@ -8,8 +8,8 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup name="SubMenu">
-import { useTagStore } from '@/store'
 import { useRouter } from 'vue-router'
+import { useTagStore } from '@/store'
 
 defineProps({ menuInfo: Object })
 const emits = defineEmits(['go'])

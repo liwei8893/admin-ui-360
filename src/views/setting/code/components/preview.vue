@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import generate from '@/api/setting/generate'
-import { copy } from '@/utils/common'
 import { Message } from '@arco-design/web-vue'
 import { ref } from 'vue'
+import generate from '@/api/setting/generate'
+import { copy } from '@/utils/common'
 
 const activeTab = ref('controller')
 const visible = ref(false)

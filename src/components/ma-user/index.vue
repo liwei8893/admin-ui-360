@@ -9,10 +9,10 @@
 -->
 
 <script setup>
-import commonApi from '@/api/common'
 import { Message } from '@arco-design/web-vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { isArray, isEmpty } from 'lodash-es'
+import commonApi from '@/api/common'
 
 const props = defineProps({
   modelValue: { type: Array },

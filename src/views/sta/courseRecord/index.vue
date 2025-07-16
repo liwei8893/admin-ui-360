@@ -1,8 +1,8 @@
 <script lang="tsx" setup>
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { parseInt } from 'lodash-es'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
-import { parseInt } from 'lodash-es'
 
 const crudRef = ref()
 

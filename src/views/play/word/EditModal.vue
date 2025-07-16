@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { WordDict } from '@/api/play/playWord'
-import { useApi } from '@/api'
-import tool from '@/utils/tool'
 import { Message } from '@arco-design/web-vue'
 import { cloneDeep } from 'lodash-es'
+import { useApi } from '@/api'
+import tool from '@/utils/tool'
 
 const emit = defineEmits<{
   (e: 'ok'): void

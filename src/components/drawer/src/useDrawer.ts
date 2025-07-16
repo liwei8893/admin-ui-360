@@ -5,8 +5,8 @@ import type {
   UseDrawerInnerReturnType,
   UseDrawerReturnType,
 } from './typing'
-import { error, isEqual, isFunction, tryOnUnmounted } from '@/utils'
 import { computed, getCurrentInstance, nextTick, reactive, ref, toRaw, unref, watchEffect } from 'vue'
+import { error, isEqual, isFunction, tryOnUnmounted } from '@/utils'
 
 const dataTransferRef = reactive<any>({})
 

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { isMobile } from '@/utils'
 import { BasicModal, useModalInner } from '@cps/modal'
+import { isMobile } from '@/utils'
 
 const emit = defineEmits(['success', 'register'])
 

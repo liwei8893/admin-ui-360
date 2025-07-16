@@ -1,11 +1,11 @@
 <script setup>
-import tool from '@/utils/tool'
 import { get, isArray } from 'lodash'
 /**
  * 描述列表 Descriptions https://arco.design/vue/component/descriptions
  * @author NekGod
  */
 import { getCurrentInstance, ref, watch } from 'vue'
+import tool from '@/utils/tool'
 
 const props = defineProps({
   columns: { type: Array },

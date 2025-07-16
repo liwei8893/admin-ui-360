@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import monitor from '@/api/system/monitor'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import monitor from '@/api/system/monitor'
 
 const crudRef = ref()
 

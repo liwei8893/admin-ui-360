@@ -1,7 +1,7 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
 import { Message } from '@arco-design/web-vue'
+import { useApi } from '@/api'
 
 const crudRef = ref()
 

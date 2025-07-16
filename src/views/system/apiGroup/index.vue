@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import apiGroup from '@/api/system/apiGroup'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import apiGroup from '@/api/system/apiGroup'
 
 const crudRef = ref()
 

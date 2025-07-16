@@ -1,6 +1,6 @@
 <script setup>
-import { useIframeStore } from '@/store'
 import { useRoute } from 'vue-router'
+import { useIframeStore } from '@/store'
 
 const iframeStore = useIframeStore()
 const route = useRoute()

@@ -8,13 +8,13 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import { Message } from '@arco-design/web-vue'
+import { ref } from 'vue'
 import * as doc from '@/api/doc'
 import { useDocStore } from '@/store'
 import { copy } from '@/utils/common'
 import { request } from '@/utils/request'
 import tool from '@/utils/tool'
-import { Message } from '@arco-design/web-vue'
-import { ref } from 'vue'
 import GlobalParams from './components/globalParams.vue'
 import SliderDrawer from './components/sliderDrawer.vue'
 

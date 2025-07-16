@@ -9,8 +9,8 @@
 -->
 <script setup lang="ts">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import dept from '@/api/system/dept'
 import { Message } from '@arco-design/web-vue'
+import dept from '@/api/system/dept'
 
 const crudRef = ref()
 

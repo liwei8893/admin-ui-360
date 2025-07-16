@@ -1,13 +1,13 @@
 <script lang="tsx" setup>
-import type { UserInfoType } from '@/types/users'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import type { UserInfoType } from '@/types/users'
+import { Message } from '@arco-design/web-vue'
+import { useDrawer } from '@cps/drawer'
+import { useModal } from '@cps/modal'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToDateTime, isMobile } from '@/utils'
 import DetailModal from '@/views/users/list/components/modal/detailModal.vue'
-import { Message } from '@arco-design/web-vue'
-import { useDrawer } from '@cps/drawer'
-import { useModal } from '@cps/modal'
 import SignupModal from './components/signupModal.vue'
 
 // modal成功回调

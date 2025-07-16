@@ -8,15 +8,15 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import { Message } from '@arco-design/web-vue'
+import { ref } from 'vue'
+
 import commonApi from '@/api/common'
 import generate from '@/api/setting/generate'
-
 import dataMaintain from '@/api/system/dataMaintain'
 import { dictType } from '@/api/system/dict'
 import menuApi from '@/api/system/menu'
 import roleApi from '@/api/system/role'
-import { Message } from '@arco-design/web-vue'
-import { ref } from 'vue'
 // 接口导入
 import * as vars from '../js/vars.js'
 import SettingComponent from './settingComponent.vue'

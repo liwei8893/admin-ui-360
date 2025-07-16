@@ -9,8 +9,8 @@
 -->
 
 <script setup>
-import * as maIcons from '@/assets/ma-icons'
 import * as arcoIcons from '@arco-design/web-vue/es/icon'
+import * as maIcons from '@/assets/ma-icons'
 
 const props = defineProps({
   modelValue: { type: String },

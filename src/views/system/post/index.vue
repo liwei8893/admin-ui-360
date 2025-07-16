@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import post from '@/api/system/post'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import post from '@/api/system/post'
 
 const crudRef = ref()
 

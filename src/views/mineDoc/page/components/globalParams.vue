@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { useDocStore } from '@/store'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import { useDocStore } from '@/store'
 
 const docStore = useDocStore()
 const activeTab = ref('query')

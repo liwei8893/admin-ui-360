@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup lang="ts">
+import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import { useAppStore } from '@/store'
 import { formatJson } from '@/utils/common'
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api'
 import 'monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution'
 import 'monaco-editor/esm/vs/basic-languages/php/php.contribution'
 import 'monaco-editor/esm/vs/basic-languages/mysql/mysql.contribution'

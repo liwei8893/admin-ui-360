@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import menu from '@/api/system/menu'
-import role from '@/api/system/role'
 import { Message } from '@arco-design/web-vue'
 import { ref } from 'vue'
+import menu from '@/api/system/menu'
+import role from '@/api/system/role'
 
 const emit = defineEmits(['success'])
 const visible = ref(false)

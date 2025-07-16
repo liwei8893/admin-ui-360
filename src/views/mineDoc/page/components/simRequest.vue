@@ -8,11 +8,11 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
+import { Message } from '@arco-design/web-vue'
+import { reactive, ref, watch } from 'vue'
 import { useDocStore } from '@/store'
 import { formatJson } from '@/utils/common'
 import { request } from '@/utils/request'
-import { Message } from '@arco-design/web-vue'
-import { reactive, ref, watch } from 'vue'
 
 const props = defineProps({ row: Object })
 const docStore = useDocStore()

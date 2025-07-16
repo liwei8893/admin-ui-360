@@ -1,11 +1,11 @@
 <script setup lang="tsx">
+import { Message, Notification } from '@arco-design/web-vue'
+import { useRouter } from 'vue-router'
 import commonApi from '@/api/common'
 import { useMessageStore, useUserStore } from '@/store'
 import { info } from '@/utils/common'
 import tool from '@/utils/tool'
 import WsMessage from '@/ws-serve/message'
-import { Message, Notification } from '@arco-design/web-vue'
-import { useRouter } from 'vue-router'
 import MessageNotification from './components/message-notification.vue'
 import Setting from './components/setting.vue'
 

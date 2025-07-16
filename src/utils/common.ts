@@ -1,12 +1,12 @@
+import { Message, Notification } from '@arco-design/web-vue'
+import { useClipboard } from '@vueuse/core'
+import NProgress from 'nprogress'
+import { nextTick } from 'vue'
 import checkAuth from '@/directives/auth/auth'
 import checkRole from '@/directives/role/role'
 import router from '@/router'
 import { useKeepAliveStore, useTagStore } from '@/store'
 import tool from '@/utils/tool'
-import { Message, Notification } from '@arco-design/web-vue'
-import { useClipboard } from '@vueuse/core'
-import NProgress from 'nprogress'
-import { nextTick } from 'vue'
 
 export function refreshTag() {
   const route = router.currentRoute.value

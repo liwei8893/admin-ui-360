@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import app from '@/api/system/app'
 import { Message, Modal } from '@arco-design/web-vue'
 import { computed, reactive, ref } from 'vue'
+import app from '@/api/system/app'
 import Bind from './bind.vue'
 
 const crudRef = ref()

@@ -1,9 +1,9 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import ConfigModal from '@/views/pay/link/ConfigModal.vue'
-import MaCrud from '@cps/ma-crud/index.vue'
 
 const { payLink } = useApi.pay
 const crudRef = ref<InstanceType<typeof MaCrud>>()

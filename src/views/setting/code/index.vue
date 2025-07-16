@@ -8,11 +8,11 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import generate from '@/api/setting/generate'
-import tool from '@/utils/tool'
 import { Message } from '@arco-design/web-vue'
-
 import { reactive, ref } from 'vue'
+import generate from '@/api/setting/generate'
+
+import tool from '@/utils/tool'
 import EditInfo from './components/editInfo.vue'
 import LoadTable from './components/loadTable.vue'
 import Preview from './components/preview.vue'

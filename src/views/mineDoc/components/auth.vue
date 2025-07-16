@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import * as doc from '@/api/doc'
-import { useAppStore, useDocStore } from '@/store'
 import { nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import * as doc from '@/api/doc'
+import { useAppStore, useDocStore } from '@/store'
 
 const appStore = useAppStore()
 const docStore = useDocStore()

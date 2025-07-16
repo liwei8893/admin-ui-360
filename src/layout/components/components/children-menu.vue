@@ -9,8 +9,8 @@
 -->
 
 <script setup>
-import { useTagStore } from '@/store'
 import { useRouter } from 'vue-router'
+import { useTagStore } from '@/store'
 
 defineProps({ modelValue: Array })
 

@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import { useTagStore } from '@/store'
 import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useTagStore } from '@/store'
 import SubMenu from './sub-menu.vue'
 
 defineProps({ modelValue: Array })

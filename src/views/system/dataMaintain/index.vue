@@ -8,9 +8,9 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import dataMaintain from '@/api/system/dataMaintain'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import dataMaintain from '@/api/system/dataMaintain'
 
 const crudRef = ref()
 const tableRef = ref()

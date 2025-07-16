@@ -1,7 +1,7 @@
-import { useUserStore } from '@/store'
-import tool from '@/utils/tool'
 import NProgress from 'nprogress'
 import { createRouter, createWebHashHistory } from 'vue-router'
+import { useUserStore } from '@/store'
+import tool from '@/utils/tool'
 import routes from './webRouter'
 import 'nprogress/nprogress.css'
 

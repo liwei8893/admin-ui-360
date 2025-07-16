@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import generate from '@/api/setting/generate'
-import dataMaintain from '@/api/system/dataMaintain'
 import { Message } from '@arco-design/web-vue'
 import { reactive, ref } from 'vue'
+import generate from '@/api/setting/generate'
+import dataMaintain from '@/api/system/dataMaintain'
 
 const emit = defineEmits(['success'])
 const crudRef = ref()

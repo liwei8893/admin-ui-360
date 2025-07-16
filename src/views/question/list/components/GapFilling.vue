@@ -1,7 +1,7 @@
 <script lang="tsx" setup>
-import { useAToZ } from '@/views/question/list/hooks'
 import { Message } from '@arco-design/web-vue'
 import { useVModel } from '@vueuse/core'
+import { useAToZ } from '@/views/question/list/hooks'
 
 interface QuesOptionItem {
   answer: string

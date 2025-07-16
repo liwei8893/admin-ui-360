@@ -2,12 +2,12 @@
 import type { TableColumnData } from '@arco-design/web-vue'
 import type { BasicColumn } from '@cps/ma-crud/types'
 import type { Ref } from 'vue'
-import { useApi } from '@/api'
-import { isMobile } from '@/utils'
-import { auth } from '@/utils/common'
 import { Message } from '@arco-design/web-vue'
 import CustomRender from '@cps/ma-crud/js/custom-render'
 import { BasicModal, useModalInner } from '@cps/modal'
+import { useApi } from '@/api'
+import { isMobile } from '@/utils'
+import { auth } from '@/utils/common'
 
 const emit = defineEmits(['ok', 'register'])
 

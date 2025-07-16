@@ -1,11 +1,11 @@
 <script lang="tsx" setup>
 import type { Form } from '@arco-design/web-vue'
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
+import { Message } from '@arco-design/web-vue'
+import { cloneDeep } from 'lodash-es'
 import { useApi } from '@/api'
 import { BasicModal, useModalInner } from '@/components/modal'
 import { ListColumns, ListCrud } from '@/views/order/summary/detail/data'
-import { Message } from '@arco-design/web-vue'
-import { cloneDeep } from 'lodash-es'
 
 const emit = defineEmits(['success', 'register'])
 

@@ -8,10 +8,10 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import commonApi from '@/api/common'
-import { request } from '@/utils/request'
 import { isArray, isFunction } from 'lodash-es'
 import { reactive, ref, watch } from 'vue'
+import commonApi from '@/api/common'
+import { request } from '@/utils/request'
 
 const props = defineProps({
   modelValue: { type: Object },

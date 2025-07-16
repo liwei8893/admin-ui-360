@@ -1,10 +1,10 @@
 <script setup lang="tsx">
 import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
-import { useApi } from '@/api'
-import TeacherCommentModal from '@/views/users/sun/components/TeacherCommentModal.vue'
 import { Message } from '@arco-design/web-vue'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useModal } from '@cps/modal'
+import { useApi } from '@/api'
+import TeacherCommentModal from '@/views/users/sun/components/TeacherCommentModal.vue'
 import DetailModal from './components/DetailModal.vue'
 
 const { sun } = useApi.course

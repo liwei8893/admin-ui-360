@@ -8,11 +8,11 @@
  - @Link   https://gitee.com/xmo/mineadmin-vue
 -->
 <script setup>
-import config from '@/../package.json'
-import { useAppStore, useDocStore } from '@/store'
 import dayjs from 'dayjs'
 import { reactive } from 'vue'
 import { useRouter } from 'vue-router'
+import config from '@/../package.json'
+import { useAppStore, useDocStore } from '@/store'
 
 const menuList = reactive([
   { to: '/interfaceList', name: '接口列表' },

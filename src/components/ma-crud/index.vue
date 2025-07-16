@@ -1,15 +1,15 @@
 <script setup>
-import globalColumn from '@/config/column.ts'
-import config from '@/config/crud'
-import checkAuth from '@/directives/auth/auth'
-
-import { useTimeoutFn } from '@/libs/use'
-import { isArray, isMobile } from '@/utils'
-import tool from '@/utils/tool'
 import { Message } from '@arco-design/web-vue'
 import { VideoPreview } from '@cps/basic'
 import { useModal } from '@cps/modal'
+
 import { isFunction } from 'lodash-es'
+import globalColumn from '@/config/column.ts'
+import config from '@/config/crud'
+import checkAuth from '@/directives/auth/auth'
+import { useTimeoutFn } from '@/libs/use'
+import { isArray, isMobile } from '@/utils'
+import tool from '@/utils/tool'
 import MaColumn from './components/column.vue'
 import MaForm from './components/form.vue'
 import MaImport from './components/import.vue'

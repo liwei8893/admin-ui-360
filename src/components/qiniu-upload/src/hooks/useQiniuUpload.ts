@@ -1,9 +1,9 @@
 import type { FileData, UploadConfig, UploadTask } from 'qiniu-js'
-import { useApi } from '@/api'
-import tool from '@/utils/tool.ts'
 import { Message, Notification } from '@arco-design/web-vue'
 import * as Etag from 'qetag-js'
 import { createMultipartUploadV2Task } from 'qiniu-js'
+import { useApi } from '@/api'
+import tool from '@/utils/tool.ts'
 
 // 拿到UploadTask.onProgress回调方法第一个参数的类型
 export type ProgressCallbackType = Parameters<Parameters<UploadTask['onProgress']>[0]>[0]

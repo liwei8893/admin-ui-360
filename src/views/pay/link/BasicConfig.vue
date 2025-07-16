@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { PayLink } from '@/api/pay/typing.ts'
 import type { SelectOptionData } from '@arco-design/web-vue'
+import type { PayLink } from '@/api/pay/typing.ts'
 import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 
