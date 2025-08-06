@@ -1,13 +1,13 @@
-import ArcoVue from '@arco-design/web-vue'
-import ArcoVueIcon from '@arco-design/web-vue/es/icon'
-import { createApp } from 'vue'
-
 import * as maIcons from '@/assets/ma-icons'
 import globalComponents from '@/components'
 import i18n from '@/i18n'
+
 import { initPackages } from '@/libs/init'
 import * as common from '@/utils/common'
 import tool from '@/utils/tool'
+import ArcoVue from '@arco-design/web-vue'
+import ArcoVueIcon from '@arco-design/web-vue/es/icon'
+import { createApp } from 'vue'
 import packageJson from '../package.json'
 import App from './App.vue'
 
@@ -25,36 +25,36 @@ import '@unocss/reset/tailwind-compat.css'
 import 'virtual:uno.css'
 
 async function bootstrap() {
-  const app = createApp(App)
+    const app = createApp(App)
 
-  app.use(pinia)
+    app.use(pinia)
 
-  // ! 需要注意调用时机
-  await initPackages()
+    // ! 需要注意调用时机
+    await initPackages()
 
-  app.use(ArcoVue, {})
-  app.use(ArcoVueIcon)
-  app.use(globalComponents)
-  app.use(router)
-  app.use(i18n)
-  app.use(directives)
+    app.use(ArcoVue, {})
+    app.use(ArcoVueIcon)
+    app.use(globalComponents)
+    app.use(router)
+    app.use(i18n)
+    app.use(directives)
 
-  // 注册ma-icon图标
-  for (const icon in maIcons)
-    app.component(`MaIcon${icon}`, maIcons[icon])
+    // 注册ma-icon图标
+    for (const icon in maIcons)
+        app.component(`MaIcon${icon}`, maIcons[icon])
 
-  app.config.globalProperties.$tool = tool
-  app.config.globalProperties.$common = common
+    app.config.globalProperties.$tool = tool
+    app.config.globalProperties.$common = common
 
-  await router.isReady()
+    await router.isReady()
 
-  app.mount('#app')
+    app.mount('#app')
 
-  tool.capsule('MineAdmin', `v${packageJson.version} Release`)
-  tool.capsule('MineAdmin官网', 'https://www.mineadmin.com')
-  tool.capsule('MineAdmin文档', 'https://doc.mineadmin.com')
-  tool.capsule('MineAdminGitee', 'https://gitee.com/xmo/MineAdmin')
-  tool.capsule('MineAdmin-Vue-Gitee', 'https://gitee.com/xmo/MineAdmin-Vue')
+    tool.capsule('MineAdmin', `v${packageJson.version} Release`)
+    tool.capsule('MineAdmin官网', 'https://www.mineadmin.com')
+    tool.capsule('MineAdmin文档', 'https://doc.mineadmin.com')
+    tool.capsule('MineAdminGitee', 'https://gitee.com/xmo/MineAdmin')
+    tool.capsule('MineAdmin-Vue-Gitee', 'https://gitee.com/xmo/MineAdmin-Vue')
 }
 
 bootstrap().then()
