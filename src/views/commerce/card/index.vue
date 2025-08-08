@@ -8,7 +8,7 @@ import GenerateCardNumber from '@/views/commerce/card/components/GenerateCardNum
 const { commerceCard } = useApi.commerce
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 const [registerGenerateModal, { openModal: openGenerateModal }] = useModal()
-
+const dictStore = useDictStore()
 function handleOpenGenerate() {
   openGenerateModal()
 }
@@ -29,6 +29,8 @@ const crud = reactive<BasicCrud>({
   },
   beforeRequest: (params) => {
     params.withCourse = true
+    params.orderBy = ['id']
+    params.orderType = ['desc']
   },
   api: commerceCard.getList,
   afterRequest: (data) => { data.forEach((item) => {}) },
@@ -100,6 +102,21 @@ const columns = reactive<BasicColumn[]>([
       message: '请输入课程ID',
     },
     width: 200,
+  },
+  {
+    title: '平台编号',
+    dataIndex: 'platform',
+    formType: 'select',
+    width: 160,
+    search: false,
+    dict: { data: dictStore.getPlatformDict, translation: true, props: { label: 'title', value: 'key' } },
+  },
+  {
+    title: '有效期(天)',
+    dataIndex: 'days',
+    formType: 'input-number',
+    width: 160,
+    search: false,
   },
   {
     title: '是否使用',

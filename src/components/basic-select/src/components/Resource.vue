@@ -25,6 +25,7 @@ const pageInfo = ref({
 const resourceLoading = ref(true)
 const pageSize = ref(20)
 const filename = ref()
+const hash = ref('')
 const selected = ref('')
 const rl = ref()
 const activeFileId = ref<number>()
@@ -49,7 +50,7 @@ function getStoreMode(mode: 1 | 2 | 3 | 4 = 4) {
 }
 
 async function getAttachmentList(params = {}) {
-  const requestParams = { pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'], mime_type: mimeType.value, ...filename.value && { origin_name: filename.value }, ...params }
+  const requestParams = { pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'], mime_type: mimeType.value, ...filename.value && { origin_name: filename.value }, ...hash.value && { hash: hash.value }, ...params }
   resourceLoading.value = true
   const response = await attachmentApi.getPageList(requestParams)
   pageInfo.value = response?.data?.pageInfo
@@ -98,12 +99,20 @@ export default { name: 'Resource' }
     </div>
     <div class="mt-3 w-full flex flex-col lg:ml-3 lg:mt-2">
       <div class="lg:flex lg:justify-between">
-        <a-input
-          v-model="filename"
-          class="input-search mt-2 lg:mt-0"
-          placeholder="文件名搜索"
-          @press-enter="searchFile"
-        />
+        <div class="flex gap-4">
+          <a-input
+            v-model="filename"
+            class="input-search mt-2 lg:mt-0"
+            placeholder="文件名搜索"
+            @press-enter="searchFile"
+          />
+          <a-input
+            v-model="hash"
+            class="input-search mt-2 lg:mt-0"
+            placeholder="HASH搜索"
+            @press-enter="searchFile"
+          />
+        </div>
         <a-space>
           <a-button type="primary" @click="searchFile">
             搜索

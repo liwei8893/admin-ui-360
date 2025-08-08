@@ -6,6 +6,8 @@ import { BasicModal, useModalInner } from '@cps/modal'
 import { useApi } from '@/api'
 
 const emit = defineEmits(['success', 'register'])
+
+const dictStore = useDictStore()
 const selectCourseProps: BasicColumn['component'] = {
   crud: {
     requestParams: {
@@ -17,12 +19,22 @@ const selectCourseProps: BasicColumn['component'] = {
 const form = ref({
   num: 1,
   course_id: 0,
+  days: 0,
+  platform: '',
 })
 const [registerModal, { closeModal, changeOkLoading }] = useModalInner(() => {
 })
 async function handleOk() {
   if (form.value.course_id === 0) {
     Message.error('请选择课程!')
+    return
+  }
+  if (!form.value.platform) {
+    Message.error('请选择平台编号!')
+    return
+  }
+  if (form.value.days === 0) {
+    Message.error('请输入课程有效期!')
     return
   }
   changeOkLoading(true)
@@ -44,6 +56,12 @@ async function handleOk() {
     <a-form :model="form">
       <a-form-item label="关联课程">
         <SelectCourseOne v-model="form.course_id" :component="selectCourseProps" />
+      </a-form-item>
+      <a-form-item label="关联平台">
+        <a-select v-model="form.platform" :options="dictStore.getPlatformDict.map((item) => ({ label: item.title, value: item.key }))" placeholder="请选择平台" allow-clear />
+      </a-form-item>
+      <a-form-item label="课程有效期">
+        <a-input-number v-model="form.days" placeholder="请输入课程有效期" allow-clear />
       </a-form-item>
       <a-form-item label="生成数量">
         <a-input-number v-model="form.num" allow-clear />
