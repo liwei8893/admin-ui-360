@@ -43,7 +43,10 @@ async function handleOk() {
   })
   Message.success('正在生成Excel,请等待!')
   jsonToSheetXlsx({
-    data: res.data,
+    data: res.data.map(item => ({
+      card_id: item.card_id,
+      link: `https://yk.hgykvip.com/login/card/activate?card_id=${item.card_id}`,
+    })),
     filename: '卡号生成.xlsx',
   })
   closeModal()

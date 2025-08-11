@@ -26,7 +26,7 @@ export function save(data = {}) {
   })
 }
 export function generateCard(data = {}) {
-  return request.post({
+  return request.post<{ card_id: number }[]>({
     url: 'commerce/card/generateCard',
     data,
   })
