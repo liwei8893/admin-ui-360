@@ -21,6 +21,8 @@ const form = ref({
   course_id: 0,
   days: 0,
   platform: '',
+  is_renew: 0,
+  card_type: 0,
 })
 const [registerModal, { closeModal, changeOkLoading }] = useModalInner(() => {
 })
@@ -68,6 +70,34 @@ async function handleOk() {
       </a-form-item>
       <a-form-item label="生成数量">
         <a-input-number v-model="form.num" allow-clear />
+      </a-form-item>
+      <a-form-item label="续费类型">
+        <a-select
+          v-model="form.is_renew" :options="[
+            {
+              label: '可续费',
+              value: 1,
+            },
+            {
+              label: '不可续费',
+              value: 0,
+            },
+          ]" placeholder="请选择续费类型" allow-clear
+        />
+      </a-form-item>
+      <a-form-item label="卡片类型">
+        <a-select
+          v-model="form.card_type" :options="[
+            {
+              label: '永久卡片',
+              value: 1,
+            },
+            {
+              label: '一次性卡片',
+              value: 0,
+            },
+          ]" placeholder="请选择卡片类型" allow-clear
+        />
       </a-form-item>
     </a-form>
   </BasicModal>

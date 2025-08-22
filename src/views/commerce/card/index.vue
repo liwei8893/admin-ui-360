@@ -19,7 +19,7 @@ const crud = reactive<BasicCrud>({
   rowSelection: false,
   searchLabelWidth: '75px',
   pk: 'id',
-  operationColumn: false,
+  operationColumn: true,
   operationWidth: 160,
   viewLayoutSetting: {
     layout: 'auto',
@@ -29,19 +29,25 @@ const crud = reactive<BasicCrud>({
   },
   beforeRequest: (params) => {
     params.withCourse = true
-    params.orderBy = ['id']
-    params.orderType = ['desc']
+    params.orderBy = ['card_type', 'id']
+    params.orderType = ['desc', 'desc']
   },
   api: commerceCard.getList,
-  afterRequest: (data) => { data.forEach((item) => {}) },
+  afterRequest: (data) => {
+    data.forEach((item) => {
+      item.is_renew = String(item.is_renew)
+      item.card_type = String(item.card_type)
+      item.status = String(item.status)
+    })
+  },
   recycleApi: commerceCard.getRecycleList,
   add: {
-    show: false,
+    show: true,
     api: commerceCard.save,
     auth: ['commerce:card:save'],
   },
   edit: {
-    show: false,
+    show: true,
     api: commerceCard.update,
     auth: ['commerce:card:update'],
   },
@@ -82,7 +88,7 @@ const columns = reactive<BasicColumn[]>([
   {
     title: '卡号',
     dataIndex: 'card_id',
-    formType: 'input-number',
+    formType: 'input',
     search: true,
     editDisplay: false,
     rules: {
@@ -119,10 +125,80 @@ const columns = reactive<BasicColumn[]>([
     search: false,
   },
   {
+    title: '续费类型',
+    dataIndex: 'is_renew',
+    formType: 'select',
+    search: true,
+    addDefaultValue: '0',
+    rules: {
+      required: true,
+      message: '请选择续费类型',
+    },
+    dict: {
+      data: [
+        {
+          label: '可续费',
+          value: '1',
+        },
+        {
+          label: '不可续费',
+          value: '0',
+        },
+      ],
+      translation: true,
+    },
+    width: 120,
+    customRender: ({ record }) => {
+      const color = ['red', 'arcoblue']
+      const label = ['不可续费', '可续费']
+      return (
+        <A-Tag color={color[record.is_renew]} bordered>
+          {label[record.is_renew]}
+        </A-Tag>
+      )
+    },
+  },
+  {
+    title: '卡片类型',
+    dataIndex: 'card_type',
+    formType: 'select',
+    search: true,
+    addDefaultValue: '0',
+    rules: {
+      required: true,
+      message: '请选择卡片类型',
+    },
+    dict: {
+      data: [
+        {
+          label: '永久卡片',
+          value: '1',
+        },
+        {
+          label: '一次性卡片',
+          value: '0',
+        },
+      ],
+      translation: true,
+    },
+    width: 120,
+    customRender: ({ record }) => {
+      const color = ['red', 'arcoblue']
+      const label = ['一次性卡片', '永久卡片']
+      return (
+        <A-Tag color={color[record.card_type]} bordered>
+          {label[record.card_type]}
+        </A-Tag>
+      )
+    },
+  },
+  {
     title: '是否使用',
     dataIndex: 'status',
     formType: 'select',
     search: true,
+    addDisplay: false,
+    searchDefaultValue: '0',
     rules: {
       required: true,
       message: '请输入是否使用',
