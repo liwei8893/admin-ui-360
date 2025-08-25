@@ -94,6 +94,14 @@ const columns = reactive<BasicColumn[]>([
       return record.order_created_at
     },
   },
+  {
+    dataIndex: 'last_login_time',
+    title: '最后登录时间',
+    formType: 'range',
+    searchSpan: 8,
+    search: false,
+    width: 180,
+  },
 ])
 </script>
 
