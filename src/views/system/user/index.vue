@@ -287,7 +287,7 @@ export default { name: 'system:user' }
         <template #status="{ record }">
           <a-switch
             :checked-value="1"
-            unchecked-value="2"
+            :unchecked-value="0"
             :default-checked="record.status === 1"
             @change="changeStatus($event, record.id)"
           />
