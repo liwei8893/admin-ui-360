@@ -102,6 +102,14 @@ const columns = reactive<BasicColumn[]>([
     search: false,
     width: 180,
   },
+  {
+    dataIndex: 'course_end_time',
+    title: '到期时间',
+    formType: 'range',
+    searchSpan: 8,
+    search: false,
+    width: 180,
+  },
 ])
 </script>
 
