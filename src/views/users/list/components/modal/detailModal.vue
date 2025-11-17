@@ -9,6 +9,7 @@ import CourseRecord from '../courseRecord/index.vue'
 import ExamRecord from '../examRecord/index.vue'
 import OrderRecord from '../orderRecord/index.vue'
 import QuestionRecord from '../questionRecord/index.vue'
+import UserDownloadFileLog from '../userDownloadFileLog/index.vue'
 import UserRemark from '../userRemark/index.vue'
 
 const emit = defineEmits(['success', 'register'])
@@ -46,19 +47,22 @@ export default { name: 'DetailModal' }
       <a-tab-pane key="1" title="订单记录">
         <OrderRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="2" title="听课记录">
+      <a-tab-pane v-if="auth('users:userDownloadFileLog:index')" key="2" title="优库下载记录">
+        <UserDownloadFileLog :key="userInfo?.id" :user-info="userInfo" />
+      </a-tab-pane>
+      <a-tab-pane key="3" title="听课记录">
         <CourseRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="3" title="优课做题记录">
+      <a-tab-pane key="4" title="优课做题记录">
         <QuestionRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="4" title="红番茄做题记录">
+      <a-tab-pane key="5" title="红番茄做题记录">
         <ExamRecord :key="userInfo?.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane v-if="auth('users:userRemark:index')" key="5" title="学员备注">
+      <a-tab-pane v-if="auth('users:userRemark:index')" key="6" title="学员备注">
         <UserRemark v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
       </a-tab-pane>
-      <a-tab-pane key="6" title="评测报告">
+      <a-tab-pane key="7" title="评测报告">
         <ReportRecord v-if="userInfo?.id" :key="userInfo.id" :user-info="userInfo" />
       </a-tab-pane>
     </a-tabs>
