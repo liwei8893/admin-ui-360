@@ -14,6 +14,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', returnType: string): void
   (e: 'change', item: Recordable): void
 }>()
+const userStore = useUserStore()
+const isOnlyMe = ref(true)
 const mimeType = ref(props.mimeType)
 const sliderData = ref<DictModel[]>([])
 const uploadFile = ref()
@@ -51,6 +53,9 @@ function getStoreMode(mode: 1 | 2 | 3 | 4 = 4) {
 
 async function getAttachmentList(params = {}) {
   const requestParams = { pageSize: pageSize.value, orderBy: ['id'], orderType: ['desc'], mime_type: mimeType.value, ...filename.value && { origin_name: filename.value }, ...hash.value && { hash: hash.value }, ...params }
+  if (isOnlyMe.value) {
+    requestParams.created_by = userStore.getUserInfo.id
+  }
   resourceLoading.value = true
   const response = await attachmentApi.getPageList(requestParams)
   pageInfo.value = response?.data?.pageInfo
@@ -112,6 +117,9 @@ export default { name: 'Resource' }
             placeholder="HASH搜索"
             @press-enter="searchFile"
           />
+          <a-checkbox v-model="isOnlyMe">
+            只看自己
+          </a-checkbox>
         </div>
         <a-space>
           <a-button type="primary" @click="searchFile">
