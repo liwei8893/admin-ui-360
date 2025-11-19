@@ -206,20 +206,24 @@ const columns = reactive<BasicColumn[]>([
     dict: {
       data: [
         {
+          label: '未使用',
+          value: '0',
+        },
+        {
           label: '已使用',
           value: '1',
         },
         {
-          label: '未使用',
-          value: '0',
+          label: '已禁用',
+          value: '2',
         },
       ],
       translation: true,
     },
     width: 120,
     customRender: ({ record }) => {
-      const color = ['red', 'arcoblue']
-      const label = ['未使用', '已使用']
+      const color = ['red', 'arcoblue', 'orange']
+      const label = ['未使用', '已使用', '已禁用']
       return (
         <A-Tag color={color[record.status]} bordered>
           {label[record.status]}
