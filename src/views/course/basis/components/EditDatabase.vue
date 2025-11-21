@@ -41,7 +41,6 @@ async function handleOk(done: (closed: boolean) => void) {
     done(false)
     return
   }
-  console.log(form)
   await send()
   Message.success('保存成功')
   emit('refresh')

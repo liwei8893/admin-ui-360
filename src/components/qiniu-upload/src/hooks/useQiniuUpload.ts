@@ -54,6 +54,7 @@ export interface CompleteParams extends CompleteData {
   fileSize: number
   fileType: string
   origin_name: string
+  id: number
 }
 
 async function saveFileInfo(params: CompleteParams) {
@@ -118,7 +119,10 @@ export async function useQiniuUpload(options: QiniuUploadOptions) {
       origin_name: fileName,
       ...res,
     }
-    await saveFileInfo(params)
+    const fileInfo = await saveFileInfo(params)
+    if (fileInfo) {
+      params.id = fileInfo.id
+    }
     options?.complete(params)
   })
 

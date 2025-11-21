@@ -3,11 +3,13 @@ import type { BasicColumn, BasicCrud } from '@cps/ma-crud/types'
 import MaCrud from '@cps/ma-crud/index.vue'
 import { useApi } from '@/api'
 import EditDatabase from '@/views/course/basis/components/EditDatabase.vue'
+import ImportDatabase from '@/views/course/basis/components/ImportDatabase.vue'
 
 const { coursePeriodsFile } = useApi.course
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
 const editRef = useTemplateRef('editRef')
+const importRef = useTemplateRef('importRef')
 const showModal = ref(false)
 const periodId = ref()
 
@@ -116,6 +118,10 @@ function handleRefresh() {
   crudRef.value?.refresh()
 }
 
+function handleImport() {
+  importRef.value?.open(periodId.value)
+}
+
 defineExpose({
   openModal,
 })
@@ -130,18 +136,19 @@ defineExpose({
           <a-button type="primary" @click="handleAdd">
             新增
           </a-button>
+          <a-button type="primary" @click="handleImport">
+            导入
+          </a-button>
         </template>
         <template #operationBeforeExtend="{ record }">
-          <a-link
-            type="primary"
-            @click="handleEdit(record)"
-          >
+          <a-link type="primary" @click="handleEdit(record)">
             <icon-edit /> 编辑
           </a-link>
         </template>
       </MaCrud>
     </div>
     <EditDatabase ref="editRef" @refresh="handleRefresh" />
+    <ImportDatabase ref="importRef" @success="handleRefresh" />
   </a-modal>
 </template>
 
