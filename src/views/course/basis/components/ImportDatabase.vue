@@ -26,7 +26,7 @@ const uploadInput = ref<HTMLInputElement>()
 // 支持的文件类型（新增MP3格式）
 const acceptTypes = '.xlsx,.xls,.csv,.txt,.doc,.docx,.pdf,.zip,.rar,.mp3'
 const maxFileSize = 50 * 1024 * 1024 // 50MB
-const maxFiles = 20
+// const maxFiles = 20 // 移除上传数量限制
 
 // 生成文件唯一ID
 function generateId(): string {
@@ -64,11 +64,11 @@ function validateFile(file: File): string | null {
 function addFiles(files: FileList | File[]) {
   const fileArray = Array.from(files)
 
-  // 检查文件数量
-  if (fileList.value.length + fileArray.length > maxFiles) {
-    Message.warning(`最多只能上传 ${maxFiles} 个文件`)
-    return
-  }
+  // // 检查文件数量（移除数量限制）
+  // if (fileList.value.length + fileArray.length > maxFiles) {
+  //   Message.warning(`最多只能上传 ${maxFiles} 个文件`)
+  //   return
+  // }
 
   fileArray.forEach((file) => {
     const error = validateFile(file)
@@ -341,9 +341,6 @@ defineExpose({
             </p>
             <p class="text-sm text-gray-500">
               支持格式：{{ acceptTypes }} | 单个文件最大：{{ formatFileSize(maxFileSize) }}
-            </p>
-            <p class="text-sm text-gray-500">
-              最多上传 {{ maxFiles }} 个文件
             </p>
           </div>
         </div>
