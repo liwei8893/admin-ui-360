@@ -82,6 +82,14 @@ const columns = reactive<BasicColumn[]>([
       },
     },
     {
+      title: '科目',
+      dataIndex: 'subject_id',
+      formType: 'select',
+      search: true,
+      dict: { data: dictStore.getDict?.subject, translation: true, props: { label: 'title', value: 'key' } },
+      width: 100,
+    },
+    {
       title: '单独购买',
       dataIndex: 'is_give',
       formType: 'select',
