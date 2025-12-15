@@ -331,7 +331,7 @@ defineExpose({
 <template>
   <a-modal
     v-model:visible="showModal" title="导入数据库" :width="800" v-bind="$attrs" :on-before-ok="handleOk"
-    :hide-cancel="true" :closable="false" ok-text="完成" :ok-loading="loading" @close="handleClose"
+    :hide-cancel="true" :closable="false" ok-text="完成" :ok-loading="loading" :mask-closable="false" @close="handleClose"
   >
     <div class="import-database">
       <!-- 拖拽上传区域 -->
