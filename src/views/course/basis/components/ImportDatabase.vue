@@ -22,6 +22,8 @@ const currentPeriodId = ref<number>()
 const fileList = ref<FileInfo[]>([])
 const dragActive = ref(false)
 const uploadInput = ref<HTMLInputElement>()
+// 上传加载状态
+const loading = ref(false)
 
 // 支持的文件类型（新增MP3格式）
 const acceptTypes = '.xlsx,.xls,.csv,.txt,.doc,.docx,.pdf,.zip,.rar,.mp3'
@@ -218,6 +220,8 @@ async function startUpload() {
   }
 
   try {
+    // 开始上传，设置加载状态为true
+    loading.value = true
     let successCount = 0
     const totalCount = pendingFiles.length
 
@@ -260,6 +264,10 @@ async function startUpload() {
   catch {
     Message.error('文件上传过程中发生错误')
     // Upload process error: 可以根据需要添加错误日志记录
+  }
+  finally {
+    // 上传结束，无论成功失败，都设置加载状态为false
+    loading.value = false
   }
 }
 
@@ -323,7 +331,7 @@ defineExpose({
 <template>
   <a-modal
     v-model:visible="showModal" title="导入数据库" :width="800" v-bind="$attrs" :on-before-ok="handleOk"
-    @close="handleClose"
+    :hide-cancel="true" :closable="false" ok-text="完成" :ok-loading="loading" @close="handleClose"
   >
     <div class="import-database">
       <!-- 拖拽上传区域 -->
@@ -355,7 +363,7 @@ defineExpose({
           <h3 class="list-title">
             文件列表 ({{ fileList.length }})
           </h3>
-          <a-button size="mini" type="text" @click="clearAllFiles">
+          <a-button size="mini" type="text" :disabled="loading" @click="clearAllFiles">
             清空全部
           </a-button>
         </div>
@@ -408,10 +416,10 @@ defineExpose({
       <!-- 操作按钮 -->
       <div v-if="fileList.length > 0" class="action-buttons">
         <a-space>
-          <a-button @click="clearAllFiles">
+          <a-button :disabled="loading" @click="clearAllFiles">
             清空
           </a-button>
-          <a-button type="primary" @click="startUpload">
+          <a-button type="primary" :disabled="loading" @click="startUpload">
             开始上传
           </a-button>
         </a-space>
