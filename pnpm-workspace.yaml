@@ -1,4 +1,5 @@
 onlyBuiltDependencies:
   - esbuild
+  - less
   - unrs-resolver
   - vue-demi

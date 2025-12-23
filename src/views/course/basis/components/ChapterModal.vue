@@ -241,6 +241,18 @@ const columns = reactive<BasicColumn[]>([
       return record?.course_period?.hits ?? 0
     },
   },
+  //     files_count
+  {
+    title: '文件数',
+    dataIndex: 'files_count',
+    formType: 'input-number',
+    width: 180,
+    customRender: ({ record }) => {
+      return record?.course_period?.files_count ?? 0
+    },
+    addDisplay: false,
+    editDisplay: false,
+  },
 ])
 
 function handleDisplay(state) {
