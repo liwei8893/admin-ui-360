@@ -22,7 +22,7 @@ useResizeObserver(el, (entries) => {
 </script>
 
 <template>
-  <a-layout-content class="layout flex justify-between">
+  <a-layout-content class="layout flex! justify-between">
     <div id="layout-columns-left-panel" ref="layoutColumnsLeftPanel" class="layout-columns-left-panel hidden justify-between lg:flex">
       <MaColumnsMenu />
     </div>

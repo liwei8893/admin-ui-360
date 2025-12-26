@@ -17,7 +17,7 @@ import MaClassicSider from './ma-classic-sider.vue'
   <a-layout class="layout h-full flex justify-between">
     <MaClassicSider />
 
-    <a-layout-content class="flex flex-col">
+    <a-layout-content class="flex! flex-col">
       <MaClassicHeader />
       <MaWorkerArea />
     </a-layout-content>

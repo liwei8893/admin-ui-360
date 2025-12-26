@@ -70,13 +70,13 @@ function handleReset() {
     <a-list :max-height="containerHeight" :scrollbar="true" @reach-bottom="getList">
       <template #header>
         <div class="flex items-center text-sm space-x-2">
-          <div class="w-160px">
+          <div class="w-[160px]">
             创建时间
           </div>
-          <div class="w-120px flex-center">
+          <div class="w-[120px] flex justify-center items-center">
             创建人
           </div>
-          <div class="w-160px">
+          <div class="w-[160px]">
             备注
           </div>
         </div>
@@ -89,13 +89,13 @@ function handleReset() {
       </template>
       <a-list-item v-for="item of tableData" :key="item.id">
         <div class="flex items-center space-x-2">
-          <div class="w-160px">
+          <div class="w-[160px]">
             {{ item.created_at }}
           </div>
-          <div class="w-120px flex-center">
+          <div class="w-[120px] flex justify-center items-center">
             {{ item.admin_user.nickname }}
           </div>
-          <div class="max-h-100px w-160px">
+          <div class="max-h-[100px] w-[160px]">
             <div v-html="item.remark" />
           </div>
         </div>

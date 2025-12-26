@@ -64,7 +64,7 @@ export default { name: 'UserCenter' }
       <ma-upload v-model="userInfo.avatar" rounded class="mt-2.5" />
 
       <div>
-        <a-tag size="large" class="mt-3 rounded-full" color="#165dff">
+        <a-tag size="large" class="mt-3 rounded-full!" color="#165dff">
           {{ userStore.user && userStore.user.nickname || userStore.user && userStore.user.username }}
         </a-tag>
       </div>

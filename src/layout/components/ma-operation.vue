@@ -128,7 +128,7 @@ function handleNotificationBottomRight(message: MessageItem) {
     ),
     position: 'bottomRight',
     closable: true,
-    icon: () => (<img class="h-25px w-25px" src="https://oss.hgyk365.com/uploadfile/20250423/773564790437072897.png" alt="" />),
+    icon: () => (<img class="h-[25px] w-[25px]" src="https://oss.hgyk365.com/uploadfile/20250423/773564790437072897.png" alt="" />),
     duration: 0,
   })
 }

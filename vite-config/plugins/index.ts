@@ -1,7 +1,7 @@
 import type { PluginOption } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
-import Unocss from 'unocss/vite'
+import tailwindcss from '@tailwindcss/vite'
 import { createAutoImport } from './autoImport'
 import { createComponents } from './components'
 import { createCompression } from './compression'
@@ -15,7 +15,8 @@ export default function createVitePlugins() {
     createComponents(),
     // 自动导入api
     createAutoImport(),
-    Unocss(),
+    // TailwindCSS 4 插件
+    tailwindcss(),
     // gzip压缩插件
     createCompression(),
   ]

@@ -55,7 +55,7 @@ onSuccess(({ data: res }) => {
     </div>
     <div class="flex py-8 divide-x">
       <div v-for="(item, idx) in data" :key="idx" class="flex items-center px-8">
-        <div class="h-32px w-32px rounded-lg bg-[rgba(247,113,108,0.1)]" />
+        <div class="h-[32px] w-[32px] rounded-lg bg-[rgba(247,113,108,0.1)]" />
         <div class="ml-4 flex flex-col">
           <a-statistic :value="item.value" animation />
           <span class="text-xs text-gray">{{ item.label }}</span>

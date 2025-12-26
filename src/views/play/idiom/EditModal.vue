@@ -112,15 +112,15 @@ defineExpose({ open })
 
 <template>
   <a-modal v-model:visible="visible" fullscreen title="成语接龙" :on-before-ok="handleOk" :on-before-cancel="handleClose" ok-text="保存关卡">
-    <div class="flex-center">
-      <div class="relative h-632px w-632px border-1">
+    <div class="flex justify-center items-center">
+      <div class="relative h-[632px] w-[632px] border-[1px]">
         <div class="grid grid-cols-9 h-full" :style="gridStyle">
           <div
             v-for="(_, index) in formData.board" :key="index"
-            class="flex-center cursor-pointer select-none border hover:bg-gray-200"
+            class="flex justify-center items-center cursor-pointer select-none border hover:bg-gray-200"
             :class="{
               '!bg-green-200': curIndex === index,
-              '!bg-red-200 p-2px': formData.words.some((word) => word.index === index),
+              '!bg-red-200 p-[2px]': formData.words.some((word) => word.index === index),
             }"
             @click="handleItem(index)"
           >
@@ -137,8 +137,8 @@ defineExpose({ open })
           <span class="shrink-0">区域数:</span>
           <a-input-number v-model="area" :min="9" />
         </div>
-        <div class="grid grid-cols-3 w-212px border">
-          <div v-for="words in formData.words" :key="words.index" class="h-70px w-70px flex-center cursor-pointer select-none border hover:bg-gray-200">
+        <div class="grid grid-cols-3 w-[212px] border">
+          <div v-for="words in formData.words" :key="words.index" class="h-[70px] w-[70px] flex justify-center items-center cursor-pointer select-none border hover:bg-gray-200">
             {{ words.word }}
           </div>
         </div>

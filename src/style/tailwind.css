@@ -1,0 +1,57 @@
+/**
+ * TailwindCSS 4 配置文件
+ * TailwindCSS 4 采用 CSS-first 配置方式，通过 CSS 变量和 @theme 块来配置主题
+ * 相比 UnoCSS，TailwindCSS 4 更加简洁，配置更加直观
+ */
+
+/* 引入 TailwindCSS 的基础样式和组件样式 */
+@import "tailwindcss";
+
+/**
+ * Iconify TailwindCSS 4 集成
+ * 支持使用 i-{collection}-{icon} 格式的图标类名
+ * 例如：i-mdi-volume, i-mdi-home, i-mdi-account 等
+ */
+@plugin "@egoist/tailwindcss-icons";
+
+/**
+ * 自定义主题配置
+ * 使用 @theme 块来扩展和覆盖默认主题
+ * 这样可以保持 UnoCSS 中定义的自定义主题兼容性
+ */
+@theme {
+  /* 字体家族配置 - 保持与 UnoCSS 配置一致 */
+  --font-sans: 'Graphik', 'sans-serif';
+  --font-serif: 'Merriweather', 'serif';
+
+  /* 颜色配置 - 可以在这里添加项目自定义颜色 */
+  /* 例如：--color-primary: #xxx; */
+}
+
+/**
+ * 快捷方式配置
+ * UnoCSS 中的 shortcuts 在 TailwindCSS 中可以通过 CSS 变量或 @utility 来实现
+ * 这里定义一些常用的工具类快捷方式
+ */
+
+/**
+ * UnoCSS 兼容层
+ * 将 UnoCSS 中常用的一些快捷类转换为 TailwindCSS 兼容的类
+ * 这样可以减少迁移时需要修改的代码量
+ */
+
+/* flex-center 快捷方式 - 保持与 UnoCSS 配置一致 */
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/**
+ * 项目特定的自定义工具类
+ * 根据项目需求添加更多的自定义工具类
+ */
+
+/* 响应式工具类 */
+
+/* 状态工具类 */

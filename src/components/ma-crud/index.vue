@@ -424,7 +424,7 @@ async function refresh() {
   }
   else {
     currentApi.value
-          = (isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi))
+      = (isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi))
         ? defaultCrud.value.recycleApi
         : defaultCrud.value.api
     await requestHandle()
@@ -581,7 +581,7 @@ function setSelecteds(key) {
 function switchDataType() {
   isRecovery.value = !isRecovery.value
   currentApi.value
-        = (isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi))
+    = (isRecovery.value && defaultCrud.value.recycleApi && isFunction(defaultCrud.value.recycleApi))
       ? defaultCrud.value.recycleApi
       : defaultCrud.value.api
   requestData()
@@ -652,7 +652,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-layout-content class="relative w-full flex flex-col lg:h-full">
+  <a-layout-content class="relative w-full flex! flex-col lg:h-full">
     <div ref="crudHeaderRef" class="_crud-header mb-2 flex flex-col">
       <MaSearch
         ref="maCrudSearch"

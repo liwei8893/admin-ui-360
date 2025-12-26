@@ -4,7 +4,7 @@
 
 - 编写清晰,简洁且技术性强的回答,注重代码的可维护性和可读性.
 - 使用typescript
-- css使用unocss方案
+- css使用tailwindcss@4.1最新方案
 - 代码格式使用@antfu/eslint-config风格
 - 代码使用async await的同步风格编写
 

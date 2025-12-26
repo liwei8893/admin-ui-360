@@ -21,8 +21,7 @@ import '@arco-design/web-vue/dist/arco.css'
 import './style/skin.less'
 
 import './style/global.less'
-import '@unocss/reset/tailwind-compat.css'
-import 'virtual:uno.css'
+import './style/tailwind.css'
 
 async function bootstrap() {
     const app = createApp(App)

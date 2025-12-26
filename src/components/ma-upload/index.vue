@@ -387,7 +387,7 @@ export default {
     <div v-if="props.type === 'image' && !props.chunk" class="upload-image flex">
       <div
         v-if="!props.multiple && currentItem && props.showList"
-        :class="`image-list ${props.rounded ? 'rounded-full' : ''}`"
+        :class="`image-list ${props.rounded ? 'rounded-full!' : ''}`"
       >
         <a-progress
           v-if="currentItem.status === 'uploading' && currentItem.percent < 100"
@@ -406,7 +406,7 @@ export default {
           v-if="currentItem.percent === 100 && currentItem.status === 'complete'"
           width="130"
           height="130"
-          :class="props.rounded ? 'rounded-full' : ''"
+          :class="props.rounded ? 'rounded-full!' : ''"
           :src="fileList.url ? fileList.url : fileList ? fileList : currentItem.url"
         />
       </div>
@@ -414,7 +414,7 @@ export default {
         v-else-if="props.multiple && !currentItem && props.showList"
         :class="isArray(fileList) && fileList.length > 0 ? 'mr-2' : ''"
       >
-        <div v-for="(file, idx) in fileList" :key="idx" :class="`image-list ${props.rounded ? 'rounded-full' : ''}`">
+        <div v-for="(file, idx) in fileList" :key="idx" :class="`image-list ${props.rounded ? 'rounded-full!' : ''}`">
           <a-progress
             v-if="file.status === 'uploading' && file.percent < 100"
             :percent="file.percent"
@@ -432,7 +432,7 @@ export default {
             v-if="file.percent === 100 && file.status === 'complete'"
             width="130"
             height="130"
-            :class="props.rounded ? 'rounded-full' : ''"
+            :class="props.rounded ? 'rounded-full!' : ''"
             :src="file.url ? file.url : file"
           />
         </div>
@@ -451,7 +451,7 @@ export default {
           <slot name="customer">
             <div
               v-if="!props.modelValue || props.modelValue.length === 0 || props.multiple || !currentItem"
-              :class="`upload-skin ${props.rounded ? 'rounded-full' : 'rounded-sm'}`"
+              :class="`upload-skin ${props.rounded ? 'rounded-full!' : 'rounded-sm'}`"
             >
               <div class="icon text-3xl">
                 <component :is="props.icon" />

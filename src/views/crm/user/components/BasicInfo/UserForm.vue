@@ -173,9 +173,9 @@ defineExpose({
           </a-descriptions-item>
         </a-descriptions>
         <div class="w-full">
-          <div class="flex items-center justify-between px-10px">
+          <div class="flex items-center justify-between px-[10px]">
             <div class="flex items-center text-sm">
-              <div class="mr-10px h-13px w-5px bg-blue-500" />
+              <div class="mr-[10px] h-[13px] w-[5px] bg-blue-500" />
               <div>
                 <b>学生标签</b>
                 <a-tooltip content="编辑标签按回车键确认">
@@ -184,7 +184,7 @@ defineExpose({
               </div>
             </div>
           </div>
-          <div class="mt-10px px-20px">
+          <div class="mt-[10px] px-[20px]">
             <DynamicEdit v-if="form" v-model="form.tags" form-key="tags">
               <template #view>
                 <a-space wrap>

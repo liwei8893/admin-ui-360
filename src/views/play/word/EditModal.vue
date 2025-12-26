@@ -122,39 +122,39 @@ defineExpose({ open })
 
 <template>
   <a-modal v-model:visible="visible" fullscreen title="单词游戏" :on-before-ok="handleOk" :on-before-cancel="handleClose" ok-text="保存关卡">
-    <div mx-auto w-1200px flex-center flex-col>
-      <div flex-center>
-        <span shrink-0>单词:</span>
+    <div class="mx-auto w-[1200px] flex justify-center items-center flex-col">
+      <div class="flex justify-center items-center">
+        <span class="shrink-0">单词:</span>
         <a-input v-model="word" />
         <a-button type="primary" :loading="getWordLoading" @click="query">
           查询
         </a-button>
       </div>
-      <div mt-10 flex-center flex-col>
-        <h2 text-2xl font-bold>
+      <div class="mt-10 flex justify-center items-center flex-col">
+        <h2 class="text-2xl font-bold">
           {{ formData.word }}
         </h2>
-        <div mt-10 flex space-x-8>
-          <div flex-center space-x-4>
+        <div class="mt-10 flex justify-center items-center flex-col space-x-8">
+          <div class="flex justify-center items-center space-x-4">
             <span>英</span>
             <span>{{ formData.uk }}</span>
-            <div i-mdi-volume cursor-pointer text-2xl text-gray-5 active-text-blue-5 @click="handleAudio(formData.uk_speech)" />
+            <div class="i-mdi-volume cursor-pointer text-2xl text-gray-5 active-text-blue-5" @click="handleAudio(formData.uk_speech)" />
           </div>
-          <div flex-center space-x-4>
+          <div class="flex justify-center items-center space-x-4">
             <span>美</span>
             <span>{{ formData.us }}</span>
-            <div i-mdi-volume cursor-pointer text-2xl text-gray-5 active-text-blue-5 @click="handleAudio(formData.us_speech)" />
+            <div class="i-mdi-volume cursor-pointer text-2xl text-gray-5 active-text-blue-5" @click="handleAudio(formData.us_speech)" />
           </div>
         </div>
-        <div mt-10>
+        <div class="mt-10">
           <div v-for="(tr, idx) in formData.trs" :key="idx">
             <span v-if="tr.pos">{{ tr.pos }}</span>
             <span>{{ tr.tran }}</span>
           </div>
         </div>
       </div>
-      <div mt-10 flex-center space-x-4>
-        <div v-for="(card, index) in formData.word_card" :key="index" class="h-60 w-40 flex-center flex-col rounded-xl bg-gray-3 p-4 space-y-4">
+      <div class="mt-10 flex justify-center items-center space-x-4">
+        <div v-for="(card, index) in formData.word_card" :key="index" class="h-[60px] w-[160px] flex justify-center items-center flex-col rounded-xl bg-gray-100 p-4 space-y-4">
           <a-input v-model="formData.word_card[index].word" :readonly="card.isOk" />
           <a-button :disabled="card.isOk" type="primary" @click="handleWordOk(index)">
             设置为正确单词

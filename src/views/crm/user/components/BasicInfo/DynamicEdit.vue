@@ -77,10 +77,10 @@ function handleReset() {
       </slot>
       <icon-edit class="ml-1 cursor-pointer opacity-15 hover:opacity-100" @click="edit = true" />
     </div>
-    <a-spin v-else class="flex items-center px-10px space-x-2" :loading="loading">
+    <a-spin v-else class="flex items-center px-[10px] space-x-2" :loading="loading">
       <slot />
-      <icon-check-circle class="cursor-pointer text-24px" @click="handleSave" />
-      <icon-close-circle class="cursor-pointer text-24px" @click="handleReset" />
+      <icon-check-circle class="cursor-pointer text-[24px]" @click="handleSave" />
+      <icon-close-circle class="cursor-pointer text-[24px]" @click="handleReset" />
     </a-spin>
   </div>
 </template>
