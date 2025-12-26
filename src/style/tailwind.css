@@ -5,7 +5,22 @@
  */
 
 /* 引入 TailwindCSS 的基础样式和组件样式 */
-@import "tailwindcss";
+@import 'tailwindcss';
+
+/**
+ * 定义项目主题颜色
+ * 使用 RGB 格式以便与项目的 rgb(var(--xxx)) 用法兼容
+ * 颜色值基于 Arco Design 的默认主题色（蓝色系）
+ */
+:root {
+  /* 主色调 - 蓝色系 RGB 值 */
+  --primary-1: 238 242 255; /* #eef2ff - 最浅色 */
+  --primary-2: 219 228 255; /* #dbe4ff */
+  --primary-3: 187 204 255; /* #bbccff */
+  --primary-4: 132 169 255; /* #84a9ff */
+  --primary-5: 83 147 254; /* #5393fe */
+  --primary-6: 59 130 246; /* #3b82f6 - 主色 */
+}
 
 /**
  * Iconify TailwindCSS 4 集成
@@ -24,8 +39,19 @@
   --font-sans: 'Graphik', 'sans-serif';
   --font-serif: 'Merriweather', 'serif';
 
-  /* 颜色配置 - 可以在这里添加项目自定义颜色 */
-  /* 例如：--color-primary: #xxx; */
+  /* 颜色配置 - 定义 primary 颜色色阶（与项目原有的 CSS 变量兼容） */
+  /* Tailwind CSS v4 默认使用 50-900 色阶，这里将标准色阶映射到项目的 1-6 色阶 */
+  --color-primary-50: var(--primary-1);
+  --color-primary-100: var(--primary-1);
+  --color-primary-200: var(--primary-2);
+  --color-primary-300: var(--primary-3);
+  --color-primary-400: var(--primary-4);
+  --color-primary-500: var(--primary-5);
+  --color-primary-600: var(--primary-6);
+  --color-primary-700: var(--primary-6);
+  --color-primary-800: var(--primary-6);
+  --color-primary-900: var(--primary-6);
+  --color-primary: var(--primary-6);
 }
 
 /**

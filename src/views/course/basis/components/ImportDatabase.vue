@@ -30,9 +30,12 @@ const acceptTypes = '.xlsx,.xls,.csv,.txt,.doc,.docx,.pdf,.zip,.rar,.mp3'
 const maxFileSize = 50 * 1024 * 1024 // 50MB
 // const maxFiles = 20 // 移除上传数量限制
 
-// 生成文件唯一ID
+// 生成文件唯一ID（使用slice替代已弃用的substr）
 function generateId(): string {
-  return Date.now().toString(36) + Math.random().toString(36).substr(2)
+  // Date.now().toString(36) 生成时间戳的36进制表示
+  // Math.random().toString(36) 生成随机字符串，slice(2)从第3个字符开始截取
+  // 使用slice替代已弃用的substr方法
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
 }
 
 // 格式化文件大小
@@ -206,7 +209,7 @@ async function saveFileToDatabase(fileInfo: FileInfo, uploadResult: CompletePara
   }
 }
 
-// 开始上传所有文件（改为串行上传）
+// 开始上传所有文件（优化为并发上传，保存数据库时按顺序）
 async function startUpload() {
   if (fileList.value.length === 0) {
     Message.warning('请先选择文件')
@@ -222,39 +225,84 @@ async function startUpload() {
   try {
     // 开始上传，设置加载状态为true
     loading.value = true
-    let successCount = 0
     const totalCount = pendingFiles.length
 
-    // 串行上传文件，一个接一个
-    for (let i = 0; i < pendingFiles.length; i++) {
-      const fileInfo = pendingFiles[i]
+    // 1. 并发上传所有文件（不等待，异步执行）
+    // 使用Promise.allSettled确保所有文件都尝试上传，即使部分失败也不影响其他文件
+    const uploadPromises = pendingFiles.map(async (fileInfo, index) => {
+      if (!fileInfo) {
+        return { success: false, error: '文件不存在', index }
+      }
 
       try {
-        // 1. 上传文件
+        // 上传文件（并发执行）
         const uploadResult = await uploadFile(fileInfo)
 
-        // 2. 保存文件信息到数据库（传入上传结果）
-        await saveFileToDatabase(fileInfo, uploadResult)
-
-        successCount++
-
-        // 显示进度信息
-        Message.info(`已处理 ${i + 1}/${totalCount} 个文件`)
+        // 返回成功结果，包含上传结果和原始索引（用于按顺序保存）
+        return {
+          success: true,
+          fileInfo,
+          uploadResult,
+          index,
+        }
       }
       catch (error) {
         // 单个文件失败不影响其他文件继续处理
         fileInfo.status = 'error'
         fileInfo.error = (error as Error).message || '保存失败'
-        Message.error(`文件 ${fileInfo.name} 处理失败: ${(error as Error).message || '未知错误'}`)
+        Message.error(`文件 ${fileInfo.name} 上传失败: ${(error as Error).message || '未知错误'}`)
+
+        return {
+          success: false,
+          fileInfo,
+          error: (error as Error).message || '上传失败',
+          index,
+        }
+      }
+    })
+
+    // 等待所有文件上传完成
+    const uploadResults = await Promise.all(uploadPromises)
+
+    // 2. 按原始文件顺序保存到数据库
+    // 先按索引排序，确保按添加顺序保存
+    const sortedResults = uploadResults
+      .filter(result => result.success && result.uploadResult)
+      .sort((a, b) => a.index - b.index)
+
+    // 串行保存数据库（按顺序）
+    for (let i = 0; i < sortedResults.length; i++) {
+      const result = sortedResults[i]
+      if (!result) {
+        continue
+      }
+      if (result.success && result.fileInfo && result.uploadResult) {
+        try {
+          await saveFileToDatabase(result.fileInfo, result.uploadResult)
+
+          // 显示进度信息
+          Message.info(`已保存 ${i + 1}/${sortedResults.length} 个文件到数据库`)
+        }
+        catch (error) {
+          // 数据库保存失败，但文件已上传成功
+          result.fileInfo.status = 'error'
+          result.fileInfo.error = (error as Error).message || '数据库保存失败'
+          Message.error(`文件 ${result.fileInfo.name} 保存数据库失败: ${(error as Error).message || '未知错误'}`)
+        }
       }
     }
 
-    if (successCount === totalCount) {
-      Message.success(`所有文件处理成功 (${successCount}/${totalCount})`)
+    // 3. 根据结果显示最终状态
+    // 计算实际成功的文件数（上传成功且数据库保存成功）
+    const finalSuccessFiles = fileList.value.filter(item => item.status === 'success')
+    const finalSuccessCount = finalSuccessFiles.length
+
+    if (finalSuccessCount === totalCount) {
+      Message.success(`所有文件处理成功 (${finalSuccessCount}/${totalCount})`)
       emit('success', fileList.value)
     }
-    else if (successCount > 0) {
-      Message.warning(`部分文件处理成功，成功 ${successCount}/${totalCount}`)
+    else if (finalSuccessCount > 0) {
+      Message.warning(`部分文件处理成功，成功 ${finalSuccessCount}/${totalCount}`)
       emit('success', fileList.value.filter(item => item.status === 'success'))
     }
     else {
@@ -263,7 +311,6 @@ async function startUpload() {
   }
   catch {
     Message.error('文件上传过程中发生错误')
-    // Upload process error: 可以根据需要添加错误日志记录
   }
   finally {
     // 上传结束，无论成功失败，都设置加载状态为false
@@ -429,6 +476,8 @@ defineExpose({
 </template>
 
 <style scoped>
+@import '@/style/tailwind.css';
+
 .import-database {
   @apply p-4;
 }

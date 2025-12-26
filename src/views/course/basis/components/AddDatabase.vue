@@ -12,6 +12,7 @@ const editRef = useTemplateRef('editRef')
 const importRef = useTemplateRef('importRef')
 const showModal = ref(false)
 const periodId = ref()
+const title = ref('关联资料')
 
 const crud = reactive<BasicCrud>({
   autoRequest: false,
@@ -103,6 +104,7 @@ const columns = reactive<BasicColumn[]>([
 
 function openModal(data) {
   periodId.value = data.id
+  title.value = data.title
   showModal.value = true
   crudRef.value?.requestData()
 }
@@ -128,7 +130,7 @@ defineExpose({
 </script>
 
 <template>
-  <a-modal v-model:visible="showModal" title="关联资料" fullscreen v-bind="$attrs">
+  <a-modal v-model:visible="showModal" :title="title" fullscreen v-bind="$attrs">
     <div class="ma-content-block justify-between p-4 lg:flex">
       <!-- CRUD 组件 -->
       <MaCrud ref="crudRef" :crud="crud" :columns="columns">
