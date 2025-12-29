@@ -1,10 +1,14 @@
 import { request } from '@/utils/request'
 
+/**
+ * 系统配置 API
+ */
+
 export default {
 
   /**
    * 获取配置列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<ConfigItem>>} 返回分页数据列表，包含配置数据项
    */
   getConfigList(params) {
     return request({
@@ -16,7 +20,7 @@ export default {
 
   /**
    * 清除缓存
-   * @returns
+   * @returns {Promise<ResOptions>} 返回清除缓存操作结果
    */
   clearCache(data = {}) {
     return request({
@@ -28,7 +32,7 @@ export default {
 
   /**
    * 删除配置
-   * @returns
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   delete(data) {
     return request({
@@ -40,7 +44,7 @@ export default {
 
   /**
    * 保存配置
-   * @returns
+   * @returns {Promise<ResOptions>} 返回保存操作结果
    */
   save(data = {}) {
     return request({
@@ -52,7 +56,9 @@ export default {
 
   /**
    * 更新配置
-   * @returns
+   * @param key - 配置键
+   * @param data - 配置数据
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(key = '', data = {}) {
     return request({
@@ -64,7 +70,8 @@ export default {
 
   /**
    * 按 keys 更新配置
-   * @returns
+   * @param data - 配置数据
+   * @returns {Promise<ResOptions>} 返回批量更新操作结果
    */
   updateByKeys(data) {
     return request({
@@ -76,7 +83,7 @@ export default {
 
   /**
    * 获取组列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<ConfigGroupItem>>} 返回分页数据列表，包含配置组数据项
    */
   getConfigGroupList(params = {}) {
     return request({
@@ -88,7 +95,7 @@ export default {
 
   /**
    * 保存配置组
-   * @returns
+   * @returns {Promise<ResOptions>} 返回保存操作结果
    */
   saveConfigGroup(data = {}) {
     return request({
@@ -100,7 +107,7 @@ export default {
 
   /**
    * 更新配置组
-   * @returns
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   updateConfigGroup(data = {}) {
     return request({
@@ -112,7 +119,7 @@ export default {
 
   /**
    * 删除配置组
-   * @returns
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deleteConfigGroup(data = {}) {
     return request({

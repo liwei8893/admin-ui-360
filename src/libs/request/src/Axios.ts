@@ -145,7 +145,7 @@ export class VAxios {
     const opt: RequestOptions = Object.assign({}, requestOptions, options)
 
     const { beforeRequestHook, requestCatchHook, transformRequestHook }
-            = transform || {}
+      = transform || {}
 
     if (beforeRequestHook && isFunction(beforeRequestHook))
       conf = beforeRequestHook(conf, opt)
@@ -221,9 +221,9 @@ export class VAxios {
         // @ts-expect-error
         const { ignoreCancelToken } = config.requestOptions
         const ignoreCancel
-                    = ignoreCancelToken !== undefined
-                      ? ignoreCancelToken
-                      : this.options.requestOptions?.ignoreCancelToken
+          = ignoreCancelToken !== undefined
+            ? ignoreCancelToken
+            : this.options.requestOptions?.ignoreCancelToken
 
         !ignoreCancel && axiosCanceler.addPending(config)
         if (requestInterceptors && isFunction(requestInterceptors))

@@ -1,14 +1,14 @@
 import { request } from '@/utils/request'
 
 /**
- * 应用分组 API JS
+ * 应用分组 API
  */
 
 export default {
 
   /**
    * 获取应用分组分页列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<AppGroupItem>>} 返回分页数据列表，包含应用分组数据项
    */
   getList(params = {}) {
     return request({
@@ -19,8 +19,8 @@ export default {
   },
 
   /**
-   * 获取接口分组分页列表，无分页，下拉用
-   * @returns
+   * 获取应用分组下拉列表
+   * @returns {Promise<ResOptions<AppGroupItem[]>>} 返回应用分组下拉列表
    */
   getSelectList(params = {}) {
     return request({
@@ -32,7 +32,7 @@ export default {
 
   /**
    * 从回收站获取应用分组数据列表
-   * @returns
+   * @returns {Promise<ResOptions<AppGroupItem[]>>} 返回回收站中的应用分组数据列表
    */
   getRecycleList(params = {}) {
     return request({
@@ -44,7 +44,7 @@ export default {
 
   /**
    * 添加应用分组
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的应用分组数据ID
    */
   save(data = {}) {
     return request({
@@ -56,7 +56,7 @@ export default {
 
   /**
    * 读取应用分组
-   * @returns
+   * @returns {Promise<ResOptions<AppGroupItem>>} 返回指定的应用分组数据
    */
   read(data = {}) {
     return request({
@@ -67,8 +67,8 @@ export default {
   },
 
   /**
-   * 将应用分组移到回收站
-   * @returns
+   * 删除应用分组
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({
@@ -80,7 +80,7 @@ export default {
 
   /**
    * 恢复应用分组数据
-   * @returns
+   * @returns {Promise<ResOptions>} 返回恢复操作结果
    */
   recoverys(data) {
     return request({
@@ -92,7 +92,7 @@ export default {
 
   /**
    * 真实删除应用分组
-   * @returns
+   * @returns {Promise<ResOptions>} 返回真实删除操作结果
    */
   realDeletes(data) {
     return request({
@@ -104,7 +104,7 @@ export default {
 
   /**
    * 更新应用分组数据
-   * @returns
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(id, data = {}) {
     return request({
@@ -115,8 +115,8 @@ export default {
   },
 
   /**
-   * 更改状态
-   * @returns
+   * 更改应用分组状态
+   * @returns {Promise<ResOptions>} 返回状态修改操作结果
    */
   changeStatus(data = {}) {
     return request({

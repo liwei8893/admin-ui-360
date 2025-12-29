@@ -1,12 +1,12 @@
 import { request } from '@/libs/request'
 
 /**
- * 试卷分类 API JS
+ * 试卷分类 API
  */
 
 /**
  * 获取试卷分类列表
- * @returns
+ * @returns {Promise<BasicFetchResult<ExamClassifyItem>>} 返回分页数据列表，包含试卷分类数据项
  */
 export function getList(params = {}) {
   return request.get({
@@ -17,7 +17,7 @@ export function getList(params = {}) {
 
 /**
  * 获取试卷分类选择树
- * @returns
+ * @returns {Promise<ResOptions<ExamClassifyItem[]>>} 返回试卷分类树形结构数据
  */
 export function tree() {
   return request.get({
@@ -27,7 +27,7 @@ export function tree() {
 
 /**
  * 添加试卷分类
- * @returns
+ * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的试卷分类数据ID
  */
 export function save(data = {}) {
   return request.post({
@@ -38,7 +38,7 @@ export function save(data = {}) {
 
 /**
  * 更新试卷分类数据
- * @returns
+ * @returns {Promise<ResOptions>} 返回更新操作结果
  */
 export function update(id, data = {}) {
   return request.put({
@@ -49,7 +49,7 @@ export function update(id, data = {}) {
 
 /**
  * 读取试卷分类
- * @returns
+ * @returns {Promise<ResOptions<ExamClassifyItem>>} 返回指定的试卷分类数据
  */
 export function read(data = {}) {
   return request.get({
@@ -59,8 +59,8 @@ export function read(data = {}) {
 }
 
 /**
- * 将试卷分类删除，有软删除则移动到回收站
- * @returns
+ * 删除试卷分类
+ * @returns {Promise<ResOptions>} 返回删除操作结果
  */
 export function deletes(data) {
   return request.delete({
@@ -71,7 +71,7 @@ export function deletes(data) {
 
 /**
  * 从回收站获取试卷分类数据列表
- * @returns
+ * @returns {Promise<ResOptions<ExamClassifyItem[]>>} 返回回收站中的试卷分类数据列表
  */
 export function getRecycleList(params = {}) {
   return request.get({
@@ -82,7 +82,7 @@ export function getRecycleList(params = {}) {
 
 /**
  * 恢复试卷分类数据
- * @returns
+ * @returns {Promise<ResOptions>} 返回恢复操作结果
  */
 export function recoverys(data) {
   return request.put({
@@ -93,7 +93,7 @@ export function recoverys(data) {
 
 /**
  * 真实删除试卷分类
- * @returns
+ * @returns {Promise<ResOptions>} 返回真实删除操作结果
  */
 export function realDeletes(data) {
   return request.delete({
@@ -101,9 +101,11 @@ export function realDeletes(data) {
     data,
   })
 }
+
 /**
  * 试卷分类导入
- * @returns
+ * @param data - 导入数据
+ * @returns {Promise<ResOptions>} 返回导入操作结果
  */
 export function importExcel(data = {}) {
   return request.post({
@@ -114,7 +116,7 @@ export function importExcel(data = {}) {
 
 /**
  * 试卷分类下载模板
- * @returns
+ * @returns {Promise<Blob>} 返回模板文件blob
  */
 export function downloadTemplate() {
   return request.post({
@@ -125,7 +127,8 @@ export function downloadTemplate() {
 
 /**
  * 试卷分类导出
- * @returns
+ * @param params - 导出参数
+ * @returns {Promise<Blob>} 返回导出的Excel文件blob
  */
 export function exportExcel(params = {}) {
   return request.post({
@@ -136,8 +139,9 @@ export function exportExcel(params = {}) {
 }
 
 /**
- * 更改试卷分类数据
- * @returns
+ * 更改试卷分类状态
+ * @param data - 状态数据
+ * @returns {Promise<ResOptions>} 返回状态修改操作结果
  */
 export function changeStatus(data = {}) {
   return request.put({
@@ -148,7 +152,8 @@ export function changeStatus(data = {}) {
 
 /**
  * 修改试卷分类数值数据，自增自减
- * @returns
+ * @param data - 操作数据
+ * @returns {Promise<ResOptions>} 返回数值操作结果
  */
 export function numberOperation(data = {}) {
   return request.put({

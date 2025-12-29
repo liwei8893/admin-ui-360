@@ -1,12 +1,12 @@
 import { request } from '@/libs/request'
 
 /**
- * 标签管理 API JS
+ * 标签管理 API
  */
 
 /**
  * 获取标签管理分页列表
- * @returns
+ * @returns {Promise<BasicFetchResult<TagItem>>} 返回分页数据列表，包含标签管理数据项
  */
 export function getList(params = {}) {
   return request.get({
@@ -17,7 +17,7 @@ export function getList(params = {}) {
 
 /**
  * 添加标签管理
- * @returns
+ * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的标签管理数据ID
  */
 export function save(data = {}) {
   return request.post({
@@ -28,7 +28,8 @@ export function save(data = {}) {
 
 /**
  * 更新标签管理数据
- * @returns
+ * @param {number} id 标签ID
+ * @returns {Promise<ResOptions>} 返回更新操作结果
  */
 export function update(id, data = {}) {
   return request.put({
@@ -39,7 +40,7 @@ export function update(id, data = {}) {
 
 /**
  * 读取标签管理
- * @returns
+ * @returns {Promise<ResOptions<TagItem>>} 返回指定的标签管理数据
  */
 export function read(data = {}) {
   return request.get({
@@ -49,8 +50,8 @@ export function read(data = {}) {
 }
 
 /**
- * 将标签管理删除，有软删除则移动到回收站
- * @returns
+ * 删除标签管理到回收站
+ * @returns {Promise<ResOptions>} 返回删除操作结果
  */
 export function deletes(data) {
   return request.delete({
@@ -61,7 +62,7 @@ export function deletes(data) {
 
 /**
  * 从回收站获取标签管理数据列表
- * @returns
+ * @returns {Promise<ResOptions<TagItem[]>>} 返回回收站中的标签管理数据列表
  */
 export function getRecycleList(params = {}) {
   return request.get({
@@ -72,7 +73,7 @@ export function getRecycleList(params = {}) {
 
 /**
  * 恢复标签管理数据
- * @returns
+ * @returns {Promise<ResOptions>} 返回恢复操作结果
  */
 export function recoverys(data) {
   return request.put({
@@ -83,7 +84,7 @@ export function recoverys(data) {
 
 /**
  * 真实删除标签管理
- * @returns
+ * @returns {Promise<ResOptions>} 返回真实删除操作结果
  */
 export function realDeletes(data) {
   return request.delete({
@@ -91,9 +92,10 @@ export function realDeletes(data) {
     data,
   })
 }
+
 /**
- * 更改标签管理数据
- * @returns
+ * 更改标签管理状态
+ * @returns {Promise<ResOptions>} 返回状态修改操作结果
  */
 export function changeStatus(data = {}) {
   return request.put({
@@ -104,7 +106,7 @@ export function changeStatus(data = {}) {
 
 /**
  * 标签管理导入
- * @returns
+ * @returns {Promise<ResOptions>} 返回导入操作结果
  */
 export function importExcel(data = {}) {
   return request.post({
@@ -115,7 +117,7 @@ export function importExcel(data = {}) {
 
 /**
  * 标签管理下载模板
- * @returns
+ * @returns {Promise<Blob>} 返回模板文件blob
  */
 export function downloadTemplate() {
   return request.post({
@@ -126,7 +128,7 @@ export function downloadTemplate() {
 
 /**
  * 标签管理导出
- * @returns
+ * @returns {Promise<Blob>} 返回导出文件blob
  */
 export function exportExcel(params = {}) {
   return request.post({

@@ -148,7 +148,7 @@ function treeMapEach(data: any, {
   conversion,
 }: { children?: string, conversion: AnyFunction<any> }) {
   const haveChildren
-      = Array.isArray(data[children]) && data[children].length > 0
+    = Array.isArray(data[children]) && data[children].length > 0
   const conversionData = conversion(data) || {}
   if (haveChildren) {
     return {

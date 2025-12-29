@@ -56,7 +56,6 @@ function findCurData(day: number) {
 }
 watchEffect(() => {
   if (curDate.value) {
-    console.log(curDate.value)
     send()
   }
 })

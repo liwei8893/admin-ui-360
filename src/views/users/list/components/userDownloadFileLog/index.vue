@@ -25,7 +25,7 @@ const crud = reactive<BasicCrud>({
     params.user_id = props.userInfo?.id
   },
   api: userDownloadFileLog.getList,
-  afterRequest: (data) => { data.forEach((item) => {}) },
+  afterRequest: (data) => { data.forEach(() => {}) },
   export: {
     show: true,
     url: 'users/userDownloadFileLog/export',

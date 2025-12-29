@@ -169,7 +169,6 @@ export function formatJson(jsonObj, callback?: AnyFunction<void>) {
   jsonArray = jsonString.split('\r\n')
   // 将转换完成的字符串根据PADDING值来组合成最终的形态
   jsonArray.forEach((item) => {
-    // console.log(item);
     let i = 0
     // 表示缩进的位数，以tab作为计数单位
     let indent = 0

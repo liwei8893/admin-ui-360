@@ -1,13 +1,14 @@
 import { request } from '@/utils/request'
 
 /**
- * 体验课管理 API JS
+ * 体验课管理 API
  */
 
 export default {
   /**
    * 获取体验课管理分页列表
-   * @returns
+   * @param {object} params 查询参数
+   * @returns {Promise<BasicFetchResult<CourseIndexItem>>} 返回分页数据列表，包含体验课管理数据项
    */
   getList(params = {}) {
     return request({
@@ -19,7 +20,8 @@ export default {
 
   /**
    * 添加体验课管理
-   * @returns
+   * @param {object} data 保存参数
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的体验课管理数据ID
    */
   save(data = {}) {
     return request({
@@ -31,7 +33,9 @@ export default {
 
   /**
    * 更新体验课管理数据
-   * @returns
+   * @param {number} id 体验课管理ID
+   * @param {object} data 更新参数
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(id, data = {}) {
     return request({
@@ -42,8 +46,9 @@ export default {
   },
 
   /**
-   * 读取体验课管理
-   * @returns
+   * 读取体验课管理详情
+   * @param {object} data 读取参数
+   * @returns {Promise<ResOptions<CourseIndexItem>>} 返回指定的体验课管理数据
    */
   read(data = {}) {
     return request({
@@ -54,8 +59,9 @@ export default {
   },
 
   /**
-   * 将体验课管理删除，有软删除则移动到回收站
-   * @returns
+   * 删除体验课管理
+   * @param {object} data 删除参数
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({

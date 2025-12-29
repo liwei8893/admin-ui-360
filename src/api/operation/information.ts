@@ -1,12 +1,12 @@
 import { request } from '@/libs/request'
 
 /**
- * 资讯列表 API JS
+ * 资讯列表 API
  */
 
 /**
  * 获取资讯列表分页列表
- * @returns
+ * @returns {Promise<BasicFetchResult<OperationInformationItem>>} 返回分页数据列表，包含资讯列表数据项
  */
 export function getList(params = {}) {
   return request.get({
@@ -17,7 +17,7 @@ export function getList(params = {}) {
 
 /**
  * 添加资讯列表
- * @returns
+ * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的资讯列表数据ID
  */
 export function save(data = {}) {
   return request.post({
@@ -28,7 +28,7 @@ export function save(data = {}) {
 
 /**
  * 更新资讯列表数据
- * @returns
+ * @returns {Promise<ResOptions>} 返回更新操作结果
  */
 export function update(id, data = {}) {
   return request.put({
@@ -39,7 +39,7 @@ export function update(id, data = {}) {
 
 /**
  * 读取资讯列表
- * @returns
+ * @returns {Promise<ResOptions<OperationInformationItem>>} 返回指定的资讯列表数据
  */
 export function read(data = {}) {
   return request.get({
@@ -49,8 +49,8 @@ export function read(data = {}) {
 }
 
 /**
- * 将资讯列表删除，有软删除则移动到回收站
- * @returns
+ * 删除资讯列表
+ * @returns {Promise<ResOptions>} 返回删除操作结果
  */
 export function deletes(data) {
   return request.delete({

@@ -1,7 +1,7 @@
 import { get } from 'lodash-es'
 
 export function handlerProps(allowType, item, tmpArr) {
-  let data = []
+  let data: any = []
   const tran = {}
   const colors = {}
   if (allowType.includes(item.formType)) {
@@ -17,11 +17,7 @@ export function handlerProps(allowType, item, tmpArr) {
   else {
     data = tmpArr
   }
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-expect-error
   data.tran = tran
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-expect-error
   data.colors = colors
   return data
 }

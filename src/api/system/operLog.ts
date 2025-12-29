@@ -1,10 +1,14 @@
 import { request } from '@/utils/request'
 
+/**
+ * 操作日志 API
+ */
+
 export default {
 
   /**
    * 获取操作日志分页列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<OperLogItem>>} 返回分页数据列表，包含操作日志数据项
    */
   getPageList(params = {}) {
     return request({
@@ -15,8 +19,8 @@ export default {
   },
 
   /**
-   * 删除
-   * @returns
+   * 删除操作日志
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({

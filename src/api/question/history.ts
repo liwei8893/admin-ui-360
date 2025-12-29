@@ -1,13 +1,13 @@
 import { request } from '@/utils/request'
 
 /**
- * 错题表 API JS
+ * 错题表 API
  */
 
 export default {
   /**
    * 获取错题表分页列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<HistoryItem>>} 返回分页数据列表，包含错题表数据项
    */
   getList(params = {}) {
     return request({
@@ -19,7 +19,7 @@ export default {
 
   /**
    * 读取错题表
-   * @returns
+   * @returns {Promise<ResOptions<HistoryItem>>} 返回指定的错题表数据
    */
   read(data = {}) {
     return request({
@@ -31,7 +31,8 @@ export default {
 
   /**
    * 错题表导出
-   * @returns
+   * @param params - 导出参数
+   * @returns {Promise<Blob>} 返回导出的Excel文件blob
    */
   exportExcel(params = {}) {
     return request({

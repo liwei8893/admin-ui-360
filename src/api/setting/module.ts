@@ -1,9 +1,13 @@
 import { request } from '@/utils/request'
 
+/**
+ * 模块管理 API
+ */
+
 export default {
   /**
    * 获取本地模块分页列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<ModuleItem>>} 返回分页数据列表，包含模块数据项
    */
   getPageList(params = {}) {
     return request({
@@ -15,7 +19,7 @@ export default {
 
   /**
    * 创建新模块
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的模块数据ID
    */
   save(data = {}) {
     return request({
@@ -27,7 +31,7 @@ export default {
 
   /**
    * 删除模块
-   * @returns
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({
@@ -39,7 +43,7 @@ export default {
 
   /**
    * 安装模块
-   * @returns
+   * @returns {Promise<ResOptions>} 返回安装操作结果
    */
   install(data) {
     return request({
@@ -51,7 +55,7 @@ export default {
 
   /**
    * 启停用模块
-   * @returns
+   * @returns {Promise<ResOptions>} 返回状态修改操作结果
    */
   modifyStatus(data = {}) {
     return request({

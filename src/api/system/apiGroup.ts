@@ -1,14 +1,14 @@
 import { request } from '@/utils/request'
 
 /**
- * 接口分组 API JS
+ * 接口分组 API
  */
 
 export default {
 
   /**
    * 获取接口分组分页列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<ApiGroupItem>>} 返回分页数据列表，包含接口分组数据项
    */
   getList(params = {}) {
     return request({
@@ -20,7 +20,7 @@ export default {
 
   /**
    * 获取接口分组分页列表，无分页，下拉用
-   * @returns
+   * @returns {Promise<ResOptions<ApiGroupItem[]>>} 返回接口分组下拉列表
    */
   getSelectList(params = {}) {
     return request({
@@ -32,7 +32,7 @@ export default {
 
   /**
    * 从回收站获取接口分组数据列表
-   * @returns
+   * @returns {Promise<ResOptions<ApiGroupItem[]>>} 返回回收站中的接口分组数据列表
    */
   getRecycleList(params = {}) {
     return request({
@@ -44,7 +44,7 @@ export default {
 
   /**
    * 添加接口分组
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的接口分组数据ID
    */
   save(data = {}) {
     return request({
@@ -56,7 +56,7 @@ export default {
 
   /**
    * 读取接口分组
-   * @returns
+   * @returns {Promise<ResOptions<ApiGroupItem>>} 返回指定的接口分组数据
    */
   read(data = {}) {
     return request({
@@ -67,8 +67,8 @@ export default {
   },
 
   /**
-   * 将接口分组移到回收站
-   * @returns
+   * 删除接口分组
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({
@@ -80,7 +80,7 @@ export default {
 
   /**
    * 恢复接口分组数据
-   * @returns
+   * @returns {Promise<ResOptions>} 返回恢复操作结果
    */
   recoverys(data) {
     return request({
@@ -92,7 +92,7 @@ export default {
 
   /**
    * 真实删除接口分组
-   * @returns
+   * @returns {Promise<ResOptions>} 返回真实删除操作结果
    */
   realDeletes(data) {
     return request({
@@ -104,7 +104,7 @@ export default {
 
   /**
    * 更新接口分组数据
-   * @returns
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(id, data = {}) {
     return request({

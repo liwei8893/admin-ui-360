@@ -1,4 +1,4 @@
-import CryptoJS from 'crypto-js'
+import { AES, Base64, ECB, MD5, Pkcs7, Utf8 } from 'crypto-es'
 import CityLinkageJson from '@/components/ma-cityLinkage/lib/city.json'
 import uploadConfig from '@/config/upload'
 
@@ -54,75 +54,6 @@ const local = {
   },
 }
 
-/**
- * SessionStorage
- */
-const session = {
-  set(table, settings) {
-    const _set = JSON.stringify(settings)
-    return sessionStorage.setItem(table, _set)
-  },
-  get(table) {
-    try {
-      const data = sessionStorage.getItem(table)
-      if (!data)
-        return undefined
-
-      return JSON.parse(data)
-    }
-    catch {
-      return undefined
-    }
-  },
-  remove(table) {
-    return sessionStorage.removeItem(table)
-  },
-  clear() {
-    return sessionStorage.clear()
-  },
-}
-
-/**
- * CookieStorage
- */
-const cookie = {
-  set(name, value, config = {}) {
-    const cfg = {
-      expires: null,
-      path: null,
-      domain: null,
-      secure: false,
-      httpOnly: false,
-      ...config,
-    }
-    let cookieStr = `${name}=${encodeURIComponent(value)}`
-    if (cfg.expires) {
-      const exp = new Date()
-      exp.setTime(exp.getTime() + Number.parseInt(cfg.expires) * 1000)
-      cookieStr += `;expires=${exp.toUTCString()}`
-    }
-    if (cfg.path)
-      cookieStr += `;path=${cfg.path}`
-
-    if (cfg.domain)
-      cookieStr += `;domain=${cfg.domain}`
-
-    document.cookie = cookieStr
-  },
-  get(name) {
-    const arr = document.cookie.match(new RegExp(`(^| )${name}=([^;]*)(;|$)`))
-    if (arr != null)
-      return decodeURIComponent(arr[2])
-    else
-      return null
-  },
-  remove(name) {
-    const exp = new Date()
-    exp.setTime(exp.getTime() - 1)
-    document.cookie = `${name}=;expires=${exp.toUTCString()}`
-  },
-}
-
 /* Fullscreen */
 function screen(element) {
   const el = document as any
@@ -159,16 +90,19 @@ function cityToCode(province, city = undefined, area = undefined, split = ' / ')
   try {
     const provinceData = CityLinkageJson.filter(item => province === item.code)[0]
     if (!city)
-      return provinceData.name
+      return provinceData?.name ?? ''
+
+    if (!provinceData)
+      return ''
 
     const cityData = provinceData.children.filter(item => city === item.code)[0]
 
     if (!area)
-      return [provinceData.name, cityData.name].join(split)
+      return [provinceData.name, cityData?.name].join(split)
 
-    const areaData = cityData.children.filter(item => area === item.code)[0]
+    const areaData = cityData?.children?.filter(item => area === item.code)[0]
 
-    return [provinceData.name, cityData.name, areaData.name].join(split)
+    return [provinceData.name, cityData?.name, areaData?.name].join(split)
   }
   catch {
     return ''
@@ -227,32 +161,32 @@ function groupSeparator(num) {
 }
 
 function md5(str) {
-  return CryptoJS.MD5(str).toString()
+  return MD5(str).toString()
 }
 
 const base64 = {
   encode(data) {
-    return CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(data))
+    return Base64.stringify(Utf8.parse(data))
   },
   decode(cipher) {
-    return CryptoJS.enc.Base64.parse(cipher).toString(CryptoJS.enc.Utf8)
+    return Base64.parse(cipher).toString(Utf8)
   },
 }
 
 const aes = {
   encode(data, secretKey) {
-    const result = CryptoJS.AES.encrypt(data, CryptoJS.enc.Utf8.parse(secretKey), {
-      mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.Pkcs7,
+    const result = AES.encrypt(data, Utf8.parse(secretKey), {
+      mode: ECB,
+      padding: Pkcs7,
     })
     return result.toString()
   },
   decode(cipher, secretKey) {
-    const result = CryptoJS.AES.decrypt(cipher, CryptoJS.enc.Utf8.parse(secretKey), {
-      mode: CryptoJS.mode.ECB,
-      padding: CryptoJS.pad.Pkcs7,
+    const result = AES.decrypt(cipher, Utf8.parse(secretKey), {
+      mode: ECB,
+      padding: Pkcs7,
     })
-    return CryptoJS.enc.Utf8.stringify(result)
+    return Utf8.stringify(result)
   },
 }
 
@@ -276,7 +210,7 @@ function formatSize(size) {
     size /= 1024
     index = i
   }
-  return Math.round(size) + units[index]
+  return Math.round(size) + (units[index] ?? '')
 }
 
 async function download(res: Response, downName = '') {
@@ -323,13 +257,13 @@ async function downloadByResponse(response: Response, defaultName = '下载文�
   if (contentDisposition) {
     // 匹配UTF-8编码的文件名（格式：filename*=UTF-8''文件名）
     const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i)
-    if (utf8Match) {
+    if (utf8Match && utf8Match[1]) {
       fileName = decodeURIComponent(utf8Match[1])
     }
     else {
       // 兼容普通格式（filename=文件名）
       const normalMatch = contentDisposition.match(/filename=([^;]+)/i)
-      if (normalMatch) {
+      if (normalMatch && normalMatch[1]) {
         fileName = normalMatch[1].replace(/^"|"$/g, '') // 去除可能的引号
       }
     }
@@ -413,8 +347,6 @@ function arrSum(arr) {
 
 export default {
   local,
-  session,
-  cookie,
   screen,
   objCopy,
   dateFormat,

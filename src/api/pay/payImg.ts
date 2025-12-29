@@ -1,12 +1,12 @@
 import { request } from '@/libs/request'
 
 /**
- * 图片配置 API JS
+ * 图片配置 API
  */
 
 /**
  * 获取图片配置分页列表
- * @returns
+ * @returns {Promise<BasicFetchResult<PayImgItem>>} 返回分页数据列表，包含图片配置数据项
  */
 export function getList(params = {}) {
   return request.get({
@@ -17,7 +17,7 @@ export function getList(params = {}) {
 
 /**
  * 添加图片配置
- * @returns
+ * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的图片配置数据ID
  */
 export function save(data = {}) {
   return request.post({
@@ -28,7 +28,7 @@ export function save(data = {}) {
 
 /**
  * 更新图片配置数据
- * @returns
+ * @returns {Promise<ResOptions>} 返回更新操作结果
  */
 export function update(id, data = {}) {
   return request.put({
@@ -39,7 +39,7 @@ export function update(id, data = {}) {
 
 /**
  * 读取图片配置
- * @returns
+ * @returns {Promise<ResOptions<PayImgItem>>} 返回指定的图片配置数据
  */
 export function read(data = {}) {
   return request.get({
@@ -49,8 +49,8 @@ export function read(data = {}) {
 }
 
 /**
- * 将图片配置删除，有软删除则移动到回收站
- * @returns
+ * 删除图片配置
+ * @returns {Promise<ResOptions>} 返回删除操作结果
  */
 export function deletes(data) {
   return request.delete({
@@ -61,7 +61,7 @@ export function deletes(data) {
 
 /**
  * 从回收站获取图片配置数据列表
- * @returns
+ * @returns {Promise<ResOptions<PayImgItem[]>>} 返回回收站中的图片配置数据列表
  */
 export function getRecycleList(params = {}) {
   return request.get({
@@ -72,7 +72,7 @@ export function getRecycleList(params = {}) {
 
 /**
  * 恢复图片配置数据
- * @returns
+ * @returns {Promise<ResOptions>} 返回恢复操作结果
  */
 export function recoverys(data) {
   return request.put({
@@ -83,7 +83,7 @@ export function recoverys(data) {
 
 /**
  * 真实删除图片配置
- * @returns
+ * @returns {Promise<ResOptions>} 返回真实删除操作结果
  */
 export function realDeletes(data) {
   return request.delete({

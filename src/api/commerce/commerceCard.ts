@@ -1,12 +1,12 @@
 import { request } from '@/libs/request'
 
 /**
- * 电商管理 API JS
+ * 电商卡券 API
  */
 
 /**
- * 获取电商管理分页列表
- * @returns
+ * 获取电商卡券分页列表
+ * @returns {Promise<BasicFetchResult<CommerceCardItem>>} 返回分页数据列表，包含电商卡券数据项
  */
 export function getList(params = {}) {
   return request.get({
@@ -16,8 +16,8 @@ export function getList(params = {}) {
 }
 
 /**
- * 添加电商管理
- * @returns
+ * 添加电商卡券
+ * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的电商卡券数据ID
  */
 export function save(data = {}) {
   return request.post({
@@ -25,6 +25,11 @@ export function save(data = {}) {
     data,
   })
 }
+
+/**
+ * 生成电商卡券
+ * @returns {Promise<ResOptions<{ card_id: number }[]>>} 返回生成的卡券ID列表
+ */
 export function generateCard(data = {}) {
   return request.post<{ card_id: number }[]>({
     url: 'commerce/card/generateCard',
@@ -33,8 +38,8 @@ export function generateCard(data = {}) {
 }
 
 /**
- * 更新电商管理数据
- * @returns
+ * 更新电商卡券数据
+ * @returns {Promise<ResOptions>} 返回更新操作结果
  */
 export function update(id, data = {}) {
   return request.put({
@@ -44,8 +49,8 @@ export function update(id, data = {}) {
 }
 
 /**
- * 读取电商管理
- * @returns
+ * 读取电商卡券
+ * @returns {Promise<ResOptions<CommerceCardItem>>} 返回指定的电商卡券数据
  */
 export function read(data = {}) {
   return request.get({
@@ -55,8 +60,8 @@ export function read(data = {}) {
 }
 
 /**
- * 从回收站获取电商管理数据列表
- * @returns
+ * 从回收站获取电商卡券数据列表
+ * @returns {Promise<ResOptions<CommerceCardItem[]>>} 返回回收站中的电商卡券数据列表
  */
 export function getRecycleList(params = {}) {
   return request.get({
@@ -66,8 +71,8 @@ export function getRecycleList(params = {}) {
 }
 
 /**
- * 恢复电商管理数据
- * @returns
+ * 恢复电商卡券数据
+ * @returns {Promise<ResOptions>} 返回恢复操作结果
  */
 export function recoverys(data) {
   return request.put({
@@ -77,8 +82,8 @@ export function recoverys(data) {
 }
 
 /**
- * 真实删除电商管理
- * @returns
+ * 真实删除电商卡券
+ * @returns {Promise<ResOptions>} 返回真实删除操作结果
  */
 export function realDeletes(data) {
   return request.delete({
@@ -86,9 +91,10 @@ export function realDeletes(data) {
     data,
   })
 }
+
 /**
- * 电商管理导入
- * @returns
+ * 导入电商卡券数据
+ * @returns {Promise<ResOptions>} 返回导入操作结果
  */
 export function importExcel(data = {}) {
   return request.post({
@@ -98,8 +104,8 @@ export function importExcel(data = {}) {
 }
 
 /**
- * 电商管理下载模板
- * @returns
+ * 下载电商卡券导入模板
+ * @returns {Promise<Blob>} 返回模板文件blob
  */
 export function downloadTemplate() {
   return request.post({
@@ -109,8 +115,8 @@ export function downloadTemplate() {
 }
 
 /**
- * 电商管理导出
- * @returns
+ * 导出电商卡券数据
+ * @returns {Promise<Blob>} 返回导出文件blob
  */
 export function exportExcel(params = {}) {
   return request.post({
@@ -121,8 +127,8 @@ export function exportExcel(params = {}) {
 }
 
 /**
- * 将电商管理删除，有软删除则移动到回收站
- * @returns
+ * 删除电商卡券
+ * @returns {Promise<ResOptions>} 返回删除操作结果
  */
 export function deletes(data) {
   return request.delete({

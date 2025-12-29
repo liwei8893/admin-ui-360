@@ -6,7 +6,8 @@ import { request } from '@/libs/request'
 
 /**
  * 获取电商卡使用记录分页列表
- * @returns
+ * @param {object} params - 查询参数
+ * @returns {Promise} 返回分页数据
  */
 export function getList(params = {}) {
   return request.get({
@@ -17,7 +18,8 @@ export function getList(params = {}) {
 
 /**
  * 读取电商卡使用记录
- * @returns
+ * @param {object} data - 查询参数
+ * @returns {Promise} 返回单条记录详情
  */
 export function read(data = {}) {
   return request.get({
@@ -28,7 +30,8 @@ export function read(data = {}) {
 
 /**
  * 电商卡使用记录导出
- * @returns
+ * @param {object} params - 导出参数
+ * @returns {Promise} 返回 Blob 数据
  */
 export function exportExcel(params = {}) {
   return request.post({

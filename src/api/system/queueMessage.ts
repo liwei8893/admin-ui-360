@@ -1,10 +1,14 @@
 import { request } from '@/utils/request'
 
+/**
+ * 队列消息 API
+ */
+
 export default {
 
   /**
    * 获取接收消息列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<QueueMessageItem>>} 返回分页数据列表，包含接收消息数据项
    */
   getReceiveList(params = {}) {
     return request({
@@ -16,7 +20,7 @@ export default {
 
   /**
    * 获取发送消息列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<QueueMessageItem>>} 返回分页数据列表，包含发送消息数据项
    */
   getSendList(params = {}) {
     return request({
@@ -28,7 +32,7 @@ export default {
 
   /**
    * 获取接收人列表
-   * @returns
+   * @returns {Promise<ResOptions>} 返回可接收消息的用户列表
    */
   getReceiveUser(params = {}) {
     return request({
@@ -40,7 +44,7 @@ export default {
 
   /**
    * 删除消息
-   * @returns
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data = {}) {
     return request({
@@ -52,7 +56,7 @@ export default {
 
   /**
    * 更新读取状态
-   * @returns
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   updateReadStatus(data = {}) {
     return request({
@@ -64,7 +68,7 @@ export default {
 
   /**
    * 发私信
-   * @returns
+   * @returns {Promise<ResOptions>} 返回发送结果
    */
   sendPrivateMessage(data = {}) {
     return request({

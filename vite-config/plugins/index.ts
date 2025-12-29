@@ -1,7 +1,7 @@
 import type { PluginOption } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
-import tailwindcss from '@tailwindcss/vite'
 import { createAutoImport } from './autoImport'
 import { createComponents } from './components'
 import { createCompression } from './compression'

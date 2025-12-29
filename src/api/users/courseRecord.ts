@@ -1,13 +1,14 @@
 import { request } from '@/utils/request'
 
 /**
- * 听课记录 API JS
+ * 用户听课记录 API
  */
 
 export default {
   /**
    * 获取听课记录分页列表
-   * @returns
+   * @param {object} params 查询参数
+   * @returns {Promise<ResOptions>} 返回听课记录分页列表
    */
   getList(params = {}) {
     return request({
@@ -18,8 +19,9 @@ export default {
   },
 
   /**
-   * 读取听课记录
-   * @returns
+   * 读取听课记录详情
+   * @param {object} data 读取参数
+   * @returns {Promise<ResOptions>} 返回听课记录详情
    */
   read(data = {}) {
     return request({
@@ -30,8 +32,9 @@ export default {
   },
 
   /**
-   * 听课记录导出
-   * @returns
+   * 导出听课记录
+   * @param {object} params 导出参数
+   * @returns {Promise<Response>} 返回导出文件
    */
   exportExcel(params = {}) {
     return request({

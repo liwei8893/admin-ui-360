@@ -1,13 +1,14 @@
 import { request } from '@/utils/request'
 
 /**
- * 课时详情表 API JS
+ * 课时详情表 API
  */
 
 export default {
   /**
    * 获取课时详情表分页列表
-   * @returns
+   * @param {object} params 查询参数
+   * @returns {Promise<BasicFetchResult<CourseBasisItem>>} 返回分页数据列表，包含课时详情数据项
    */
   getList(params = {}) {
     return request({
@@ -16,6 +17,12 @@ export default {
       params,
     })
   },
+
+  /**
+   * 获取课时详情表选择列表
+   * @param {object} params 查询参数
+   * @returns {Promise<ResOptions<CourseBasisItem[]>>} 返回课时详情选择列表
+   */
   getSelectList(params = {}) {
     return request({
       url: 'course/basis/list',
@@ -23,9 +30,11 @@ export default {
       params,
     })
   },
+
   /**
    * 添加课时详情表
-   * @returns
+   * @param {object} data 保存参数
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的课时详情数据ID
    */
   save(data = {}) {
     return request({
@@ -37,7 +46,9 @@ export default {
 
   /**
    * 更新课时详情表数据
-   * @returns
+   * @param {number} id 课时详情ID
+   * @param {object} data 更新参数
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(id, data = {}) {
     return request({
@@ -48,9 +59,9 @@ export default {
   },
 
   /**
-   * 批量更新
-   * @param data
-   * @returns {*}
+   * 批量更新课时详情表
+   * @param {object} data 批量更新参数
+   * @returns {Promise<ResOptions>} 返回批量更新操作结果
    */
   batchUpdate(data = {}) {
     return request({
@@ -61,8 +72,9 @@ export default {
   },
 
   /**
-   * 读取课时详情表
-   * @returns
+   * 读取课时详情表详情
+   * @param {object} data 读取参数
+   * @returns {Promise<ResOptions<CourseBasisItem>>} 返回指定的课时详情数据
    */
   read(data = {}) {
     return request({
@@ -73,8 +85,9 @@ export default {
   },
 
   /**
-   * 将课时详情表删除，有软删除则移动到回收站
-   * @returns
+   * 删除课时详情表
+   * @param {object} data 删除参数
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({
@@ -86,7 +99,8 @@ export default {
 
   /**
    * 从回收站获取课时详情表数据列表
-   * @returns
+   * @param {object} params 查询参数
+   * @returns {Promise<ResOptions<CourseBasisItem[]>>} 返回回收站中的课时详情数据列表
    */
   getRecycleList(params = {}) {
     return request({
@@ -98,7 +112,8 @@ export default {
 
   /**
    * 恢复课时详情表数据
-   * @returns
+   * @param {object} data 恢复参数
+   * @returns {Promise<ResOptions>} 返回恢复操作结果
    */
   recoverys(data) {
     return request({
@@ -109,8 +124,9 @@ export default {
   },
 
   /**
-   * 真实删除课时详情表
-   * @returns
+   * 真实删除课时详情表（永久删除）
+   * @param {object} data 删除参数
+   * @returns {Promise<ResOptions>} 返回真实删除操作结果
    */
   realDeletes(data) {
     return request({
@@ -121,8 +137,9 @@ export default {
   },
 
   /**
-   * 更改课时详情表数据
-   * @returns
+   * 更改课时详情表状态
+   * @param {object} data 状态更改参数
+   * @returns {Promise<ResOptions>} 返回状态更改操作结果
    */
   changeStatus(data = {}) {
     return request({
@@ -131,6 +148,12 @@ export default {
       data,
     })
   },
+
+  /**
+   * 更改课程状态
+   * @param {object} data 状态更改参数
+   * @returns {Promise<ResOptions>} 返回课程状态更改操作结果
+   */
   changeCourseStatus(data = {}) {
     return request({
       url: 'course/basis/changeCourseStatus',
@@ -140,8 +163,9 @@ export default {
   },
 
   /**
-   * 修改课时详情表数值数据，自增自减
-   * @returns
+   * 修改课时详情表数值数据
+   * @param {object} data 数值操作参数
+   * @returns {Promise<ResOptions>} 返回数值操作结果
    */
   numberOperation(data = {}) {
     return request({
@@ -152,8 +176,9 @@ export default {
   },
 
   /**
-   * 课时详情表导入
-   * @returns
+   * 导入课时详情表数据
+   * @param {object} data 导入数据
+   * @returns {Promise<ResOptions>} 返回导入操作结果
    */
   importExcel(data = {}) {
     return request({
@@ -164,8 +189,8 @@ export default {
   },
 
   /**
-   * 课时详情表下载模板
-   * @returns
+   * 下载课时详情表导入模板
+   * @returns {Promise<Blob>} 返回模板文件blob
    */
   downloadTemplate() {
     return request({
@@ -176,8 +201,9 @@ export default {
   },
 
   /**
-   * 课时详情表导出
-   * @returns
+   * 导出课时详情表数据
+   * @param {object} params 导出参数
+   * @returns {Promise<Blob>} 返回导出文件blob
    */
   exportExcel(params = {}) {
     return request({

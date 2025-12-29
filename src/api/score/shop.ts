@@ -1,14 +1,14 @@
 import { request } from '@/utils/request'
 
 /**
- * 积分管理 API JS
+ * 积分管理 API
  */
 
 export default {
 
   /**
    * 获取积分管理分页列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<ShopItem>>} 返回分页数据列表，包含积分管理数据项
    */
   getList(params = {}) {
     return request({
@@ -20,7 +20,7 @@ export default {
 
   /**
    * 添加积分管理
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的积分管理数据ID
    */
   save(data = {}) {
     return request({
@@ -32,7 +32,7 @@ export default {
 
   /**
    * 更新积分管理数据
-   * @returns
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(id, data = {}) {
     return request({
@@ -44,7 +44,7 @@ export default {
 
   /**
    * 读取积分管理
-   * @returns
+   * @returns {Promise<ResOptions<ShopItem>>} 返回指定的积分管理数据
    */
   read(data = {}) {
     return request({
@@ -55,8 +55,8 @@ export default {
   },
 
   /**
-   * 将积分管理删除，有软删除则移动到回收站
-   * @returns
+   * 删除积分管理
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({
@@ -68,7 +68,7 @@ export default {
 
   /**
    * 从回收站获取积分管理数据列表
-   * @returns
+   * @returns {Promise<ResOptions<ShopItem[]>>} 返回回收站中的积分管理数据列表
    */
   getRecycleList(params = {}) {
     return request({
@@ -80,7 +80,7 @@ export default {
 
   /**
    * 恢复积分管理数据
-   * @returns
+   * @returns {Promise<ResOptions>} 返回恢复操作结果
    */
   recoverys(data) {
     return request({
@@ -92,7 +92,7 @@ export default {
 
   /**
    * 真实删除积分管理
-   * @returns
+   * @returns {Promise<ResOptions>} 返回真实删除操作结果
    */
   realDeletes(data) {
     return request({

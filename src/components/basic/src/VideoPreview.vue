@@ -2,8 +2,6 @@
 import { BasicModal, useModalInner } from '@cps/modal'
 import { isMobile } from '@/utils'
 
-const emit = defineEmits(['success', 'register'])
-
 const videoSrc = ref()
 const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
   setModalProps({ width: isMobile ? '100%' : '80%' })

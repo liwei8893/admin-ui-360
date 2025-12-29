@@ -1,3 +1,8 @@
+/**
+ * API 统一导出入口
+ * 聚合所有模块的 API 导出，便于统一管理和使用
+ */
+
 import { operation } from '@/api/operation'
 import { pay } from '@/api/pay'
 import { play } from '@/api/play'

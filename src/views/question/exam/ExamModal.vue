@@ -85,7 +85,6 @@ async function handleOk() {
   if (err)
     return
 
-  console.log(form.value)
   if (isUpdate.value) {
     await useApi.question.exam.update(recordId.value, form.value)
     Message.success('更新成功!')

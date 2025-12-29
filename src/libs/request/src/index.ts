@@ -45,7 +45,7 @@ const transform: AxiosTransform = {
 
     // 这里逻辑可以根据项目进行修改
     const hasSuccess
-            = data && Reflect.has(data, 'code') && code === ResultEnum.SUCCESS && success
+      = data && Reflect.has(data, 'code') && code === ResultEnum.SUCCESS && success
     if (hasSuccess)
       return data
 
@@ -148,7 +148,7 @@ const transform: AxiosTransform = {
     if (token && (config as Recordable)?.requestOptions?.withToken !== false) {
       // jwt token
       (config as Recordable).headers.Authorization
-                = options.authenticationScheme
+        = options.authenticationScheme
           ? `${options.authenticationScheme} ${token}`
           : token
     }

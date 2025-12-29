@@ -1,9 +1,13 @@
 import { request } from '@/utils/request'
 
+/**
+ * 部门管理 API
+ */
+
 export default {
   /**
    * 获取部门树
-   * @returns
+   * @returns {Promise<ResOptions<DeptItem[]>>} 返回部门树形结构列表
    */
   getList(params = {}) {
     return request({
@@ -15,7 +19,7 @@ export default {
 
   /**
    * 获取部门领导列表
-   * @returns
+   * @returns {Promise<ResOptions>} 返回部门领导列表
    */
   getLeaderList(params = {}) {
     return request({
@@ -27,7 +31,7 @@ export default {
 
   /**
    * 新增部门领导
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果
    */
   addLeader(data = {}) {
     return request({
@@ -39,7 +43,7 @@ export default {
 
   /**
    * 删除部门领导
-   * @returns
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   delLeader(data = {}) {
     return request({
@@ -51,7 +55,7 @@ export default {
 
   /**
    * 从回收站获取部门树
-   * @returns
+   * @returns {Promise<ResOptions<DeptItem[]>>} 返回回收站中的部门树形结构列表
    */
   getRecycleList(params = {}) {
     return request({
@@ -63,7 +67,7 @@ export default {
 
   /**
    * 获取部门选择树
-   * @returns
+   * @returns {Promise<ResOptions<DeptItem[]>>} 返回部门选择树形结构
    */
   tree() {
     return request({
@@ -74,7 +78,7 @@ export default {
 
   /**
    * 添加部门
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的部门数据ID
    */
   save(params = {}) {
     return request({
@@ -85,8 +89,8 @@ export default {
   },
 
   /**
-   * 移到回收站
-   * @returns
+   * 删除部门到回收站
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({
@@ -97,8 +101,8 @@ export default {
   },
 
   /**
-   * 恢复数据
-   * @returns
+   * 恢复部门数据
+   * @returns {Promise<ResOptions>} 返回恢复操作结果
    */
   recoverys(data) {
     return request({
@@ -109,8 +113,8 @@ export default {
   },
 
   /**
-   * 真实删除
-   * @returns
+   * 真实删除部门
+   * @returns {Promise<ResOptions>} 返回真实删除操作结果
    */
   realDeletes(data) {
     return request({
@@ -121,8 +125,9 @@ export default {
   },
 
   /**
-   * 更新数据
-   * @returns
+   * 更新部门数据
+   * @param {number} id 部门ID
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(id, params = {}) {
     return request({
@@ -134,7 +139,7 @@ export default {
 
   /**
    * 数字运算操作
-   * @returns
+   * @returns {Promise<ResOptions>} 返回运算操作结果
    */
   numberOperation(data = {}) {
     return request({
@@ -146,7 +151,7 @@ export default {
 
   /**
    * 更改部门状态
-   * @returns
+   * @returns {Promise<ResOptions>} 返回状态修改操作结果
    */
   changeStatus(data = {}) {
     return request({

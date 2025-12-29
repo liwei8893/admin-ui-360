@@ -18,13 +18,15 @@ export interface UserRemarkModel {
     phone: string
   }
 }
+
 /**
- * 用户备注 API JS
+ * 用户备注 API
  */
 
 /**
  * 获取用户备注分页列表
- * @returns
+ * @param {object} params 查询参数
+ * @returns {Promise<BasicFetchResult<UserRemarkModel>>} 返回用户备注分页列表
  */
 export function getList(params = {}) {
   return request.get<BasicFetchResult<UserRemarkModel>>({
@@ -35,7 +37,8 @@ export function getList(params = {}) {
 
 /**
  * 添加用户备注
- * @returns
+ * @param {object} data 保存参数
+ * @returns {Promise<ResOptions>} 返回保存结果
  */
 export function save(data = {}) {
   return request.post({
@@ -46,7 +49,9 @@ export function save(data = {}) {
 
 /**
  * 更新用户备注数据
- * @returns
+ * @param {number} id 备注ID
+ * @param {object} data 更新参数
+ * @returns {Promise<ResOptions>} 返回更新结果
  */
 export function update(id, data = {}) {
   return request.put({
@@ -56,8 +61,9 @@ export function update(id, data = {}) {
 }
 
 /**
- * 读取用户备注
- * @returns
+ * 读取用户备注详情
+ * @param {object} data 读取参数
+ * @returns {Promise<ResOptions>} 返回用户备注详情
  */
 export function read(data = {}) {
   return request.get({
@@ -67,8 +73,9 @@ export function read(data = {}) {
 }
 
 /**
- * 将用户备注删除，有软删除则移动到回收站
- * @returns
+ * 删除用户备注（软删除）
+ * @param {object} data 删除参数
+ * @returns {Promise<ResOptions>} 返回删除结果
  */
 export function deletes(data) {
   return request.delete({
@@ -79,7 +86,8 @@ export function deletes(data) {
 
 /**
  * 从回收站获取用户备注数据列表
- * @returns
+ * @param {object} params 查询参数
+ * @returns {Promise<ResOptions>} 返回回收站备注列表
  */
 export function getRecycleList(params = {}) {
   return request.get({
@@ -90,7 +98,8 @@ export function getRecycleList(params = {}) {
 
 /**
  * 恢复用户备注数据
- * @returns
+ * @param {object} data 恢复参数
+ * @returns {Promise<ResOptions>} 返回恢复结果
  */
 export function recoverys(data) {
   return request.put({
@@ -100,8 +109,9 @@ export function recoverys(data) {
 }
 
 /**
- * 真实删除用户备注
- * @returns
+ * 真实删除用户备注（永久删除）
+ * @param {object} data 删除参数
+ * @returns {Promise<ResOptions>} 返回删除结果
  */
 export function realDeletes(data) {
   return request.delete({
@@ -109,9 +119,11 @@ export function realDeletes(data) {
     data,
   })
 }
+
 /**
  * 用户备注导出
- * @returns
+ * @param {object} params 导出参数
+ * @returns {Promise<Response>} 返回导出文件
  */
 export function exportExcel(params = {}) {
   return request.post({

@@ -1,20 +1,18 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
-import { useAppStore, useUserStore } from '@/store'
+import { useAppStore } from '@/store'
 
 import ChildrenMenu from './components/children-menu.vue'
 
 const props = defineProps({
   height: { type: String, default: '100%' },
 })
-const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 
 const appStore = useAppStore()
-const userStore = useUserStore()
 
 const menus = ref([])
 const actives = ref([])

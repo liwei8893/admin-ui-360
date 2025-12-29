@@ -1,9 +1,13 @@
 import { request } from '@/utils/request'
 
+/**
+ * 岗位管理 API
+ */
+
 export default {
   /**
    * 获取岗位分页列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<PostItem>>} 返回分页数据列表，包含岗位数据项
    */
   getPageList(params = {}) {
     return request({
@@ -15,7 +19,7 @@ export default {
 
   /**
    * 获取岗位列表
-   * @returns
+   * @returns {Promise<ResOptions<PostItem[]>>} 返回岗位列表
    */
   getList(params = {}) {
     return request({
@@ -27,7 +31,7 @@ export default {
 
   /**
    * 从回收站获取岗位
-   * @returns
+   * @returns {Promise<BasicFetchResult<PostItem>>} 返回分页数据列表，包含回收站中的岗位数据项
    */
   getRecyclePageList(params = {}) {
     return request({
@@ -39,7 +43,7 @@ export default {
 
   /**
    * 添加岗位
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的岗位ID
    */
   save(params = {}) {
     return request({
@@ -50,8 +54,8 @@ export default {
   },
 
   /**
-   * 移到回收站
-   * @returns
+   * 删除岗位到回收站
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({
@@ -62,8 +66,8 @@ export default {
   },
 
   /**
-   * 恢复数据
-   * @returns
+   * 恢复岗位数据
+   * @returns {Promise<ResOptions>} 返回恢复操作结果
    */
   recoverys(data) {
     return request({
@@ -74,8 +78,8 @@ export default {
   },
 
   /**
-   * 真实删除
-   * @returns
+   * 真实删除岗位
+   * @returns {Promise<ResOptions>} 返回真实删除操作结果
    */
   realDeletes(data) {
     return request({
@@ -86,8 +90,8 @@ export default {
   },
 
   /**
-   * 更新数据
-   * @returns
+   * 更新岗位数据
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(id, data = {}) {
     return request({
@@ -99,7 +103,7 @@ export default {
 
   /**
    * 数字运算操作
-   * @returns
+   * @returns {Promise<ResOptions>} 返回运算操作结果
    */
   numberOperation(data = {}) {
     return request({
@@ -111,7 +115,7 @@ export default {
 
   /**
    * 更改岗位状态
-   * @returns
+   * @returns {Promise<ResOptions>} 返回状态修改操作结果
    */
   changeStatus(data = {}) {
     return request({

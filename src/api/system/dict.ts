@@ -1,10 +1,14 @@
 import { request } from '@/utils/request'
 
+/**
+ * 字典管理 API
+ */
+
 export const dictType = {
 
   /**
    * 获取字典类型，无分页
-   * @returns
+   * @returns {Promise<ResOptions<DictTypeItem[]>>} 返回字典类型列表
    */
   getTypeList(params = {}) {
     return request({
@@ -16,7 +20,7 @@ export const dictType = {
 
   /**
    * 从回收站获取字典类型
-   * @returns
+   * @returns {Promise<ResOptions<DictTypeItem[]>>} 返回回收站中的字典类型列表
    */
   getRecycleTypeList(params = {}) {
     return request({
@@ -28,7 +32,7 @@ export const dictType = {
 
   /**
    * 添加字典类型
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的字典类型ID
    */
   save(params = {}) {
     return request({
@@ -39,8 +43,8 @@ export const dictType = {
   },
 
   /**
-   * 移到回收站
-   * @returns
+   * 删除字典类型到回收站
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletes(data) {
     return request({
@@ -51,8 +55,8 @@ export const dictType = {
   },
 
   /**
-   * 恢复数据
-   * @returns
+   * 恢复字典类型数据
+   * @returns {Promise<ResOptions>} 返回恢复操作结果
    */
   recoverys(data) {
     return request({
@@ -63,8 +67,8 @@ export const dictType = {
   },
 
   /**
-   * 真实删除
-   * @returns
+   * 真实删除字典类型
+   * @returns {Promise<ResOptions>} 返回真实删除操作结果
    */
   realDelete(data) {
     return request({
@@ -75,8 +79,9 @@ export const dictType = {
   },
 
   /**
-   * 更新数据
-   * @returns
+   * 更新字典类型数据
+   * @param {number} id 字典类型ID
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   update(id, params = {}) {
     return request({
@@ -88,7 +93,7 @@ export const dictType = {
 
   /**
    * 更改字典类型状态
-   * @returns
+   * @returns {Promise<ResOptions>} 返回状态修改操作结果
    */
   changeStatus(data = {}) {
     return request({
@@ -102,8 +107,8 @@ export const dictType = {
 export const dict = {
   /**
    * 快捷查询字典
-   * @param {*} params
-   * @returns
+   * @param {string} code - 字典编码
+   * @returns {Promise<ResOptions<DictItem[]>>} 返回指定编码的字典数据列表
    */
   getDict(code) {
     return request({
@@ -114,8 +119,8 @@ export const dict = {
 
   /**
    * 快捷查询多个字典
-   * @param {*} params
-   * @returns
+   * @param {string[]} codes - 字典编码数组
+   * @returns {Promise<ResOptions>} 返回多个字典数据
    */
   getDicts(codes) {
     return request({
@@ -126,7 +131,7 @@ export const dict = {
 
   /**
    * 获取字典数据分页列表
-   * @returns
+   * @returns {Promise<BasicFetchResult<DictItem>>} 返回分页数据列表，包含字典数据项
    */
   getPageList(params = {}) {
     return request({
@@ -138,7 +143,7 @@ export const dict = {
 
   /**
    * 从回收站获取字典数据
-   * @returns
+   * @returns {Promise<BasicFetchResult<DictItem>>} 返回分页数据列表，包含回收站中的字典数据项
    */
   getRecyclePageList(params = {}) {
     return request({
@@ -150,7 +155,7 @@ export const dict = {
 
   /**
    * 添加字典数据
-   * @returns
+   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的字典数据ID
    */
   saveDictData(data = {}) {
     return request({
@@ -161,8 +166,8 @@ export const dict = {
   },
 
   /**
-   * 移到回收站
-   * @returns
+   * 删除字典数据到回收站
+   * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deletesDictData(data) {
     return request({
@@ -173,8 +178,8 @@ export const dict = {
   },
 
   /**
-   * 恢复数据
-   * @returns
+   * 恢复字典数据
+   * @returns {Promise<ResOptions>} 返回恢复操作结果
    */
   recoverysDictData(data) {
     return request({
@@ -185,8 +190,8 @@ export const dict = {
   },
 
   /**
-   * 真实删除
-   * @returns
+   * 真实删除字典数据
+   * @returns {Promise<ResOptions>} 返回真实删除操作结果
    */
   realDeletesDictData(data) {
     return request({
@@ -197,8 +202,9 @@ export const dict = {
   },
 
   /**
-   * 更新数据
-   * @returns
+   * 更新字典数据
+   * @param {number} id 字典数据ID
+   * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   updateDictData(id, data = {}) {
     return request({
@@ -210,7 +216,7 @@ export const dict = {
 
   /**
    * 清空缓存
-   * @returns
+   * @returns {Promise<ResOptions>} 返回清空缓存操作结果
    */
   clearCache() {
     return request({
@@ -221,7 +227,7 @@ export const dict = {
 
   /**
    * 数字运算操作
-   * @returns
+   * @returns {Promise<ResOptions>} 返回运算操作结果
    */
   numberOperation(data = {}) {
     return request({
@@ -233,7 +239,7 @@ export const dict = {
 
   /**
    * 更改字典状态
-   * @returns
+   * @returns {Promise<ResOptions>} 返回状态修改操作结果
    */
   changeStatus(data = {}) {
     return request({

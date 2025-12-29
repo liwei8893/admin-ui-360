@@ -139,7 +139,6 @@ const initConfig = reactive<Partial<EditorOptions>>({
   height: props.height,
   images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
     const file = new File([blobInfo.blob()], blobInfo.filename(), { type: blobInfo.blob().type })
-    console.log(file)
 
     useQiniuUpload({
       file,

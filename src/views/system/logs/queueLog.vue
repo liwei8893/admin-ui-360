@@ -20,7 +20,7 @@ function openDetails(record) {
   currentRow.value = record
   if (record.queue_content.length > 0) {
     currentRow.value.queue_content
-        = !/\\\\/.test(record.queue_content)
+      = !/\\\\/.test(record.queue_content)
         ? formatJson(currentRow.value.queue_content)
         : currentRow.value.queue_content.replace(/,/g, ',\n')
   }

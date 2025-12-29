@@ -1,3 +1,8 @@
+/**
+ * 课程模块 API 导出
+ * 聚合课程相关子模块的导出
+ */
+
 import * as chapter from '@/api/course/chapter'
 import courseIndex from '@/api/course/courseIndex'
 import * as courseShop from '@/api/course/courseShop'
