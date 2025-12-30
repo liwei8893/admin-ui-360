@@ -1,129 +1,52 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request.ts'
 
-/**
- * 应用分组 API
- */
+export interface AppGroupItem {
+  id: number
+  name: string
+  sort: number
+  status: number
+  create_time: string
+  update_time: string
+}
 
 export default {
-
-  /**
-   * 获取应用分组分页列表
-   * @returns {Promise<BasicFetchResult<AppGroupItem>>} 返回分页数据列表，包含应用分组数据项
-   */
   getList(params = {}) {
-    return request({
-      url: 'system/appGroup/index',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<AppGroupItem>>>('system/appGroup/index', { params })
   },
 
-  /**
-   * 获取应用分组下拉列表
-   * @returns {Promise<ResOptions<AppGroupItem[]>>} 返回应用分组下拉列表
-   */
   getSelectList(params = {}) {
-    return request({
-      url: 'system/appGroup/list',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<AppGroupItem[]>>('system/appGroup/list', { params })
   },
 
-  /**
-   * 从回收站获取应用分组数据列表
-   * @returns {Promise<ResOptions<AppGroupItem[]>>} 返回回收站中的应用分组数据列表
-   */
   getRecycleList(params = {}) {
-    return request({
-      url: 'system/appGroup/recycle',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<AppGroupItem[]>>('system/appGroup/recycle', { params })
   },
 
-  /**
-   * 添加应用分组
-   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的应用分组数据ID
-   */
   save(data = {}) {
-    return request({
-      url: 'system/appGroup/save',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/appGroup/save', data)
   },
 
-  /**
-   * 读取应用分组
-   * @returns {Promise<ResOptions<AppGroupItem>>} 返回指定的应用分组数据
-   */
   read(data = {}) {
-    return request({
-      url: 'system/appGroup/read',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post<ResOptions<AppGroupItem>>('system/appGroup/read', data)
   },
 
-  /**
-   * 删除应用分组
-   * @returns {Promise<ResOptions>} 返回删除操作结果
-   */
   deletes(data) {
-    return request({
-      url: 'system/appGroup/delete',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('system/appGroup/delete', data)
   },
 
-  /**
-   * 恢复应用分组数据
-   * @returns {Promise<ResOptions>} 返回恢复操作结果
-   */
   recoverys(data) {
-    return request({
-      url: 'system/appGroup/recovery',
-      method: 'put',
-      data,
-    })
+    return useHttp.Put('system/appGroup/recovery', data)
   },
 
-  /**
-   * 真实删除应用分组
-   * @returns {Promise<ResOptions>} 返回真实删除操作结果
-   */
   realDeletes(data) {
-    return request({
-      url: 'system/appGroup/realDelete',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('system/appGroup/realDelete', data)
   },
 
-  /**
-   * 更新应用分组数据
-   * @returns {Promise<ResOptions>} 返回更新操作结果
-   */
   update(id, data = {}) {
-    return request({
-      url: `system/appGroup/update/${id}`,
-      method: 'put',
-      data,
-    })
+    return useHttp.Put(`system/appGroup/update/${id}`, data)
   },
 
-  /**
-   * 更改应用分组状态
-   * @returns {Promise<ResOptions>} 返回状态修改操作结果
-   */
   changeStatus(data = {}) {
-    return request({
-      url: 'system/appGroup/changeStatus',
-      method: 'put',
-      data,
-    })
+    return useHttp.Put('system/appGroup/changeStatus', data)
   },
-
 }

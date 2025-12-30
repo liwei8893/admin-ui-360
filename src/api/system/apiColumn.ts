@@ -1,116 +1,52 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request.ts'
 
-/**
- * 接口字段管理 API
- */
+export interface ApiColumnItem {
+  id: number
+  api_id: number
+  name: string
+  field_name: string
+  field_type: string
+  is_required: number
+  default_value: string
+  description: string
+  create_time: string
+  update_time: string
+}
 
 export default {
-
-  /**
-   * 获取接口字段管理分页列表
-   * @returns {Promise<BasicFetchResult<ApiColumnItem>>} 返回分页数据列表，包含接口字段管理数据项
-   */
   getList(params = {}) {
-    return request({
-      url: 'system/apiColumn/index',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<ApiColumnItem>>>('system/apiColumn/index', { params })
   },
 
-  /**
-   * 从回收站获取接口字段管理数据列表
-   * @returns {Promise<ResOptions<ApiColumnItem[]>>} 返回回收站中的接口字段管理数据列表
-   */
   getRecycleList(params = {}) {
-    return request({
-      url: 'system/apiColumn/recycle',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<ApiColumnItem[]>>('system/apiColumn/recycle', { params })
   },
 
-  /**
-   * 添加接口字段管理
-   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的接口字段管理数据ID
-   */
   save(data = {}) {
-    return request({
-      url: 'system/apiColumn/save',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/apiColumn/save', data)
   },
 
-  /**
-   * 读取接口字段管理
-   * @returns {Promise<ResOptions<ApiColumnItem>>} 返回指定的接口字段管理数据
-   */
   read(data = {}) {
-    return request({
-      url: 'system/apiColumn/read',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post<ResOptions<ApiColumnItem>>('system/apiColumn/read', data)
   },
 
-  /**
-   * 删除接口字段管理
-   * @returns {Promise<ResOptions>} 返回删除操作结果
-   */
   deletes(data) {
-    return request({
-      url: 'system/apiColumn/delete',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('system/apiColumn/delete', data)
   },
 
-  /**
-   * 恢复接口字段管理数据
-   * @returns {Promise<ResOptions>} 返回恢复操作结果
-   */
   recoverys(data) {
-    return request({
-      url: 'system/apiColumn/recovery',
-      method: 'put',
-      data,
-    })
+    return useHttp.Put('system/apiColumn/recovery', data)
   },
 
-  /**
-   * 真实删除接口字段管理
-   * @returns {Promise<ResOptions>} 返回真实删除操作结果
-   */
   realDeletes(data) {
-    return request({
-      url: 'system/apiColumn/realDelete',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('system/apiColumn/realDelete', data)
   },
 
-  /**
-   * 更新接口字段管理数据
-   * @returns {Promise<ResOptions>} 返回更新操作结果
-   */
   update(id, data = {}) {
-    return request({
-      url: `system/apiColumn/update/${id}`,
-      method: 'put',
-      data,
-    })
+    return useHttp.Put(`system/apiColumn/update/${id}`, data)
   },
 
-  /**
-   * 更改接口字段状态
-   * @returns {Promise<ResOptions>} 返回状态修改操作结果
-   */
   changeStatus(data = {}) {
-    return request({
-      url: 'system/apiColumn/changeStatus',
-      method: 'put',
-      data,
-    })
+    return useHttp.Put('system/apiColumn/changeStatus', data)
   },
 }

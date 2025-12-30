@@ -1,93 +1,43 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request'
 
-/**
- * 系统监控 API
- */
+interface OnlineUserItem {
+  id: number
+  token: string
+  user_id: number
+  username: string
+  ip: string
+  address: string
+  browser: string
+  os: string
+  login_time: string
+}
 
 export default {
-
-  /**
-   * 获取服务器信息
-   * @returns {Promise<ResOptions>} 返回服务器监控信息
-   */
   getServerInfo() {
-    return request({
-      url: 'system/server/monitor',
-      method: 'get',
-    })
+    return useHttp.Get('system/server/monitor')
   },
 
-  /**
-   * 获取在线用户列表
-   * @param {object} params - 分页参数
-   * @returns {Promise<BasicFetchResult<OnlineUserItem>>} 返回分页数据列表，包含在线用户数据项
-   */
   getOnlineUserPageList(params = {}) {
-    return request({
-      url: 'system/onlineUser/index',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<OnlineUserItem>>>('system/onlineUser/index', { params })
   },
 
-  /**
-   * 强退用户 （踢下线）
-   * @param {object} data - 强退用户数据
-   * @returns {Promise<ResOptions>} 返回强退操作结果
-   */
   kickUser(data = {}) {
-    return request({
-      url: 'system/onlineUser/kick',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/onlineUser/kick', data)
   },
 
-  /**
-   * 获取缓存信息
-   * @returns {Promise<ResOptions>} 返回缓存监控信息
-   */
   getCacheInfo() {
-    return request({
-      url: 'system/cache/monitor',
-      method: 'get',
-    })
+    return useHttp.Get('system/cache/monitor')
   },
 
-  /**
-   * 查看key内容
-   * @param {object} data - 缓存键数据
-   * @returns {Promise<ResOptions>} 返回缓存键对应的内容
-   */
   view(data) {
-    return request({
-      url: 'system/cache/view',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/cache/view', data)
   },
 
-  /**
-   * 删除一个缓存
-   * @param {object} data - 缓存键数据
-   * @returns {Promise<ResOptions>} 返回删除缓存操作结果
-   */
   deleteKey(data) {
-    return request({
-      url: 'system/cache/delete',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('system/cache/delete', data)
   },
 
-  /**
-   * 清空缓存
-   * @returns {Promise<ResOptions>} 返回清空缓存操作结果
-   */
   clear() {
-    return request({
-      url: 'system/cache/clear',
-      method: 'delete',
-    })
+    return useHttp.Delete('system/cache/clear')
   },
 }

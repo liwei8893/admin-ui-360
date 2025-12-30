@@ -1,176 +1,72 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request'
 
-/**
- * 用户管理 API
- */
+interface UserItem {
+  id: number
+  username: string
+  nickname: string
+  phone: string
+  avatar: string
+  email: string
+  dept_id: number
+  status: number
+  create_time: string
+  update_time: string
+}
 
 export default {
-  /**
-   * 获取用户分页列表
-   * @returns {Promise<BasicFetchResult<UserItem>>} 返回分页数据列表，包含用户数据项
-   */
   getPageList(params = {}) {
-    return request({
-      url: 'system/user/index',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<UserItem>>>('system/user/index', { params })
   },
 
-  /**
-   * 从回收站获取用户分页列表
-   * @returns {Promise<BasicFetchResult<UserItem>>} 返回分页数据列表，包含回收站中的用户数据项
-   */
   getRecyclePageList(params = {}) {
-    return request({
-      url: 'system/user/recycle',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<UserItem>>>('system/user/recycle', { params })
   },
 
-  /**
-   * 读取一个用户
-   * @param {number} id 用户ID
-   * @returns {Promise<ResOptions<UserItem>>} 返回指定的用户数据
-   */
-  read(id) {
-    return request({
-      url: `system/user/read/${id}`,
-      method: 'get',
-    })
+  read(id: number) {
+    return useHttp.Get<ResOptions<UserItem>>(`system/user/read/${id}`)
   },
 
-  /**
-   * 添加用户
-   * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的用户ID
-   */
   save(params = {}) {
-    return request({
-      url: 'system/user/save',
-      method: 'post',
-      data: params,
-    })
+    return useHttp.Post('system/user/save', params)
   },
 
-  /**
-   * 删除用户到回收站
-   * @returns {Promise<ResOptions>} 返回删除操作结果
-   */
-  deletes(data) {
-    return request({
-      url: 'system/user/delete',
-      method: 'delete',
-      data,
-    })
+  deletes(data: { ids: number[] }) {
+    return useHttp.Delete('system/user/delete', data)
   },
 
-  /**
-   * 恢复用户数据
-   * @returns {Promise<ResOptions>} 返回恢复操作结果
-   */
-  recoverys(data) {
-    return request({
-      url: 'system/user/recovery',
-      method: 'put',
-      data,
-    })
+  recoverys(data: { ids: number[] }) {
+    return useHttp.Put('system/user/recovery', data)
   },
 
-  /**
-   * 真实删除用户
-   * @returns {Promise<ResOptions>} 返回真实删除操作结果
-   */
-  realDeletes(data) {
-    return request({
-      url: 'system/user/realDelete',
-      method: 'delete',
-      data,
-    })
+  realDeletes(data: { ids: number[] }) {
+    return useHttp.Delete('system/user/realDelete', data)
   },
 
-  /**
-   * 更新用户数据
-   * @param {number} id 用户ID
-   * @returns {Promise<ResOptions>} 返回更新操作结果
-   */
-  update(id, data = {}) {
-    return request({
-      url: `system/user/update/${id}`,
-      method: 'put',
-      data,
-    })
+  update(id: number, data = {}) {
+    return useHttp.Put(`system/user/update/${id}`, data)
   },
 
-  /**
-   * 更改用户状态
-   * @returns {Promise<ResOptions>} 返回状态修改操作结果
-   */
   changeStatus(data = {}) {
-    return request({
-      url: 'system/user/changeStatus',
-      method: 'put',
-      data,
-    })
+    return useHttp.Put('system/user/changeStatus', data)
   },
 
-  /**
-   * 清除用户缓存
-   * @returns {Promise<ResOptions>} 返回清除缓存操作结果
-   */
   clearCache(params = {}) {
-    return request({
-      url: 'system/user/clearCache',
-      method: 'post',
-      data: params,
-    })
+    return useHttp.Post('system/user/clearCache', params)
   },
 
-  /**
-   * 设置用户首页
-   * @returns {Promise<ResOptions>} 返回设置操作结果
-   */
   setHomePage(data = {}) {
-    return request({
-      url: 'system/user/setHomePage',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/user/setHomePage', data)
   },
 
-  /**
-   * 初始化用户密码
-   * @returns {Promise<ResOptions>} 返回初始化密码操作结果
-   */
-  initUserPassword(data) {
-    return request({
-      url: 'system/user/initUserPassword',
-      method: 'put',
-      data,
-    })
+  initUserPassword(data: { ids: number[] }) {
+    return useHttp.Put('system/user/initUserPassword', data)
   },
 
-  /**
-   * 用户更新个人资料
-   * @returns {Promise<ResOptions>} 返回更新个人资料操作结果
-   */
   updateInfo(data = {}) {
-    return request({
-      url: 'system/user/updateInfo',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/user/updateInfo', data)
   },
 
-  /**
-   * 用户修改密码
-   * @returns {Promise<ResOptions>} 返回修改密码操作结果
-   */
   modifyPassword(data = {}) {
-    return request({
-      url: 'system/user/modifyPassword',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/user/modifyPassword', data)
   },
 }

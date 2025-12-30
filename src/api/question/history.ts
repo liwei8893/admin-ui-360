@@ -1,45 +1,22 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request.ts'
+import { useHttp } from '@/composables/useHttp'
 
-/**
- * 错题表 API
- */
+export interface HistoryItem {
+  id: number
+  user_id: number
+  question_id: number
+  is_correct: number
+  answer: string
+  create_time: string
+  update_time: string
+}
 
 export default {
-  /**
-   * 获取错题表分页列表
-   * @returns {Promise<BasicFetchResult<HistoryItem>>} 返回分页数据列表，包含错题表数据项
-   */
   getList(params = {}) {
-    return request({
-      url: 'question/history/index',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<HistoryItem>>>('question/history/index', { params })
   },
 
-  /**
-   * 读取错题表
-   * @returns {Promise<ResOptions<HistoryItem>>} 返回指定的错题表数据
-   */
   read(data = {}) {
-    return request({
-      url: 'question/history/read',
-      method: 'get',
-      data,
-    })
-  },
-
-  /**
-   * 错题表导出
-   * @param params - 导出参数
-   * @returns {Promise<Blob>} 返回导出的Excel文件blob
-   */
-  exportExcel(params = {}) {
-    return request({
-      url: 'question/history/export',
-      method: 'post',
-      responseType: 'blob',
-      params,
-    })
+    return useHttp.Get<ResOptions<HistoryItem>>('question/history/read', { params: data })
   },
 }

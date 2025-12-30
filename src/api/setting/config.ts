@@ -1,108 +1,58 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request.ts'
+import { useHttp } from '@/composables/useHttp'
 
-/**
- * 系统配置 API
- */
+export interface ConfigItem {
+  id: number
+  group_id: number
+  key: string
+  value: string
+  type: string
+  description: string
+  create_time: string
+  update_time: string
+}
+
+export interface ConfigGroupItem {
+  id: number
+  name: string
+  code: string
+  sort: number
+  create_time: string
+  update_time: string
+}
 
 export default {
 
-  /**
-   * 获取配置列表
-   * @returns {Promise<BasicFetchResult<ConfigItem>>} 返回分页数据列表，包含配置数据项
-   */
   getConfigList(params) {
-    return request({
-      url: 'setting/config/index',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<ConfigItem>>>('setting/config/index', { params })
   },
 
-  /**
-   * 清除缓存
-   * @returns {Promise<ResOptions>} 返回清除缓存操作结果
-   */
   clearCache(data = {}) {
-    return request({
-      url: 'setting/config/clearCache',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('setting/config/clearCache', data)
   },
 
-  /**
-   * 删除配置
-   * @returns {Promise<ResOptions>} 返回删除操作结果
-   */
   delete(data) {
-    return request({
-      url: 'setting/config/delete',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('setting/config/delete', data)
   },
 
-  /**
-   * 保存配置
-   * @returns {Promise<ResOptions>} 返回保存操作结果
-   */
   save(data = {}) {
-    return request({
-      url: 'setting/config/save',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('setting/config/save', data)
   },
 
-  /**
-   * 更新配置
-   * @param key - 配置键
-   * @param data - 配置数据
-   * @returns {Promise<ResOptions>} 返回更新操作结果
-   */
-  update(key = '', data = {}) {
-    return request({
-      url: 'setting/config/update',
-      method: 'post',
-      data,
-    })
+  update(_key = '', data = {}) {
+    return useHttp.Post('setting/config/update', data)
   },
 
-  /**
-   * 按 keys 更新配置
-   * @param data - 配置数据
-   * @returns {Promise<ResOptions>} 返回批量更新操作结果
-   */
   updateByKeys(data) {
-    return request({
-      url: 'setting/config/updateByKeys',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('setting/config/updateByKeys', data)
   },
 
-  /**
-   * 获取组列表
-   * @returns {Promise<BasicFetchResult<ConfigGroupItem>>} 返回分页数据列表，包含配置组数据项
-   */
   getConfigGroupList(params = {}) {
-    return request({
-      url: 'setting/configGroup/index',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<ConfigGroupItem>>>('setting/configGroup/index', { params })
   },
 
-  /**
-   * 保存配置组
-   * @returns {Promise<ResOptions>} 返回保存操作结果
-   */
   saveConfigGroup(data = {}) {
-    return request({
-      url: 'setting/configGroup/save',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('setting/configGroup/save', data)
   },
 
   /**
@@ -110,11 +60,7 @@ export default {
    * @returns {Promise<ResOptions>} 返回更新操作结果
    */
   updateConfigGroup(data = {}) {
-    return request({
-      url: 'setting/configGroup/update',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('setting/configGroup/update', data)
   },
 
   /**
@@ -122,10 +68,6 @@ export default {
    * @returns {Promise<ResOptions>} 返回删除操作结果
    */
   deleteConfigGroup(data = {}) {
-    return request({
-      url: 'setting/configGroup/delete',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('setting/configGroup/delete', data)
   },
 }

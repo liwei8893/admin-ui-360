@@ -35,7 +35,6 @@ export function update(id: number, data = {}) {
   return useHttp.Put(`crm/shopOrder/update/${id}`, data)
 }
 
-// 新增转换：原 request.get 改为 useHttp.Get
 export function read(params = {}) {
   return useHttp.Get<ShopOrderItem>('crm/shopOrder/read', { params })
 }

@@ -1,32 +1,23 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request.ts'
 
-/**
- * 接口日志 API
- */
+export interface ApiLogItem {
+  id: number
+  api_id: number
+  path: string
+  method: string
+  ip: string
+  location: string
+  status: number
+  spend_time: number
+  create_time: string
+}
 
 export default {
-
-  /**
-   * 获取接口日志分页列表
-   * @returns {Promise<BasicFetchResult<ApiLogItem>>} 返回分页数据列表，包含接口日志数据项
-   */
   getPageList(params = {}) {
-    return request({
-      url: 'system/logs/getApiLogPageList',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<ApiLogItem>>>('system/logs/getApiLogPageList', { params })
   },
 
-  /**
-   * 删除接口日志
-   * @returns {Promise<ResOptions>} 返回删除操作结果
-   */
   deletes(data) {
-    return request({
-      url: 'system/logs/deleteApiLog',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('system/logs/deleteApiLog', data)
   },
 }

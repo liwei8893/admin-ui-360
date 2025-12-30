@@ -1,32 +1,24 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request.ts'
 
-/**
- * 登录日志 API
- */
+export interface LoginLogItem {
+  id: number
+  user_id: number
+  username: string
+  ip: string
+  location: string
+  browser: string
+  os: string
+  status: number
+  message: string
+  create_time: string
+}
 
 export default {
-
-  /**
-   * 获取登录日志分页列表
-   * @returns {Promise<BasicFetchResult<LoginLogItem>>} 返回分页数据列表，包含登录日志数据项
-   */
   getPageList(params = {}) {
-    return request({
-      url: 'system/logs/getLoginLogPageList',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<LoginLogItem>>>('system/logs/getLoginLogPageList', { params })
   },
 
-  /**
-   * 删除登录日志
-   * @returns {Promise<ResOptions>} 返回删除操作结果
-   */
   deletes(data) {
-    return request({
-      url: 'system/logs/deleteLoginLog',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('system/logs/deleteLoginLog', data)
   },
 }

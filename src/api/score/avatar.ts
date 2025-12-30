@@ -1,18 +1,17 @@
-import { request } from '@/utils/request'
+import { useHttp } from '@/composables/useHttp'
+import type { BasicFetchResult } from '@/types/request.ts'
 
-/**
- * 头像积分 API
- */
+export interface AvatarItem {
+  id: number
+  user_id: number
+  avatar: string
+  points: number
+  create_time: string
+  update_time: string
+}
 
 export default {
-  /**
-   * 获取头像积分分页列表
-   * @returns {Promise<BasicFetchResult<AvatarItem>>} 返回分页数据列表，包含头像积分数据项
-   */
-  getList: (params = {}) =>
-    request({
-      url: 'score/avatar/index',
-      method: 'get',
-      params,
-    }),
+  getList(params = {}) {
+    return useHttp.Get<ResOptions<BasicFetchResult<AvatarItem>>>('score/avatar/index', { params })
+  },
 }

@@ -1,103 +1,47 @@
-import { request } from '@/libs/request'
+import type { BasicFetchResult } from '@/types/request'
 
-/**
- * 成语接龙 API
- */
+export interface PlayIdiomItem {
+  id: number
+  word: string
+  pinyin: string
+  explanation: string
+  example: string
+  create_time: string
+  update_time: string
+}
 
-/**
- * 获取成语接龙最大ID
- * @returns {Promise<ResOptions<{maxId: number}>>} 返回当前最大ID
- */
 export function getMaxId() {
-  return request.get({
-    url: 'play/idiom/getMaxId',
-  })
+  return useHttp.Get<ResOptions<{ maxId: number }>>('play/idiom/getMaxId')
 }
 
-/**
- * 获取成语接龙分页列表
- * @returns {Promise<BasicFetchResult<PlayIdiomItem>>} 返回分页数据列表，包含成语接龙数据项
- */
 export function getList(params = {}) {
-  return request.get({
-    url: 'play/idiom/index',
-    params,
-  })
+  return useHttp.Get<ResOptions<BasicFetchResult<PlayIdiomItem>>>('play/idiom/index', { params })
 }
 
-/**
- * 添加成语接龙
- * @returns {Promise<ResOptions>} 返回创建结果，包含新创建的成语接龙数据ID
- */
 export function save(data = {}) {
-  return request.post({
-    url: 'play/idiom/save',
-    data,
-  })
+  return useHttp.Post<ResOptions>('play/idiom/save', data)
 }
 
-/**
- * 更新成语接龙数据
- * @returns {Promise<ResOptions>} 返回更新操作结果
- */
-export function update(id, data = {}) {
-  return request.put({
-    url: `play/idiom/update/${id}`,
-    data,
-  })
+export function update(id: number, data = {}) {
+  return useHttp.Put<ResOptions>(`play/idiom/update/${id}`, data)
 }
 
-/**
- * 读取成语接龙
- * @returns {Promise<ResOptions<PlayIdiomItem>>} 返回指定的成语接龙数据
- */
 export function read(data = {}) {
-  return request.get({
-    url: 'play/idiom/read',
-    data,
-  })
+  return useHttp.Post<ResOptions<PlayIdiomItem>>('play/idiom/read', data)
 }
 
-/**
- * 删除成语接龙
- * @returns {Promise<ResOptions>} 返回删除操作结果
- */
-export function deletes(data) {
-  return request.delete({
-    url: 'play/idiom/delete',
-    data,
-  })
+export function deletes(data: { ids: number[] }) {
+  return useHttp.Delete<ResOptions>('play/idiom/delete', data)
 }
 
-/**
- * 从回收站获取成语接龙数据列表
- * @returns {Promise<ResOptions<PlayIdiomItem[]>>} 返回回收站中的成语接龙数据列表
- */
 export function getRecycleList(params = {}) {
-  return request.get({
-    url: 'play/idiom/recycle',
-    params,
-  })
+  return useHttp.Get<ResOptions<PlayIdiomItem[]>>('play/idiom/recycle', { params })
 }
 
-/**
- * 恢复成语接龙数据
- * @returns {Promise<ResOptions>} 返回恢复操作结果
- */
-export function recoverys(data) {
-  return request.put({
-    url: 'play/idiom/recovery',
-    data,
-  })
+export function recoverys(data: { ids: number[] }) {
+  return useHttp.Put<ResOptions>('play/idiom/recovery', data)
 }
 
-/**
- * 真实删除成语接龙
- * @returns {Promise<ResOptions>} 返回真实删除操作结果
- */
-export function realDeletes(data) {
-  return request.delete({
-    url: 'play/idiom/realDelete',
-    data,
-  })
+export function realDeletes(data: { ids: number[] }) {
+  return useHttp.Delete<ResOptions>('play/idiom/realDelete', data)
 }

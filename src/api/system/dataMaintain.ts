@@ -1,55 +1,29 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request.ts'
 
-/**
- * 数据维护 API
- */
+export interface DataMaintainItem {
+  id: number
+  table_name: string
+  table_comment: string
+  table_rows: number
+  data_length: number
+  index_length: number
+  create_time: string
+}
 
 export default {
-  /**
-   * 获取数据表分页列表
-   * @returns {Promise<BasicFetchResult<DataMaintainItem>>} 返回分页数据列表，包含数据表数据项
-   */
   getPageList(params = {}) {
-    return request({
-      url: 'system/dataMaintain/index',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<DataMaintainItem>>>('system/dataMaintain/index', { params })
   },
 
-  /**
-   * 获取表字段列表
-   * @returns {Promise<ResOptions>} 返回指定表的字段列表
-   */
   getDetailed(params = {}) {
-    return request({
-      url: 'system/dataMaintain/detailed',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get('system/dataMaintain/detailed', { params })
   },
 
-  /**
-   * 优化表
-   * @returns {Promise<ResOptions>} 返回优化操作结果
-   */
   optimize(data = {}) {
-    return request({
-      url: 'system/dataMaintain/optimize',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/dataMaintain/optimize', data)
   },
 
-  /**
-   * 清理表碎片
-   * @returns {Promise<ResOptions>} 返回清理操作结果
-   */
   fragment(data = {}) {
-    return request({
-      url: 'system/dataMaintain/fragment',
-      method: 'post',
-      data,
-    })
+    return useHttp.Post('system/dataMaintain/fragment', data)
   },
 }

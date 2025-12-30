@@ -1,32 +1,25 @@
-import { request } from '@/utils/request'
+import type { BasicFetchResult } from '@/types/request.ts'
 
-/**
- * 操作日志 API
- */
+export interface OperLogItem {
+  id: number
+  user_id: number
+  username: string
+  method: string
+  path: string
+  ip: string
+  location: string
+  status: number
+  spend_time: number
+  user_agent: string
+  create_time: string
+}
 
 export default {
-
-  /**
-   * 获取操作日志分页列表
-   * @returns {Promise<BasicFetchResult<OperLogItem>>} 返回分页数据列表，包含操作日志数据项
-   */
   getPageList(params = {}) {
-    return request({
-      url: 'system/logs/getOperLogPageList',
-      method: 'get',
-      params,
-    })
+    return useHttp.Get<ResOptions<BasicFetchResult<OperLogItem>>>('system/logs/getOperLogPageList', { params })
   },
 
-  /**
-   * 删除操作日志
-   * @returns {Promise<ResOptions>} 返回删除操作结果
-   */
   deletes(data) {
-    return request({
-      url: 'system/logs/deleteOperLog',
-      method: 'delete',
-      data,
-    })
+    return useHttp.Delete('system/logs/deleteOperLog', data)
   },
 }
