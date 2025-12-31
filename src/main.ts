@@ -2,7 +2,6 @@ import * as maIcons from '@/assets/ma-icons'
 import globalComponents from '@/components'
 import i18n from '@/i18n'
 
-import { initPackages } from '@/libs/init'
 import * as common from '@/utils/common'
 import tool from '@/utils/tool'
 import ArcoVue from '@arco-design/web-vue'
@@ -27,9 +26,8 @@ async function bootstrap() {
     const app = createApp(App)
 
     app.use(pinia)
-
-    // ! 需要注意调用时机
-    await initPackages()
+    const dictStore = useDictStore()
+    await dictStore.setAll()
 
     app.use(ArcoVue, {})
     app.use(ArcoVueIcon)
