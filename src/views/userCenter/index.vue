@@ -29,11 +29,11 @@ const requestParams = reactive({
 })
 
 onMounted(() => {
-  commonApi.getLoginLogList(Object.assign(requestParams, { orderBy: 'login_time', orderType: 'desc' })).then((res) => {
+  commonApi.getLoginLogList({ ...requestParams, orderBy: 'login_time', orderType: 'desc' }).then((res) => {
     loginLogList.value = res.data.items
   })
 
-  commonApi.getOperationLogList(Object.assign(requestParams, { orderBy: 'created_at', orderType: 'desc' })).then((res) => {
+  commonApi.getOperationLogList({ ...requestParams, orderBy: 'created_at', orderType: 'desc' }).then((res) => {
     operationLogList.value = res.data.items
   })
 })
@@ -70,7 +70,7 @@ export default { name: 'UserCenter' }
       </div>
     </div>
 
-    <a-layout-content class="block lg:flex lg:justify-between">
+    <a-layout-content class="block lg:!flex lg:justify-between">
       <div class="ma-content-block mt-3 w-full p-4 lg:w-6/12">
         <a-tabs type="rounded">
           <a-tab-pane key="info" title="个人资料">

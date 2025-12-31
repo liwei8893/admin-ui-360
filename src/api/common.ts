@@ -56,6 +56,7 @@ export default {
   },
 
   getLoginLogList(params: object = {}) {
+    console.log(params)
     return useHttp.Get<ResOptions>('system/common/getLoginLogList', { params })
   },
 
