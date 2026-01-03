@@ -23,7 +23,7 @@ export default {
   },
 
   save(data = {}) {
-    return useHttp.Post('system/apiColumn/save', data)
+    return useHttp.Post<ResOptions>('system/apiColumn/save', data)
   },
 
   read(data = {}) {
@@ -31,22 +31,22 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/apiColumn/delete', data)
+    return useHttp.Delete<ResOptions>('system/apiColumn/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/apiColumn/recovery', data)
+    return useHttp.Put<ResOptions>('system/apiColumn/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/apiColumn/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/apiColumn/realDelete', data)
   },
 
   update(id, data = {}) {
-    return useHttp.Put(`system/apiColumn/update/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/apiColumn/update/${id}`, data)
   },
 
   changeStatus(data = {}) {
-    return useHttp.Put('system/apiColumn/changeStatus', data)
+    return useHttp.Put<ResOptions>('system/apiColumn/changeStatus', data)
   },
 }

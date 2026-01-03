@@ -14,7 +14,7 @@ interface OnlineUserItem {
 
 export default {
   getServerInfo() {
-    return useHttp.Get('system/server/monitor')
+    return useHttp.Get<ResOptions>('system/server/monitor')
   },
 
   getOnlineUserPageList(params = {}) {
@@ -22,22 +22,22 @@ export default {
   },
 
   kickUser(data = {}) {
-    return useHttp.Post('system/onlineUser/kick', data)
+    return useHttp.Post<ResOptions>('system/onlineUser/kick', data)
   },
 
   getCacheInfo() {
-    return useHttp.Get('system/cache/monitor')
+    return useHttp.Get<ResOptions>('system/cache/monitor')
   },
 
   view(data) {
-    return useHttp.Post('system/cache/view', data)
+    return useHttp.Post<ResOptions>('system/cache/view', data)
   },
 
   deleteKey(data) {
-    return useHttp.Delete('system/cache/delete', data)
+    return useHttp.Delete<ResOptions>('system/cache/delete', data)
   },
 
   clear() {
-    return useHttp.Delete('system/cache/clear')
+    return useHttp.Delete<ResOptions>('system/cache/clear')
   },
 }

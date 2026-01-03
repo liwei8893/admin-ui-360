@@ -16,14 +16,14 @@ export default {
   },
 
   getDetailed(params = {}) {
-    return useHttp.Get('system/dataMaintain/detailed', { params })
+    return useHttp.Get<ResOptions<DataMaintainItem>>('system/dataMaintain/detailed', { params })
   },
 
   optimize(data = {}) {
-    return useHttp.Post('system/dataMaintain/optimize', data)
+    return useHttp.Post<ResOptions>('system/dataMaintain/optimize', data)
   },
 
   fragment(data = {}) {
-    return useHttp.Post('system/dataMaintain/fragment', data)
+    return useHttp.Post<ResOptions>('system/dataMaintain/fragment', data)
   },
 }

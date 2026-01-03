@@ -23,14 +23,14 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/attachment/delete', data)
+    return useHttp.Delete<ResOptions>('system/attachment/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/attachment/recovery', data)
+    return useHttp.Put<ResOptions>('system/attachment/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/attachment/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/attachment/realDelete', data)
   },
 }

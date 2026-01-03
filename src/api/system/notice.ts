@@ -20,26 +20,26 @@ export default {
   },
 
   save(params = {}) {
-    return useHttp.Post('system/notice/save', params)
+    return useHttp.Post<ResOptions>('system/notice/save', params)
   },
 
   read(params = {}) {
-    return useHttp.Post<ResOptions<NoticeItem>>('system/notice/read', params)
+    return useHttp.Post<ResOptions>('system/notice/read', params)
   },
 
   deletes(data) {
-    return useHttp.Delete('system/notice/delete', data)
+    return useHttp.Delete<ResOptions>('system/notice/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/notice/recovery', data)
+    return useHttp.Put<ResOptions>('system/notice/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/notice/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/notice/realDelete', data)
   },
 
   update(id, data = {}) {
-    return useHttp.Put(`system/notice/update/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/notice/update/${id}`, data)
   },
 }

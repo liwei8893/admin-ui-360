@@ -18,6 +18,6 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/logs/deleteApiLog', data)
+    return useHttp.Delete<ResOptions>('system/logs/deleteApiLog', data)
   },
 }

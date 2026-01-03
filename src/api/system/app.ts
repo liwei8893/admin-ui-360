@@ -22,7 +22,7 @@ export default {
   },
 
   save(data = {}) {
-    return useHttp.Post('system/app/save', data)
+    return useHttp.Post<ResOptions>('system/app/save', data)
   },
 
   read(params = {}) {
@@ -30,38 +30,38 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/app/delete', data)
+    return useHttp.Delete<ResOptions>('system/app/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/app/recovery', data)
+    return useHttp.Put<ResOptions>('system/app/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/app/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/app/realDelete', data)
   },
 
   update(id, data = {}) {
-    return useHttp.Put(`system/app/update/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/app/update/${id}`, data)
   },
 
   getAppId() {
-    return useHttp.Get('system/app/getAppId')
+    return useHttp.Get<ResOptions>('system/app/getAppId')
   },
 
   getAppSecret() {
-    return useHttp.Get('system/app/getAppSecret')
+    return useHttp.Get<ResOptions>('system/app/getAppSecret')
   },
 
   bind(id, data = {}) {
-    return useHttp.Put(`system/app/bind/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/app/bind/${id}`, data)
   },
 
   getBindApiList(params = {}) {
-    return useHttp.Get('system/app/getApiList', { params })
+    return useHttp.Get<ResOptions>('system/app/getApiList', { params })
   },
 
   changeStatus(data = {}) {
-    return useHttp.Put('system/app/changeStatus', data)
+    return useHttp.Put<ResOptions>('system/app/changeStatus', data)
   },
 }

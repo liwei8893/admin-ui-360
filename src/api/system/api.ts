@@ -18,7 +18,7 @@ export default {
   },
 
   getModuleList() {
-    return useHttp.Get('system/api/getModuleList')
+    return useHttp.Get<ResOptions>('system/api/getModuleList')
   },
 
   getRecycleList(params = {}) {
@@ -26,7 +26,7 @@ export default {
   },
 
   save(data = {}) {
-    return useHttp.Post('system/api/save', data)
+    return useHttp.Post<ResOptions>('system/api/save', data)
   },
 
   read(data = {}) {
@@ -34,22 +34,22 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/api/delete', data)
+    return useHttp.Delete<ResOptions>('system/api/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/api/recovery', data)
+    return useHttp.Put<ResOptions>('system/api/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/api/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/api/realDelete', data)
   },
 
   update(id, data = {}) {
-    return useHttp.Put(`system/api/update/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/api/update/${id}`, data)
   },
 
   changeStatus(data = {}) {
-    return useHttp.Put('system/api/changeStatus', data)
+    return useHttp.Put<ResOptions>('system/api/changeStatus', data)
   },
 }

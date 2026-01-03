@@ -31,27 +31,27 @@ export const dictType = {
   },
 
   save(params = {}) {
-    return useHttp.Post('system/dictType/save', params)
+    return useHttp.Post<ResOptions>('system/dictType/save', params)
   },
 
   deletes(data: { ids: number[] }) {
-    return useHttp.Delete('system/dictType/delete', data)
+    return useHttp.Delete<ResOptions>('system/dictType/delete', data)
   },
 
   recoverys(data: { ids: number[] }) {
-    return useHttp.Put('system/dictType/recovery', data)
+    return useHttp.Put<ResOptions>('system/dictType/recovery', data)
   },
 
   realDelete(data: { ids: number[] }) {
-    return useHttp.Delete('system/dictType/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/dictType/realDelete', data)
   },
 
   update(id: number, params = {}) {
-    return useHttp.Put(`system/dictType/update/${id}`, params)
+    return useHttp.Put<ResOptions>(`system/dictType/update/${id}`, params)
   },
 
   changeStatus(data = {}) {
-    return useHttp.Put('system/dictType/changeStatus', data)
+    return useHttp.Put<ResOptions>('system/dictType/changeStatus', data)
   },
 }
 
@@ -73,34 +73,34 @@ export const dict = {
   },
 
   saveDictData(data = {}) {
-    return useHttp.Post('system/dataDict/save', data)
+    return useHttp.Post<ResOptions>('system/dataDict/save', data)
   },
 
   deletesDictData(data: { ids: number[] }) {
-    return useHttp.Delete('system/dataDict/delete', data)
+    return useHttp.Delete<ResOptions>('system/dataDict/delete', data)
   },
 
   recoverysDictData(data: { ids: number[] }) {
-    return useHttp.Put('system/dataDict/recovery', data)
+    return useHttp.Put<ResOptions>('system/dataDict/recovery', data)
   },
 
   realDeletesDictData(data: { ids: number[] }) {
-    return useHttp.Delete('system/dataDict/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/dataDict/realDelete', data)
   },
 
   updateDictData(id: number, data = {}) {
-    return useHttp.Put(`system/dataDict/update/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/dataDict/update/${id}`, data)
   },
 
   clearCache() {
-    return useHttp.Post('system/dataDict/clearCache')
+    return useHttp.Post<ResOptions>('system/dataDict/clearCache')
   },
 
   numberOperation(data = {}) {
-    return useHttp.Put('system/dataDict/numberOperation', data)
+    return useHttp.Put<ResOptions>('system/dataDict/numberOperation', data)
   },
 
   changeStatus(data = {}) {
-    return useHttp.Put('system/dataDict/changeStatus', data)
+    return useHttp.Put<ResOptions>('system/dataDict/changeStatus', data)
   },
 }

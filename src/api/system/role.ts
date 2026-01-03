@@ -20,50 +20,50 @@ export default {
   },
 
   getMenuByRole(id) {
-    return useHttp.Get(`system/role/getMenuByRole/${id}`)
+    return useHttp.Get<ResOptions>(`system/role/getMenuByRole/${id}`)
   },
 
   getDeptByRole(id) {
-    return useHttp.Get(`system/role/getDeptByRole/${id}`)
+    return useHttp.Get<ResOptions>(`system/role/getDeptByRole/${id}`)
   },
 
   getRecyclePageList(params = {}) {
-    return useHttp.Get<ResOptions<BasicFetchResult<RoleItem>>>('system/role/recycle', { params })
+    return useHttp.Get<ResOptions<BasicFetchResult<RoleItem>>>(`system/role/recycle`, { params })
   },
 
   save(data = {}) {
-    return useHttp.Post('system/role/save', data)
+    return useHttp.Post<ResOptions>('system/role/save', data)
   },
 
   deletes(data) {
-    return useHttp.Delete('system/role/delete', data)
+    return useHttp.Delete<ResOptions>('system/role/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/role/recovery', data)
+    return useHttp.Put<ResOptions>('system/role/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/role/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/role/realDelete', data)
   },
 
   update(id, data = {}) {
-    return useHttp.Put(`system/role/update/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/role/update/${id}`, data)
   },
 
   updateMenuPermission(id, data) {
-    return useHttp.Put(`system/role/menuPermission/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/role/menuPermission/${id}`, data)
   },
 
   numberOperation(data = {}) {
-    return useHttp.Put('system/role/numberOperation', data)
+    return useHttp.Put<ResOptions>('system/role/numberOperation', data)
   },
 
   updateDataPermission(id, data) {
-    return useHttp.Put(`system/role/dataPermission/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/role/dataPermission/${id}`, data)
   },
 
   changeStatus(params = {}) {
-    return useHttp.Put('system/role/changeStatus', params)
+    return useHttp.Put<ResOptions>('system/role/changeStatus', params)
   },
 }

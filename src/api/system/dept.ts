@@ -16,15 +16,15 @@ export default {
   },
 
   getLeaderList(params = {}) {
-    return useHttp.Get('system/dept/getLeaderList', { params })
+    return useHttp.Get<ResOptions>('system/dept/getLeaderList', { params })
   },
 
   addLeader(data = {}) {
-    return useHttp.Post('system/dept/addLeader', data)
+    return useHttp.Post<ResOptions>('system/dept/addLeader', data)
   },
 
   delLeader(data = {}) {
-    return useHttp.Delete('system/dept/delLeader', data)
+    return useHttp.Delete<ResOptions>('system/dept/delLeader', data)
   },
 
   getRecycleList(params = {}) {
@@ -36,30 +36,30 @@ export default {
   },
 
   save(params = {}) {
-    return useHttp.Post('system/dept/save', params)
+    return useHttp.Post<ResOptions>('system/dept/save', params)
   },
 
   deletes(data) {
-    return useHttp.Delete('system/dept/delete', data)
+    return useHttp.Delete<ResOptions>('system/dept/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/dept/recovery', data)
+    return useHttp.Put<ResOptions>('system/dept/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/dept/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/dept/realDelete', data)
   },
 
   update(id, params = {}) {
-    return useHttp.Put(`system/dept/update/${id}`, params)
+    return useHttp.Put<ResOptions>(`system/dept/update/${id}`, params)
   },
 
   numberOperation(data = {}) {
-    return useHttp.Put('system/dept/numberOperation', data)
+    return useHttp.Put<ResOptions>('system/dept/numberOperation', data)
   },
 
   changeStatus(data = {}) {
-    return useHttp.Put('system/dept/changeStatus', data)
+    return useHttp.Put<ResOptions>('system/dept/changeStatus', data)
   },
 }

@@ -20,6 +20,6 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/logs/deleteOperLog', data)
+    return useHttp.Delete<ResOptions>('system/logs/deleteOperLog', data)
   },
 }

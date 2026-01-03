@@ -19,6 +19,6 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/logs/deleteLoginLog', data)
+    return useHttp.Delete<ResOptions>('system/logs/deleteLoginLog', data)
   },
 }

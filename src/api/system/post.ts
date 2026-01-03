@@ -24,30 +24,30 @@ export default {
   },
 
   save(params = {}) {
-    return useHttp.Post('system/post/save', params)
+    return useHttp.Post<ResOptions>('system/post/save', params)
   },
 
   deletes(data) {
-    return useHttp.Delete('system/post/delete', data)
+    return useHttp.Delete<ResOptions>('system/post/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/post/recovery', data)
+    return useHttp.Put<ResOptions>('system/post/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/post/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/post/realDelete', data)
   },
 
   update(id, data = {}) {
-    return useHttp.Put(`system/post/update/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/post/update/${id}`, data)
   },
 
   numberOperation(data = {}) {
-    return useHttp.Put('system/post/numberOperation', data)
+    return useHttp.Put<ResOptions>('system/post/numberOperation', data)
   },
 
   changeStatus(data = {}) {
-    return useHttp.Put('system/post/changeStatus', data)
+    return useHttp.Put<ResOptions>('system/post/changeStatus', data)
   },
 }

@@ -23,7 +23,7 @@ export default {
   },
 
   save(data = {}) {
-    return useHttp.Post('system/appGroup/save', data)
+    return useHttp.Post<ResOptions>('system/appGroup/save', data)
   },
 
   read(data = {}) {
@@ -31,22 +31,22 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/appGroup/delete', data)
+    return useHttp.Delete<ResOptions>('system/appGroup/delete', data)
   },
 
   recoverys(data) {
-    return useHttp.Put('system/appGroup/recovery', data)
+    return useHttp.Put<ResOptions>('system/appGroup/recovery', data)
   },
 
   realDeletes(data) {
-    return useHttp.Delete('system/appGroup/realDelete', data)
+    return useHttp.Delete<ResOptions>('system/appGroup/realDelete', data)
   },
 
   update(id, data = {}) {
-    return useHttp.Put(`system/appGroup/update/${id}`, data)
+    return useHttp.Put<ResOptions>(`system/appGroup/update/${id}`, data)
   },
 
   changeStatus(data = {}) {
-    return useHttp.Put('system/appGroup/changeStatus', data)
+    return useHttp.Put<ResOptions>('system/appGroup/changeStatus', data)
   },
 }

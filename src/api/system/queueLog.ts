@@ -16,6 +16,6 @@ export default {
   },
 
   deletes(data) {
-    return useHttp.Delete('system/logs/deleteQueueLog', data)
+    return useHttp.Delete<ResOptions>('system/logs/deleteQueueLog', data)
   },
 }

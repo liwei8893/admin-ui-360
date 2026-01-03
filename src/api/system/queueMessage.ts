@@ -20,18 +20,18 @@ export default {
   },
 
   getReceiveUser(params = {}) {
-    return useHttp.Get('system/queueMessage/getReceiveUser', { params })
+    return useHttp.Get<ResOptions>('system/queueMessage/getReceiveUser', { params })
   },
 
   deletes(data = {}) {
-    return useHttp.Delete('system/queueMessage/deletes', data)
+    return useHttp.Delete<ResOptions>('system/queueMessage/deletes', data)
   },
 
   updateReadStatus(data = {}) {
-    return useHttp.Put('system/queueMessage/updateReadStatus', data)
+    return useHttp.Put<ResOptions>('system/queueMessage/updateReadStatus', data)
   },
 
   sendPrivateMessage(data = {}) {
-    return useHttp.Post('system/queueMessage/sendPrivateMessage', data)
+    return useHttp.Post<ResOptions>('system/queueMessage/sendPrivateMessage', data)
   },
 }
