@@ -32,7 +32,7 @@ export default {
   },
 
   getUploadToken(params) {
-    return useHttp.Get<ResOptions>('system/getUploadToken', { params })
+    return useHttp.Get<ResOptions>('system/getUploadToken', { params, shareRequest: false })
   },
 
   saveUploadInfo(data: object) {
