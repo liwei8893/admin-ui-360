@@ -43,7 +43,7 @@ export default {
   },
 
   update(id: number, data = {}) {
-    return useHttp.Put<ResOptions>('system/user/update/${id}', data)
+    return useHttp.Put<ResOptions>(`system/user/update/${id}`, data)
   },
 
   changeStatus(data = {}) {
