@@ -73,52 +73,6 @@ function validateFile(file: File): string | null {
   return null
 }
 
-// 从FileList中提取文件夹信息
-function extractFoldersFromFiles(fileList: FileList): Map<string, FileInfo[]> {
-  const folderMap = new Map<string, FileInfo[]>()
-
-  for (let i = 0; i < fileList.length; i++) {
-    const file: File = fileList[i] as any
-
-    const error = validateFile(file)
-    if (error) {
-      Message.warning(error)
-      continue
-    }
-
-    // 提取文件路径信息，支持文件夹上传
-    const relativePath = (file as any).webkitRelativePath || file.name
-
-    // 分离文件夹路径和文件名
-    const lastSlashIndex = relativePath.lastIndexOf('/')
-    let folderName = ''
-    if (lastSlashIndex > 0) {
-      folderName = relativePath.substring(0, lastSlashIndex).split('/')[0] // 取第一级文件夹名
-    }
-    else {
-      folderName = '根目录' // 单个文件情况
-    }
-
-    if (!folderMap.has(folderName)) {
-      folderMap.set(folderName, [])
-    }
-
-    const fileInfo: FileInfo = {
-      id: generateId(),
-      file,
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      status: 'pending',
-      progress: 0,
-    }
-
-    folderMap.get(folderName)?.push(fileInfo)
-  }
-
-  return folderMap
-}
-
 // 处理文件选择
 function handleFileSelect(event: Event) {
   const target = event.target as HTMLInputElement
@@ -188,69 +142,85 @@ async function readDirectoryContents(dirEntry: FileSystemDirectoryEntry): Promis
   const files: File[] = []
   const reader = dirEntry.createReader()
 
-  const entries = await new Promise<FileSystemEntry[]>((resolve) => {
-    reader.readEntries((entries) => {
-      resolve(entries)
-    })
-  })
-
-  for (const entry of entries) {
-    if (entry.isFile) {
-      const file = await new Promise<File>((resolve) => {
-        (entry as FileSystemFileEntry).file((file) => {
-          resolve(file)
-        })
+  // 循环读取所有entries（某些文件系统限制每次最多返回100个条目）
+  let entries: FileSystemEntry[] = []
+  do {
+    entries = await new Promise<FileSystemEntry[]>((resolve) => {
+      reader.readEntries((subEntries) => {
+        resolve(subEntries)
       })
-      files.push(file)
+    })
+
+    for (const entry of entries) {
+      if (entry.isFile) {
+        const file = await new Promise<File>((resolve) => {
+          (entry as FileSystemFileEntry).file((file) => {
+            resolve(file)
+          })
+        })
+        files.push(file)
+      }
+      else if (entry.isDirectory) {
+        const subFiles = await readDirectoryContents(entry as FileSystemDirectoryEntry)
+        files.push(...subFiles)
+      }
     }
-    else if (entry.isDirectory) {
-      const subFiles = await readDirectoryContents(entry as FileSystemDirectoryEntry)
-      files.push(...subFiles)
-    }
-  }
+  } while (entries.length > 0)
 
   return files
 }
 
 // 处理文件夹拖拽
+
 async function handleFolderDrop(items: DataTransferItemList) {
   const folderMap = new Map<string, FileInfo[]>()
-
-  for (const item of items) {
-    const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null
-
-    if (entry) {
-      if (entry.isDirectory) {
-        const dirEntry = entry as FileSystemDirectoryEntry
-        const folderName = dirEntry.name
-
-        // 读取文件夹内的所有文件
-        const files = await readDirectoryContents(dirEntry)
-
-        if (!folderMap.has(folderName)) {
-          folderMap.set(folderName, [])
-        }
-
-        for (const file of files) {
-          const error = validateFile(file)
-          if (error) {
-            Message.warning(error)
-            continue
-          }
-
-          const fileInfo: FileInfo = {
-            id: generateId(),
-            file,
-            name: file.name,
-            size: file.size,
-            type: file.type,
-            status: 'pending',
-            progress: 0,
-          }
-
-          folderMap.get(folderName)?.push(fileInfo)
-        }
+  const processedFolders = new Set<string>()
+  // 将DataTransferItemList转换为数组，避免遍历时的问题
+  const itemArray = Array.from(items)
+  // 收集所有文件夹条目
+  const directoryEntries: FileSystemDirectoryEntry[] = []
+  for (const item of itemArray) {
+    if (item.kind === 'file') {
+      const entry = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null
+      if (entry && entry.isDirectory) {
+        directoryEntries.push(entry as FileSystemDirectoryEntry)
       }
+    }
+  }
+
+  // 处理每个文件夹
+  for (const dirEntry of directoryEntries) {
+    const folderName = dirEntry.name
+    // 跳过已处理的文件夹
+    if (processedFolders.has(folderName)) {
+      continue
+    }
+
+    processedFolders.add(folderName)
+    // 读取文件夹内的所有文件
+    const files = await readDirectoryContents(dirEntry)
+
+    if (!folderMap.has(folderName)) {
+      folderMap.set(folderName, [])
+    }
+    for (const file of files) {
+      const error = validateFile(file)
+
+      if (error) {
+        Message.warning(error)
+        continue
+      }
+
+      const fileInfo: FileInfo = {
+        id: generateId(),
+        file,
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        status: 'pending',
+        progress: 0,
+      }
+      folderMap.get(folderName)?.push(fileInfo)
     }
   }
 
@@ -260,11 +230,16 @@ async function handleFolderDrop(items: DataTransferItemList) {
 function handleDrop(e: DragEvent) {
   e.preventDefault()
   dragActive.value = false
-
   if (e.dataTransfer?.items) {
-    // 检查是否包含文件夹
+    // 检查是否包含文件（而不是文件夹）
     const items = Array.from(e.dataTransfer.items)
+    const hasFile = items.some(item => item.kind === 'file' && item.webkitGetAsEntry()?.isFile)
     const hasDirectory = items.some(item => item.kind === 'file' && item.webkitGetAsEntry()?.isDirectory)
+    // 如果包含文件但没有文件夹，拒绝处理
+    if (hasFile && !hasDirectory) {
+      Message.warning('请拖拽文件夹，不要直接拖拽文件')
+      return
+    }
 
     if (hasDirectory) {
       // 处理文件夹拖拽
@@ -285,26 +260,6 @@ function handleDrop(e: DragEvent) {
         // 按文件夹名称排序
         folderList.value.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
       })
-    }
-    else if (e.dataTransfer.files) {
-      // 处理普通文件拖拽
-      const folderMap = extractFoldersFromFiles(e.dataTransfer.files)
-
-      for (const [folderName, files] of folderMap) {
-        if (files.length > 0) {
-          const folderInfo: FolderInfo = {
-            id: generateId(),
-            name: folderName,
-            files,
-            status: 'pending',
-            progress: 0,
-          }
-          folderList.value.push(folderInfo)
-        }
-      }
-
-      // 按文件夹名称排序
-      folderList.value.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
     }
   }
 }
