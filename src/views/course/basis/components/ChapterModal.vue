@@ -361,7 +361,6 @@ export default { name: 'ChapterModal' }
       <template #operationCell="{ record }">
         <a-link
           v-if="record.parent_id === 0"
-          v-role="['superAdmin']"
           v-auth="['course:chapter:save']"
           @click="addAction(record)"
         >
@@ -369,6 +368,7 @@ export default { name: 'ChapterModal' }
         </a-link>
         <a-link
           v-if="record.parent_id === 0"
+          v-role="['superAdmin']"
           v-auth="['course:chapter:save']"
           @click="importFolderAction(record)"
         >
