@@ -49,8 +49,8 @@ export function update(id: any, data = {}): Promise<ResOptions> {
 /**
  * 读取课程大纲详情
  */
-export function read(data = {}) {
-  return useHttp.Get<ResOptions<Recordable>>('course/chapter/read', data)
+export function read(id: number) {
+  return useHttp.Get<ResOptions<Recordable>>(`course/chapter/read/${id}`)
 }
 
 /**

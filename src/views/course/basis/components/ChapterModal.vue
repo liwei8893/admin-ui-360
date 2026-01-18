@@ -7,6 +7,7 @@ import { useApi } from '@/api'
 import { useDictStore } from '@/store'
 import { formatToMinuteSecond } from '@/utils'
 import AddDatabase from '@/views/course/basis/components/AddDatabase.vue'
+import ImportFolder from '@/views/course/basis/components/ImportFolder.vue'
 
 const dictStore = useDictStore()
 const showModal = ref(false)
@@ -39,7 +40,7 @@ const crud = reactive<BasicCrud>({
   searchLabelWidth: '75px',
   pk: 'id',
   operationColumn: true,
-  operationWidth: 200,
+  operationWidth: 240,
   autoRequest: false,
   api: course.chapter.getList,
   beforeAdd: (form) => {
@@ -315,11 +316,20 @@ function handleClose() {
 }
 
 const addDatabaseRef = useTemplateRef('addDatabaseRef')
+const importFolderRef = useTemplateRef('importFolderRef')
+
 function databaseAction({ course_period }) {
   if (!course_period?.id) {
     return
   }
   addDatabaseRef.value?.openModal(course_period)
+}
+
+function importFolderAction(record) {
+  if (!courseBasisId.value) {
+    return
+  }
+  importFolderRef.value?.openModal(courseBasisId.value, record.id)
 }
 
 function handleDatabaseSuccess() {
@@ -357,6 +367,13 @@ export default { name: 'ChapterModal' }
           <icon-plus /> 新增
         </a-link>
         <a-link
+          v-if="record.parent_id === 0"
+          v-auth="['course:chapter:save']"
+          @click="importFolderAction(record)"
+        >
+          <icon-download /> 导入
+        </a-link>
+        <a-link
           v-auth="['course:chapter:update']"
           type="primary"
           @click="editAction(record)"
@@ -387,6 +404,7 @@ export default { name: 'ChapterModal' }
     </MaCrud>
     <VideoPreview @register="registerVideoPreviewModal" />
     <AddDatabase ref="addDatabaseRef" @success="handleDatabaseSuccess" />
+    <ImportFolder ref="importFolderRef" @success="handleDatabaseSuccess" />
   </a-modal>
 </template>
 
