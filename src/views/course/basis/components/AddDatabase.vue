@@ -5,6 +5,7 @@ import { useApi } from '@/api'
 import EditDatabase from '@/views/course/basis/components/EditDatabase.vue'
 import ImportDatabase from '@/views/course/basis/components/ImportDatabase.vue'
 
+const emit = defineEmits(['success'])
 const { coursePeriodsFile } = useApi.course
 const crudRef = ref<InstanceType<typeof MaCrud>>()
 
@@ -118,6 +119,7 @@ function handleEdit(record: Recordable) {
 
 function handleRefresh() {
   crudRef.value?.refresh()
+  emit('success')
 }
 
 function handleImport() {

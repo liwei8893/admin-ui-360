@@ -80,7 +80,7 @@ const columns = reactive<BasicColumn[]>([
     title: '章节名称',
     dataIndex: 'title',
     formType: 'input',
-    width: 220,
+    width: 420,
     search: true,
     rules: { required: true },
   },
@@ -232,7 +232,7 @@ const columns = reactive<BasicColumn[]>([
     title: '点击量',
     dataIndex: 'hits',
     formType: 'input-number',
-    width: 180,
+    width: 120,
     customRender: ({ record }) => {
       return record?.course_period?.hits ?? 0
     },
@@ -246,7 +246,7 @@ const columns = reactive<BasicColumn[]>([
     title: '文件数',
     dataIndex: 'files_count',
     formType: 'input-number',
-    width: 180,
+    width: 120,
     customRender: ({ record }) => {
       return record?.course_period?.files_count ?? 0
     },
@@ -322,6 +322,10 @@ function databaseAction({ course_period }) {
   addDatabaseRef.value?.openModal(course_period)
 }
 
+function handleDatabaseSuccess() {
+  crudRef.value?.refresh()
+}
+
 defineExpose({ openModal })
 </script>
 
@@ -382,7 +386,7 @@ export default { name: 'ChapterModal' }
       </template>
     </MaCrud>
     <VideoPreview @register="registerVideoPreviewModal" />
-    <AddDatabase ref="addDatabaseRef" />
+    <AddDatabase ref="addDatabaseRef" @success="handleDatabaseSuccess" />
   </a-modal>
 </template>
 
