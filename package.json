@@ -9,7 +9,8 @@
     "build-docker": "vite build --mode docker",
     "preview": "vite preview",
     "check-type": "vue-tsc --noEmit",
-    "lint": "eslint . --fix"
+    "lint": "eslint . --fix",
+    "test": "vitest"
   },
   "dependencies": {
     "@arco-design/color": "^0.4.0",
