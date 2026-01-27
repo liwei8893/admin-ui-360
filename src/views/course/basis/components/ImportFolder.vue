@@ -27,6 +27,8 @@ interface FolderInfo {
   error?: string
 }
 
+type FileWithPath = File & { webkitRelativePath?: string }
+
 const emit = defineEmits(['success'])
 
 const dictStore = useDictStore()
@@ -36,6 +38,7 @@ const folderList = ref<FolderInfo[]>([])
 const dragActive = ref(false)
 const uploadInput = ref<HTMLInputElement>()
 const loading = ref(false)
+const totalFileCount = computed(() => folderList.value.reduce((sum, folder) => sum + folder.files.length, 0))
 
 // 支持的文件类型
 const acceptTypes = '.xlsx,.xls,.csv,.txt,.doc,.docx,.pdf,.zip,.rar,.mp3,.jpg,.jpeg,.png,.gif'
@@ -73,12 +76,66 @@ function validateFile(file: File): string | null {
   return null
 }
 
+function extractFoldersFromFiles<T>(
+  files: ArrayLike<FileWithPath>,
+  buildFileInfo: (file: File) => T | null,
+): Map<string, T[]> {
+  const folderMap = new Map<string, T[]>()
+  const fileArray = Array.from(files ?? [])
+  const hasAnyRelativePath = fileArray.some(file => (file.webkitRelativePath || '').trim())
+
+  if (!hasAnyRelativePath)
+    return folderMap
+
+  for (const file of fileArray) {
+    const relativePath = file.webkitRelativePath || ''
+    const folderName = relativePath.split('/')[0]?.trim()
+    if (!folderName)
+      continue
+
+    const fileInfo = buildFileInfo(file)
+    if (!fileInfo)
+      continue
+
+    if (!folderMap.has(folderName)) {
+      folderMap.set(folderName, [])
+    }
+
+    folderMap.get(folderName)?.push(fileInfo)
+  }
+
+  return folderMap
+}
+
 // 处理文件选择
 function handleFileSelect(event: Event) {
   const target = event.target as HTMLInputElement
   if (target.files) {
     // 使用FileList处理函数
-    const folderMap = extractFoldersFromFiles(target.files)
+    const folderMap = extractFoldersFromFiles<FileInfo>(target.files, (file): FileInfo | null => {
+      const error = validateFile(file)
+
+      if (error) {
+        Message.warning(error)
+        return null
+      }
+
+      return {
+        id: generateId(),
+        file,
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        status: 'pending',
+        progress: 0,
+      }
+    })
+
+    if (folderMap.size === 0) {
+      Message.warning('请选择文件夹，不要直接选择文件')
+      target.value = ''
+      return
+    }
 
     // 为每个文件夹创建条目
     for (const [folderName, files] of folderMap) {
@@ -535,7 +592,7 @@ defineExpose({
       <div v-if="folderList.length > 0" class="folder-list">
         <div class="list-header">
           <h3 class="list-title">
-            文件夹列表 ({{ folderList.length }})
+            文件夹列表 ({{ folderList.length }}) | 文件数 ({{ totalFileCount }})
           </h3>
           <a-button size="mini" type="text" :disabled="loading" @click="clearAllFolders">
             清空全部
