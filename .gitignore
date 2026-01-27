@@ -6,3 +6,4 @@ dist-ssr
 .idea
 .github
 package-lock.json
+.worktrees
