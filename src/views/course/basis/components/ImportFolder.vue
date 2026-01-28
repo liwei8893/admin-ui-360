@@ -40,40 +40,9 @@ const uploadInput = ref<HTMLInputElement>()
 const loading = ref(false)
 const totalFileCount = computed(() => folderList.value.reduce((sum, folder) => sum + folder.files.length, 0))
 
-// 支持的文件类型
-const acceptTypes = '.xlsx,.xls,.csv,.txt,.doc,.docx,.pdf,.zip,.rar,.mp3,.jpg,.jpeg,.png,.gif'
-const maxFileSize = 200 * 1024 * 1024 // 200MB
-
 // 生成文件或文件夹唯一ID
 function generateId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
-}
-
-// 格式化文件大小
-function formatFileSize(bytes: number): string {
-  if (bytes === 0)
-    return '0 Bytes'
-  const k = 1024
-  const sizes = ['Bytes', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`
-}
-
-// 验证文件
-function validateFile(file: File): string | null {
-  if (file.size > maxFileSize) {
-    return `文件 ${file.name} 大小超过限制 (${formatFileSize(maxFileSize)})`
-  }
-
-  const fileName = file.name.toLowerCase()
-  const validTypes = acceptTypes.split(',')
-  const isValidType = validTypes.some(type => fileName.endsWith(type.replace('.', '')))
-
-  if (!isValidType) {
-    return `文件 ${file.name} 格式不支持`
-  }
-
-  return null
 }
 
 function extractFoldersFromFiles<T>(
@@ -113,13 +82,6 @@ function handleFileSelect(event: Event) {
   if (target.files) {
     // 使用FileList处理函数
     const folderMap = extractFoldersFromFiles<FileInfo>(target.files, (file): FileInfo | null => {
-      const error = validateFile(file)
-
-      if (error) {
-        Message.warning(error)
-        return null
-      }
-
       return {
         id: generateId(),
         file,
@@ -261,13 +223,6 @@ async function handleFolderDrop(items: DataTransferItemList) {
       folderMap.set(folderName, [])
     }
     for (const file of files) {
-      const error = validateFile(file)
-
-      if (error) {
-        Message.warning(error)
-        continue
-      }
-
       const fileInfo: FileInfo = {
         id: generateId(),
         file,
@@ -579,13 +534,13 @@ defineExpose({
               拖拽文件夹到此处，或点击选择文件夹
             </p>
             <p class="text-sm text-gray-500">
-              支持格式：{{ acceptTypes }} | 单个文件最大：{{ formatFileSize(maxFileSize) }}
+              支持任意格式与大小
             </p>
           </div>
         </div>
 
         <!-- 隐藏的文件输入 - 支持文件夹选择 -->
-        <input ref="uploadInput" type="file" multiple :accept="acceptTypes" webkitdirectory directory class="hidden" @change="handleFileSelect">
+        <input ref="uploadInput" type="file" multiple webkitdirectory directory class="hidden" @change="handleFileSelect">
       </div>
 
       <!-- 文件夹列表 -->

@@ -25,9 +25,7 @@ const uploadInput = ref<HTMLInputElement>()
 // 上传加载状态
 const loading = ref(false)
 
-// 支持的文件类型（新增MP3格式）
-const acceptTypes = '.xlsx,.xls,.csv,.txt,.doc,.docx,.pdf,.zip,.rar,.mp3'
-const maxFileSize = 200 * 1024 * 1024 // 200MB
+// 支持任意文件类型
 // const maxFiles = 20 // 移除上传数量限制
 
 // 生成文件唯一ID（使用slice替代已弃用的substr）
@@ -36,33 +34,6 @@ function generateId(): string {
   // Math.random().toString(36) 生成随机字符串，slice(2)从第3个字符开始截取
   // 使用slice替代已弃用的substr方法
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
-}
-
-// 格式化文件大小
-function formatFileSize(bytes: number): string {
-  if (bytes === 0)
-    return '0 Bytes'
-  const k = 1024
-  const sizes = ['Bytes', 'KB', 'MB', 'GB']
-  const i = Math.floor(Math.log(bytes) / Math.log(k))
-  return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`
-}
-
-// 验证文件
-function validateFile(file: File): string | null {
-  if (file.size > maxFileSize) {
-    return `文件 ${file.name} 大小超过限制 (${formatFileSize(maxFileSize)})`
-  }
-
-  const fileName = file.name.toLowerCase()
-  const validTypes = acceptTypes.split(',')
-  const isValidType = validTypes.some(type => fileName.endsWith(type.replace('.', '')))
-
-  if (!isValidType) {
-    return `文件 ${file.name} 格式不支持`
-  }
-
-  return null
 }
 
 // 添加文件到列表并按名称排序
@@ -76,12 +47,6 @@ function addFiles(files: FileList | File[]) {
   // }
 
   fileArray.forEach((file) => {
-    const error = validateFile(file)
-    if (error) {
-      Message.warning(error)
-      return
-    }
-
     const fileInfo: FileInfo = {
       id: generateId(),
       file,
@@ -395,13 +360,13 @@ defineExpose({
               拖拽文件到此处，或点击上传
             </p>
             <p class="text-sm text-gray-500">
-              支持格式：{{ acceptTypes }} | 单个文件最大：{{ formatFileSize(maxFileSize) }}
+              支持任意格式与大小
             </p>
           </div>
         </div>
 
         <!-- 隐藏的文件输入 -->
-        <input ref="uploadInput" type="file" multiple :accept="acceptTypes" class="hidden" @change="handleFileSelect">
+        <input ref="uploadInput" type="file" multiple class="hidden" @change="handleFileSelect">
       </div>
 
       <!-- 文件列表 -->
@@ -426,7 +391,7 @@ defineExpose({
                   {{ fileInfo.name }}
                 </p>
                 <p class="file-size">
-                  {{ formatFileSize(fileInfo.size) }}
+                  {{ fileInfo.size }} Bytes
                 </p>
               </div>
             </div>
