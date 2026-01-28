@@ -27,7 +27,7 @@ const loading = ref(false)
 
 // 支持的文件类型（新增MP3格式）
 const acceptTypes = '.xlsx,.xls,.csv,.txt,.doc,.docx,.pdf,.zip,.rar,.mp3'
-const maxFileSize = 50 * 1024 * 1024 // 50MB
+const maxFileSize = 200 * 1024 * 1024 // 200MB
 // const maxFiles = 20 // 移除上传数量限制
 
 // 生成文件唯一ID（使用slice替代已弃用的substr）

@@ -42,7 +42,7 @@ const totalFileCount = computed(() => folderList.value.reduce((sum, folder) => s
 
 // 支持的文件类型
 const acceptTypes = '.xlsx,.xls,.csv,.txt,.doc,.docx,.pdf,.zip,.rar,.mp3,.jpg,.jpeg,.png,.gif'
-const maxFileSize = 50 * 1024 * 1024 // 50MB
+const maxFileSize = 200 * 1024 * 1024 // 200MB
 
 // 生成文件或文件夹唯一ID
 function generateId(): string {
