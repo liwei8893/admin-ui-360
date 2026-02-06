@@ -7,6 +7,7 @@ const emit = defineEmits<{
 interface FormType {
   id?: number
   periods_id?: number
+  course_basis_id?: number
   file_id?: number
   file_name?: string
   sort?: number
@@ -14,6 +15,7 @@ interface FormType {
 const formInit: FormType = {
   id: undefined,
   periods_id: undefined,
+  course_basis_id: undefined,
   file_id: undefined,
   file_name: '',
   sort: 0,
@@ -47,13 +49,15 @@ async function handleOk(done: (closed: boolean) => void) {
   done(true)
 }
 
-function open(periodId: number, record?: Recordable) {
+function open(periodId: number, record?: Recordable, courseBasisId?: number) {
   showModal.value = true
   form.value.periods_id = periodId
+  form.value.course_basis_id = courseBasisId ?? record?.course_basis_id
   if (record) {
     form.value = {
       id: record.id,
       periods_id: record.periods_id,
+      course_basis_id: record.course_basis_id ?? courseBasisId,
       file_id: record.file_id,
       file_name: record.file_name,
       sort: record.sort,

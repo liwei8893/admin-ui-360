@@ -335,6 +335,7 @@ async function uploadFolderFiles(folderInfo: FolderInfo, chapterId: number): Pro
         file_id: uploadResult.id,
         file_name: uploadResult.origin_name,
         periods_id: chapterId,
+        course_basis_id: currentCourseBasisId.value,
         sort: 0,
       })
 

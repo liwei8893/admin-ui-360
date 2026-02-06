@@ -13,6 +13,7 @@ const editRef = useTemplateRef('editRef')
 const importRef = useTemplateRef('importRef')
 const showModal = ref(false)
 const periodId = ref()
+const courseBasisId = ref<number>()
 const title = ref('关联资料')
 
 const crud = reactive<BasicCrud>({
@@ -103,18 +104,19 @@ const columns = reactive<BasicColumn[]>([
   },
 ])
 
-function openModal(data) {
+function openModal(data: Recordable, basisId?: number) {
   periodId.value = data.id
+  courseBasisId.value = data.course_basis_id ?? basisId
   title.value = data.title
   showModal.value = true
   crudRef.value?.requestData()
 }
 
 function handleAdd() {
-  editRef.value?.open(periodId.value)
+  editRef.value?.open(periodId.value, undefined, courseBasisId.value)
 }
 function handleEdit(record: Recordable) {
-  editRef.value?.open(periodId.value, record)
+  editRef.value?.open(periodId.value, record, courseBasisId.value)
 }
 
 function handleRefresh() {
@@ -123,7 +125,7 @@ function handleRefresh() {
 }
 
 function handleImport() {
-  importRef.value?.open(periodId.value)
+  importRef.value?.open(periodId.value, courseBasisId.value)
 }
 
 defineExpose({

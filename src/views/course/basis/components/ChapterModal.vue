@@ -322,7 +322,7 @@ function databaseAction({ course_period }) {
   if (!course_period?.id) {
     return
   }
-  addDatabaseRef.value?.openModal(course_period)
+  addDatabaseRef.value?.openModal(course_period, courseBasisId.value)
 }
 
 function importFolderAction(record) {

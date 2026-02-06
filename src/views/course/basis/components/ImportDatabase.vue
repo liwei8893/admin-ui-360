@@ -19,6 +19,7 @@ interface FileInfo {
 const emit = defineEmits(['success', 'register', 'import'])
 
 const currentPeriodId = ref<number>()
+const currentCourseBasisId = ref<number>()
 const fileList = ref<FileInfo[]>([])
 const dragActive = ref(false)
 const uploadInput = ref<HTMLInputElement>()
@@ -166,6 +167,7 @@ async function saveFileToDatabase(fileInfo: FileInfo, uploadResult: CompletePara
       file_id: uploadResult.id,
       file_name: uploadResult.origin_name,
       periods_id: currentPeriodId.value,
+      course_basis_id: currentCourseBasisId.value,
       sort: 0,
     })
   }
@@ -315,6 +317,13 @@ function getStatusText(status: FileInfo['status']): string {
   }
 }
 
+function formatSizeMB(size: number): string {
+  if (!Number.isFinite(size)) {
+    return '0.00'
+  }
+  return (size / (1024 * 1024)).toFixed(2)
+}
+
 // 模态框控制
 const showModal = ref(false)
 
@@ -323,8 +332,9 @@ function handleOk(done: (closed: boolean) => void) {
   done(true)
 }
 
-function openModal(periodId: number) {
+function openModal(periodId: number, courseBasisId?: number) {
   currentPeriodId.value = periodId
+  currentCourseBasisId.value = courseBasisId
   showModal.value = true
   // 清空之前的数据
   clearAllFiles()
@@ -391,7 +401,7 @@ defineExpose({
                   {{ fileInfo.name }}
                 </p>
                 <p class="file-size">
-                  {{ fileInfo.size }} Bytes
+                  {{ formatSizeMB(fileInfo.size) }} MB
                 </p>
               </div>
             </div>
