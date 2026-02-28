@@ -1,0 +1,259 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1772185901606,
+  "projectRoot": "/Users/spiderman/code/admin-ui-360",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "tsconfig.json"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "vue",
+        "version": "3.5.27",
+        "category": "frontend"
+      },
+      {
+        "name": "vite",
+        "version": "8.0.0-beta.13",
+        "category": "build"
+      },
+      {
+        "name": "vitest",
+        "version": "4.0.18",
+        "category": "testing"
+      }
+    ],
+    "packageManager": "pnpm",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": "pnpm build",
+    "testCommand": "pnpm test",
+    "lintCommand": "pnpm lint",
+    "devCommand": "pnpm dev",
+    "scripts": {
+      "dev": "vite",
+      "build": "vite build",
+      "build-docker": "vite build --mode docker",
+      "preview": "vite preview",
+      "check-type": "vue-tsc --noEmit",
+      "lint": "eslint . --fix",
+      "test": "vitest"
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": "type-based"
+  },
+  "structure": {
+    "isMonorepo": true,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs",
+      "public",
+      "scripts",
+      "src"
+    ],
+    "gitBranches": {
+      "defaultBranch": "master",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "dist": {
+      "path": "dist",
+      "purpose": "Distribution/build output",
+      "fileCount": 12,
+      "lastAccessed": 1772185901454,
+      "keyFiles": [
+        "auth-bg.svg",
+        "auth-bg.svg.br",
+        "auth-bg.svg.gz",
+        "avatar.jpg",
+        "favicon.ico"
+      ]
+    },
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 0,
+      "lastAccessed": 1772185901457,
+      "keyFiles": []
+    },
+    "public": {
+      "path": "public",
+      "purpose": "Public files",
+      "fileCount": 5,
+      "lastAccessed": 1772185901523,
+      "keyFiles": [
+        "auth-bg.svg",
+        "avatar.jpg",
+        "favicon.ico",
+        "logo.svg",
+        "not-image.png"
+      ]
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 0,
+      "lastAccessed": 1772185901542,
+      "keyFiles": []
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 2,
+      "lastAccessed": 1772185901568,
+      "keyFiles": [
+        "App.vue",
+        "main.ts"
+      ]
+    },
+    "types": {
+      "path": "types",
+      "purpose": "Type definitions",
+      "fileCount": 2,
+      "lastAccessed": 1772185901570,
+      "keyFiles": [
+        "global.d.ts",
+        "modules.d.ts"
+      ]
+    },
+    "vite-config": {
+      "path": "vite-config",
+      "purpose": null,
+      "fileCount": 4,
+      "lastAccessed": 1772185901573,
+      "keyFiles": [
+        "build.ts",
+        "index.ts",
+        "typings.d.ts",
+        "utils.ts"
+      ]
+    },
+    "dist/assets": {
+      "path": "dist/assets",
+      "purpose": "Static assets",
+      "fileCount": 922,
+      "lastAccessed": 1772185901583,
+      "keyFiles": [
+        "404-FcL7UWSR.js",
+        "404-FcL7UWSR.js.br",
+        "404-FcL7UWSR.js.gz"
+      ]
+    },
+    "scripts/tests": {
+      "path": "scripts/tests",
+      "purpose": "Test files",
+      "fileCount": 0,
+      "lastAccessed": 1772185901589,
+      "keyFiles": []
+    },
+    "src/api": {
+      "path": "src/api",
+      "purpose": "API routes",
+      "fileCount": 4,
+      "lastAccessed": 1772185901595,
+      "keyFiles": [
+        "common.ts",
+        "doc.ts",
+        "index.ts"
+      ]
+    },
+    "src/assets": {
+      "path": "src/assets",
+      "purpose": "Static assets",
+      "fileCount": 3,
+      "lastAccessed": 1772185901601,
+      "keyFiles": [
+        "404.svg",
+        "login_picture.svg",
+        "userBanner.jpg"
+      ]
+    },
+    "src/components": {
+      "path": "src/components",
+      "purpose": "UI components",
+      "fileCount": 1,
+      "lastAccessed": 1772185901602,
+      "keyFiles": [
+        "index.ts"
+      ]
+    },
+    "src/config": {
+      "path": "src/config",
+      "purpose": "Configuration files",
+      "fileCount": 5,
+      "lastAccessed": 1772185901603,
+      "keyFiles": [
+        "column.ts",
+        "crud.ts",
+        "map.ts"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "src/views/course/basis/components/ImportFolder.vue",
+      "accessCount": 6,
+      "lastAccessed": 1772249042322,
+      "type": "file"
+    },
+    {
+      "path": "src/components/qiniu-upload/src/hooks/useQiniuUpload.ts",
+      "accessCount": 5,
+      "lastAccessed": 1772186741591,
+      "type": "file"
+    },
+    {
+      "path": "src",
+      "accessCount": 1,
+      "lastAccessed": 1772186426996,
+      "type": "directory"
+    },
+    {
+      "path": "src/api",
+      "accessCount": 1,
+      "lastAccessed": 1772248237113,
+      "type": "directory"
+    },
+    {
+      "path": "src/api/course/chapter.ts",
+      "accessCount": 1,
+      "lastAccessed": 1772248356860,
+      "type": "file"
+    },
+    {
+      "path": "src/types",
+      "accessCount": 1,
+      "lastAccessed": 1772248394584,
+      "type": "directory"
+    },
+    {
+      "path": "src/types/request.ts",
+      "accessCount": 1,
+      "lastAccessed": 1772248451745,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

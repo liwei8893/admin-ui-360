@@ -301,6 +301,7 @@ async function uploadFile(fileInfo: FileInfo): Promise<CompleteParams> {
     }
 
     useQiniuUpload({
+      showFileExistsNotification: false,
       file: fileInfo.file,
       next,
       error,
@@ -380,32 +381,88 @@ async function startImport() {
     loading.value = true
     const totalCount = pendingFolders.length
 
+    // 首先获取已有章节列表
+    let existingChapters: any[] = []
+    try {
+      const chapterListRes = await useApi.course.chapter.getList({
+        course_basis_id: currentCourseBasisId.value,
+        withCoursePeriod: true,
+        page: 1,
+        pageSize: 1000,
+        orderBy: ['serial_num', 'id'],
+        orderType: ['asc', 'asc'],
+      })
+
+      // 递归展平章节树，获取所有章节
+      const flattenChapters = (chapters: any[]): any[] => {
+        const result: any[] = []
+        for (const chapter of chapters) {
+          result.push(chapter)
+          if (chapter.children && chapter.children.length > 0) {
+            result.push(...flattenChapters(chapter.children))
+          }
+        }
+        return result
+      }
+
+      const allChapters = flattenChapters(chapterListRes.data || [])
+
+      // 根据parent_id过滤出当前父节点下的直接子章节
+      existingChapters = allChapters.filter(
+        (chapter: any) => chapter.parent_id === currentParentId.value,
+      )
+    }
+    catch (error) {
+      console.error('获取章节列表失败:', error)
+      // 继续尝试导入，章节匹配失败时会创建新章节
+    }
+
     // 首先创建所有章节
     for (let i = 0; i < pendingFolders.length; i++) {
       const folderInfo = pendingFolders[i]
       if (!folderInfo) {
         continue
       }
+
+      // 查找是否存在同名章节
+      const existingChapter = existingChapters.find(
+        (chapter: any) => chapter.title === folderInfo.name,
+      )
+
+      let periodsId: number
+
       try {
-        // 构建请求数据
-        const saveData = {
-          title: folderInfo.name,
-          parent_id: currentParentId.value,
-          course_basis_id: currentCourseBasisId.value,
+        if (existingChapter) {
+          // 章节已存在，获取详情获取periods_id
+          const chapterDetail = await useApi.course.chapter.read(existingChapter.id)
+          periodsId = chapterDetail.data?.course_period?.id
+          if (!periodsId) {
+            throw new Error('获取课时信息失败')
+          }
+          Message.info(`章节 "${folderInfo.name}" 已存在，跳过创建`)
+        }
+        else {
+          // 构建请求数据
+          const saveData = {
+            title: folderInfo.name,
+            parent_id: currentParentId.value,
+            course_basis_id: currentCourseBasisId.value,
+          }
+
+          // 参考handleAddEditData构建course_period数据
+          handleAddEditData(saveData)
+
+          // 创建章节
+          const chapterResult = await useApi.course.chapter.save(saveData)
+
+          // 调用read接口获取periods_id
+          const chapterDetail = await useApi.course.chapter.read(chapterResult.data.id)
+          periodsId = chapterDetail.data?.course_period?.id
+          if (!periodsId) {
+            throw new Error('获取课时信息失败')
+          }
         }
 
-        // 参考handleAddEditData构建course_period数据
-        handleAddEditData(saveData)
-
-        // 创建章节
-        const chapterResult = await useApi.course.chapter.save(saveData)
-
-        // 调用read接口获取periods_id
-        const chapterDetail = await useApi.course.chapter.read(chapterResult.data.id)
-        const periodsId = chapterDetail.data?.course_period?.id
-        if (!periodsId) {
-          throw new Error('获取课时信息失败')
-        }
         // 上传文件夹中的所有文件
         await uploadFolderFiles(folderInfo, periodsId)
 

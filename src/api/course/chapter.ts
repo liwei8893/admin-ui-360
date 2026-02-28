@@ -1,5 +1,3 @@
-import type { BasicFetchResult } from '@/types/request'
-
 /**
  * 课程大纲 API
  */
@@ -22,7 +20,7 @@ export function savePeriodsFile(data = {}): Promise<ResOptions> {
  * 获取课程大纲分页列表
  */
 export function getList(params = {}) {
-  return useHttp.Get<ResOptions<BasicFetchResult<Recordable>>>('course/chapter/index', { params })
+  return useHttp.Get<ResOptions>('course/chapter/index', { params })
 }
 
 /**

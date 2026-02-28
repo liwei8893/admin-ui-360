@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"python3 << 'EOF'\\nimport requests\\nimport time\\n\\ntime.sleep(10)\\n\\n# Try heartbeat first\\ndata = {\\n    'node_id': 'node_123abc456def',\\n    'worker_enabled': True,\\n    'max_load': 5\\n}\\...",
+  "error": "Exit code 1\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\nModuleNotFoundError: No module named 'requests'\n\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\nModuleNotFoundError: No module named 'requests'",
+  "timestamp": "2026-02-27T10:04:12.834Z",
+  "retry_count": 1
+}

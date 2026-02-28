@@ -7,3 +7,4 @@ dist-ssr
 .github
 package-lock.json
 .worktrees
+.omc
