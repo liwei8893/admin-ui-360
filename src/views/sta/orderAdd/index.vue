@@ -62,6 +62,10 @@ const columns = reactive<BasicColumn[]>([
     dataIndex: 'created_at',
     title: '下单时间',
     formType: 'range',
+    showTime: true,
+    timePickerProps: {
+      defaultValue: ['00:00:00', '00:00:00'],
+    },
     search: true,
     width: 180,
     customRender: ({ record }) => {
