@@ -182,7 +182,7 @@ const columns = reactive<BasicColumn[]>([
     title: '课程封面',
     dataIndex: 'course_cover',
     formType: 'QiniuUpload',
-    accept: '.jpg,.jpeg,.png',
+    accept: '.jpg,.jpeg,.png,.webp',
     search: false,
     hide: true,
   },
