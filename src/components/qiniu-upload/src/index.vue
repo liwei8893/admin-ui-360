@@ -38,7 +38,7 @@ watch(() => currentItem.value.url, (url) => {
 
 function init() {
   if (props.type === 'image') {
-    accept.value = props.accept !== '*' ? '.jpg,jpeg,.gif,.png,.svg,.bpm' : props.accept
+    accept.value = props.accept !== '*' ? '.jpg,jpeg,.gif,.png,.svg,.bpm,.webp' : props.accept
     if (props.modelValue) {
       currentItem.value.url = props.modelValue
       currentItem.value.status = 'done'
